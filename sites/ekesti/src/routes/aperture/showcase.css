@@ -96,6 +96,69 @@
     text-transform: uppercase;
   }
 
+  /*
+    A key: a solid control, paper printed in ink; vermilion when pressed or
+    on. A field is a key in a step of the slab's dark, with its shortcut on
+    a paper chip. Its dark edge would fade into the slab and read smaller
+    than a paper key of the same height, so a hairline draws it out to the
+    same bounds.
+  */
+  .key {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    height: 32px;
+    padding-inline: 12px;
+    border-radius: 6px;
+    background: var(--paper);
+    color: var(--ink);
+    text-decoration: none;
+    transition:
+      background-color 240ms var(--settle, ease),
+      color 240ms var(--settle, ease);
+  }
+
+  .key:hover,
+  .key[aria-expanded='true'] {
+    background: var(--vermilion);
+    color: var(--paper);
+  }
+
+  .key.field {
+    justify-content: space-between;
+    gap: 40px;
+    padding-right: 5px;
+    background: color-mix(
+      in oklab,
+      var(--paper) 12%,
+      var(--slab, var(--ink))
+    );
+    box-shadow: inset 0 0 0 1px
+      color-mix(in oklab, var(--paper) 22%, transparent);
+    color: var(--on-ink-2);
+  }
+
+  .key.field:hover {
+    background: color-mix(
+      in oklab,
+      var(--paper) 19%,
+      var(--slab, var(--ink))
+    );
+    color: var(--paper);
+  }
+
+  .key.field kbd {
+    display: grid;
+    place-items: center;
+    width: 22px;
+    height: 22px;
+    border-radius: 4px;
+    background: var(--paper);
+    color: var(--ink);
+    font: inherit;
+  }
+
   .visually-hidden {
     position: absolute;
     width: 1px;

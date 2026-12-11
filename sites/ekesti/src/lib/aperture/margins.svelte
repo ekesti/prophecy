@@ -10,6 +10,10 @@
   on with the film. Pressing a side runs the film that way.
 -->
 <script lang="ts">
+  import ChevronDown from '@lucide/svelte/icons/chevron-down'
+  import ChevronUp from '@lucide/svelte/icons/chevron-up'
+  import type { Component } from 'svelte'
+
   import { type Frame, type Neighbour, leader } from './frames.ts'
   import Slot from './slot.svelte'
 
@@ -29,6 +33,7 @@
     side: 'before' | 'after'
     item: Neighbour
     cue: string
+    icon: Component
     go: 1 | -1
   }
 
@@ -36,24 +41,26 @@
     {
       side: 'before',
       item: frames[gated - 1] ?? leader('head'),
-      cue: '▲ Previous',
+      cue: 'Previous',
+      icon: ChevronUp,
       go: -1,
     },
     {
       side: 'after',
       item: frames[gated + 1] ?? leader('tail'),
-      cue: '▼ Next',
+      cue: 'Next',
+      icon: ChevronDown,
       go: 1,
     },
   ])
 </script>
 
 <div class={['margins', { open }]} inert={!open}>
-  {#each sides as { side, item, cue, go } (side)}
+  {#each sides as { side, item, cue, icon: Icon, go } (side)}
     <button
       class={['corner', side, 'end']}
       type="button"
-      aria-label="{cue.slice(2)} frame: {item.name}"
+      aria-label="{cue} frame: {item.name}"
       onclick={() => {
         onstep(go)
       }}
@@ -64,7 +71,9 @@
           <span class="value">{value}</span>
         </Slot>
       {/each}
-      <span class="label cue">{cue}</span>
+      <span class="label cue"
+        ><Icon size={14} strokeWidth={2.25} aria-hidden="true" />{cue}</span
+      >
       <Slot key="{side}-number" anchor="end" class="number"
         >{item.number}</Slot
       >
@@ -150,6 +159,9 @@
   }
 
   .cue {
+    display: flex;
+    align-items: center;
+    gap: 6px;
     color: var(--vermilion-on-ink);
   }
 

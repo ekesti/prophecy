@@ -1,4 +1,6 @@
 <script lang="ts">
+  import ArrowUpRight from '@lucide/svelte/icons/arrow-up-right'
+  import Search from '@lucide/svelte/icons/search'
   import type { Snippet } from 'svelte'
 
   import Logo from '#lib/brand/logo.svelte'
@@ -26,11 +28,17 @@
       <span class="visually-hidden">, home</span>
     </a>
     <div class="end">
-      <a class="search" href={home}>
-        <span class="label">Search</span>
-        <kbd class="label">/</kbd>
+      <a class="search key field label" href={home}>
+        <span class="find">
+          <Search size={14} strokeWidth={2} aria-hidden="true" />
+          Search
+        </span>
+        <kbd>/</kbd>
       </a>
-      <a class="label source" href={home}>GitHub ↗</a>
+      <a class="source key label" href={home}>
+        GitHub
+        <ArrowUpRight size={14} strokeWidth={2} aria-hidden="true" />
+      </a>
       {@render actions?.()}
     </div>
   </div>
@@ -75,42 +83,23 @@
   .end {
     display: flex;
     align-items: center;
-    gap: 20px;
+    gap: 8px;
     margin-left: auto;
   }
 
+  /* The search field: wider than its label, as a field is. */
   .search {
-    display: flex;
-    align-items: center;
-    gap: 40px;
-    height: 32px;
-    padding: 0 4px 0 12px;
-    border: 1.5px solid var(--on-ink-2);
-    border-radius: 6px;
-    color: var(--on-ink-2);
-    text-decoration: none;
-  }
-
-  .search:hover {
-    border-color: var(--paper);
-    color: var(--paper);
-  }
-
-  kbd {
-    display: grid;
-    place-items: center;
-    width: 22px;
-    height: 22px;
-    border-radius: 4px;
-    background: color-mix(in oklab, var(--paper) 14%, transparent);
+    min-width: 168px;
   }
 
   .source {
-    text-decoration: none;
+    gap: 6px;
   }
 
-  .source:hover {
-    color: var(--vermilion-on-ink);
+  .find {
+    display: flex;
+    align-items: center;
+    gap: 8px;
   }
 
   @media (width < 45rem) {
