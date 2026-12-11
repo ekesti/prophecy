@@ -4,7 +4,7 @@ import { parseMarkdown } from 'comark'
 import toml from 'comark-toml'
 import { cmd } from 'vertin'
 
-import { error } from '#src/diagnostics.ts'
+import { error, format_diagnostic } from '#src/diagnostics.ts'
 import type { Diagnostic } from '#src/diagnostics.ts'
 import { project } from '#src/options.ts'
 import { coverage, resolve_site } from '#src/resolve.ts'
@@ -38,20 +38,6 @@ async function parse_bodies(site: Site): Promise<Diagnostic[]> {
   )
 }
 
-function indent(text: string): string {
-  return text
-    .split('\n')
-    .map((line) => `  ${line}`.trimEnd())
-    .join('\n')
-}
-
-function render(diagnostic: Diagnostic): string {
-  const { level, message, file, path } = diagnostic
-  const location = [file, path && `(${path})`].filter(Boolean).join(' ')
-
-  return `${level} ${location}\n${indent(message)}`
-}
-
 function print_coverage(site: Site): void {
   for (const { locale, translated, total, missing } of coverage(site)) {
     const percent =
@@ -72,7 +58,9 @@ function report(
   diagnostics: readonly Diagnostic[],
   options: _Report,
 ): number {
-  for (const diagnostic of diagnostics) console.error(render(diagnostic))
+  for (const diagnostic of diagnostics) {
+    console.error(format_diagnostic(diagnostic))
+  }
   if (site && options.coverage) print_coverage(site)
 
   return diagnostics.filter(

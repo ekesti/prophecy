@@ -1,8 +1,22 @@
-export { coverage, find_entry, resolve_site } from '#src/resolve.ts'
+export {
+  coverage,
+  find_entry,
+  load_site,
+  resolve_site,
+} from '#src/resolve.ts'
+export { site_paths } from '#src/paths.ts'
+export {
+  inlang_settings,
+  MESSAGE_FORMAT_MODULE,
+  url_patterns,
+  write_inlang_project,
+} from '#src/inlang.ts'
+export type { InlangProject, InlangSettings } from '#src/inlang.ts'
 export { locale_chain, localize, path_of } from '#src/i18n.ts'
+export type { Path } from '#src/i18n.ts'
 export { load_spec } from '#src/spec/load.ts'
 export { slug_of } from '#src/content/entry.ts'
-export { has_errors } from '#src/diagnostics.ts'
+export { format_diagnostic, has_errors } from '#src/diagnostics.ts'
 
 export type {
   Collection,

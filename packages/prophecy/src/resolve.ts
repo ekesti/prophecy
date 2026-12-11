@@ -7,6 +7,7 @@ import { scan_content } from '#src/content/scan.ts'
 import type { FoundFile } from '#src/content/scan.ts'
 import { build_tree, check_order } from '#src/content/tree.ts'
 import type { NavNode } from '#src/content/tree.ts'
+import { format_diagnostic, has_errors } from '#src/diagnostics.ts'
 import type { Diagnostic } from '#src/diagnostics.ts'
 import { locale_chain } from '#src/i18n.ts'
 import { load_spec } from '#src/spec/load.ts'
@@ -253,4 +254,24 @@ export function coverage(site: Site): Coverage[] {
         missing,
       }
     })
+}
+
+/**
+ * Resolves a site for a build: prints warnings and throws on errors, so a
+ * site that fails `prophecy check` never builds.
+ */
+export async function load_site(
+  dir: string,
+  options: ResolveOptions = {},
+): Promise<Site> {
+  const { site, diagnostics } = await resolve_site(dir, options)
+
+  for (const diagnostic of diagnostics) {
+    console.warn(format_diagnostic(diagnostic))
+  }
+  if (!site || has_errors(diagnostics)) {
+    throw new Error('The site has errors; run `prophecy check` for details')
+  }
+
+  return site
 }

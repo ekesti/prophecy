@@ -33,11 +33,17 @@ export function localize(
 }
 
 /**
+ * A root-relative URL path.
+ */
+export type Path = `/${string}`
+
+/**
  * The URL path of a slug in a locale; the default locale is unprefixed.
  */
-export function path_of(spec: Spec, locale: string, slug: string): string {
+export function path_of(spec: Spec, locale: string, slug: string): Path {
   const prefixed =
     spec.i18n.locales.length > 1 && locale !== spec.i18n.default
+  const parts = [prefixed ? locale : '', slug].filter(Boolean)
 
-  return `${prefixed ? `/${locale}` : ''}/${slug}`.replace(/(.)\/$/, '$1')
+  return `/${parts.join('/')}`
 }
