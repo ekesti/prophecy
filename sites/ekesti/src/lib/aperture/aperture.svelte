@@ -12,7 +12,9 @@
 <script lang="ts">
   import { goto } from '$app/navigation'
   import { onMount, tick, type Snippet } from 'svelte'
+  import type { Attachment } from 'svelte/attachments'
   import { cubicInOut, cubicOut } from 'svelte/easing'
+  import { on } from 'svelte/events'
   import { Tween, prefersReducedMotion } from 'svelte/motion'
 
   import Footer from '#lib/station/footer.svelte'
@@ -22,7 +24,7 @@
   import Card from './card.svelte'
   import Film from './film.svelte'
   import type { Frame } from './frames.ts'
-  import { pan_range } from './geometry.ts'
+  import { type Stage, pan_range, stage_pan } from './geometry.ts'
   import Hint from './hint.svelte'
   import Intro from './intro.svelte'
   import Ledger from './ledger.svelte'
@@ -51,10 +53,14 @@
   const WHEEL_STEP = 24
   /**
    * A wheel gesture ends once the wheel has been still this long, in
-   * milliseconds. One gesture runs one frame, however long a trackpad's
-   * momentum carries it on.
+   * milliseconds.
    */
-  const WHEEL_QUIET = 160
+  const WHEEL_QUIET = 140
+  /**
+   * Minimum gap before an accelerating same-direction wheel stream counts
+   * as a fresh swipe rather than the ramp-up of the current one, in ms.
+   */
+  const WHEEL_REARM = 180
   /**
    * The intro waits for fonts, so the first lines land in their own face,
    * but no longer than this, in milliseconds.
@@ -98,7 +104,7 @@
    * A frame is being pulled through: nothing else moves the reel.
    */
   let pulling = false
-  let gesture = { sum: 0, spent: false }
+  let gesture = { sum: 0, spent: false, sign: 0, trough: 0, at: 0 }
   let quiet: ReturnType<typeof setTimeout> | undefined
 
   /**
@@ -107,10 +113,10 @@
   let width = $state(0)
   let height = $state(0)
   /**
-   * The plate's pan at the gate, in plate units from its resting place:
-   * scrolling, or the header's map, slides it sideways to show the rest of
-   * the mark.
+   * The plate's pan at the gate, in plate units from its resting place: the
+   * footer's map slides it sideways to show the rest of the mark.
    */
+  let stage: Stage = $state('center')
   const pan = new Tween(0, { duration: 420, easing: cubicOut })
   const range = $derived(pan_range(width, height))
   let returning = false
@@ -135,23 +141,17 @@
     },
   }
 
-  function clamp(value: number): number {
-    return Math.min(range.hi, Math.max(range.lo, value))
-  }
-
   /**
-   * Pans the plate, eased, or at once while dragging. The index has its own
-   * camera: no panning there.
+   * Pans the plate to one of the three minimap stages. The index has its
+   * own camera: no panning there.
    */
-  function slide(target: number, instant = false): void {
-    if (open || returning) {
+  function slide(next: Stage): void {
+    if (open || returning || next === stage) {
       return
     }
-    void pan.set(clamp(target), pace(instant))
-  }
-
-  function pace(instant: boolean): { duration?: number } {
-    return instant || prefersReducedMotion.current ? { duration: 0 } : {}
+    stage = next
+    const duration = prefersReducedMotion.current ? 0 : 420
+    void pan.set(stage_pan(next, range), { duration, easing: cubicOut })
   }
 
   /**
@@ -161,8 +161,9 @@
     if (returning) {
       return
     }
-    if (pan.target !== 0) {
+    if (stage !== 'center') {
       returning = true
+      stage = 'center'
       const duration = prefersReducedMotion.current ? 0 : 420
       await pan.set(0, { duration, easing: cubicInOut })
       returning = false
@@ -252,20 +253,50 @@
   }
 
   /**
-   * One step a gesture: the first stretch of wheel travel runs the film in
-   * the index, or slides the plate to its next stop outside it, and the
-   * rest of the gesture, a trackpad's momentum included, is spent on
-   * nothing until the wheel rests.
+   * Non-passive wheel listener so `preventDefault` keeps browsers from
+   * latching trackpad gestures onto the fixed viewport.
+   */
+  const listen_wheel: Attachment<HTMLElement> = () =>
+    on(window, 'wheel', wheel, { passive: false })
+
+  function reset_gesture(): void {
+    gesture = { sum: 0, spent: false, sign: 0, trough: 0, at: 0 }
+  }
+
+  /**
+   * In the index, one step a gesture runs the film one frame. Re-arms when
+   * the wheel rests, reverses direction, or accelerates again after
+   * decaying during trackpad inertia.
    */
   function wheel(event: WheelEvent): void {
+    if (!open) {
+      return
+    }
+    event.preventDefault()
     if (pulling) {
       return
     }
     clearTimeout(quiet)
-    quiet = setTimeout(() => {
-      gesture = { sum: 0, spent: false }
-    }, WHEEL_QUIET)
-    spend(open ? event.deltaY : event.deltaY + event.deltaX)
+    quiet = setTimeout(reset_gesture, WHEEL_QUIET)
+    if (rearm(event.deltaY)) {
+      reset_gesture()
+    }
+    spend(event.deltaY)
+  }
+
+  function rearm(delta: number): boolean {
+    if (!gesture.spent) {
+      return false
+    }
+    const size = Math.abs(delta)
+    if (delta * gesture.sign < 0) {
+      return size >= 4
+    }
+    gesture.trough = Math.min(gesture.trough, size)
+    return (
+      performance.now() - gesture.at > WHEEL_REARM &&
+      size > gesture.trough * 2 + 4
+    )
   }
 
   function spend(delta: number): void {
@@ -273,51 +304,25 @@
       return
     }
     gesture.sum += delta
-    if (Math.abs(gesture.sum) >= WHEEL_STEP) {
-      gesture.spent = true
-      const direction = gesture.sum > 0 ? 1 : -1
-      if (open) {
-        step(direction)
-      } else {
-        stop(direction)
-      }
+    if (Math.abs(gesture.sum) < WHEEL_STEP) {
+      return
     }
+    const direction = gesture.sum > 0 ? 1 : -1
+    gesture = {
+      sum: 0,
+      spent: true,
+      sign: direction,
+      trough: Math.abs(delta),
+      at: performance.now(),
+    }
+    step(direction)
   }
 
-  /**
-   * Where the plate's pan comes to rest as it is scrolled: the E in full,
-   * the resting place, then half a screen at a time to the plate's end.
-   */
-  const stops = $derived.by(() => {
-    const { lo, hi, half } = range
-    const reach = half > 0 ? Math.ceil(hi / half) : 0
-    const between = Array.from(
-      { length: reach },
-      (_, index) => index * half,
-    )
-    return [...new Set([lo, ...between, hi])].sort((a, b) => a - b)
-  })
-
-  /**
-   * Outside the index, scrolling down slides the plate on to its next stop
-   * to the right, and scrolling up back to the left.
-   */
-  function stop(direction: 1 | -1): void {
-    const here = pan.target
-    const next =
-      direction > 0
-        ? stops.find((at) => at > here + 0.5)
-        : stops.findLast((at) => at < here - 0.5)
-    if (next !== undefined) {
-      slide(next)
-    }
-  }
-
-  // A resize can leave the pan past the new range's ends.
+  // Keep the plate locked to its stage when the viewport resizes.
   $effect(() => {
-    const kept = clamp(pan.target)
-    if (kept !== pan.target) {
-      void pan.set(kept, { duration: 0 })
+    const target = stage_pan(stage, range)
+    if (!returning && target !== pan.target) {
+      void pan.set(target, { duration: 0 })
     }
   })
 
@@ -349,7 +354,7 @@
   })
 </script>
 
-<svelte:window onkeydown={keys} onwheel={wheel} />
+<svelte:window onkeydown={keys} />
 
 <svelte:head>
   <noscript>
@@ -365,8 +370,13 @@
   <Toggle {open} onclick={flip} bind:element={toggle} />
 {/snippet}
 
+{#snippet plate_map()}
+  <Hint pan={pan.current} {stage} {range} plain={open} onstage={slide} />
+{/snippet}
+
 <div
   class="site"
+  {@attach listen_wheel}
   bind:this={site}
   bind:clientWidth={width}
   bind:clientHeight={height}
@@ -425,9 +435,7 @@
   <Margins {frames} {gated} {open} onstep={step} />
 
   <div class="band bottom" bind:this={footer} data-chrome data-rise="10">
-    <div class="seat"><Footer /></div>
-    <!-- The map of the plate, centred in the band where it is wide enough. -->
-    <div class="map"><Hint pan={pan.current} {range} onpan={slide} /></div>
+    <div class="seat"><Footer end={plate_map} /></div>
   </div>
 </div>
 
@@ -444,12 +452,8 @@
   */
   .site {
     --u: min(85cqh / 160, 92cqw / 238);
-    /*
-      The header and footer's dark, a step warmer and lighter than the ink
-      that shows through the plate, so the bands read as one machine, apart
-      from the reel.
-    */
-    --slab: color-mix(in oklab, var(--ink) 91%, var(--paper));
+    /* The header and footer share the ground's ink so the plate sits seamlessly on it. */
+    --slab: var(--ink);
     /* The controller's curves (motion.ts), for the transitions CSS runs. */
     --respond: cubic-bezier(0.2, 0.9, 0.3, 1);
     --settle: cubic-bezier(0.2, 0.9, 0.35, 1);
@@ -551,12 +555,12 @@
     will-change: transform, opacity;
   }
 
-  /* The K's negative space, x 136 to 192 and y 24 to 136. */
+  /* The K's negative space, x 132 to 190 and y 24 to 136. */
   .k {
     position: absolute;
-    left: calc(50cqw - 107 * var(--u));
+    left: calc(50cqw - 111 * var(--u));
     top: calc(50cqh - 56 * var(--u));
-    width: calc(56 * var(--u));
+    width: calc(58 * var(--u));
     height: calc(112 * var(--u));
     overflow: hidden;
   }
@@ -602,29 +606,15 @@
     min-height: 0;
   }
 
-  /* Each band reaches a pixel over the plate's edge, so no ink seam shows between them. */
+  /* Each band meets the plate's top and bottom tangent edges cleanly. */
   .top {
     top: 0;
-    height: calc(50cqh - 80 * var(--u) + 1px);
+    height: calc(50cqh - 80 * var(--u));
   }
 
   .bottom {
-    top: calc(50cqh + 80 * var(--u) - 1px);
+    top: calc(50cqh + 80 * var(--u));
     bottom: 0;
-  }
-
-  .map {
-    position: absolute;
-    top: 50%;
-    left: 50%;
-    translate: -50% -50%;
-    display: none;
-  }
-
-  @media (width >= 64rem) {
-    .map {
-      display: block;
-    }
   }
 
   /* Before the script, the chrome waits; if it never comes, it shows. */

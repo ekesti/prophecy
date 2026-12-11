@@ -54,7 +54,7 @@
     align-items: center;
     gap: 28px;
     height: 56px;
-    padding-inline: 18px 16px;
+    padding-inline: 12px;
     border-radius: 0 0 var(--radius-small) var(--radius-small);
     background: var(--slab, var(--ink));
     color: var(--paper);

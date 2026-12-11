@@ -1,6 +1,16 @@
 <script lang="ts">
-  import Barcode from './barcode.svelte'
+  import type { Snippet } from 'svelte'
+
   import Glyphs from './glyphs.svelte'
+
+  interface Props {
+    /**
+     * Content at the slab's end, opposite the copyright line.
+     */
+    end?: Snippet
+  }
+
+  let { end }: Props = $props()
 </script>
 
 <!--
@@ -12,7 +22,9 @@
     <div class="base">
       <span class="label">© 2026 Ekesti</span>
       <Glyphs text="end of transmission ekesti" class="foot-glyphs" />
-      <span class="code"><Barcode value="ekesti" /></span>
+      {#if end}
+        <div class="end">{@render end()}</div>
+      {/if}
     </div>
   </div>
 </footer>
@@ -28,7 +40,7 @@
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
     column-gap: var(--gap);
-    padding: 0 28px;
+    padding: 0 12px;
     border-radius: var(--radius-small) var(--radius-small) 0 0;
     background: var(--slab, var(--ink));
     color: var(--paper);
@@ -38,7 +50,7 @@
   .base {
     grid-column: 1 / -1;
     display: grid;
-    grid-template-columns: auto 1fr 140px;
+    grid-template-columns: auto 1fr auto;
     gap: 24px;
     align-items: center;
     color: var(--on-ink-2);
@@ -48,20 +60,29 @@
     justify-self: end;
     height: 6px;
     opacity: 0.5;
+    transition: opacity 240ms var(--settle, ease);
   }
 
-  .code {
-    height: 18px;
+  .base:has(.end :global(> :hover)) :global(.foot-glyphs) {
+    opacity: 0;
+    transition-delay: 350ms;
+  }
+
+  .base:has(.end :global(> :focus-visible)) :global(.foot-glyphs) {
+    opacity: 0;
+    transition-delay: 0s;
+  }
+
+  .end {
+    display: flex;
+    align-items: center;
+    justify-self: end;
     color: var(--paper);
   }
 
   @media (width < 45rem) {
-    .slab {
-      padding-inline: 18px;
-    }
-
     .base {
-      grid-template-columns: 1fr 96px;
+      grid-template-columns: 1fr auto;
     }
 
     .base :global(.foot-glyphs) {

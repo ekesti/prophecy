@@ -1,93 +1,97 @@
 <!--
   @component
-  The full mark in the footer's band, as a map of the plate above it: the part on
-  screen is lit and framed, the rest dimmed. Hovering it brings it up to a
-  size to handle; dragging the frame, or pressing anywhere on the mark,
-  pans the plate there, and the arrow keys pan it a step.
+  The full mark at the footer's end, as a three-stage map of the plate above
+  it (leftmost, the default KE gate, and rightmost): the part on screen is
+  lit and framed, the rest dimmed. Hovering it brings it up to a size to
+  handle; clicking a dimmed side, or pressing the arrow keys, steps one
+  stage in that direction. In film overview mode (`plain`), the frame turns
+  off and the mark shows directly in full paper color.
 -->
 <script lang="ts">
-  import { FULL, GATE_X, PLATE } from './geometry.ts'
+  import { FULL, GATE_X, PLATE, STAGES, type Stage } from './geometry.ts'
 
   interface Props {
     /**
-     * The plate's pan, in plate units from its resting place.
+     * The plate's current pan, in plate units from its resting place.
      */
     pan: number
+    /**
+     * The active minimap stage.
+     */
+    stage: Stage
     /**
      * The pan's range, and half the screen's width, in plate units.
      */
     range: { lo: number; hi: number; half: number }
     /**
-     * Asks for a pan: `instant` while dragging, eased otherwise.
+     * Film overview mode: hide the viewport frame and show the mark
+     * directly.
      */
-    onpan: (pan: number, instant: boolean) => void
+    plain?: boolean
+    /**
+     * Asks to move to one of the three stages.
+     */
+    onstage: (stage: Stage) => void
   }
 
-  let { pan, range, onpan }: Props = $props()
+  let { pan, stage, range, plain = false, onstage }: Props = $props()
 
-  /**
-   * Arrow keys pan by this, in plate units.
-   */
-  const STEP = 24
+  const LABELS: Record<Stage, string> = {
+    left: 'Left',
+    center: 'KE',
+    right: 'Right',
+  }
 
-  let map: SVGSVGElement
-  /**
-   * Where in the frame the drag took hold, in plate units from its centre.
-   */
-  let grip: number | undefined = $state()
+  type SvgMouseEvent = MouseEvent & { currentTarget: SVGSVGElement }
 
   const left = $derived(Math.max(0, GATE_X + pan - range.half))
   const right = $derived(Math.min(PLATE.width, GATE_X + pan + range.half))
 
-  function at(event: PointerEvent): number {
-    const box = map.getBoundingClientRect()
-    return ((event.clientX - box.left) / box.width) * PLATE.width
-  }
-
-  function down(event: PointerEvent): void {
-    map.setPointerCapture(event.pointerId)
-    const x = at(event)
-    const inside = x >= left && x <= right
-    grip = inside ? x - (GATE_X + pan) : 0
-    if (!inside) {
-      onpan(x - GATE_X, false)
+  function step(direction: -1 | 1): void {
+    const next = STAGES[STAGES.indexOf(stage) + direction]
+    if (next) {
+      onstage(next)
     }
   }
 
-  function move(event: PointerEvent): void {
-    if (grip !== undefined) {
-      onpan(at(event) - grip - GATE_X, true)
+  function click(event: SvgMouseEvent): void {
+    if (plain) {
+      return
     }
-  }
-
-  function up(): void {
-    grip = undefined
+    const box = event.currentTarget.getBoundingClientRect()
+    const x = ((event.clientX - box.left) / box.width) * PLATE.width
+    if (x < left) {
+      step(-1)
+    } else if (x > right) {
+      step(1)
+    }
   }
 
   function keys(event: KeyboardEvent): void {
-    const direction = { ArrowLeft: -1, ArrowRight: 1 }[event.key]
-    if (direction) {
+    const direction = { ArrowLeft: -1, ArrowRight: 1 }[event.key] as
+      | -1
+      | 1
+      | undefined
+    if (!plain && direction) {
       event.preventDefault()
-      onpan(pan + direction * STEP, false)
+      step(direction)
     }
   }
 </script>
 
 <svg
-  class={['hint', { held: grip !== undefined }]}
-  bind:this={map}
+  class={['hint', { plain }]}
   viewBox="0 0 {PLATE.width} {PLATE.height}"
   role="slider"
-  tabindex="0"
+  tabindex={plain ? undefined : 0}
+  aria-hidden={plain || undefined}
   aria-label="Plate in view"
   aria-orientation="horizontal"
-  aria-valuemin={Math.round(range.lo)}
-  aria-valuemax={Math.round(range.hi)}
-  aria-valuenow={Math.round(pan)}
-  onpointerdown={down}
-  onpointermove={move}
-  onpointerup={up}
-  onpointercancel={up}
+  aria-valuemin={0}
+  aria-valuemax={STAGES.length - 1}
+  aria-valuenow={STAGES.indexOf(stage)}
+  aria-valuetext={LABELS[stage]}
+  onclick={click}
   onkeydown={keys}
 >
   <defs>
@@ -96,7 +100,12 @@
     </clipPath>
   </defs>
   <path class="dim" d={FULL} fill-rule="evenodd" />
-  <path d={FULL} fill-rule="evenodd" clip-path="url(#hint-view)" />
+  <path
+    class="lit"
+    d={FULL}
+    fill-rule="evenodd"
+    clip-path="url(#hint-view)"
+  />
   <rect
     class="frame"
     x={left}
@@ -105,6 +114,20 @@
     height={PLATE.height - 2}
     rx="8"
   />
+  {#if !plain}
+    {#if left > 0}
+      <rect class="zone" x="0" y="0" width={left} height={PLATE.height} />
+    {/if}
+    {#if right < PLATE.width}
+      <rect
+        class="zone"
+        x={right}
+        y="0"
+        width={PLATE.width - right}
+        height={PLATE.height}
+      />
+    {/if}
+  {/if}
 </svg>
 
 <style>
@@ -115,32 +138,49 @@
     aspect-ratio: 600 / 160;
     overflow: visible;
     fill: var(--paper);
-    cursor: grab;
-    touch-action: none;
-    transform-origin: center;
+    cursor: default;
+    transform-origin: right center;
     /* Its focus shows on the frame, never as the browser's ring around it. */
     outline: none;
     transition: scale 240ms var(--settle, ease);
   }
 
-  /* It grows only for a pointer that rests on it, and at once to be held. */
-  .hint:hover {
+  .plain {
+    pointer-events: none;
+  }
+
+  /* It grows only for a pointer that rests on it, and at once on focus. */
+  .hint:not(.plain):hover {
     scale: 1.9;
     transition-delay: 350ms;
   }
 
-  .hint:focus-visible,
-  .held {
+  .hint:not(.plain):focus-visible {
     scale: 1.9;
     transition-delay: 0s;
   }
 
-  .held {
-    cursor: grabbing;
+  .zone {
+    fill: transparent;
+    cursor: pointer;
   }
 
   .dim {
     opacity: 0.3;
+    transition: opacity 300ms var(--respond, ease);
+  }
+
+  .plain .dim {
+    opacity: 1;
+  }
+
+  .lit {
+    transition: visibility 0s 0s;
+  }
+
+  .plain .lit {
+    visibility: hidden;
+    transition: visibility 0s 300ms;
   }
 
   .frame {
@@ -148,9 +188,23 @@
     stroke: var(--vermilion-on-ink);
     stroke-width: 1.5px;
     vector-effect: non-scaling-stroke;
+    transition: opacity 300ms var(--respond, ease);
+  }
+
+  .plain .frame {
+    opacity: 0;
   }
 
   .hint:focus-visible .frame {
     stroke-width: 2.5px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dim,
+    .lit,
+    .frame {
+      transition-duration: 0s;
+      transition-delay: 0s;
+    }
   }
 </style>

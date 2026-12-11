@@ -155,3 +155,27 @@ export function pan_range(
  * The plate's x at the centre of the screen at the gate, before panning.
  */
 export const GATE_X = GATE.x
+
+/**
+ * The three minimap stops: leftmost (E), the default gate (KE), and
+ * rightmost (STI).
+ */
+export type Stage = 'left' | 'center' | 'right'
+
+export const STAGES: readonly Stage[] = ['left', 'center', 'right']
+
+/**
+ * The plate pan for a minimap stage, in plate units from the resting gate.
+ */
+export function stage_pan(
+  stage: Stage,
+  range: { lo: number; hi: number },
+): number {
+  if (stage === 'left') {
+    return range.lo
+  }
+  if (stage === 'right') {
+    return range.hi
+  }
+  return 0
+}

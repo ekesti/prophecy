@@ -19,8 +19,8 @@
     --t-micro: 0.6875rem;
     --t-body: 1.0625rem;
 
-    --margin: clamp(1rem, 0.4rem + 2vw, 2.5rem);
-    --sheet: min(100% - 2 * var(--margin), 90rem);
+    --margin: clamp(0.5rem, 0.25rem + 0.75vw, 1rem);
+    --sheet: calc(100% - 2 * var(--margin));
     --gap: clamp(0.75rem, 0.4rem + 1vw, 1.5rem);
     --radius-small: 8px;
   }

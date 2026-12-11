@@ -1,18 +1,22 @@
 <!--
   @component
-  The frame card, set in the K's negative space (56 × 112 units), paper
-  printed in ink: a kicker, the frame's number, its name and a note at the
-  top; a gauge of the reel's frames and the stock at the foot. Its lines
-  roll when the frame changes.
+  The frame card, set in the K's negative space (58 × 112 units, x 132 to
+  190), paper printed in ink: non-number elements per film frame — a
+  kicker and status, a Swiss technical emblem, descriptor lines, a line of
+  station glyphs, a visual gauge of the reel and a colophon caption. The
+  frame's number, name and note sit outside the plate in the index margins.
 -->
 <script lang="ts">
+  import Glyphs from '#lib/station/glyphs.svelte'
+
+  import Emblem from './emblem.svelte'
   import type { Frame } from './frames.ts'
   import Slot from './slot.svelte'
 
   interface Props {
     frames: readonly Frame[]
     /**
-     * The frame named: the page's own, or the one in the gate in the index.
+     * The frame shown: the page's own, or the one in the gate in the index.
      */
     shown: Frame
   }
@@ -22,18 +26,33 @@
 
 <div class="card">
   <span class="kicker">
-    <span>Frame <span class="arrow">▸</span></span>
-    <span>of {frames.at(-1)?.number}</span>
+    <span class="kicker-lead">
+      <span class="arrow">▸</span>
+      <Slot key="k-kicker" class="kicker-word">{shown.kicker}</Slot>
+    </span>
+    <Slot key="k-status" anchor="end" class="kicker-status">
+      {shown.status}
+    </Slot>
   </span>
-  <Slot key="k-number" class="numeral">{shown.number}</Slot>
-  <Slot key="k-name" class="name">{shown.name}</Slot>
-  <Slot key="k-note" class="note">{shown.note}</Slot>
+
+  <Emblem kind={shown.emblem} />
+
+  <ul class="tags">
+    {#each shown.tags as tag, index (index)}
+      <li>
+        <Slot key="k-tag-{index}" class="tag">{tag}</Slot>
+      </li>
+    {/each}
+  </ul>
+
+  <Glyphs text={shown.glyphs} class="card-glyphs" />
+
   <span class="gauge">
     {#each frames as item (item.path)}
       <span class={['tick', { lit: item === shown }]}></span>
     {/each}
   </span>
-  <span class="stock">35 mm · 4 perf</span>
+  <Slot key="k-caption" class="caption">{shown.caption}</Slot>
 </div>
 
 <style>
@@ -48,6 +67,8 @@
   .kicker {
     display: flex;
     justify-content: space-between;
+    align-items: baseline;
+    gap: calc(2 * var(--u));
     padding-bottom: calc(2 * var(--u));
     border-bottom: max(1px, 0.5 * var(--u)) solid var(--ink);
     font: 600 max(0.5625rem, 2.4 * var(--u)) / 1 var(--mono);
@@ -55,31 +76,51 @@
     text-transform: uppercase;
   }
 
+  .kicker-lead {
+    display: flex;
+    align-items: baseline;
+    gap: calc(1.2 * var(--u));
+    min-width: 0;
+  }
+
   .arrow {
     color: var(--vermilion);
   }
 
-  .card :global(.numeral) {
-    margin-top: calc(4 * var(--u));
-    font: 800 calc(34 * var(--u)) / 0.86 var(--grotesk);
-    font-stretch: 62%;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: -0.03em;
-  }
-
-  .card :global(.name) {
-    margin-top: calc(3 * var(--u));
-    font: 800 calc(8 * var(--u)) / 1.05 var(--grotesk);
-    font-stretch: 75%;
-    letter-spacing: 0.01em;
-    text-transform: uppercase;
-  }
-
-  .card :global(.note) {
-    margin-top: calc(1.5 * var(--u));
-    font: 500 max(0.5625rem, 2.6 * var(--u)) / 1.3 var(--mono);
-    letter-spacing: 0.04em;
+  .card :global(.kicker-status) {
     color: var(--ink-3);
+  }
+
+  .tags {
+    display: flex;
+    flex-direction: column;
+    margin-top: calc(3.5 * var(--u));
+    border-top: max(1px, 0.4 * var(--u)) solid
+      color-mix(in oklab, var(--ink) 20%, transparent);
+  }
+
+  .tags li {
+    padding-block: calc(1.6 * var(--u));
+    border-bottom: max(1px, 0.4 * var(--u)) solid
+      color-mix(in oklab, var(--ink) 20%, transparent);
+  }
+
+  .card :global(.tag) {
+    font: 600 max(0.5625rem, 2.7 * var(--u)) / 1.2 var(--grotesk);
+    font-stretch: 86%;
+    letter-spacing: 0.03em;
+    text-transform: uppercase;
+    color: var(--ink);
+  }
+
+  .card :global(.card-glyphs) {
+    margin-top: calc(4 * var(--u));
+    height: calc(3 * var(--u));
+    width: auto;
+    align-self: flex-start;
+    max-width: 100%;
+    color: var(--ink);
+    opacity: 0.35;
   }
 
   .gauge {
@@ -99,7 +140,7 @@
     background: var(--ink);
   }
 
-  .stock {
+  .card :global(.caption) {
     margin-top: calc(2.5 * var(--u));
     font: 500 max(0.5rem, 2.2 * var(--u)) / 1 var(--mono);
     letter-spacing: 0.12em;

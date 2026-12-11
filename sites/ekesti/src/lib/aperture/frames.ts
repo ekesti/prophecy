@@ -1,3 +1,5 @@
+export type Emblem = 'orbit' | 'modules' | 'folio'
+
 /**
  * A top-level section of the showcase: one frame on the film. Each page
  * draws its text from its frame (page.svelte), and so do its still on the
@@ -9,9 +11,19 @@ export interface Frame {
   name: string
   path: string
   /**
-   * A few words on the section, under its name in the K space.
+   * A few words on the section, under its name in the index readout.
    */
   note: string
+  /**
+   * Non-number details for the K card: section category, status, technical
+   * emblem, short descriptor lines, station-script seed and colophon line.
+   */
+  kicker: string
+  status: string
+  emblem: Emblem
+  tags: readonly [string, string, string]
+  glyphs: string
+  caption: string
   /**
    * The page's title and lines, printed as well on its frame on the film,
    * so the frame reads as its page in miniature.
@@ -32,6 +44,12 @@ export const FRAMES: readonly Frame[] = [
     name: 'Index',
     path: '/aperture',
     note: 'The studio',
+    kicker: 'Studio',
+    status: 'Open',
+    emblem: 'orbit',
+    tags: ['Open source', 'Writing tools', 'Public bench'],
+    glyphs: 'small tools grown in the open',
+    caption: 'Ekesti · Studio',
     title: 'Small tools, grown in the open.',
     lines: ['Ekesti makes open-source tools for writing and publishing.'],
     facts: [
@@ -46,6 +64,12 @@ export const FRAMES: readonly Frame[] = [
     name: 'Projects',
     path: '/aperture/projects',
     note: 'Tools in work',
+    kicker: 'Catalogue',
+    status: 'Active',
+    emblem: 'modules',
+    tags: ['Incipit · Prophecy', 'Vertin · Comark', 'Svelte · TOML'],
+    glyphs: 'incipit prophecy vertin comark',
+    caption: 'Ekesti · Tools',
     title: 'Projects',
     lines: ['Incipit', 'Prophecy', 'Vertin', 'Comark TOML'],
     facts: [
@@ -60,6 +84,12 @@ export const FRAMES: readonly Frame[] = [
     name: 'Writing',
     path: '/aperture/writing',
     note: 'Notes and essays',
+    kicker: 'Dispatch',
+    status: 'Soon',
+    emblem: 'folio',
+    tags: ['Notes · Essays', 'Field dispatches', 'Syndicated feed'],
+    glyphs: 'notes essays and dispatches',
+    caption: 'Ekesti · Feed',
     title: 'Writing',
     lines: ['Nothing here yet.'],
     facts: [

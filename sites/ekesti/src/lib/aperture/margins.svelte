@@ -37,6 +37,8 @@
     go: 1 | -1
   }
 
+  const current = $derived(frames[gated] ?? frames[0])
+
   const sides: Side[] = $derived([
     {
       side: 'before',
@@ -95,6 +97,19 @@
       <Slot key="{side}-name" class="word">{item.name}</Slot>
     </button>
   {/each}
+
+  <div class="current" aria-hidden="true">
+    <span class="label cue">▸ Frame</span>
+    <Slot key="current-number" anchor="end" class="number">
+      {current.number}
+    </Slot>
+    <Slot key="current-name" anchor="end" class="current-name">
+      {current.name}
+    </Slot>
+    <Slot key="current-note" anchor="end" class="label note">
+      {current.note}
+    </Slot>
+  </div>
 </div>
 
 <style>
@@ -166,15 +181,50 @@
   }
 
   .corner :global(.number),
-  .corner :global(.word) {
+  .corner :global(.word),
+  .current :global(.number) {
     font: 800 clamp(2.5rem, 36 * var(--s), 6.5rem) / 0.86 var(--grotesk);
     font-stretch: 66%;
     letter-spacing: -0.015em;
     text-transform: uppercase;
   }
 
-  .corner :global(.number) {
+  .corner :global(.number),
+  .current :global(.number) {
     font-variant-numeric: tabular-nums;
+  }
+
+  /* The current frame's readout, directly to the left of the plate. */
+  .current {
+    position: absolute;
+    top: 50cqh;
+    right: calc(50cqw + 280 * var(--s) + var(--edge));
+    translate: 0 -50%;
+    display: flex;
+    flex-direction: column;
+    align-items: flex-end;
+    gap: calc(3 * var(--s));
+    text-align: end;
+    color: var(--on-ink);
+    opacity: 0;
+    transition: opacity 0.3s var(--respond);
+  }
+
+  .open .current {
+    opacity: 1;
+    transition-duration: 0.6s;
+    transition-delay: 0.4s;
+  }
+
+  .current :global(.current-name) {
+    font: 800 clamp(1.125rem, 11 * var(--s), 2rem) / 1 var(--grotesk);
+    font-stretch: 75%;
+    letter-spacing: 0.01em;
+    text-transform: uppercase;
+  }
+
+  .current :global(.note) {
+    color: var(--on-ink-2);
   }
 
   .term {
@@ -206,8 +256,15 @@
     }
   }
 
+  @media (max-width: 1080px) {
+    .current {
+      display: none;
+    }
+  }
+
   @media (prefers-reduced-motion: reduce) {
-    .open .corner {
+    .open .corner,
+    .open .current {
       transition-delay: 0s;
     }
   }
