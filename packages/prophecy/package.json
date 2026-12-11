@@ -9,17 +9,25 @@
   },
   "type": "module",
   "imports": {
-    "#src/*": "./src/*"
+    "#src/*": "./src/*",
+    "#scripts/*": "./scripts/*",
+    "#test/*": "./test/*"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
   },
   "scripts": {
     "check": "tsc --noEmit",
-    "test": "bun test --pass-with-no-tests"
+    "schema": "bun scripts/schema.ts",
+    "test": "bun test"
   },
   "dependencies": {
     "comark": "^0.10.0",
     "comark-toml": "workspace:*",
     "smol-toml": "^1.9.1",
-    "vertin": "^0.4.0"
+    "vertin": "^0.4.0",
+    "zod": "^4.6.7"
   },
   "engines": {
     "bun": ">=1.4.2"

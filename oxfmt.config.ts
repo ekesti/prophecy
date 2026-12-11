@@ -1,7 +1,10 @@
 import { defineConfig } from 'oxfmt'
 
 export default defineConfig({
-  ignorePatterns: ['packages/comark-toml/test/fixtures/**'],
+  ignorePatterns: [
+    'packages/comark-toml/test/fixtures/**',
+    'packages/prophecy/schema/**',
+  ],
   printWidth: 76,
   semi: false,
   singleQuote: true,
