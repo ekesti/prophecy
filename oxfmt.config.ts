@@ -4,6 +4,7 @@ export default defineConfig({
   ignorePatterns: [
     'packages/comark-toml/test/fixtures/**',
     'packages/prophecy/schema/**',
+    'sites/*/src/lib/paraglide/**',
   ],
   printWidth: 76,
   semi: false,

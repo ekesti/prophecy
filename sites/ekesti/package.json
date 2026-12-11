@@ -13,15 +13,19 @@
     "prepare": "svelte-kit sync || echo ''",
     "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json"
   },
+  "dependencies": {
+    "@ekesti/prophecy": "workspace:*"
+  },
   "devDependencies": {
+    "@comark/svelte": "^0.10.0",
+    "@inlang/paraglide-js": "^3.5.1",
     "@sveltejs/adapter-auto": "^10.0.0",
     "@sveltejs/kit": "^3.5.2",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "comark": "^0.10.0",
+    "comark-toml": "workspace:*",
     "svelte": "^5.60.2",
     "svelte-check": "^4.7.9",
     "vite": "^8.4.2"
-  },
-  "dependencies": {
-    "@ekesti/prophecy": "workspace:*"
   }
 }

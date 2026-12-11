@@ -3,6 +3,8 @@ node_modules
 
 # dev
 .svelte-kit
+.prophecy
+/sites/*/src/lib/paraglide
 /.direnv
 /sites/*/build
 

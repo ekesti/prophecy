@@ -1,0 +1,6 @@
+#:schema ../../packages/prophecy/schema/prophecy.schema.json
+prophecy = 1
+
+[site]
+id = "ekesti"
+title = "Ekesti"
