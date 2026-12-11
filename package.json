@@ -1,34 +1,26 @@
 {
-  "name": "prophecy",
+  "name": "prophecy-workspace",
   "private": true,
   "license": "AGPL-3.0-only",
+  "workspaces": [
+    "packages/*",
+    "sites/*"
+  ],
   "type": "module",
-  "imports": {
-    "#lib/*": "./src/lib/*"
-  },
   "scripts": {
-    "dev": "vite dev",
-    "build": "vite build",
-    "preview": "vite preview",
-    "prepare": "svelte-kit sync || echo ''",
-    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json",
+    "check": "bun run --filter '*' check",
+    "test": "bun run --filter '*' test",
     "fmt": "oxfmt",
+    "fmt:check": "oxfmt --check",
     "lint": "oxlint",
     "lint:fix": "oxlint --fix"
   },
   "devDependencies": {
-    "@oxc-node/cli": "^1.0.4",
-    "@sveltejs/adapter-auto": "^10.0.0",
-    "@sveltejs/kit": "^3.5.2",
-    "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "@types/bun": "^1.4.5",
     "oxfmt": "^0.82.0",
     "oxlint": "^1.97.0",
     "oxlint-tsgolint": "^7.0.2009",
-    "svelte": "^5.60.2",
-    "svelte-check": "^4.7.9",
-    "typescript": "npm:typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2",
-    "vite": "^8.4.2"
+    "typescript": "npm:typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2"
   },
   "overrides": {
     "typescript": "$typescript"

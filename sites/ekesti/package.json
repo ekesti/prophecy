@@ -1,0 +1,24 @@
+{
+  "name": "@ekesti/site",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "imports": {
+    "#lib/*": "./src/lib/*"
+  },
+  "scripts": {
+    "dev": "vite dev",
+    "build": "vite build",
+    "preview": "vite preview",
+    "prepare": "svelte-kit sync || echo ''",
+    "check": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json"
+  },
+  "devDependencies": {
+    "@sveltejs/adapter-auto": "^10.0.0",
+    "@sveltejs/kit": "^3.5.2",
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "svelte": "^5.60.2",
+    "svelte-check": "^4.7.9",
+    "vite": "^8.4.2"
+  }
+}

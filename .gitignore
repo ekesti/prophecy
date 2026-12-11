@@ -2,9 +2,9 @@
 node_modules
 
 # dev
-/.svelte-kit
+.svelte-kit
 /.direnv
-/build
+/sites/*/build
 
 # agents
 /.claude
