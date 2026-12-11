@@ -18,12 +18,15 @@
   },
   "devDependencies": {
     "@comark/svelte": "^0.10.0",
+    "@fontsource-variable/archivo": "^5.3.1",
+    "@fontsource/ibm-plex-mono": "^5.3.2",
     "@inlang/paraglide-js": "^3.5.1",
     "@sveltejs/adapter-auto": "^10.0.0",
     "@sveltejs/kit": "^3.5.2",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "comark": "^0.10.0",
     "comark-toml": "workspace:*",
+    "gsap": "^3.15.1",
     "svelte": "^5.60.2",
     "svelte-check": "^4.7.9",
     "vite": "^8.4.2"

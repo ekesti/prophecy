@@ -38,7 +38,7 @@ export default defineConfig(async () => {
         },
         adapter: adapter(),
         prerender: {
-          entries: site_paths(site),
+          entries: [...site_paths(site), '/aperture'],
           handleHttpError: 'fail',
           handleMissingId: 'fail',
         },
