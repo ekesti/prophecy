@@ -39,3 +39,4 @@ const comark_toml_plugin: ComarkPluginFactory<unknown> =
   }))
 
 export default comark_toml_plugin
+export { parse_toml_frontmatter } from '#src/frontmatter.ts'
