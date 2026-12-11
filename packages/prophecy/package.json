@@ -1,0 +1,27 @@
+{
+  "name": "@ekesti/prophecy",
+  "version": "0.0.0",
+  "private": true,
+  "description": "Site group framework of Ekesti",
+  "license": "AGPL-3.0-only",
+  "bin": {
+    "prophecy": "./src/cli.ts"
+  },
+  "type": "module",
+  "imports": {
+    "#src/*": "./src/*"
+  },
+  "scripts": {
+    "check": "tsc --noEmit",
+    "test": "bun test --pass-with-no-tests"
+  },
+  "dependencies": {
+    "comark": "^0.10.0",
+    "comark-toml": "workspace:*",
+    "smol-toml": "^1.9.1",
+    "vertin": "^0.4.0"
+  },
+  "engines": {
+    "bun": ">=1.4.2"
+  }
+}
