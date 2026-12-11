@@ -1,0 +1,36 @@
+{
+  "name": "comark-toml",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Comark plugin for TOML frontmatter and block props support",
+  "keywords": [
+    "comark",
+    "toml"
+  ],
+  "homepage": "https://github.com/caelyreth/comark-toml#readme",
+  "license": "MIT",
+  "author": "Yu <me@iki.moe>",
+  "type": "module",
+  "imports": {
+    "#src/*": "./src/*",
+    "#test/*": "./test/*"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "check": "tsc --noEmit",
+    "test": "bun test"
+  },
+  "dependencies": {
+    "smol-toml": "^1.9.1"
+  },
+  "devDependencies": {
+    "comark": "^0.10.0",
+    "markdown-exit": "2.1.3"
+  },
+  "peerDependencies": {
+    "comark": "^0.10.0"
+  }
+}
