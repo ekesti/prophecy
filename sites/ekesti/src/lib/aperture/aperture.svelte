@@ -12,6 +12,8 @@
 <script lang="ts">
   import { goto } from '$app/navigation'
   import { onMount, tick, type Snippet } from 'svelte'
+  import { cubicInOut, cubicOut } from 'svelte/easing'
+  import { Tween, prefersReducedMotion } from 'svelte/motion'
 
   import Footer from '#lib/station/footer.svelte'
   import Header from '#lib/station/header.svelte'
@@ -20,6 +22,8 @@
   import Card from './card.svelte'
   import Film from './film.svelte'
   import type { Frame } from './frames.ts'
+  import { pan_range } from './geometry.ts'
+  import Hint from './hint.svelte'
   import Intro from './intro.svelte'
   import Ledger from './ledger.svelte'
   import Margins from './margins.svelte'
@@ -97,6 +101,20 @@
   let gesture = { sum: 0, spent: false }
   let quiet: ReturnType<typeof setTimeout> | undefined
 
+  /**
+   * The screen's size, for the plate's pan range.
+   */
+  let width = $state(0)
+  let height = $state(0)
+  /**
+   * The plate's pan at the gate, in plate units from its resting place:
+   * scrolling, or the header's map, slides it sideways to show the rest of
+   * the mark.
+   */
+  const pan = new Tween(0, { duration: 420, easing: cubicOut })
+  const range = $derived(pan_range(width, height))
+  let returning = false
+
   const at = $derived(frames.indexOf(frame))
   const shown = $derived(open ? frames[gated] : frame)
 
@@ -117,7 +135,38 @@
     },
   }
 
+  function clamp(value: number): number {
+    return Math.min(range.hi, Math.max(range.lo, value))
+  }
+
+  /**
+   * Pans the plate, eased, or at once while dragging. The index has its own
+   * camera: no panning there.
+   */
+  function slide(target: number, instant = false): void {
+    if (open || returning) {
+      return
+    }
+    void pan.set(clamp(target), pace(instant))
+  }
+
+  function pace(instant: boolean): { duration?: number } {
+    return instant || prefersReducedMotion.current ? { duration: 0 } : {}
+  }
+
+  /**
+   * The index opens from the K and the E: a panned plate slides home first.
+   */
   async function show(): Promise<void> {
+    if (returning) {
+      return
+    }
+    if (pan.target !== 0) {
+      returning = true
+      const duration = prefersReducedMotion.current ? 0 : 420
+      await pan.set(0, { duration, easing: cubicInOut })
+      returning = false
+    }
     open = true
     cursor = gated = at
     await tick()
@@ -203,19 +252,20 @@
   }
 
   /**
-   * One frame a gesture: the first stretch of wheel travel runs the film,
-   * and the rest of the gesture, a trackpad's momentum included, is spent
-   * on nothing until the wheel rests.
+   * One step a gesture: the first stretch of wheel travel runs the film in
+   * the index, or slides the plate to its next stop outside it, and the
+   * rest of the gesture, a trackpad's momentum included, is spent on
+   * nothing until the wheel rests.
    */
   function wheel(event: WheelEvent): void {
-    if (!open || pulling) {
+    if (pulling) {
       return
     }
     clearTimeout(quiet)
     quiet = setTimeout(() => {
       gesture = { sum: 0, spent: false }
     }, WHEEL_QUIET)
-    spend(event.deltaY)
+    spend(open ? event.deltaY : event.deltaY + event.deltaX)
   }
 
   function spend(delta: number): void {
@@ -225,9 +275,51 @@
     gesture.sum += delta
     if (Math.abs(gesture.sum) >= WHEEL_STEP) {
       gesture.spent = true
-      step(gesture.sum > 0 ? 1 : -1)
+      const direction = gesture.sum > 0 ? 1 : -1
+      if (open) {
+        step(direction)
+      } else {
+        stop(direction)
+      }
     }
   }
+
+  /**
+   * Where the plate's pan comes to rest as it is scrolled: the E in full,
+   * the resting place, then half a screen at a time to the plate's end.
+   */
+  const stops = $derived.by(() => {
+    const { lo, hi, half } = range
+    const reach = half > 0 ? Math.ceil(hi / half) : 0
+    const between = Array.from(
+      { length: reach },
+      (_, index) => index * half,
+    )
+    return [...new Set([lo, ...between, hi])].sort((a, b) => a - b)
+  })
+
+  /**
+   * Outside the index, scrolling down slides the plate on to its next stop
+   * to the right, and scrolling up back to the left.
+   */
+  function stop(direction: 1 | -1): void {
+    const here = pan.target
+    const next =
+      direction > 0
+        ? stops.find((at) => at > here + 0.5)
+        : stops.findLast((at) => at < here - 0.5)
+    if (next !== undefined) {
+      slide(next)
+    }
+  }
+
+  // A resize can leave the pan past the new range's ends.
+  $effect(() => {
+    const kept = clamp(pan.target)
+    if (kept !== pan.target) {
+      void pan.set(kept, { duration: 0 })
+    }
+  })
 
   onMount(() => {
     if (!strip) {
@@ -273,7 +365,14 @@
   <Toggle {open} onclick={flip} bind:element={toggle} />
 {/snippet}
 
-<div class="site" bind:this={site} data-index={open ? 'open' : undefined}>
+<div
+  class="site"
+  bind:this={site}
+  bind:clientWidth={width}
+  bind:clientHeight={height}
+  data-index={open ? 'open' : undefined}
+  style:--pan={pan.current}
+>
   <div class="body" bind:this={body}>
     <Film
       bind:this={film}
@@ -327,6 +426,8 @@
 
   <div class="band bottom" bind:this={footer} data-chrome data-rise="10">
     <div class="seat"><Footer /></div>
+    <!-- The map of the plate, centred in the band where it is wide enough. -->
+    <div class="map"><Hint pan={pan.current} {range} onpan={slide} /></div>
   </div>
 </div>
 
@@ -391,7 +492,12 @@
   .lens {
     position: absolute;
     inset: 0;
-    will-change: transform;
+    /*
+      The pan, on CSS's own translate, apart from the transform the
+      controller animates, so neither clears the other.
+    */
+    translate: calc(var(--pan, 0) * -1 * var(--u)) 0;
+    will-change: transform, translate;
   }
 
   .lens {
@@ -505,6 +611,20 @@
   .bottom {
     top: calc(50cqh + 80 * var(--u) - 1px);
     bottom: 0;
+  }
+
+  .map {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    translate: -50% -50%;
+    display: none;
+  }
+
+  @media (width >= 64rem) {
+    .map {
+      display: block;
+    }
   }
 
   /* Before the script, the chrome waits; if it never comes, it shows. */

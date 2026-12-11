@@ -19,13 +19,12 @@
   let { home, actions }: Props = $props()
 </script>
 
-<!-- The masthead, collapsed to its black slab: the brand, search and source, and any controls. -->
+<!-- The masthead, collapsed to its black slab: the Lead mark, search and source, and any controls. -->
 <header class="mast">
   <div class="slab">
     <a class="brand" href={home}>
       <Logo label="" class="mast-logo" />
-      <span class="word">Ekesti</span>
-      <span class="visually-hidden">, home</span>
+      <span class="visually-hidden">Ekesti, home</span>
     </a>
     <div class="end">
       <a class="search key field label" href={home}>
@@ -70,14 +69,6 @@
 
   .brand :global(.mast-logo) {
     width: 40px;
-  }
-
-  .word {
-    font-size: 1.375rem;
-    font-stretch: 62%;
-    font-weight: 900;
-    letter-spacing: 0.03em;
-    text-transform: uppercase;
   }
 
   .end {

@@ -131,3 +131,27 @@ const POSES: Record<PoseName, (width: number, height: number) => Pose> = {
 export function pose(name: PoseName, width: number, height: number): Pose {
   return POSES[name](width, height)
 }
+
+/**
+ * How far the plate may pan sideways at the gate, in plate units from its
+ * resting place: the plate runs off the screen's right on most screens, and
+ * may crop the E on the left. Panning stops a little past either end, and
+ * not at all where the whole plate fits.
+ */
+export function pan_range(
+  width: number,
+  height: number,
+): { lo: number; hi: number; half: number } {
+  const half = width / (2 * pose('gate', width, height).s)
+  const margin = 12
+  return {
+    lo: Math.min(0, half - margin - GATE.x),
+    hi: Math.max(0, PLATE.width + margin - half - GATE.x),
+    half,
+  }
+}
+
+/**
+ * The plate's x at the centre of the screen at the gate, before panning.
+ */
+export const GATE_X = GATE.x
