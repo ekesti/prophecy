@@ -1,2 +1,5 @@
 # normalize
 * text=auto eol=lf
+
+# fixtures
+*.crlf.md -text
