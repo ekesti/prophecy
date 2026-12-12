@@ -34,8 +34,8 @@ export interface Item {
 
 /**
  * A top-level section of the showcase: one frame on the film. Each page
- * draws its text from its frame (page.svelte), and so do its still on the
- * film, the K, the E and the index's margins.
+ * draws its text from its frame (plate/page.svelte), and so do its still on
+ * the film, the K, the E and the index's margins.
  */
 export interface Frame {
   section: string

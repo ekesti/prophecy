@@ -5,8 +5,8 @@
   import { page } from '$app/state'
 
   import Aperture from '#lib/aperture/aperture.svelte'
-  import { FRAMES } from '#lib/aperture/frames.ts'
-  import { frame_of, project } from '#lib/aperture/projector.ts'
+  import { FRAMES } from '#lib/aperture/frames/frames.ts'
+  import { frame_of, project } from '#lib/aperture/frames/projector.ts'
 
   import type { LayoutProps } from './$types'
 

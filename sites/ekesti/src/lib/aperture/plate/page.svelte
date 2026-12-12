@@ -13,7 +13,7 @@
   Units are the plate's, counted from the hole box's top left (198, 12).
 -->
 <script lang="ts">
-  import type { Frame } from './frames.ts'
+  import type { Frame } from '../frames/frames.ts'
 
   interface Props {
     frame: Pick<Frame, 'note' | 'title' | 'lead' | 'items'>

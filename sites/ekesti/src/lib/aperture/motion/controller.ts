@@ -1,6 +1,6 @@
 import { gsap } from 'gsap'
 
-import { FILM, pose } from './geometry.ts'
+import { FILM, pose } from '../plate/geometry.ts'
 import { Intro, type IntroParts } from './intro.ts'
 import {
   EASE,
@@ -29,8 +29,8 @@ export interface Parts {
    */
   body: HTMLElement
   /**
-   * The K space and the E ledger, on a screen-sized layer of their own that
-   * moves with the body.
+   * The K and the E, on a screen-sized layer of their own that moves with
+   * the body.
    */
   lens: HTMLElement
   /**
@@ -388,7 +388,7 @@ export class Aperture {
   }
 
   /**
-   * Places the body and the K space for the camera's progress, as the intro
+   * Places the body and the K and E for the camera's progress, as the intro
    * places its plate: the scale moves evenly in log space, and the point at
    * the screen's centre glides from the gate's to the hole's. The page
    * hands the hole over to its own frame, which has the same layout, across

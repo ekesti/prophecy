@@ -9,7 +9,7 @@
   Units are the plate's, counted from the box's top left (12, 12).
 -->
 <script lang="ts">
-  import type { Frame } from './frames.ts'
+  import type { Frame } from '../frames/frames.ts'
   import Slot from './slot.svelte'
 
   interface Props {

@@ -11,7 +11,7 @@
   hole stays clear.
 -->
 <script lang="ts">
-  import { FULL, PLATE } from './geometry.ts'
+  import { FULL, PLATE } from '#lib/brand/mark.ts'
 
   interface Props {
     /**

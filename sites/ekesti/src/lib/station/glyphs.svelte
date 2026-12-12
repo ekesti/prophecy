@@ -1,12 +1,14 @@
 <script lang="ts">
+  import type { ClassValue } from 'svelte/elements'
+
   import { GLYPH_HEIGHT, line } from './script.ts'
 
   interface Props {
     text: string
-    class?: string
+    class?: ClassValue
   }
 
-  let { text, class: classes = '' }: Props = $props()
+  let { text, class: classes }: Props = $props()
 
   const drawn = $derived(line(text))
 </script>

@@ -5,9 +5,9 @@
   dither-level spread transitions rendered in a single WebGL pass.
 -->
 <script lang="ts" module>
+  import type { Scene } from '../frames/frames.ts'
   import dusk from './dusk.webp'
   import forest from './forest.webp'
-  import type { Scene } from './frames.ts'
 
   /**
    * Each scene's photograph, for the first load to fetch before the plate
@@ -24,7 +24,7 @@
   import type { Attachment } from 'svelte/attachments'
   import { prefersReducedMotion } from 'svelte/motion'
 
-  import { GlyphBackdrop } from './backdrop.ts'
+  import { GlyphBackdrop } from './renderer.ts'
 
   interface Props {
     scene: Scene

@@ -1,4 +1,4 @@
-import type { Scene } from './frames.ts'
+import type { Scene } from '../frames/frames.ts'
 import {
   GLYPH_COUNT,
   GLYPH_H,

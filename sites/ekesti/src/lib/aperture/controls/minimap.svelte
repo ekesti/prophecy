@@ -8,7 +8,14 @@
   off and the mark shows directly in full paper color.
 -->
 <script lang="ts">
-  import { FULL, GATE_X, PLATE, STAGES, type Stage } from './geometry.ts'
+  import { FULL, PLATE } from '#lib/brand/mark.ts'
+
+  import {
+    GATE_X,
+    type PanRange,
+    STAGES,
+    type Stage,
+  } from '../plate/geometry.ts'
 
   interface Props {
     /**
@@ -22,7 +29,7 @@
     /**
      * The pan's range, and half the screen's width, in plate units.
      */
-    range: { lo: number; hi: number; half: number }
+    range: PanRange
     /**
      * Film overview mode: hide the viewport frame and show the mark
      * directly.
@@ -80,7 +87,7 @@
 </script>
 
 <svg
-  class={['hint', { plain }]}
+  class={['minimap', { plain }]}
   viewBox="0 0 {PLATE.width} {PLATE.height}"
   role="slider"
   tabindex={plain ? undefined : 0}
@@ -95,7 +102,7 @@
   onkeydown={keys}
 >
   <defs>
-    <clipPath id="hint-view">
+    <clipPath id="minimap-view">
       <rect x={left} y="0" width={right - left} height={PLATE.height} />
     </clipPath>
   </defs>
@@ -104,7 +111,7 @@
     class="lit"
     d={FULL}
     fill-rule="evenodd"
-    clip-path="url(#hint-view)"
+    clip-path="url(#minimap-view)"
   />
   <rect
     class="frame"
@@ -131,7 +138,7 @@
 </svg>
 
 <style>
-  .hint {
+  .minimap {
     display: block;
     height: 24px;
     width: auto;
@@ -150,12 +157,12 @@
   }
 
   /* It grows only for a pointer that rests on it, and at once on focus. */
-  .hint:not(.plain):hover {
+  .minimap:not(.plain):hover {
     scale: 1.9;
     transition-delay: 350ms;
   }
 
-  .hint:not(.plain):focus-visible {
+  .minimap:not(.plain):focus-visible {
     scale: 1.9;
     transition-delay: 0s;
   }
@@ -195,7 +202,7 @@
     opacity: 0;
   }
 
-  .hint:focus-visible .frame {
+  .minimap:focus-visible .frame {
     stroke-width: 2.5px;
   }
 

@@ -1,14 +1,15 @@
 <!--
   @component
-  The intro overlay (intro.ts plays it). From the server's first paint it
+  The intro overlay (motion/intro.ts plays it). From the server's first paint it
   shows the static mark on the ground's ink, with a loader under it, drawn
   and run by CSS alone, while the page's faces and images and the
   controller's chunk arrive. The loader goes as the plate expands; if the
   script never comes, the overlay lifts and the composition beneath shows.
 -->
 <script lang="ts">
-  import { FULL, LEAD, PLATE } from './geometry.ts'
-  import type { IntroParts } from './intro.ts'
+  import { FULL, LEAD, PLATE } from '#lib/brand/mark.ts'
+
+  import type { IntroParts } from '../motion/intro.ts'
 
   let overlay: HTMLDivElement
   let stage: SVGGElement
@@ -18,7 +19,7 @@
   let shutter: SVGRectElement
 
   /**
-   * The parts intro.ts moves, once mounted.
+   * The parts motion/intro.ts moves, once mounted.
    */
   export function parts(): IntroParts {
     return { overlay, stage, cover, full, lead, shutter }
@@ -70,7 +71,7 @@
 
 <style>
   .intro {
-    /* The static mark's height: the controller's first pose (geometry.ts). */
+    /* The static mark's height: the controller's first pose (plate/geometry.ts). */
     --mark: min(56px, 8cqh, 80cqw * 160 / 600);
 
     position: absolute;

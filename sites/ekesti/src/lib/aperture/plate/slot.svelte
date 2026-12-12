@@ -1,7 +1,7 @@
 <!--
   @component
   One of the frame's detail lines, in a slot of its own, clipped across the
-  line so a change rolls through it (roll.ts). The outgoing line's copy sits
+  line so a change rolls through it (motion/roll.ts). The outgoing line's copy sits
   over the new one at the slot's anchored edge, so a longer or shorter line
   only grows or shrinks away from that edge.
 -->

@@ -14,8 +14,8 @@
   import ChevronUp from '@lucide/svelte/icons/chevron-up'
   import type { Component } from 'svelte'
 
-  import { type Frame, type Neighbour, leader } from './frames.ts'
-  import Slot from './slot.svelte'
+  import { type Frame, type Neighbour, leader } from '../frames/frames.ts'
+  import Slot from '../plate/slot.svelte'
 
   interface Props {
     frames: readonly Frame[]
@@ -114,7 +114,7 @@
 
 <style>
   /*
-    In screen space. --s is the index's scale, as INDEX in geometry.ts sets
+    In screen space. --s is the index's scale, as INDEX in plate/geometry.ts sets
     it: the plate is 32% of the height, or its right side 47% of the width.
     The film's column runs x 168 to 392 around the plate's x 280, at the
     screen's centre.

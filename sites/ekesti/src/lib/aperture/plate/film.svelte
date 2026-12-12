@@ -6,7 +6,7 @@
   reel steps back to the index.
 -->
 <script lang="ts">
-  import type { Frame } from './frames.ts'
+  import type { Frame } from '../frames/frames.ts'
   import { FILM } from './geometry.ts'
   import Page from './page.svelte'
 

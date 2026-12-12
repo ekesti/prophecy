@@ -5,7 +5,7 @@ import { reduced_motion } from './motion.ts'
 /**
  * The frame's detail lines: every `[data-roll]` element, each keyed by its
  * attribute's value, so a line is matched with its own slot across frames
- * whatever else changed around it. Slot.svelte draws them.
+ * whatever else changed around it. plate/slot.svelte draws them.
  */
 const LINES = '[data-roll]:not(.ghost)'
 
@@ -16,8 +16,8 @@ export type Held = Map<string, HTMLElement>
 
 /**
  * Holds the lines under `root` before they change: a still copy of each,
- * left in its slot over the line itself. Slot.svelte places the copy at the
- * slot's anchored edge.
+ * left in its slot over the line itself. plate/slot.svelte places the copy
+ * at the slot's anchored edge.
  */
 export function hold(root: HTMLElement): Held {
   return new Map(

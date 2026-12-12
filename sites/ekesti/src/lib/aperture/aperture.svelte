@@ -6,7 +6,7 @@
   paper carries the frame's slip and status, and the E's ink its name,
   count, facts and ticket.
   Laid out by CSS alone, so it stands without script; the controller
-  (aperture.ts) adds the intro, the film between frames, and the index,
+  (motion/controller.ts) adds the intro, the film between frames, and the index,
   where the reel steps back and the film runs through the hole to choose a
   frame from.
 -->
@@ -21,20 +21,20 @@
   import Footer from '#lib/station/footer.svelte'
   import Header from '#lib/station/header.svelte'
 
-  import type { Aperture } from './aperture.ts'
-  import Backdrop, { SCENES } from './backdrop.svelte'
-  import Card from './card.svelte'
-  import Film from './film.svelte'
-  import type { Frame } from './frames.ts'
-  import { type Stage, pan_range, stage_pan } from './geometry.ts'
-  import Hint from './hint.svelte'
-  import Intro from './intro.svelte'
-  import Ledger from './ledger.svelte'
-  import Margins from './margins.svelte'
-  import Plate from './plate.svelte'
-  import type { Gate } from './projector.ts'
-  import { ready } from './ready.ts'
-  import Toggle from './toggle.svelte'
+  import Backdrop, { SCENES } from './backdrop/backdrop.svelte'
+  import Margins from './controls/margins.svelte'
+  import Minimap from './controls/minimap.svelte'
+  import Toggle from './controls/toggle.svelte'
+  import Intro from './entrance/intro.svelte'
+  import { ready } from './entrance/ready.ts'
+  import type { Frame } from './frames/frames.ts'
+  import type { Gate } from './frames/projector.ts'
+  import type { Aperture } from './motion/controller.ts'
+  import E from './plate/e.svelte'
+  import Film from './plate/film.svelte'
+  import { type Stage, pan_range, stage_pan } from './plate/geometry.ts'
+  import K from './plate/k.svelte'
+  import Plate from './plate/plate.svelte'
 
   interface Props {
     /**
@@ -83,7 +83,7 @@
   let veil: HTMLDivElement
   let header: HTMLDivElement
   let k: HTMLDivElement
-  let ledger: HTMLDivElement
+  let e: HTMLDivElement
   let footer: HTMLDivElement
   let strip = $state<HTMLElement>()
   let toggle = $state<HTMLButtonElement>()
@@ -96,8 +96,8 @@
    */
   let open = $state(false)
   /**
-   * The frame in the gate, named in the K space: it changes as the frame
-   * arrives, not when the film sets off.
+   * The frame in the gate, named in the K: it changes as the frame arrives,
+   * not when the film sets off.
    */
   let gated = $state(0)
   /**
@@ -333,8 +333,8 @@
 
   /*
     The first load. The server's page already shows the Lead and its loader
-    (intro.svelte, CSS alone). From here two things run at once: the wait
-    for what the page needs (ready.ts), and the fetch of the controller,
+    (entrance/intro.svelte, CSS alone). From here two things run at once: the wait
+    for what the page needs (entrance/ready.ts), and the fetch of the controller,
     which brings GSAP in a chunk of its own, kept out of the first bundle.
     The plate expands once both are in.
   */
@@ -345,7 +345,7 @@
       patience,
     ])
     let gone = false
-    void import('./aperture.ts').then(({ Aperture }) => {
+    void import('./motion/controller.ts').then(({ Aperture }) => {
       if (gone || !strip) {
         return
       }
@@ -357,7 +357,7 @@
         reel,
         strip,
         veil,
-        chrome: [header, k, ledger, footer],
+        chrome: [header, k, e, footer],
         intro: intro.parts(),
       })
       void controller.intro(needed, performance.now() > LATE)
@@ -387,7 +387,7 @@
 {/snippet}
 
 {#snippet plate_map()}
-  <Hint pan={pan.current} {stage} {range} plain={open} onstage={slide} />
+  <Minimap pan={pan.current} {stage} {range} plain={open} onstage={slide} />
 {/snippet}
 
 <div
@@ -440,16 +440,16 @@
       data-rise="-10"
       aria-hidden="true"
     >
-      <Card {shown} />
+      <K {shown} />
     </div>
     <div
-      class="ledger"
-      bind:this={ledger}
+      class="e"
+      bind:this={e}
       data-chrome
       data-rise="-10"
       aria-hidden="true"
     >
-      <Ledger {shown} />
+      <E {shown} />
     </div>
   </div>
 
@@ -463,9 +463,9 @@
 <style>
   /*
     Everything is placed in plate units. --u is pixels per unit at the gate:
-    the plate fills 85% of the height, or the K space and the hole (238
+    the plate fills 85% of the height, or the K and the hole (238
     units) fill 92% of the width, whichever is smaller. The plate's point
-    (243, 80) sits at the centre of the screen. geometry.ts uses the same
+    (243, 80) sits at the centre of the screen. plate/geometry.ts uses the same
     numbers for the controller.
 
     Colours are inverted from the page around it: an ink ground, a paper
@@ -475,7 +475,7 @@
     --u: min(85cqh / 160, 92cqw / 238);
     /* The header and footer share the ground's ink so the plate sits seamlessly on it. */
     --slab: var(--ink);
-    /* The controller's curves (motion.ts), for the transitions CSS runs. */
+    /* The controller's curves (motion/motion.ts), for the transitions CSS runs. */
     --respond: cubic-bezier(0.2, 0.9, 0.3, 1);
     --settle: cubic-bezier(0.2, 0.9, 0.35, 1);
     position: fixed;
@@ -517,7 +517,7 @@
   }
 
   /*
-    The body and the K space's layer scale as wholes, each on a layer of its
+    The body and the K and E's layer scale as wholes, each on a layer of its
     own, so the plate and the film are painted once and moved, never
     repainted frame by frame. The page moves on a layer too, and the hole
     fades on one as it hands over to the page's frame.
@@ -549,7 +549,7 @@
     will-change: opacity;
   }
 
-  /* The page lays itself out to the hole's shape (page.svelte). */
+  /* The page lays itself out to the hole's shape (plate/page.svelte). */
   .reel {
     position: absolute;
     inset: 0;
@@ -594,7 +594,7 @@
   }
 
   /* The E: the ink letter, x 12 to 124 and y 12 to 148. */
-  .ledger {
+  .e {
     position: absolute;
     left: calc(50cqw - 231 * var(--u));
     top: calc(50cqh - 68 * var(--u));
