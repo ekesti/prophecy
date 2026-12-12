@@ -55,6 +55,7 @@ export class Intro {
     this.#parts.overlay.dataset.state = 'busy'
     this.render()
     await Promise.all([ready, wait(TIMING.rest)])
+    this.#parts.overlay.dataset.phase = 'expand'
     const render = (): void => {
       this.render()
     }

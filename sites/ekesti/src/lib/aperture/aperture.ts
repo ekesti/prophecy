@@ -134,11 +134,19 @@ export class Aperture {
   /**
    * The first load: the intro plays once `ready` settles, and the page and
    * the chrome settle in as the plate lands. Too late to be worth playing,
-   * or with reduced motion, the composition is simply shown.
+   * the composition is simply shown; with reduced motion, it is shown once
+   * `ready` settles, without the move.
    */
   async intro(ready: Promise<unknown>, late: boolean): Promise<void> {
     this.#parts.site.classList.add('is-live')
-    if (late || reduced_motion()) {
+    if (late) {
+      this.#land()
+      return
+    }
+    // Still, without the move: the mark waits as long, then simply lifts.
+    if (reduced_motion()) {
+      this.#intro.render()
+      await ready
       this.#land()
       return
     }

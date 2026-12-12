@@ -21,8 +21,8 @@
   import Footer from '#lib/station/footer.svelte'
   import Header from '#lib/station/header.svelte'
 
-  import { Aperture } from './aperture.ts'
-  import Backdrop from './backdrop.svelte'
+  import type { Aperture } from './aperture.ts'
+  import Backdrop, { SCENES } from './backdrop.svelte'
   import Card from './card.svelte'
   import Film from './film.svelte'
   import type { Frame } from './frames.ts'
@@ -33,6 +33,7 @@
   import Margins from './margins.svelte'
   import Plate from './plate.svelte'
   import type { Gate } from './projector.ts'
+  import { ready } from './ready.ts'
   import Toggle from './toggle.svelte'
 
   interface Props {
@@ -64,8 +65,9 @@
    */
   const WHEEL_REARM = 180
   /**
-   * The intro waits for fonts, so the first lines land in their own face,
-   * but no longer than this, in milliseconds.
+   * The intro waits for the page's faces and its scene's images, so the
+   * first lines land in their own face, but no longer than this, in
+   * milliseconds.
    */
   const PATIENCE = 3000
   /**
@@ -329,30 +331,41 @@
     }
   })
 
+  /*
+    The first load. The server's page already shows the Lead and its loader
+    (intro.svelte, CSS alone). From here two things run at once: the wait
+    for what the page needs (ready.ts), and the fetch of the controller,
+    which brings GSAP in a chunk of its own, kept out of the first bundle.
+    The plate expands once both are in.
+  */
   onMount(() => {
-    if (!strip) {
-      return
-    }
-    const live = new Aperture({
-      site,
-      body,
-      lens,
-      hole,
-      reel,
-      strip,
-      veil,
-      chrome: [header, k, ledger, footer],
-      intro: intro.parts(),
-    })
-    controller = live
     const patience = new Promise((resolve) => setTimeout(resolve, PATIENCE))
-    void live.intro(
-      Promise.race([document.fonts.ready, patience]),
-      performance.now() > LATE,
-    )
+    const needed = Promise.race([
+      ready(site, SCENES[frame.scene]),
+      patience,
+    ])
+    let gone = false
+    void import('./aperture.ts').then(({ Aperture }) => {
+      if (gone || !strip) {
+        return
+      }
+      controller = new Aperture({
+        site,
+        body,
+        lens,
+        hole,
+        reel,
+        strip,
+        veil,
+        chrome: [header, k, ledger, footer],
+        intro: intro.parts(),
+      })
+      void controller.intro(needed, performance.now() > LATE)
+    })
     return () => {
+      gone = true
       clearTimeout(quiet)
-      live.destroy()
+      controller?.destroy()
     }
   })
 </script>
