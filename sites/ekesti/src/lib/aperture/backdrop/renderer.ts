@@ -13,6 +13,12 @@ const SCENE_ID: Record<Scene, number> = {
 }
 
 /**
+ * The redraw interval while resting on a scene, in ms: film's 24 frames a
+ * second, enough for the slow drift to read as motion, not steps.
+ */
+const AMBIENT_MS = 1000 / 24 - 1
+
+/**
  * Duration of the dither-spread transition between scenes, in ms.
  */
 const TRANSITION_MS = 620
@@ -32,7 +38,11 @@ void main() {
 `
 
 const FRAGMENT = `
+#ifdef GL_FRAGMENT_PRECISION_HIGH
+precision highp float;
+#else
 precision mediump float;
+#endif
 
 uniform sampler2D u_atlas;
 uniform sampler2D u_forest;
@@ -51,6 +61,46 @@ const float WHITE_POINT = ${WHITE_POINT.toFixed(3)};
 
 float hash(vec2 p) {
   return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
+}
+
+// Smooth value noise, and three octaves of it: the slow, uneven motion
+// the scenes are given, so nothing moves in step or repeats in a pattern.
+float vnoise(vec2 p) {
+  vec2 i = floor(p);
+  vec2 f = fract(p);
+  f = f * f * (3.0 - 2.0 * f);
+  float a = hash(i);
+  float b = hash(i + vec2(1.0, 0.0));
+  float c = hash(i + vec2(0.0, 1.0));
+  float d = hash(i + vec2(1.0, 1.0));
+  return mix(mix(a, b, f.x), mix(c, d, f.x), f.y);
+}
+
+float fbm(vec2 p) {
+  float v = 0.0;
+  float a = 0.5;
+  for (int i = 0; i < 3; i++) {
+    v += a * vnoise(p);
+    p = p * 2.03 + 17.0;
+    a *= 0.5;
+  }
+  return v / 0.875;
+}
+
+// A drifting cloud: noise bent by noise, moving with flow. 0 clear, 1 thick.
+float cloud(vec2 q, vec2 flow, float t) {
+  vec2 warp = vec2(
+    fbm(q + vec2(t * 0.05, 0.0)),
+    fbm(q + vec2(5.2, -t * 0.04))
+  );
+  return fbm(q + warp * 1.5 + flow * t);
+}
+
+// The glyphs churn in slow clusters, as grain boils on a print.
+float boil(vec2 cell_id, float seed) {
+  float t = u_time;
+  float n = vnoise(cell_id * 0.16 + vec2(seed + t * 0.55, seed - t * 0.35));
+  return (n - 0.5) * 0.11 + (hash(cell_id + seed) - 0.5) * 0.03;
 }
 
 // 8x8 ordered Bayer dither threshold in [0, 63/64], WebGL 1 compatible.
@@ -79,14 +129,12 @@ vec3 posterize(vec3 col, float steps) {
 }
 
 // 02: misty pine forest graded into smoky slate-pine so light type stays crisp.
-vec3 render_forest(
-  vec2 cell_id,
-  vec2 local,
-  vec2 cell_uv,
-  float wave,
-  float gain
-) {
-  vec2 uv = cover_uv(cell_uv, u_forest_size);
+vec3 render_forest(vec2 cell_id, vec2 local, vec2 cell_uv, float gain) {
+  float t = u_time;
+  // The canopy sways in a light wind, most at the top, never in step.
+  float crown = smoothstep(0.85, 0.05, cell_uv.y);
+  float sway = (fbm(vec2(cell_uv.y * 3.0 + cell_uv.x, t * 0.09)) - 0.5) * 0.011;
+  vec2 uv = cover_uv(cell_uv + vec2(sway * crown, 0.0), u_forest_size);
   vec3 raw = texture2D(u_forest, clamp(uv, 0.0, 1.0)).rgb;
   float luma = dot(raw, vec3(0.299, 0.587, 0.114));
 
@@ -94,9 +142,13 @@ vec3 render_forest(
   vec3 foliage = mix(vec3(luma), raw, 0.85) * vec3(0.76, 0.86, 0.78);
   foliage = mix(vec3(0.088, 0.084, 0.078), foliage, 0.88);
   vec3 graded = mix(foliage, mist, smoothstep(0.58, 0.94, luma));
+  // Mist drifts through the trunks, thicker low down, and thins the type.
+  float drift = cloud(cell_uv * vec2(2.2, 4.5), vec2(0.035, 0.004), t);
+  float veil = smoothstep(0.48, 0.86, drift) * smoothstep(0.15, 0.75, cell_uv.y);
+  graded = mix(graded, mist * 1.12, veil * 0.42);
   vec3 cell_col = posterize(graded, 14.0);
 
-  float jitter = (hash(cell_id) - 0.5) * 0.04 + wave * 0.035;
+  float jitter = boil(cell_id, 0.0) - veil * 0.2;
   float base_d = clamp((1.0 - luma) * 1.18 - 0.06 + jitter, 0.0, 0.999);
   float idx = floor(clamp(base_d * gain, 0.0, 0.999) * GLYPHS);
   float glyph = texture2D(u_atlas, vec2((idx + local.x) / GLYPHS, local.y)).r;
@@ -113,14 +165,12 @@ vec3 render_forest(
 
 // 03: teal-to-amber dusk fog rolling over a dark ridge, graded to preserve
 // the glowing sunset band, cool teal zenith and rich charcoal hillside.
-vec3 render_dusk(
-  vec2 cell_id,
-  vec2 local,
-  vec2 cell_uv,
-  float wave,
-  float gain
-) {
-  vec2 uv = cover_uv(cell_uv, u_dusk_size);
+vec3 render_dusk(vec2 cell_id, vec2 local, vec2 cell_uv, float gain) {
+  float t = u_time;
+  // The air over the ridge wavers a little, most at the horizon's glow.
+  float heat = (vnoise(vec2(cell_uv.y * 38.0, t * 0.9)) - 0.5) * 0.0045;
+  float horizon = smoothstep(0.25, 0.5, cell_uv.y) * smoothstep(0.75, 0.5, cell_uv.y);
+  vec2 uv = cover_uv(cell_uv + vec2(heat * horizon, 0.0), u_dusk_size);
   vec3 raw = texture2D(u_dusk, clamp(uv, 0.0, 1.0)).rgb;
   float luma = dot(raw, vec3(0.299, 0.587, 0.114));
 
@@ -129,9 +179,18 @@ vec3 render_dusk(
   vec3 rich = mix(vec3(luma), raw, 1.08);
   vec3 graded = pow(clamp(rich, 0.0, 1.0), vec3(1.24)) * vec3(0.76, 0.72, 0.70);
   graded = mix(vec3(0.072, 0.068, 0.066), graded, 0.94);
+  // The sunset breathes, slowly and unevenly across the sky.
+  float breath = fbm(cell_uv * vec2(2.5, 1.5) + vec2(t * 0.03, 0.0));
+  float glow = smoothstep(0.32, 0.7, luma);
+  graded *= 1.0 + glow * (sin(t * 0.42 + breath * 5.0) * 0.06 + 0.02);
+  // A fog bank rolls along the ridge, warm grey, and thins the type.
+  float drift = cloud(cell_uv * vec2(1.8, 5.5), vec2(-0.03, 0.002), t + 40.0);
+  float bank = smoothstep(0.38, 0.62, cell_uv.y) * smoothstep(1.0, 0.72, cell_uv.y);
+  float fog = smoothstep(0.46, 0.84, drift) * bank;
+  graded = mix(graded, vec3(0.30, 0.27, 0.26), fog * 0.38);
   vec3 cell_col = posterize(graded, 14.0);
 
-  float jitter = (hash(cell_id + 19.0) - 0.5) * 0.04 + wave * 0.035;
+  float jitter = boil(cell_id, 19.0) - fog * 0.18;
   float base_d = clamp((0.86 - luma) * 1.18 + jitter, 0.0, 0.999);
   float idx = floor(clamp(base_d * gain, 0.0, 0.999) * GLYPHS);
   float glyph = texture2D(u_atlas, vec2((idx + local.x) / GLYPHS, local.y)).r;
@@ -153,13 +212,12 @@ vec3 render_scene(
   vec2 cell_id,
   vec2 local,
   vec2 cell_uv,
-  float wave,
   float gain
 ) {
   if (id < 1.5) {
-    return render_forest(cell_id, local, cell_uv, wave, gain);
+    return render_forest(cell_id, local, cell_uv, gain);
   }
-  return render_dusk(cell_id, local, cell_uv, wave, gain);
+  return render_dusk(cell_id, local, cell_uv, gain);
 }
 
 vec3 finish(vec3 col, vec2 px, vec2 cell_uv) {
@@ -180,17 +238,13 @@ void main() {
   vec2 local = fract(px / u_cell);
   vec2 cell_uv = (cell_id + 0.5) * u_cell / u_res;
 
-  float wave =
-    sin(cell_id.x * 0.07 + u_time * 0.45) *
-    cos(cell_id.y * 0.09 - u_time * 0.32);
-
   if (u_mix >= 0.999) {
     if (u_to < 0.5) {
       gl_FragColor = vec4(0.0);
       return;
     }
     vec3 col = finish(
-      render_scene(u_to, cell_id, local, cell_uv, wave, 1.0),
+      render_scene(u_to, cell_id, local, cell_uv, 1.0),
       px,
       cell_uv
     );
@@ -216,21 +270,21 @@ void main() {
     // Nothing -> photo: ordered Bayer clusters step up through glyph levels.
     alpha = smoothstep(0.0, 0.18, p);
     float gain = floor(p * 4.0 + 0.5) / 4.0;
-    col = render_scene(u_to, cell_id, local, cell_uv, wave, gain);
+    col = render_scene(u_to, cell_id, local, cell_uv, gain);
   } else if (u_to < 0.5) {
     // Photo -> nothing: step down through glyph levels in Bayer clusters.
     float keep = 1.0 - p;
     alpha = smoothstep(0.0, 0.18, keep);
     float gain = floor(keep * 4.0 + 0.5) / 4.0;
-    col = render_scene(u_from, cell_id, local, cell_uv, wave, gain);
+    col = render_scene(u_from, cell_id, local, cell_uv, gain);
   } else if (p < 0.5) {
     // Photo -> photo (trailing): gently thin glyphs before flipping.
     float gain = mix(1.0, 0.45, p * 2.0);
-    col = render_scene(u_from, cell_id, local, cell_uv, wave, gain);
+    col = render_scene(u_from, cell_id, local, cell_uv, gain);
   } else {
     // Photo -> photo (leading): flip in 8x8 Bayer clusters and resolve.
     float gain = mix(0.45, 1.0, (p - 0.5) * 2.0);
-    col = render_scene(u_to, cell_id, local, cell_uv, wave, gain);
+    col = render_scene(u_to, cell_id, local, cell_uv, gain);
   }
 
   col = finish(col, px, cell_uv);
@@ -255,9 +309,10 @@ interface Uniforms {
 /**
  * WebGL renderer for the per-frame glyph-dithered film backdrops (`none`,
  * `forest`, `dusk`) with calm 8×8 Bayer dither-level spread transitions.
- * Runs at 60 fps only during transitions, drops to ~15 fps ambient shimmer
- * while resting on a photo scene, and stops completely (0% CPU/GPU) when
- * settled on `none` or under reduced motion.
+ * Runs at 60 fps only during transitions, at 24 fps while resting on a
+ * photo scene, where mist, fog, wind and the glyphs' grain drift on slow
+ * noise, and stops completely (0% CPU/GPU) when settled on `none` or under
+ * reduced motion.
  */
 export class GlyphBackdrop {
   readonly #canvas: HTMLCanvasElement
@@ -419,7 +474,7 @@ export class GlyphBackdrop {
   #tick = (now: number): void => {
     this.#raf = undefined
     const transitioning = this.#advance_mix(now)
-    if (transitioning || now - this.#last_draw >= 66) {
+    if (transitioning || now - this.#last_draw >= AMBIENT_MS) {
       this.#last_draw = now
       this.#draw(now)
     }
