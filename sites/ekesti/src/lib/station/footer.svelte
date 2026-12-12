@@ -20,7 +20,7 @@
 <footer class="foot">
   <div class="slab">
     <div class="base">
-      <span class="label">© 2026 Ekesti</span>
+      <span class="label owner">© 2026 Ekesti Labs</span>
       <Glyphs text="end of transmission ekesti" class="foot-glyphs" />
       {#if end}
         <div class="end">{@render end()}</div>
@@ -54,6 +54,10 @@
     gap: 24px;
     align-items: center;
     color: var(--on-ink-2);
+  }
+
+  .owner {
+    font-weight: 700;
   }
 
   .base :global(.foot-glyphs) {

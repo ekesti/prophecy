@@ -27,9 +27,7 @@
     --on-ink-2: color-mix(in oklab, var(--paper) 62%, var(--ink));
 
     --grotesk: 'Archivo Variable', 'Arial Narrow', sans-serif;
-    --mono: 'IBM Plex Mono', ui-monospace, monospace;
 
-    --t-micro: 0.6875rem;
     --t-body: 1.0625rem;
 
     --margin: clamp(0.5rem, 0.25rem + 0.75vw, 1rem);
@@ -99,22 +97,19 @@
 
 /* Shared marks, as in the original site. */
 @layer materials {
-  /* Small capitals in mono: labels, codes, dates. */
+  /* Small text: labels, codes, dates, in the default face. */
   .label {
-    font-family: var(--mono);
-    font-size: var(--t-micro);
+    font-family: var(--grotesk);
+    font-size: 0.8125rem;
     font-weight: 500;
-    line-height: 1.35;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
+    line-height: 1.3;
   }
 
   /*
-    A key: a solid control, paper printed in ink; vermilion when pressed or
-    on. A field is a key in a step of the slab's dark, with its shortcut on
-    a paper chip. Its dark edge would fade into the slab and read smaller
-    than a paper key of the same height, so a hairline draws it out to the
-    same bounds.
+    A key: a control on the slab, a step lighter than the slab's dark, with
+    a hairline so its edge reads at its full height against it. Hovered,
+    or on, it turns paper printed in ink. A field is a key laid out as an
+    input, its shortcut on a paper chip that turns ink when the field does.
   */
   .key {
     display: inline-flex;
@@ -124,24 +119,6 @@
     height: 32px;
     padding-inline: 12px;
     border-radius: 6px;
-    background: var(--paper);
-    color: var(--ink);
-    text-decoration: none;
-    transition:
-      background-color 240ms var(--settle, ease),
-      color 240ms var(--settle, ease);
-  }
-
-  .key:hover,
-  .key[aria-expanded='true'] {
-    background: var(--vermilion);
-    color: var(--paper);
-  }
-
-  .key.field {
-    justify-content: space-between;
-    gap: 40px;
-    padding-right: 5px;
     background: color-mix(
       in oklab,
       var(--paper) 12%,
@@ -150,15 +127,24 @@
     box-shadow: inset 0 0 0 1px
       color-mix(in oklab, var(--paper) 22%, transparent);
     color: var(--on-ink-2);
+    text-decoration: none;
+    transition:
+      background-color 240ms var(--settle, ease),
+      box-shadow 240ms var(--settle, ease),
+      color 240ms var(--settle, ease);
   }
 
-  .key.field:hover {
-    background: color-mix(
-      in oklab,
-      var(--paper) 19%,
-      var(--slab, var(--ink))
-    );
-    color: var(--paper);
+  .key:hover,
+  .key[aria-expanded='true'] {
+    background: var(--paper);
+    box-shadow: inset 0 0 0 1px var(--paper);
+    color: var(--ink);
+  }
+
+  .key.field {
+    justify-content: space-between;
+    gap: 40px;
+    padding-right: 5px;
   }
 
   .key.field kbd {
@@ -170,6 +156,14 @@
     background: var(--paper);
     color: var(--ink);
     font: inherit;
+    transition:
+      background-color 240ms var(--settle, ease),
+      color 240ms var(--settle, ease);
+  }
+
+  .key.field:hover kbd {
+    background: var(--ink);
+    color: var(--paper);
   }
 
   .visually-hidden {

@@ -83,9 +83,7 @@
   }
 
   .arm :global(.term) {
-    font: 500 max(0.5rem, 2.2 * var(--u)) / 1 var(--mono);
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    font: 500 max(0.5625rem, 2.53 * var(--u)) / 1.2 var(--grotesk);
     color: var(--vermilion-on-ink);
   }
 

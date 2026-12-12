@@ -142,9 +142,7 @@
   }
 
   .print {
-    font: 500 calc(5 * var(--u)) / 1 var(--mono);
-    letter-spacing: 0.3em;
-    text-transform: uppercase;
+    font: 500 calc(5.75 * var(--u)) / 1.2 var(--grotesk);
     color: color-mix(in oklab, var(--paper) 45%, transparent);
   }
 
@@ -180,9 +178,7 @@
     place-items: center;
     width: calc(var(--rail) * var(--u));
     height: calc(27 * var(--u));
-    font: 500 calc(6 * var(--u)) / 1 var(--mono);
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    font: 500 calc(6.9 * var(--u)) / 1.2 var(--grotesk);
     writing-mode: vertical-rl;
     white-space: nowrap;
   }

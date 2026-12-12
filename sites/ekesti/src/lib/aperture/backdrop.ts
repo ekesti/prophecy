@@ -22,7 +22,7 @@ const TRANSITION_MS = 620
  * this, so the brightest cell lands here and everything below it keeps its
  * place in the range. Lower it to darken the scenes as a whole.
  */
-const WHITE_POINT = 0.8
+const WHITE_POINT = 0.65
 
 const VERTEX = `
 attribute vec2 a_pos;

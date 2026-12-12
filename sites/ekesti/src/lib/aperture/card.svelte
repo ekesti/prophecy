@@ -142,9 +142,7 @@
   }
 
   .what :global(.what-note) {
-    font: 500 max(0.5rem, 2.2 * var(--u)) / 1 var(--mono);
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    font: 500 max(0.5625rem, 2.53 * var(--u)) / 1.2 var(--grotesk);
     color: var(--ink-3);
   }
 
@@ -181,9 +179,7 @@
   }
 
   .entry :global(.entry-state) {
-    font: 500 max(0.5rem, 2.2 * var(--u)) / 1 var(--mono);
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    font: 500 max(0.5625rem, 2.53 * var(--u)) / 1.2 var(--grotesk);
     color: var(--ink-3);
   }
 
@@ -237,9 +233,7 @@
   }
 
   .flag-label {
-    font: 500 max(0.5rem, 2.2 * var(--u)) / 1 var(--mono);
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    font: 500 max(0.5625rem, 2.53 * var(--u)) / 1.2 var(--grotesk);
     opacity: 0.8;
   }
 

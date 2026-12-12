@@ -19,7 +19,6 @@
   "devDependencies": {
     "@comark/svelte": "^0.10.0",
     "@fontsource-variable/archivo": "^5.3.1",
-    "@fontsource/ibm-plex-mono": "^5.3.2",
     "@inlang/paraglide-js": "^3.5.1",
     "@lucide/svelte": "^1.90.0",
     "@sveltejs/adapter-auto": "^10.0.0",

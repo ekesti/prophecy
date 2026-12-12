@@ -76,9 +76,7 @@
   }
 
   .note {
-    font: 500 max(0.625rem, 2.4 * var(--u)) / 1 var(--mono);
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
+    font: 500 max(0.6875rem, 2.76 * var(--u)) / 1.2 var(--grotesk);
     color: var(--vermilion-on-ink);
   }
 
@@ -163,9 +161,7 @@
   }
 
   .detail {
-    font: 500 max(0.5625rem, 2.2 * var(--u)) / 1 var(--mono);
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
+    font: 500 max(0.625rem, 2.53 * var(--u)) / 1.2 var(--grotesk);
     color: var(--on-ink-2);
   }
 

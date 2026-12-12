@@ -1,7 +1,5 @@
 <script lang="ts">
   import '@fontsource-variable/archivo/standard.css'
-  import '@fontsource/ibm-plex-mono/400.css'
-  import '@fontsource/ibm-plex-mono/500.css'
   import './showcase.css'
   import { onNavigate } from '$app/navigation'
   import { page } from '$app/state'
