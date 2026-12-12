@@ -12,16 +12,19 @@
 -->
 <script lang="ts">
   import { goto } from '$app/navigation'
-  import { onMount, tick, type Snippet } from 'svelte'
+  import { onMount, tick, untrack, type Snippet } from 'svelte'
   import type { Attachment } from 'svelte/attachments'
   import { on } from 'svelte/events'
 
   import Footer from '#lib/station/footer.svelte'
   import Header from '#lib/station/header.svelte'
 
-  import Backdrop, { SCENES } from './backdrop/backdrop.svelte'
+  import Around from './around/around.svelte'
+  import Backdrop from './backdrop/backdrop.svelte'
+  import { SCENES } from './backdrop/scenes.ts'
   import Margins from './controls/margins.svelte'
   import Toggle from './controls/toggle.svelte'
+  import { WheelSteps } from './controls/wheel.ts'
   import Zoom from './controls/zoom.svelte'
   import Intro from './entrance/intro.svelte'
   import { ready } from './entrance/ready.ts'
@@ -48,20 +51,6 @@
   let { frame, frames, children }: Props = $props()
 
   /**
-   * Wheel travel that runs the film one frame, in pixels.
-   */
-  const WHEEL_STEP = 24
-  /**
-   * A wheel gesture ends once the wheel has been still this long, in
-   * milliseconds.
-   */
-  const WHEEL_QUIET = 140
-  /**
-   * Minimum gap before an accelerating same-direction wheel stream counts
-   * as a fresh swipe rather than the ramp-up of the current one, in ms.
-   */
-  const WHEEL_REARM = 180
-  /**
    * The intro waits for the page's faces and its scene's images, so the
    * first lines land in their own face, but no longer than this, in
    * milliseconds.
@@ -78,6 +67,7 @@
   let hole: HTMLDivElement
   let reel: HTMLDivElement
   let veil: HTMLDivElement
+  let around: ReturnType<typeof Around>
   let header: HTMLDivElement
   let k: HTMLDivElement
   let e: HTMLDivElement
@@ -112,8 +102,15 @@
    * A frame is being pulled through: nothing else moves the reel.
    */
   let pulling = false
-  let gesture = { sum: 0, spent: false, sign: 0, trough: 0, at: 0 }
-  let quiet: ReturnType<typeof setTimeout> | undefined
+  /**
+   * Navigations the film started itself, still under way: the film carries
+   * those pages, so the projector leaves them alone.
+   */
+  let browsing = 0
+  /**
+   * The film's last navigation, settled or not.
+   */
+  let travel: Promise<void> = Promise.resolve()
 
   const at = $derived(frames.indexOf(frame))
   const shown = $derived(open ? frames[gated] : frame)
@@ -125,7 +122,7 @@
    */
   export const gate: Gate = {
     advance(direction, updated) {
-      if (pulling) {
+      if (browsing || pulling) {
         return
       }
       if (open) {
@@ -150,16 +147,65 @@
   }
 
   /**
-   * Out of the index: the film goes, and the plate stays stepped back.
+   * Out of the index: the film fades where it is, and the plate stays
+   * stepped back. The frame the film was running to is already the page, or
+   * becomes it first: leaving never goes back to where the index began.
    */
   async function close(): Promise<void> {
     if (strip?.contains(document.activeElement)) {
       toggle?.focus({ preventScroll: true })
     }
+    await arrive()
     open = false
     await controller?.view({ back, film: false })
     cursor = gated = at
   }
+
+  /**
+   * Makes the frame the film is running to the page, if it is not yet.
+   */
+  async function arrive(): Promise<void> {
+    if (cursor !== at) {
+      gated = cursor
+      await browse(cursor)
+    }
+  }
+
+  /**
+   * Makes the frame at `index` the page, as the film runs to it: the route
+   * and everything on it follow the film, without a history entry for each
+   * frame passed.
+   */
+  function browse(index: number): Promise<void> {
+    const target = frames[index]
+    if (target === frame) {
+      return travel
+    }
+    browsing += 1
+    travel = goto(target.path, {
+      replace: true,
+      reset: false,
+    })
+      .catch(() => undefined)
+      .finally(() => {
+        browsing -= 1
+      })
+    return travel
+  }
+
+  /*
+    When the page changes under the open film, the film is laid out from
+    the new page: it keeps its place on screen, in the same flush as the
+    page's own update, before anything is painted.
+  */
+  $effect(() => {
+    const now = at
+    untrack(() => {
+      if (open) {
+        controller?.rebase(cursor - now)
+      }
+    })
+  })
 
   /**
    * The footer's key: steps the plate back, or brings it up to the gate,
@@ -184,8 +230,8 @@
   }
 
   /**
-   * Runs the film one frame on in the index; past either end it gives and
-   * springs back.
+   * Runs the film one frame on in the index, and the frame becomes the page
+   * as it arrives; past either end the film gives and springs back.
    */
   function step(direction: 1 | -1): void {
     const next = cursor + direction
@@ -196,13 +242,13 @@
     cursor = next
     void controller?.glide(next - at, () => {
       gated = next
+      void browse(next)
     })
   }
 
   /**
    * A frame chosen in the index: the film runs to it, its page comes in
-   * behind its frame, and the reel steps forward again as the page takes
-   * the hole back. The page's own frame just closes the index.
+   * behind its frame, and the index closes on it.
    */
   async function choose(target: Frame): Promise<void> {
     if (pulling || !controller) {
@@ -215,12 +261,9 @@
       await controller.glide(index - at, () => {
         gated = index
       })
-      if (index !== at) {
-        await goto(target.path)
-      }
+      await browse(index)
       await tick()
     } finally {
-      controller.settle()
       pulling = false
     }
     await close()
@@ -252,63 +295,19 @@
   const listen_wheel: Attachment<HTMLElement> = () =>
     on(window, 'wheel', wheel, { passive: false })
 
-  function reset_gesture(): void {
-    gesture = { sum: 0, spent: false, sign: 0, trough: 0, at: 0 }
-  }
+  const steps = new WheelSteps(step)
 
   /**
-   * In the index, one step a gesture runs the film one frame. Re-arms when
-   * the wheel rests, reverses direction, or accelerates again after
-   * decaying during trackpad inertia.
+   * In the index, the wheel runs the film a frame a gesture.
    */
   function wheel(event: WheelEvent): void {
     if (!open) {
       return
     }
     event.preventDefault()
-    if (pulling) {
-      return
+    if (!pulling) {
+      steps.feed(event.deltaY)
     }
-    clearTimeout(quiet)
-    quiet = setTimeout(reset_gesture, WHEEL_QUIET)
-    if (rearm(event.deltaY)) {
-      reset_gesture()
-    }
-    spend(event.deltaY)
-  }
-
-  function rearm(delta: number): boolean {
-    if (!gesture.spent) {
-      return false
-    }
-    const size = Math.abs(delta)
-    if (delta * gesture.sign < 0) {
-      return size >= 4
-    }
-    gesture.trough = Math.min(gesture.trough, size)
-    return (
-      performance.now() - gesture.at > WHEEL_REARM &&
-      size > gesture.trough * 2 + 4
-    )
-  }
-
-  function spend(delta: number): void {
-    if (gesture.spent) {
-      return
-    }
-    gesture.sum += delta
-    if (Math.abs(gesture.sum) < WHEEL_STEP) {
-      return
-    }
-    const direction = gesture.sum > 0 ? 1 : -1
-    gesture = {
-      sum: 0,
-      spent: true,
-      sign: direction,
-      trough: Math.abs(delta),
-      at: performance.now(),
-    }
-    step(direction)
   }
 
   /*
@@ -339,12 +338,13 @@
         veil,
         chrome: [header, k, e, footer],
         intro: intro.parts(),
+        around,
       })
       void controller.intro(needed, performance.now() > LATE)
     })
     return () => {
       gone = true
-      clearTimeout(quiet)
+      steps.destroy()
       controller?.destroy()
     }
   })
@@ -393,6 +393,19 @@
       <div class="reel" bind:this={reel} inert={open}>
         {@render children()}
       </div>
+      <!--
+        In the index the page in the hole is the film's frame in the gate,
+        over its own hollow cel: choosing it closes the index on it.
+      -->
+      {#if open}
+        <button
+          class="pick"
+          type="button"
+          tabindex="-1"
+          aria-label={`${frames[gated].number} ${frames[gated].name}`}
+          onclick={() => void choose(frames[cursor])}
+        ></button>
+      {/if}
     </div>
     <Plate glazed={open || immersive} clear={immersive} />
   </div>
@@ -428,6 +441,8 @@
       <E {shown} />
     </div>
   </div>
+
+  <Around bind:this={around} shown={back && !open} />
 
   <Margins {frames} {gated} {open} onstep={step} />
 
@@ -515,6 +530,17 @@
     height: calc(136 * var(--u));
     overflow: hidden;
     will-change: opacity;
+  }
+
+  /* The frame in the gate, as a key over the page while the film is in. */
+  .pick {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
   }
 
   /* The page lays itself out to the hole's shape (plate/page.svelte). */

@@ -65,7 +65,6 @@ export const TIMING = {
  *   the middle, then a firm landing.
  * - `unfold`: Lead opening into Full, the same shape, lighter.
  * - `settle`: lines and bands arriving.
- * - `away`: the film running out of the index, gathering speed as it goes.
  * - `reel`: the plate stepping back and forward again. The intro's shape, a
  *   little quicker off the mark, since a click starts it.
  */
@@ -76,7 +75,6 @@ const CURVES = {
   grow: '0.62,0,0.12,1',
   unfold: '0.6,0,0.2,1',
   settle: '0.2,0.9,0.35,1',
-  away: '0.45,0,0.85,0.35',
 } as const
 
 type Curve = keyof typeof CURVES

@@ -103,7 +103,7 @@ float boil(vec2 cell_id, float seed) {
   return (n - 0.5) * 0.11 + (hash(cell_id + seed) - 0.5) * 0.03;
 }
 
-// 8x8 ordered Bayer dither threshold in [0, 63/64], WebGL 1 compatible.
+// 8x8 ordered Bayer-style dither threshold in [0, 48/64], WebGL 1 compatible.
 float bayer2(vec2 p) {
   vec2 q = mod(floor(p), 2.0);
   return mod(q.x * 2.0 + q.y * 3.0, 4.0) * 0.25;

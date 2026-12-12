@@ -2,12 +2,19 @@ import { gsap } from 'gsap'
 
 import { HOLE, PLATE } from '#lib/brand/mark.ts'
 
+import {
+  EASE,
+  TIMING,
+  finished,
+  lerp,
+  wait,
+  zoom,
+} from '../motion/motion.ts'
 import { pose } from '../plate/geometry.ts'
-import { EASE, TIMING, finished, lerp, wait, zoom } from './motion.ts'
 
 /**
- * The intro overlay's parts, drawn by entrance/intro.svelte: a cover in the
- * ground's ink with the hole cut once Full is out, and the moving plate.
+ * The intro overlay's parts, drawn by intro.svelte: a cover in the ground's
+ * ink with the hole cut once Full is out, and the moving plate.
  */
 export interface IntroParts {
   /**

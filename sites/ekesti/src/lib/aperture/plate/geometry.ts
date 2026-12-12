@@ -59,7 +59,7 @@ export interface Pose {
   y: number
 }
 
-export type PoseName = 'mark' | 'full' | 'gate' | 'back'
+export type PoseName = 'mark' | 'full' | 'gate' | 'back' | 'canvas'
 
 const POSES: Record<PoseName, (width: number, height: number) => Pose> = {
   // Lead alone at the centre, small.
@@ -90,6 +90,13 @@ const POSES: Record<PoseName, (width: number, height: number) => Pose> = {
     ),
     x: BACK.x,
     y: BACK.y,
+  }),
+  // The step back at the same scale, centred on the whole plate: what is
+  // around it is laid out evenly on both sides. The index stays centred on
+  // the hole, where the film runs.
+  canvas: (width, height) => ({
+    ...POSES.back(width, height),
+    x: PLATE.width / 2,
   }),
 }
 

@@ -4,27 +4,13 @@
   01, misty pine forest on 02, sunset dusk fog on 03) with radial 8×8 Bayer
   dither-level spread transitions rendered in a single WebGL pass.
 -->
-<script lang="ts" module>
-  import type { Scene } from '../frames/frames.ts'
-  import dusk from './dusk.webp'
-  import forest from './forest.webp'
-
-  /**
-   * Each scene's photograph, for the first load to fetch before the plate
-   * expands on a frame that shows one.
-   */
-  export const SCENES: Readonly<Record<Scene, readonly string[]>> = {
-    none: [],
-    forest: [forest],
-    dusk: [dusk],
-  }
-</script>
-
 <script lang="ts">
   import type { Attachment } from 'svelte/attachments'
   import { prefersReducedMotion } from 'svelte/motion'
 
+  import type { Scene } from '../frames/frames.ts'
   import { GlyphBackdrop } from './renderer.ts'
+  import { PHOTOS } from './scenes.ts'
 
   interface Props {
     scene: Scene
@@ -39,7 +25,7 @@
     if (!live) {
       return
     }
-    live.load({ forest, dusk })
+    live.load(PHOTOS)
     renderer = live
     return () => {
       renderer = undefined
