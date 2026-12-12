@@ -17,6 +17,13 @@ const SCENE_ID: Record<Scene, number> = {
  */
 const TRANSITION_MS = 620
 
+/**
+ * The scenes' white point: the finished colour of every scene is scaled by
+ * this, so the brightest cell lands here and everything below it keeps its
+ * place in the range. Lower it to darken the scenes as a whole.
+ */
+const WHITE_POINT = 0.8
+
 const VERTEX = `
 attribute vec2 a_pos;
 void main() {
@@ -40,6 +47,7 @@ uniform float u_to;
 uniform float u_mix;
 
 const float GLYPHS = ${GLYPH_COUNT}.0;
+const float WHITE_POINT = ${WHITE_POINT.toFixed(3)};
 
 float hash(vec2 p) {
   return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453);
@@ -158,7 +166,7 @@ vec3 finish(vec3 col, vec2 px, vec2 cell_uv) {
   float grain = (hash(floor(px * 0.5)) - 0.5) * 0.022;
   vec2 centered = cell_uv - 0.5;
   float vig = 1.0 - dot(centered, centered) * 0.55;
-  return (col + grain) * clamp(vig, 0.72, 1.0);
+  return (col * WHITE_POINT + grain) * clamp(vig, 0.72, 1.0);
 }
 
 void main() {
