@@ -29,6 +29,10 @@ export interface KContext {
   active: boolean
   open: boolean
   back: boolean
+  /**
+   * Toggle between the gate view and the stepped-back overview canvas.
+   */
+  zoom: () => void
 }
 
 /**

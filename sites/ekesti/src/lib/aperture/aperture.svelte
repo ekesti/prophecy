@@ -92,9 +92,8 @@
   let open = $state(false)
   /**
    * The plate stepped back from the gate, whole, with what is around it in
-   * view. Opening the index steps back too, and closing it stays here; only
-   * the footer's key brings the plate up to the gate, closing the index if
-   * it is open.
+   * view. Opening the index steps back too, and closing it stays here. The
+   * zoom key or the plate on the canvas brings it back to the gate.
    */
   let back = $state(false)
   /**
@@ -224,8 +223,8 @@
   })
 
   /**
-   * The footer's key: steps the plate back, or brings it up to the gate,
-   * taking the index with it if it is open.
+   * The zoom key: steps the plate back, or brings it up to the gate, taking
+   * the index with it if it is open.
    */
   function zoom(): void {
     if (pulling) {
@@ -378,11 +377,8 @@
   </noscript>
 </svelte:head>
 
-{#snippet film_toggle()}
+{#snippet actions()}
   <Toggle {open} onclick={flip} bind:element={toggle} />
-{/snippet}
-
-{#snippet step_back()}
   <Zoom {back} onclick={zoom} />
 {/snippet}
 
@@ -406,7 +402,7 @@
       onchoose={(target) => void choose(target)}
     />
     <div class="frame" bind:this={hole}>
-      <div class="reel" bind:this={reel} inert={open}>
+      <div class="reel" bind:this={reel} inert={!at_gate}>
         {@render children()}
       </div>
       <!--
@@ -423,7 +419,11 @@
         ></button>
       {/if}
     </div>
-    <Plate glazed={open || immersive} clear={immersive} />
+    <Plate
+      glazed={open || immersive}
+      clear={immersive}
+      onzoom={back && !open ? zoom : undefined}
+    />
   </div>
 
   <!-- The film's fade at the screen's top and bottom: over the film's column only. -->
@@ -433,7 +433,7 @@
 
   <div class="band top" bind:this={header} data-chrome data-rise="-10">
     <div class="seat">
-      <Header home={frames[0].path} actions={film_toggle} />
+      <Header home={frames[0].path} {actions} />
     </div>
   </div>
 
@@ -447,7 +447,13 @@
       aria-hidden={active_k ? !at_gate || undefined : true}
     >
       {#if active_k}
-        {@render active_k({ frame: shown, active: at_gate, open, back })}
+        {@render active_k({
+          frame: shown,
+          active: at_gate,
+          open,
+          back,
+          zoom,
+        })}
       {:else}
         <K {shown} />
       {/if}
@@ -478,7 +484,7 @@
   <Margins {frames} {gated} {open} onstep={step} />
 
   <div class="band bottom" bind:this={footer} data-chrome data-rise="10">
-    <div class="seat"><Footer end={step_back} /></div>
+    <div class="seat"><Footer /></div>
   </div>
 </div>
 

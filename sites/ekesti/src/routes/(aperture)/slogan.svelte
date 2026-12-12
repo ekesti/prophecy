@@ -92,8 +92,9 @@
   .cue {
     position: absolute;
     left: calc(-3.8 * var(--u));
-    top: calc(0.8 * var(--u));
-    bottom: calc(0.8 * var(--u));
+    /* Match Archivo's uppercase cap-to-baseline height (0.686em inside 0.84em line box). */
+    top: calc(1.26 * var(--u));
+    bottom: calc(1.59 * var(--u));
     width: calc(1.2 * var(--u));
     background: var(--vermilion);
     opacity: 0;
@@ -104,7 +105,7 @@
 
   .slogan :global(.slogan-line) {
     font: 900 calc(18.5 * var(--u)) / 0.84 var(--grotesk);
-    font-stretch: 72%;
+    font-stretch: 73%;
     letter-spacing: -0.02em;
     text-transform: uppercase;
     white-space: nowrap;
@@ -115,17 +116,19 @@
   }
 
   .slogan :global(.quiet) {
-    color: color-mix(in oklab, var(--ink) 70%, transparent);
+    color: color-mix(in oklab, var(--ink) 74%, var(--paper));
+    font-stretch: 74%;
   }
 
   .slogan :global(.anchor-tip) {
     color: var(--vermilion);
+    font-stretch: 86%;
   }
 
   .wipe-wrap {
     position: relative;
-    display: inline-grid;
-    vertical-align: top;
+    display: grid;
+    width: fit-content;
   }
 
   .wipe-text,
@@ -139,7 +142,8 @@
 
   .wipe-rect {
     position: absolute;
-    inset: -0.04em -0.03em;
+    /* Fit Archivo's uppercase cap-to-baseline ink box (0.686em + round overshoot) inside the 0.84em line box. */
+    inset: 0.05em -0.02em 0.07em;
     background: var(--ink);
     opacity: 0;
     transform: scaleX(0);
@@ -157,20 +161,22 @@
   }
 
   .slide-wrap {
-    display: inline-block;
+    display: block;
+    width: fit-content;
+    font-stretch: 80%;
     overflow: hidden;
     padding-block: 0.04em;
     margin-block: -0.04em;
-    vertical-align: top;
   }
 
   .slide-text {
-    display: inline-block;
+    display: block;
     will-change: transform, opacity;
   }
 
   .curtain-text {
-    display: inline-block;
+    display: block;
+    width: fit-content;
     will-change: clip-path, transform, opacity;
   }
 </style>

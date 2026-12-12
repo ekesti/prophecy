@@ -47,7 +47,7 @@
   const SPAN = 0.55
 
   /**
-   * The space between pieces, and between them and the plate and bands.
+   * The space between pieces, and between them and the plate.
    */
   const GAP = 14
 
@@ -74,8 +74,7 @@
     if (!canvas) {
       return []
     }
-    const top = band + GAP
-    const bottom = height - band - GAP
+    const bottom = height - band
     const right = plate.x + plate.w
     const foot = plate.y + plate.h
     const box = (x: number, y: number, w: number, h: number): Rect => ({
@@ -87,7 +86,7 @@
     return [
       {
         ...canvas.layout.above,
-        box: box(GAP, top, width - 2 * GAP, plate.y - GAP - top),
+        box: box(GAP, band, width - 2 * GAP, plate.y - GAP - band),
       },
       {
         ...canvas.layout.below,

@@ -1,5 +1,4 @@
 <script lang="ts">
-  import ArrowUpRight from '@lucide/svelte/icons/arrow-up-right'
   import Search from '@lucide/svelte/icons/search'
   import type { Snippet } from 'svelte'
 
@@ -7,11 +6,11 @@
 
   interface Props {
     /**
-     * Where the brand, search and source links go.
+     * Where the brand and search links go.
      */
     home: string
     /**
-     * Controls at the slab's end, after the source link.
+     * Controls at the slab's end, after search.
      */
     actions?: Snippet
   }
@@ -19,7 +18,7 @@
   let { home, actions }: Props = $props()
 </script>
 
-<!-- The masthead, collapsed to its black slab: the Lead mark, search and source, and any controls. -->
+<!-- The masthead, collapsed to its black slab: the Lead mark, search and controls. -->
 <header class="mast">
   <div class="slab">
     <a class="brand" href={home}>
@@ -33,10 +32,6 @@
           Search
         </span>
         <kbd>/</kbd>
-      </a>
-      <a class="source key label" href={home}>
-        GitHub
-        <ArrowUpRight size={14} strokeWidth={2} aria-hidden="true" />
       </a>
       {@render actions?.()}
     </div>
@@ -83,10 +78,6 @@
     min-width: 168px;
   }
 
-  .source {
-    gap: 6px;
-  }
-
   .find {
     display: flex;
     align-items: center;
@@ -94,8 +85,7 @@
   }
 
   @media (width < 45rem) {
-    .search,
-    .source {
+    .search {
       display: none;
     }
   }

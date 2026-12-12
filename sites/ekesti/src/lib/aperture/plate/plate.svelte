@@ -21,9 +21,10 @@
      * A scene shows through the cuts: the fill is off for good.
      */
     clear: boolean
+    onzoom?: () => void
   }
 
-  let { glazed, clear }: Props = $props()
+  let { glazed, clear, onzoom }: Props = $props()
 </script>
 
 <div class={['glaze', 'e', 'frost', { glazed }]} aria-hidden="true"></div>
@@ -39,14 +40,31 @@
   <path d={FULL} fill-rule="evenodd" />
 </svg>
 
+{#if onzoom}
+  <button
+    type="button"
+    class="zoom-in"
+    aria-label="Zoom in on Ekesti"
+    onclick={onzoom}
+  ></button>
+{/if}
+
 <style>
   /* The plate's box: its point (243, 80) at the centre of the screen. */
-  .plate {
+  .plate,
+  .zoom-in {
     position: absolute;
     left: var(--ox);
     top: calc(50cqh - 80 * var(--u));
     width: calc(600 * var(--u));
     height: calc(160 * var(--u));
+  }
+
+  .zoom-in {
+    cursor: zoom-in;
+  }
+
+  .plate {
     fill: var(--paper);
     pointer-events: none;
     transform: translateZ(0);
