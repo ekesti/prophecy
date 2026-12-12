@@ -4,9 +4,13 @@
   import { onNavigate } from '$app/navigation'
   import { page } from '$app/state'
 
-  import Aperture from '#lib/aperture/aperture.svelte'
-  import { FRAMES } from '#lib/aperture/frames/frames.ts'
-  import { frame_of, project } from '#lib/aperture/frames/projector.ts'
+  import { DEFAULT_CANVAS } from '#lib/aperture/around/pieces.ts'
+  import {
+    Aperture,
+    FRAMES,
+    frame_of,
+    project,
+  } from '#lib/aperture/index.ts'
 
   import type { LayoutProps } from './$types'
 
@@ -25,6 +29,11 @@
 
 <svelte:head><title>{title}</title></svelte:head>
 
-<Aperture bind:this={aperture} {frame} frames={FRAMES}>
+<Aperture
+  bind:this={aperture}
+  {frame}
+  frames={FRAMES}
+  canvas={DEFAULT_CANVAS}
+>
   {@render children()}
 </Aperture>

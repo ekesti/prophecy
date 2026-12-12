@@ -68,8 +68,12 @@
       }}
     >
       <!-- The page's own frame is hollow: the page itself rides in it. -->
-      {#if item !== frame && item.section !== ''}
-        <Page frame={item} hidden />
+      {#if item !== frame}
+        {#if item.still === undefined}
+          <Page frame={item} hidden />
+        {:else if item.still}
+          <item.still frame={item} hidden />
+        {/if}
       {/if}
       <span class="edge code" aria-hidden="true">▸ {item.number}</span>
       <span class="edge stock" aria-hidden="true">PRINT02</span>

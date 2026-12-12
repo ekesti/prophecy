@@ -1,6 +1,7 @@
 <script lang="ts">
-  import { frame } from '#lib/aperture/frames/frames.ts'
-  import Page from '#lib/aperture/plate/page.svelte'
+  import { Areas, Page, frame } from '#lib/aperture/index.ts'
 </script>
 
-<Page frame={frame('writing')} />
+<Areas section="writing">
+  <Page frame={frame('writing')} />
+</Areas>

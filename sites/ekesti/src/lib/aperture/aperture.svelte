@@ -35,6 +35,7 @@
   import Film from './plate/film.svelte'
   import K from './plate/k.svelte'
   import Plate from './plate/plate.svelte'
+  import { type CanvasSpec, create_surface } from './surface.svelte.ts'
 
   interface Props {
     /**
@@ -45,10 +46,17 @@
      * Every frame, in film order.
      */
     frames: readonly Frame[]
+    /**
+     * Default step-back expanded canvas spec when a route does not provide
+     * its own `expanded` snippet or `canvas` via `<Areas>`.
+     */
+    canvas?: CanvasSpec | null
     children: Snippet
   }
 
-  let { frame, frames, children }: Props = $props()
+  let { frame, frames, canvas = null, children }: Props = $props()
+
+  const surface = create_surface()
 
   /**
    * The intro waits for the page's faces and its scene's images, so the
@@ -115,6 +123,14 @@
   const at = $derived(frames.indexOf(frame))
   const shown = $derived(open ? frames[gated] : frame)
   const immersive = $derived(shown.scene !== 'none')
+  const at_gate = $derived(!open && !back)
+  const owned = $derived(surface.section === shown.section)
+  const active_k = $derived(owned ? surface.k : undefined)
+  const active_lead = $derived(owned ? surface.lead : undefined)
+  const active_expanded = $derived(owned ? surface.expanded : undefined)
+  const active_canvas = $derived(
+    owned && surface.canvas !== undefined ? surface.canvas : canvas,
+  )
 
   /**
    * What the projector moves between pages; in the index, navigation from
@@ -427,22 +443,37 @@
       bind:this={k}
       data-chrome
       data-rise="-10"
-      aria-hidden="true"
+      inert={!at_gate}
+      aria-hidden={active_k ? !at_gate || undefined : true}
     >
-      <K {shown} />
+      {#if active_k}
+        {@render active_k({ frame: shown, active: at_gate, open, back })}
+      {:else}
+        <K {shown} />
+      {/if}
     </div>
     <div
       class="e"
       bind:this={e}
       data-chrome
       data-rise="-10"
-      aria-hidden="true"
+      inert={!at_gate}
+      aria-hidden={active_lead ? !at_gate || undefined : true}
     >
-      <E {shown} />
+      {#if active_lead}
+        {@render active_lead({ frame: shown, active: at_gate })}
+      {:else}
+        <E {shown} />
+      {/if}
     </div>
   </div>
 
-  <Around bind:this={around} shown={back && !open} />
+  <Around
+    bind:this={around}
+    shown={back && !open}
+    expanded={active_expanded}
+    canvas={active_canvas}
+  />
 
   <Margins {frames} {gated} {open} onstep={step} />
 

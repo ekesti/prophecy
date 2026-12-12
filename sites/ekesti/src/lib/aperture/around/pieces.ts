@@ -1,6 +1,7 @@
 import type { Preset } from '#lib/presets/index.ts'
 
 import { PHOTOS } from '../backdrop/scenes.ts'
+import type { CanvasSpec } from '../surface.svelte.ts'
 import type { Axis, Node } from './canvas.ts'
 
 /**
@@ -126,4 +127,13 @@ export const LAYOUT: Record<
     lines: 1,
     nodes: [{ id: 'join', aspect: 0.55 }],
   },
+}
+
+/**
+ * Default showcase canvas spec supplied by the aperture layout unless a
+ * route provides its own `canvas` or `expanded` snippet via `<Areas>`.
+ */
+export const DEFAULT_CANVAS: CanvasSpec = {
+  layout: LAYOUT,
+  pieces: PIECES,
 }

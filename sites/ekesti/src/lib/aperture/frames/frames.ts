@@ -1,3 +1,5 @@
+import type { Component } from 'svelte'
+
 export type Scene = 'none' | 'forest' | 'dusk'
 
 export interface Accent {
@@ -73,6 +75,12 @@ export interface Frame {
    * each of the E's arms, and in the index's corners.
    */
   facts: readonly (readonly [string, string])[]
+  /**
+   * Miniature cel component drawn on the 35 mm film strip when this frame
+   * is not active in the gate. Omit to use the default `plate/page.svelte`,
+   * or set `null` for a blank ink cel.
+   */
+  still?: Component<{ frame: Frame; hidden?: boolean }> | null
 }
 
 export const FRAMES: readonly Frame[] = [
@@ -103,6 +111,7 @@ export const FRAMES: readonly Frame[] = [
       ['Active', '4 Tools'],
       ['Licence', 'AGPL · MIT'],
     ],
+    still: null,
   },
   {
     section: 'projects',

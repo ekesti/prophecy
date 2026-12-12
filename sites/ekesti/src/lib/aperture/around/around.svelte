@@ -1,33 +1,42 @@
 <!--
   @component
-  What is around the plate when it steps back: a canvas of pieces filling
-  the screen around it, above, below and at both sides, laid out by the
-  canvas engine (canvas.ts) from the plate's place on the canvas and the
-  header and footer bands. The layer is laid out at the canvas's scale,
-  and the controller scales and moves it with the plate, so the pieces
-  are always in their places around it. They show and go by dither, in
-  the backdrop's ordered Bayer clusters (dither.ts): those nearest the
-  plate first, spreading out. Laid out again only when the screen's size
-  changes.
+  What is around the plate when it steps back (the expanded view). Moves and
+  scales with the plate via `place(scale, x, y)` and tracks the reveal dial
+  via `reveal(around)`. A route may supply either a custom `expanded` Svelte 5
+  snippet (receiving geometry and live reveal progress) or a declarative
+  `canvas` spec laid out edge-to-edge by `canvas.ts` and revealed through
+  radial ordered Bayer dither masks (`dither.ts`).
 -->
 <script lang="ts">
-  import { onMount } from 'svelte'
+  import type { Snippet } from 'svelte'
+  import type { Attachment } from 'svelte/attachments'
 
   import Preset from '#lib/presets/preset.svelte'
 
   import { pose } from '../plate/geometry.ts'
+  import type { CanvasSpec, ExpandedContext } from '../surface.svelte.ts'
   import { type Rect, type Region, compose } from './canvas.ts'
   import { CELL, STEPS, dither_masks } from './dither.ts'
-  import { LAYOUT, PIECES } from './pieces.ts'
 
   interface Props {
     /**
-     * The plate is stepped back, without the film: the pieces can be used.
+     * The plate is stepped back, without the film: the expanded view is
+     * live.
      */
     shown: boolean
+    /**
+     * Custom route-owned expanded view snippet. Takes precedence over
+     * `canvas`.
+     */
+    expanded?: Snippet<[ExpandedContext]>
+    /**
+     * Declarative justified preset canvas spec, or `null` for an empty
+     * canvas.
+     */
+    canvas?: CanvasSpec | null
   }
 
-  let { shown }: Props = $props()
+  let { shown, expanded, canvas = null }: Props = $props()
 
   let layer: HTMLDivElement
 
@@ -44,6 +53,7 @@
 
   let width = $state(0)
   let height = $state(0)
+  let progress = $state(0)
 
   /**
    * The plate's rectangle on the canvas, as the controller places it.
@@ -61,6 +71,9 @@
   const band = $derived(height / 2 - 80 * pose('gate', width, height).s)
 
   const regions = $derived.by((): Region[] => {
+    if (!canvas) {
+      return []
+    }
     const top = band + GAP
     const bottom = height - band - GAP
     const right = plate.x + plate.w
@@ -73,19 +86,19 @@
     })
     return [
       {
-        ...LAYOUT.above,
+        ...canvas.layout.above,
         box: box(GAP, top, width - 2 * GAP, plate.y - GAP - top),
       },
       {
-        ...LAYOUT.below,
+        ...canvas.layout.below,
         box: box(GAP, foot + GAP, width - 2 * GAP, bottom - foot - GAP),
       },
       {
-        ...LAYOUT.left,
+        ...canvas.layout.left,
         box: box(GAP, plate.y, plate.x - 2 * GAP, plate.h),
       },
       {
-        ...LAYOUT.right,
+        ...canvas.layout.right,
         box: box(right + GAP, plate.y, width - right - 2 * GAP, plate.h),
       },
     ]
@@ -96,7 +109,7 @@
    * the plate, the nearest first.
    */
   const placed = $derived.by(() => {
-    if (!width || !height) {
+    if (!canvas || !width || !height) {
       return []
     }
     const rects = [...compose(regions, GAP)]
@@ -125,8 +138,27 @@
    */
   const steps = new WeakMap<HTMLElement, number>()
 
-  onMount(() => {
+  const init_masks: Attachment<HTMLElement> = () => {
     masks = dither_masks(devicePixelRatio)
+  }
+
+  function apply_dither(around: number): void {
+    placed.forEach(({ from }, index) => {
+      const place = places[index]
+      const t = Math.min(1, Math.max(0, (around - from) / SPAN))
+      const step = Math.round(t * STEPS)
+      if (place && steps.get(place) !== step) {
+        steps.set(place, step)
+        draw(place, step)
+      }
+    })
+  }
+
+  // Re-sync newly mounted places when a route changes its canvas while stepped back.
+  $effect(() => {
+    if (!expanded && placed.length) {
+      apply_dither(progress)
+    }
   })
 
   /**
@@ -138,19 +170,13 @@
   }
 
   /**
-   * Shows the pieces as far as `around` says, 0 none to 1 all: each piece
-   * steps through its share of the dither, by its `from`.
+   * Shows the expanded view as far as `around` says, 0 none to 1 all.
    */
   export function reveal(around: number): void {
-    placed.forEach(({ from }, index) => {
-      const place = places[index]
-      const t = Math.min(1, Math.max(0, (around - from) / SPAN))
-      const step = Math.round(t * STEPS)
-      if (place && steps.get(place) !== step) {
-        steps.set(place, step)
-        draw(place, step)
-      }
-    })
+    progress = around
+    if (!expanded) {
+      apply_dither(around)
+    }
   }
 
   function draw(place: HTMLDivElement, step: number): void {
@@ -163,23 +189,31 @@
   class={['around', { shown }]}
   inert={!shown}
   aria-hidden={!shown}
+  {@attach init_masks}
   bind:this={layer}
   bind:clientWidth={width}
   bind:clientHeight={height}
 >
-  {#each placed as { id, rect }, index (id)}
-    <div
-      class="place"
-      bind:this={places[index]}
-      style:left="{rect.x}px"
-      style:top="{rect.y}px"
-      style:width="{rect.w}px"
-      style:height="{rect.h}px"
-      style:--cell="{CELL * 8}px"
-    >
-      <Preset of={PIECES[id]} />
-    </div>
-  {/each}
+  {#if expanded}
+    {@render expanded({ shown, progress, plate, band, width, height })}
+  {:else if canvas}
+    {#each placed as { id, rect }, index (id)}
+      {@const piece = canvas.pieces[id]}
+      {#if piece}
+        <div
+          class="place"
+          bind:this={places[index]}
+          style:left="{rect.x}px"
+          style:top="{rect.y}px"
+          style:width="{rect.w}px"
+          style:height="{rect.h}px"
+          style:--cell="{CELL * 8}px"
+        >
+          <Preset of={piece} />
+        </div>
+      {/if}
+    {/each}
+  {/if}
 </div>
 
 <style>
