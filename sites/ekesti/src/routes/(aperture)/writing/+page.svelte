@@ -1,7 +1,8 @@
 <script lang="ts">
-  import { Areas, Page, frame } from '#lib/aperture/index.ts'
+  import { Areas, frame } from '#lib/aperture/index.ts'
+  import Ecology from '#lib/ecology/ecology.svelte'
 </script>
 
 <Areas section="writing">
-  <Page frame={frame('writing')} />
+  <Ecology frame={frame('writing')} />
 </Areas>

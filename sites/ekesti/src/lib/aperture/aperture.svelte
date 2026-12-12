@@ -23,13 +23,13 @@
   import Backdrop from './backdrop/backdrop.svelte'
   import { SCENES } from './backdrop/scenes.ts'
   import Margins from './controls/margins.svelte'
-  import Toggle from './controls/toggle.svelte'
+  import Viewfinder from './controls/viewfinder.svelte'
   import { WheelSteps } from './controls/wheel.ts'
-  import Zoom from './controls/zoom.svelte'
   import Intro from './entrance/intro.svelte'
   import { ready } from './entrance/ready.ts'
   import type { Frame } from './frames/frames.ts'
   import type { Gate } from './frames/projector.ts'
+  import type { View } from './motion/camera.ts'
   import type { Aperture } from './motion/controller.ts'
   import E from './plate/e.svelte'
   import Film from './plate/film.svelte'
@@ -81,26 +81,14 @@
   let e: HTMLDivElement
   let footer: HTMLDivElement
   let strip = $state<HTMLElement>()
-  let toggle = $state<HTMLButtonElement>()
-  let film: ReturnType<typeof Film>
+  let finder: ReturnType<typeof Viewfinder>
   let intro: ReturnType<typeof Intro>
   let controller: Aperture | undefined
 
-  /**
-   * The index is open: the plate stepped back, the film in view.
-   */
-  let open = $state(false)
-  /**
-   * The plate stepped back from the gate, whole, with what is around it in
-   * view. Opening the index steps back too, and closing it stays here. The
-   * zoom key or the plate on the canvas brings it back to the gate.
-   */
-  let back = $state(false)
-  /**
-   * The frame in the gate, named in the K: it changes as the frame arrives,
-   * not when the film sets off.
-   */
-  let gated = $state(0)
+  let view = $state<View>('gate')
+  const open = $derived(view === 'film')
+  const at_gate = $derived(view === 'gate')
+  let pending: View | undefined
   /**
    * The frame the film is running to while the index is open.
    */
@@ -120,10 +108,8 @@
   let travel: Promise<void> = Promise.resolve()
 
   const at = $derived(frames.indexOf(frame))
-  const shown = $derived(open ? frames[gated] : frame)
-  const immersive = $derived(shown.scene !== 'none')
-  const at_gate = $derived(!open && !back)
-  const owned = $derived(surface.section === shown.section)
+  const immersive = $derived(frame.scene !== 'none')
+  const owned = $derived(surface.section === frame.section)
   const active_k = $derived(owned ? surface.k : undefined)
   const active_lead = $derived(owned ? surface.lead : undefined)
   const active_expanded = $derived(owned ? surface.expanded : undefined)
@@ -137,52 +123,52 @@
    */
   export const gate: Gate = {
     advance(direction, updated) {
-      if (browsing || pulling) {
+      if (browsing) {
+        controller?.roll_frame(direction, updated)
         return
       }
       if (open) {
-        void close()
+        select('canvas')
         return
       }
       controller?.advance(direction, updated)
     },
   }
 
-  /**
-   * The index: the plate steps back, if it has not, and the film comes up
-   * through the hole.
-   */
-  async function show(): Promise<void> {
-    open = true
-    back = true
-    cursor = gated = at
-    await tick()
-    film.focus_neighbour()
-    await controller?.view({ back, film: true })
+  function select(next: View): void {
+    if (pulling) {
+      return
+    }
+    if (pending) {
+      pending = next
+      return
+    }
+    if (open && cursor !== at) {
+      pending = next
+      void arrive()
+      return
+    }
+    apply_view(next)
   }
 
-  /**
-   * Out of the index: the film fades where it is, and the plate stays
-   * stepped back. The frame the film was running to is already the page, or
-   * becomes it first: leaving never goes back to where the index began.
-   */
-  async function close(): Promise<void> {
-    if (strip?.contains(document.activeElement)) {
-      toggle?.focus({ preventScroll: true })
+  function apply_view(next: View): void {
+    if (next === view) {
+      return
     }
-    await arrive()
-    open = false
-    await controller?.view({ back, film: false })
-    cursor = gated = at
+    cursor = at
+    view = next
+    finder.focus(next)
+    void controller?.view(next)
   }
 
   /**
    * Makes the frame the film is running to the page, if it is not yet.
    */
   async function arrive(): Promise<void> {
-    if (cursor !== at) {
-      gated = cursor
-      await browse(cursor)
+    await browse(cursor)
+    if (pending) {
+      apply_view(pending)
+      pending = undefined
     }
   }
 
@@ -222,26 +208,8 @@
     })
   })
 
-  /**
-   * The zoom key: steps the plate back, or brings it up to the gate, taking
-   * the index with it if it is open.
-   */
   function zoom(): void {
-    if (pulling) {
-      return
-    }
-    back = !back
-    if (open) {
-      void close()
-      return
-    }
-    void controller?.view({ back, film: false })
-  }
-
-  function flip(): void {
-    if (!pulling) {
-      void (open ? close() : show())
-    }
+    select(at_gate ? 'canvas' : 'gate')
   }
 
   /**
@@ -256,7 +224,6 @@
     }
     cursor = next
     void controller?.glide(next - at, () => {
-      gated = next
       void browse(next)
     })
   }
@@ -273,20 +240,18 @@
     pulling = true
     cursor = index
     try {
-      await controller.glide(index - at, () => {
-        gated = index
-      })
+      await controller.glide(index - at)
       await browse(index)
       await tick()
     } finally {
       pulling = false
     }
-    await close()
+    select('canvas')
   }
 
   const KEYS: Record<string, () => void> = {
     Enter: () => void choose(frames[cursor]),
-    Escape: () => void close(),
+    Escape: () => select('canvas'),
     ArrowDown: () => {
       step(1)
     },
@@ -321,7 +286,7 @@
     }
     event.preventDefault()
     if (!pulling) {
-      steps.feed(event.deltaY)
+      steps.feed(event.deltaY, event.timeStamp)
     }
   }
 
@@ -359,7 +324,6 @@
     })
     return () => {
       gone = true
-      steps.destroy()
       controller?.destroy()
     }
   })
@@ -378,8 +342,7 @@
 </svelte:head>
 
 {#snippet actions()}
-  <Toggle {open} onclick={flip} bind:element={toggle} />
-  <Zoom {back} onclick={zoom} />
+  <Viewfinder bind:this={finder} {view} onselect={select} />
 {/snippet}
 
 <div
@@ -387,14 +350,13 @@
   {@attach listen_wheel}
   bind:this={site}
   data-index={open ? 'open' : undefined}
-  style:--vermilion={shown.accent.on_paper}
-  style:--vermilion-on-ink={shown.accent.on_ink}
+  style:--vermilion={frame.accent.on_paper}
+  style:--vermilion-on-ink={frame.accent.on_ink}
 >
-  <Backdrop scene={shown.scene} />
+  <Backdrop scene={frame.scene} />
 
   <div class="body" bind:this={body}>
     <Film
-      bind:this={film}
       bind:element={strip}
       {frames}
       {frame}
@@ -414,7 +376,7 @@
           class="pick"
           type="button"
           tabindex="-1"
-          aria-label={`${frames[gated].number} ${frames[gated].name}`}
+          aria-label={`${frame.number} ${frame.name}`}
           onclick={() => void choose(frames[cursor])}
         ></button>
       {/if}
@@ -422,7 +384,7 @@
     <Plate
       glazed={open || immersive}
       clear={immersive}
-      onzoom={back && !open ? zoom : undefined}
+      onzoom={view === 'canvas' ? zoom : undefined}
     />
   </div>
 
@@ -448,14 +410,14 @@
     >
       {#if active_k}
         {@render active_k({
-          frame: shown,
+          frame,
           active: at_gate,
           open,
-          back,
+          back: !at_gate,
           zoom,
         })}
       {:else}
-        <K {shown} />
+        <K shown={frame} />
       {/if}
     </div>
     <div
@@ -467,21 +429,21 @@
       aria-hidden={active_lead ? !at_gate || undefined : true}
     >
       {#if active_lead}
-        {@render active_lead({ frame: shown, active: at_gate })}
+        {@render active_lead({ frame, active: at_gate })}
       {:else}
-        <E {shown} />
+        <E shown={frame} />
       {/if}
     </div>
   </div>
 
   <Around
     bind:this={around}
-    shown={back && !open}
+    shown={view === 'canvas'}
     expanded={active_expanded}
     canvas={active_canvas}
   />
 
-  <Margins {frames} {gated} {open} onstep={step} />
+  <Margins {frames} gated={at} {open} onstep={step} />
 
   <div class="band bottom" bind:this={footer} data-chrome data-rise="10">
     <div class="seat"><Footer /></div>

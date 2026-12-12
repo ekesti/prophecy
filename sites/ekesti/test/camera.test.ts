@@ -2,9 +2,9 @@ import { describe, expect, it } from 'bun:test'
 
 import { type Camera, aim, plan } from '#lib/aperture/motion/camera.ts'
 
-const GATE: Camera = { p: 0, f: 0, a: 0, c: 0 }
-const CANVAS = aim({ back: true, film: false })
-const INDEX = aim({ back: true, film: true })
+const GATE = aim('gate')
+const CANVAS = aim('canvas')
+const INDEX = aim('film')
 
 function starts(from: Camera, to: Camera): Record<string, number> {
   return Object.fromEntries(
@@ -17,9 +17,9 @@ function starts(from: Camera, to: Camera): Record<string, number> {
 
 describe('aim', () => {
   it('steps back for the canvas and the index alike', () => {
+    expect(GATE).toEqual({ p: 0, f: 0, a: 0, c: 0 })
     expect(CANVAS).toEqual({ p: 1, f: 0, a: 1, c: 1 })
     expect(INDEX).toEqual({ p: 1, f: 1, a: 0, c: 0 })
-    expect(aim({ back: false, film: true })).toEqual(INDEX)
   })
 })
 
@@ -46,5 +46,13 @@ describe('plan', () => {
     expect(at.f).toBe(0)
     expect(at.c).toBeGreaterThan(0)
     expect(at.a).toBeGreaterThan(at.c)
+  })
+
+  it('returns straight from film to gate without revealing the canvas', () => {
+    const at = starts(INDEX, GATE)
+    expect(at.f).toBe(0)
+    expect(at.p).toBeGreaterThan(at.f)
+    expect(at.a).toBeUndefined()
+    expect(at.c).toBeUndefined()
   })
 })

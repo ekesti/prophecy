@@ -122,6 +122,15 @@
     rotate: -45deg;
   }
 
+  @media (prefers-reduced-motion: no-preference) {
+    .call:has(.disc:hover),
+    .call:has(.disc:hover)::before,
+    .disc:hover,
+    .disc:hover .arrow :global(svg) {
+      transition-delay: 120ms;
+    }
+  }
+
   @container piece (width < 6rem) {
     .call {
       padding: 0;

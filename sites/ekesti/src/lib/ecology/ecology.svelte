@@ -19,56 +19,68 @@
 <article
   class="ecology"
   class:still={hidden}
+  style:--signal={frame.section ? frame.accent.on_ink : '#ed7044'}
   aria-hidden={hidden || undefined}
 >
   {#if !hidden}
     <h1 class="visually-hidden">Ekesti Labs — {frame.title}</h1>
   {/if}
-  <Landscape {index} still={hidden} />
+  <Landscape scene={frame.scene} {index} still={hidden} />
   <header>
     <p>{frame.note}</p>
     <Glyphs text="open systems" />
   </header>
   <footer>
-    <div aria-live={hidden ? undefined : 'polite'}>
-      {#key item}
-        <div class="entry">
-          <svelte:element
-            this={hidden ? 'span' : 'a'}
-            class="title"
-            href={hidden ? undefined : item.href}
-          >
-            {item.name}
-            <ArrowRight size="0.68em" aria-hidden="true" />
-          </svelte:element>
-          <p>{item.detail}</p>
-        </div>
-      {/key}
-    </div>
-    <div class="selector" role="group" aria-label="Field notes">
-      {#each frame.items as entry, number (entry.name)}
-        {@const classes = ['keyline', { current: index === number }]}
-        {#if hidden}
-          <span class={classes}>0{number + 1}</span>
-        {:else}
-          <button
-            type="button"
-            aria-pressed={index === number}
-            aria-label="0{number + 1} {entry.name}"
-            class={classes}
-            onclick={() => (index = number)}
-          >
-            0{number + 1}
-          </button>
-        {/if}
-      {/each}
-    </div>
+    {#if frame.section}
+      <div class="entry">
+        <span class="title">{frame.title}</span>
+        <p>{frame.lead}</p>
+      </div>
+      <span class="edition">{frame.number}</span>
+    {:else}
+      {@render notes()}
+    {/if}
   </footer>
 </article>
 
+{#snippet notes()}
+  <div aria-live={hidden ? undefined : 'polite'}>
+    {#key item}
+      <div class="entry">
+        <svelte:element
+          this={hidden ? 'span' : 'a'}
+          class="title"
+          href={hidden ? undefined : item.href}
+        >
+          {item.name}
+          <ArrowRight size="0.68em" aria-hidden="true" />
+        </svelte:element>
+        <p>{item.detail}</p>
+      </div>
+    {/key}
+  </div>
+  <div class="selector" role="group" aria-label="Field notes">
+    {#each frame.items as entry, number (entry.name)}
+      {@const classes = ['keyline', { current: index === number }]}
+      {#if hidden}
+        <span class={classes}>0{number + 1}</span>
+      {:else}
+        <button
+          type="button"
+          aria-pressed={index === number}
+          aria-label="0{number + 1} {entry.name}"
+          class={classes}
+          onclick={() => (index = number)}
+        >
+          0{number + 1}
+        </button>
+      {/if}
+    {/each}
+  </div>
+{/snippet}
+
 <style>
   .ecology {
-    --signal: #ed7044;
     position: absolute;
     inset: 0;
     overflow: hidden;
@@ -122,6 +134,12 @@
 
   .title :global(svg) {
     color: var(--signal);
+  }
+
+  .edition {
+    color: var(--signal);
+    font: 750 calc(7.8 * var(--u)) / 1 var(--grotesk);
+    font-stretch: 68%;
   }
 
   .entry p {

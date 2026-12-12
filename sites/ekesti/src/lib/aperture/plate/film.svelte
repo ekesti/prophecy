@@ -32,16 +32,6 @@
     onchoose,
     element = $bindable(),
   }: Props = $props()
-
-  /**
-   * Focuses the frame next to the page's own, as the index opens.
-   */
-  export function focus_neighbour(): void {
-    const cels = element?.querySelectorAll('a') ?? []
-    const at = frames.indexOf(frame)
-    const neighbour = cels[at + 1] ?? cels[at - 1]
-    neighbour?.focus({ preventScroll: true })
-  }
 </script>
 
 <nav

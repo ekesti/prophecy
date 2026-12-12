@@ -1,22 +1,53 @@
 <script lang="ts">
-  import type { Attachment } from 'svelte/attachments'
-  import { on } from 'svelte/events'
   import { prefersReducedMotion } from 'svelte/motion'
 
+  import type { Scene } from '#lib/aperture/frames/frames.ts'
+
+  import city from './arc-city.webp'
+  import lookout from './arc-lookout.webp'
+  import skyline from './arc-range.webp'
+  import dusk from './arc-sky.webp'
+  import span from './arc-span.webp'
   import bridge from './bridge.webp'
   import horizon from './horizon.webp'
   import mist from './mist.webp'
   import outpost from './outpost.webp'
+  import { parallax } from './parallax.ts'
   import pines from './pines.webp'
   import ridge from './ridge.webp'
   import valley from './valley.webp'
+  import grove from './vault-grove.webp'
+  import peaks from './vault-range.webp'
+  import jade from './vault-sky.webp'
+  import spires from './vault-spires.webp'
+  import station from './vault-station.webp'
 
   interface Props {
+    scene: Scene
     index: number
     still: boolean
   }
 
-  let { index, still }: Props = $props()
+  let { scene, index, still }: Props = $props()
+
+  const editions = {
+    forest: {
+      sky: jade,
+      range: peaks,
+      middle: spires,
+      structure: station,
+      foreground: grove,
+      beacon: [643, 173],
+    },
+    dusk: {
+      sky: dusk,
+      range: skyline,
+      middle: city,
+      structure: span,
+      foreground: lookout,
+      beacon: [624, 87],
+    },
+  }
 
   const sites = [
     { left: 539, top: 101, end: 86, rise: -28 },
@@ -26,38 +57,7 @@
   const site = $derived(sites[index])
   const bend = $derived(Math.sign(site.end) * Math.abs(site.rise))
 
-  const parallax: Attachment<SVGSVGElement> = (scene) => {
-    if (still || prefersReducedMotion.current) {
-      return
-    }
-    const reel = scene.closest<HTMLElement>('.reel')
-    const track = (event: PointerEvent): void => {
-      if (event.pointerType === 'touch' || reel?.inert) {
-        return
-      }
-      const across = event.clientX / window.innerWidth
-      const down = event.clientY / window.innerHeight
-      scene.style.setProperty('--pan', String(2 * across - 1))
-      scene.style.setProperty('--tilt', String(down - 0.5))
-      scene.style.setProperty('--return', '0s')
-    }
-    const centre = (): void => {
-      scene.style.removeProperty('--return')
-      scene.style.removeProperty('--pan')
-      scene.style.removeProperty('--tilt')
-    }
-    const off = [
-      on(window, 'pointermove', track, { capture: true }),
-      on(document.documentElement, 'pointerleave', centre),
-      on(window, 'blur', centre),
-    ]
-    return () => {
-      centre()
-      for (const remove of off) {
-        remove()
-      }
-    }
-  }
+  const static_view = $derived(still || prefersReducedMotion.current)
 </script>
 
 <svg
@@ -65,8 +65,79 @@
   class:still
   viewBox="0 0 820 680"
   aria-hidden="true"
-  {@attach parallax}
+  {@attach static_view ? undefined : parallax}
 >
+  {#if scene === 'none'}
+    {@render lab()}
+  {:else}
+    {@const edition = editions[scene]}
+    <image
+      class="plane"
+      style:--depth="7px"
+      href={edition.sky}
+      x="-12"
+      width="844"
+      height="490"
+    />
+    <image
+      class="plane"
+      style:--depth="2px"
+      href={edition.range}
+      x="-6"
+      y="164"
+      width="832"
+      height="386"
+    />
+    <image
+      class="plane"
+      style:--depth="-4px"
+      href={edition.middle}
+      x="-12"
+      y="84"
+      width="844"
+      height="466"
+    />
+    {@render fog()}
+    <g class="plane station">
+      <image
+        href={edition.structure}
+        x="-18"
+        y="76"
+        width="856"
+        height="474"
+      />
+      <circle
+        class="beacon"
+        fill="var(--signal)"
+        cx={edition.beacon[0]}
+        cy={edition.beacon[1]}
+        r="3"
+      />
+    </g>
+    <image
+      class="plane"
+      style:--depth="-31px"
+      href={edition.foreground}
+      x="-36"
+      y="136"
+      width="892"
+      height="424"
+    />
+  {/if}
+</svg>
+
+{#snippet fog()}
+  <image
+    class="plane mist"
+    style:--depth="-10px"
+    href={mist}
+    y="245"
+    width="820"
+    height="155"
+  />
+{/snippet}
+
+{#snippet lab()}
   <g class="plane" style:--depth="9px">
     <image href={horizon} x="-12" width="844" height="420" />
     <g class="survey" stroke="currentColor" fill="none">
@@ -97,14 +168,7 @@
       />
     {/each}
   </g>
-  <image
-    class="plane mist"
-    style:--depth="-10px"
-    href={mist}
-    y="245"
-    width="820"
-    height="155"
-  />
+  {@render fog()}
   <g class="plane station" fill="var(--signal)">
     <image href={outpost} x="32" y="96" width="668" height="356" />
     <circle class="beacon" cx="539" cy="101" r="3" />
@@ -133,7 +197,7 @@
       {@render marker()}
     {/key}
   </g>
-</svg>
+{/snippet}
 
 {#snippet marker()}
   <g transform="translate({site.left} {site.top})">
@@ -191,16 +255,15 @@
 
   @media (prefers-reduced-motion: no-preference) {
     .landscape:not(.still) .plane {
-      transition: transform 280ms var(--settle);
+      --amount: var(--gate-progress, 1);
+      transform: translate(
+        calc(var(--pan, 0) * var(--depth) * var(--amount)),
+        calc(var(--tilt, 0) * var(--vertical, var(--depth)) * var(--amount))
+      );
     }
 
-    :global(.reel:not([inert])) .landscape .plane {
+    :global(.reel:not([inert])) .plane {
       will-change: transform;
-      transition-duration: var(--return, 280ms);
-      transform: translate(
-        calc(var(--pan, 0) * var(--depth)),
-        calc(var(--tilt, 0) * var(--vertical, var(--depth)))
-      );
     }
 
     .landscape:not(.still) .mist {

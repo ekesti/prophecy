@@ -150,10 +150,6 @@ export class Aperture {
    */
   readonly #camera: Camera = { p: 0, f: 0, a: 0, c: 0 }
   /**
-   * Where the camera is headed.
-   */
-  #view: View = { back: false, film: false }
-  /**
    * How the film comes and goes: 1 threading in, up from below; -1 going,
    * fading where it is. It turns only from rest, so a run turned back
    * mid-way goes back the way it came.
@@ -231,26 +227,25 @@ export class Aperture {
   }
 
   /**
-   * Moves to a view: the plate stepped back or at the gate, the film in or
-   * out. The index steps back whatever `back` says. Called again mid-way,
-   * the camera turns and runs on from wherever it is. Settles once the view
-   * is reached, and never if another call took over.
+   * Moves to the gate, the canvas or the film. Called again mid-way, the
+   * camera turns and runs on from wherever it is. Settles once the view is
+   * reached, and never if another call took over.
    */
   async view(next: View): Promise<void> {
     this.#film?.progress(1)
-    this.#view = next
     this.#shot?.kill()
     const target = aim(next)
     this.#turn(target.f)
-    this.#shot = reduced_motion()
+    const shot = reduced_motion()
       ? gsap.timeline().set(this.#camera, target)
       : this.#move(target)
-    this.#shot.eventCallback('onUpdate', () => {
+    this.#shot = shot
+    shot.eventCallback('onUpdate', () => {
       this.#shoot()
     })
-    await finished(this.#shot)
-    this.#shoot()
-    if (this.#view === next) {
+    await finished(shot)
+    if (this.#shot === shot) {
+      this.#shoot()
       this.#rest()
     }
   }
@@ -294,6 +289,21 @@ export class Aperture {
     }
   }
 
+  roll_frame(direction: 1 | -1, updated: Promise<unknown>): void {
+    if (reduced_motion()) {
+      return
+    }
+    const held = this.#hold()
+    updated.then(
+      () => {
+        this.#roll(held, direction, 0.5, EASE.respond)
+      },
+      () => {
+        release(held)
+      },
+    )
+  }
+
   /**
    * In the index, runs the film so the frame `offset` places from the
    * page's own is in the gate: under way at once, a little longer for
@@ -301,7 +311,7 @@ export class Aperture {
    * `arrived` is called as the frame comes into the gate, and the frame's
    * details roll over with it, from the side the film runs from.
    */
-  async glide(offset: number, arrived: () => void): Promise<void> {
+  async glide(offset: number, arrived?: () => void): Promise<void> {
     const delta = offset - this.#offset
     const distance = Math.abs(delta)
     this.#offset = offset
@@ -309,7 +319,7 @@ export class Aperture {
     if (reduced_motion() || !distance) {
       this.#reel.pos = offset
       this.#thread()
-      arrived()
+      arrived?.()
       return
     }
     const duration = TIMING.pull * (1 + 0.3 * (distance - 1))
@@ -320,19 +330,7 @@ export class Aperture {
         },
       })
       .to(this.#reel, { pos: offset, duration, ease: EASE.respond }, 0)
-      .call(
-        () => {
-          const held = this.#hold()
-          arrived()
-          // Svelte writes the new frame's details in a microtask queued by
-          // arrived(); this one runs after it.
-          queueMicrotask(() => {
-            this.#roll(held, Math.sign(delta), 0.5, EASE.respond)
-          })
-        },
-        [],
-        duration * ARRIVAL,
-      )
+      .call(() => arrived?.(), [], duration * ARRIVAL)
     this.#glide = timeline
     await finished(timeline)
   }
@@ -524,7 +522,7 @@ export class Aperture {
    * point at the screen's centre glides from the gate's to the hole's.
    */
   #place(): void {
-    const { site, body, lens, veil } = this.#parts
+    const { site, body, lens, reel, veil } = this.#parts
     const { clientWidth: width, clientHeight: height } = site
     const { p, f, c } = this.#camera
     const gate = pose('gate', width, height)
@@ -532,6 +530,7 @@ export class Aperture {
     const s = zoom(gate.s, back.s, p)
     const centre = lerp(back.x, pose('canvas', width, height).x, c)
     const x = lerp(gate.x, centre, p)
+    reel.style.setProperty('--gate-progress', String(1 - p))
     gsap.set([body, lens], {
       scale: s / gate.s,
       x: (gate.x - x) * s,

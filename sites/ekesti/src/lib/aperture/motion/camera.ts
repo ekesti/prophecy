@@ -50,25 +50,19 @@ export interface Leg {
 /**
  * A view the camera can rest in.
  */
-export interface View {
-  /**
-   * The plate stepped back, whole, with what is around it in view.
-   */
-  back: boolean
-  /**
-   * The film in, through the hole: the index.
-   */
-  film: boolean
-}
+export type View = 'gate' | 'canvas' | 'film'
 
 /**
  * The camera's settings for a view. The index is always stepped back.
  */
 export function aim(view: View): Camera {
-  const film = Number(view.film)
-  const back = Number(view.back)
-  const canvas = back * (1 - film)
-  return { p: Math.max(back, film), f: film, a: canvas, c: canvas }
+  const canvas = Number(view === 'canvas')
+  return {
+    p: Number(view !== 'gate'),
+    f: Number(view === 'film'),
+    a: canvas,
+    c: canvas,
+  }
 }
 
 /**

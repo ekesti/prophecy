@@ -9,7 +9,7 @@
   let { active, zoom }: Props = $props()
 </script>
 
-<div class="discovery">
+<div class="discovery" data-roll="k-discovery">
   <p class="identity">
     <span class="visually-hidden">Ekesti Labs.</span>
     Open-source tools for writing and publishing.
