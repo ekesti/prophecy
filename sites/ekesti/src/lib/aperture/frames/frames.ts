@@ -1,5 +1,7 @@
 import type { Component } from 'svelte'
 
+import Ecology from '#lib/ecology/ecology.svelte'
+
 export type Scene = 'none' | 'forest' | 'dusk'
 
 export interface Accent {
@@ -102,16 +104,28 @@ export const FRAMES: readonly Frame[] = [
     title: 'Small tools, grown in the open.',
     lead: 'Independent open-source lab building local-first software for writing, publishing and structured docs.',
     items: [
-      { name: 'Prophecy', detail: 'Site-group engine', href: '/projects' },
-      { name: 'Incipit', detail: 'Writing bench', href: '/projects' },
-      { name: 'Writing', detail: 'Field dispatches', href: '/writing' },
+      {
+        name: 'Prophecy',
+        detail: 'One source, many sites.',
+        href: '/projects',
+      },
+      {
+        name: 'Incipit',
+        detail: 'A local-first writing bench.',
+        href: '/projects',
+      },
+      {
+        name: 'Writing',
+        detail: 'Field notes from the lab.',
+        href: '/writing',
+      },
     ],
     facts: [
       ['Founded', '2024'],
       ['Active', '4 Tools'],
       ['Licence', 'AGPL · MIT'],
     ],
-    still: null,
+    still: Ecology,
   },
   {
     section: 'projects',

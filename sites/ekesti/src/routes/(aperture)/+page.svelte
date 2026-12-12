@@ -1,5 +1,6 @@
 <script lang="ts">
-  import { Areas } from '#lib/aperture/index.ts'
+  import { Areas, frame } from '#lib/aperture/index.ts'
+  import Ecology from '#lib/ecology/ecology.svelte'
 
   import Discovery from './discovery.svelte'
   import Slogan from './slogan.svelte'
@@ -10,4 +11,5 @@
     <Slogan />
     <Discovery {active} {zoom} />
   {/snippet}
+  <Ecology frame={frame('')} />
 </Areas>
