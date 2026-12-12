@@ -2,13 +2,13 @@
   @component
   The Full plate in paper, a stencil over the hole and the film, with its
   cuts besides the hole glazed. Outside the index the fill keeps those cuts
-  solid ink, as the ground. In the index the frost, a barely tinted sheet
-  that blurs what is behind it, comes in once the reel has stepped back, as
-  the blur is costly to redraw while the reel scales, and the fill fades off
-  it; closing, the fill comes back at once and the frost goes under it. Each
-  pane sits behind the opaque paper plate and extends slightly under its
-  borders instead of using an SVG clip-path, avoiding backdrop-filter edge
-  glow and GPU tile flicker while the film scrolls. The hole stays clear.
+  solid ink, as the ground. In the index the fill fades off in lockstep with
+  the reel's 0.8 s step-back so the frosted blur lands completely as the
+  plate reaches its final position; closing, the fill returns and hides the
+  frost beneath it. Each pane sits behind the opaque paper plate and extends
+  slightly under its borders instead of using an SVG clip-path, avoiding
+  backdrop-filter edge glow and GPU tile flicker while the film scrolls. The
+  hole stays clear.
 -->
 <script lang="ts">
   import { FULL, PLATE } from './geometry.ts'
@@ -86,21 +86,30 @@
       color-mix(in oklab, var(--paper) 4%, transparent);
     backdrop-filter: blur(10px);
     visibility: hidden;
-    transition: visibility 0s 0.2s;
+    transition: visibility 0s 0.3s;
   }
 
   .frost.glazed {
     visibility: visible;
-    transition: visibility 0s 0.6s;
+    transition: visibility 0s 0s;
   }
 
   .fill {
     background: var(--ink);
-    transition: opacity 0.2s var(--respond);
+    transition: opacity 0.3s var(--respond);
   }
 
+  /* Matches TIMING.index (0.8 s) and CURVES.reel so the blur lands with the plate. */
   .fill.glazed {
     opacity: 0;
-    transition: opacity 0.45s var(--settle) 0.6s;
+    transition: opacity 0.8s cubic-bezier(0.55, 0, 0.1, 1);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .frost,
+    .fill {
+      transition-duration: 0s;
+      transition-delay: 0s;
+    }
   }
 </style>

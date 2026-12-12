@@ -1,6 +1,19 @@
 /* The showcase's sheet: colours and type from the third style tile. */
 @layer reset, tokens, base, materials;
 
+/* Register accent tokens so per-frame accent shifts animate smoothly. */
+@property --vermilion {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #c8431f;
+}
+
+@property --vermilion-on-ink {
+  syntax: '<color>';
+  inherits: true;
+  initial-value: #e07a52;
+}
+
 @layer tokens {
   :root {
     color-scheme: dark;

@@ -1,4 +1,17 @@
 export type Emblem = 'orbit' | 'modules' | 'folio'
+export type Scene = 'none' | 'forest' | 'dusk'
+
+export interface Accent {
+  /**
+   * Accent on paper, solid keys and focus rings (`--vermilion`).
+   */
+  on_paper: string
+  /**
+   * Accent on dark ink: E-arm labels, margin cues and minimap frame
+   * (`--vermilion-on-ink`).
+   */
+  on_ink: string
+}
 
 /**
  * A top-level section of the showcase: one frame on the film. Each page
@@ -14,6 +27,11 @@ export interface Frame {
    * A few words on the section, under its name in the index readout.
    */
   note: string
+  /**
+   * Backdrop scene and matching site accent pair.
+   */
+  scene: Scene
+  accent: Accent
   /**
    * Non-number details for the K card: section category, status, technical
    * emblem, short descriptor lines, station-script seed and colophon line.
@@ -44,6 +62,8 @@ export const FRAMES: readonly Frame[] = [
     name: 'Index',
     path: '/aperture',
     note: 'The studio',
+    scene: 'none',
+    accent: { on_paper: '#c8431f', on_ink: '#e07a52' },
     kicker: 'Studio',
     status: 'Open',
     emblem: 'orbit',
@@ -64,6 +84,8 @@ export const FRAMES: readonly Frame[] = [
     name: 'Projects',
     path: '/aperture/projects',
     note: 'Tools in work',
+    scene: 'forest',
+    accent: { on_paper: '#2d6a4f', on_ink: '#6db892' },
     kicker: 'Catalogue',
     status: 'Active',
     emblem: 'modules',
@@ -84,6 +106,8 @@ export const FRAMES: readonly Frame[] = [
     name: 'Writing',
     path: '/aperture/writing',
     note: 'Notes and essays',
+    scene: 'dusk',
+    accent: { on_paper: '#b8561e', on_ink: '#f09a5e' },
     kicker: 'Dispatch',
     status: 'Soon',
     emblem: 'folio',

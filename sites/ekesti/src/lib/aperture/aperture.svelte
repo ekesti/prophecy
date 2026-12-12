@@ -21,6 +21,7 @@
   import Header from '#lib/station/header.svelte'
 
   import { Aperture } from './aperture.ts'
+  import Backdrop from './backdrop.svelte'
   import Card from './card.svelte'
   import Film from './film.svelte'
   import type { Frame } from './frames.ts'
@@ -123,6 +124,7 @@
 
   const at = $derived(frames.indexOf(frame))
   const shown = $derived(open ? frames[gated] : frame)
+  const immersive = $derived(shown.scene !== 'none')
 
   /**
    * What the projector moves between pages; in the index, navigation from
@@ -381,8 +383,13 @@
   bind:clientWidth={width}
   bind:clientHeight={height}
   data-index={open ? 'open' : undefined}
+  data-immersive={immersive ? '' : undefined}
   style:--pan={pan.current}
+  style:--vermilion={shown.accent.on_paper}
+  style:--vermilion-on-ink={shown.accent.on_ink}
 >
+  <Backdrop scene={shown.scene} />
+
   <div class="body" bind:this={body}>
     <Film
       bind:this={film}
@@ -397,7 +404,7 @@
         {@render children()}
       </div>
     </div>
-    <Plate glazed={open} />
+    <Plate glazed={open || immersive} />
   </div>
 
   <!-- The film's fade at the screen's top and bottom: over the film's column only. -->
@@ -463,6 +470,15 @@
     overflow: hidden;
     background: var(--ink);
     color: var(--on-ink);
+    transition:
+      --vermilion 0.7s var(--respond),
+      --vermilion-on-ink 0.7s var(--respond);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .site {
+      transition-duration: 0s;
+    }
   }
 
   /* In the index, a dot grid on the ground: seen through the cuts and around the film. */
@@ -595,7 +611,8 @@
     background: transparent;
   }
 
-  .site[data-index] .band {
+  .site[data-index] .band,
+  .site[data-immersive] .band {
     background-color: transparent;
   }
 
