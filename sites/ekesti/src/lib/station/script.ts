@@ -69,18 +69,3 @@ export function line(text: string): Line {
 
   return { cells, width: Math.max(0, x - GLYPH_GAP) }
 }
-
-/**
- * Bars of a mock barcode: widths 1 to 3, bar and space alternating.
- */
-export function barcode(text: string): number[] {
-  const widths = [2, 1, 1, 2]
-
-  for (const char of text) {
-    const h = hash(char)
-
-    for (let i = 0; i < 4; i += 1) widths.push(1 + ((h >>> (i * 2)) % 3))
-  }
-
-  return [...widths, 1, 2, 1, 2]
-}
