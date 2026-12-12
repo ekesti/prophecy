@@ -94,7 +94,9 @@
   let open = $state(false)
   /**
    * The plate stepped back from the gate, whole, with what is around it in
-   * view. The index steps back as well, and closing it comes back here.
+   * view. Opening the index steps back too, and closing it stays here; only
+   * the footer's key brings the plate up to the gate, closing the index if
+   * it is open.
    */
   let back = $state(false)
   /**
@@ -140,6 +142,7 @@
    */
   async function show(): Promise<void> {
     open = true
+    back = true
     cursor = gated = at
     await tick()
     film.focus_neighbour()
@@ -147,8 +150,7 @@
   }
 
   /**
-   * Out of the index, to the gate or to the plate stepped back, whichever
-   * it was opened from.
+   * Out of the index: the film goes, and the plate stays stepped back.
    */
   async function close(): Promise<void> {
     if (strip?.contains(document.activeElement)) {
@@ -160,19 +162,18 @@
   }
 
   /**
-   * The footer's key: steps the plate back, or brings it up to the gate.
-   * From the index it leaves the film and stays stepped back.
+   * The footer's key: steps the plate back, or brings it up to the gate,
+   * taking the index with it if it is open.
    */
   function zoom(): void {
     if (pulling) {
       return
     }
+    back = !back
     if (open) {
-      back = true
       void close()
       return
     }
-    back = !back
     void controller?.view({ back, film: false })
   }
 
@@ -366,7 +367,7 @@
 {/snippet}
 
 {#snippet step_back()}
-  <Zoom back={back && !open} onclick={zoom} />
+  <Zoom {back} onclick={zoom} />
 {/snippet}
 
 <div

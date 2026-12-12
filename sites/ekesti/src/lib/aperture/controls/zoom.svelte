@@ -1,7 +1,8 @@
 <!--
   @component
   The footer's key for the step back: the plate whole, with room around it,
-  or up at the gate again. Pressed while the plate is stepped back.
+  or up at the gate again. Pressed while the plate is stepped back, the
+  index included.
 -->
 <script lang="ts">
   import Maximize2 from '@lucide/svelte/icons/maximize-2'
