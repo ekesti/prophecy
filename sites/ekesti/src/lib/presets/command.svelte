@@ -1,14 +1,12 @@
 <!--
   @component
   A command to run, such as how to install a project: one line on a dark
-  well, with a key that copies it. On hover the key comes up; on a click
-  the line is copied and the key says so.
+  well, with a key that copies it and a status line above it.
 -->
 <script lang="ts">
   import Check from '@lucide/svelte/icons/check'
   import Copy from '@lucide/svelte/icons/copy'
-
-  import { hover, parts } from './motion.ts'
+  import { onDestroy } from 'svelte'
 
   import './presets.css'
 
@@ -23,42 +21,46 @@
 
   let { label, command, copied }: Props = $props()
 
-  let done = $state(false)
+  let status = $state<'idle' | 'copied' | 'failed'>('idle')
+  const message = $derived({ idle: label, copied, failed: 'Copy failed' })
   let reset: ReturnType<typeof setTimeout> | undefined
 
+  onDestroy(() => clearTimeout(reset))
+
   async function copy(): Promise<void> {
-    await navigator.clipboard.writeText(command)
-    done = true
+    try {
+      await navigator.clipboard.writeText(command)
+      status = 'copied'
+    } catch {
+      status = 'failed'
+    }
     clearTimeout(reset)
     reset = setTimeout(() => {
-      done = false
+      status = 'idle'
     }, 1600)
   }
 </script>
 
-<article
-  class="preset command"
-  {@attach hover((gsap, node) =>
-    gsap
-      .timeline({ defaults: { duration: 0.3, ease: 'power3.out' } })
-      .to(parts(node, 'key'), { y: 0, opacity: 1 }, 0),
-  )}
->
-  <span class="small">{label}</span>
+<article class="preset command">
+  <svg class="prompt" viewBox="0 0 78 40" aria-hidden="true">
+    <path d="M0 0H16L32 20 16 40H0L16 20Z" />
+    <path class="cursor" d="M34 32H78V40H34Z" />
+  </svg>
+  <span class="small" role="status" class:feedback={status !== 'idle'}>
+    {message[status]}
+  </span>
   <div class="well">
-    <code><span class="prompt" aria-hidden="true">$</span> {command}</code>
+    <code title={command}>{command}</code>
     <button
-      class="key"
       type="button"
-      data-part="key"
       onclick={() => void copy()}
-      aria-label={done ? copied : `${label}: ${command}`}
+      aria-label="Copy {command}"
+      class:done={status === 'copied'}
     >
-      {#if done}
-        <Check size="1em" aria-hidden="true" />
-        <span class="small">{copied}</span>
+      {#if status === 'copied'}
+        <Check size="1.1em" aria-hidden="true" />
       {:else}
-        <Copy size="1em" aria-hidden="true" />
+        <Copy size="1.1em" aria-hidden="true" />
       {/if}
     </button>
   </div>
@@ -68,16 +70,34 @@
   .command {
     justify-content: flex-end;
     padding: var(--pad);
-    border-radius: 0.5rem;
+    border-radius: 0.25rem;
     background: var(--panel);
+  }
+
+  .prompt {
+    flex: none;
+    width: min(40cqw, 42cqh);
+    margin-bottom: auto;
+    fill: var(--on-ink-2);
+    mask: radial-gradient(circle, black 1px, transparent 1.3px) 0 0 / 3px
+      3px;
+  }
+
+  .cursor {
+    fill: var(--accent);
+    transition: translate var(--turn);
+  }
+
+  .command:has(button:is(:hover, :focus-visible)) .cursor {
+    translate: 0 -12%;
   }
 
   .well {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    padding: 0.6rem 0.75rem;
-    border-radius: 0.375rem;
+    gap: 0.4em;
+    padding: 0.4em 0.4em 0.4em 0.7em;
+    border-radius: 0.25rem;
     background: #0c0b0a;
     box-shadow: inset 0 0 0 1px var(--line);
   }
@@ -86,43 +106,69 @@
     flex: 1;
     min-width: 0;
     overflow: hidden;
-    font: 600 1em / 1.3 var(--grotesk);
-    letter-spacing: 0.03em;
+    font:
+      500 0.95em / 1.3 ui-monospace,
+      monospace;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
-  .prompt {
+  code::before {
+    content: '$ ';
+    color: var(--accent);
+    user-select: none;
+  }
+
+  .command .feedback {
     color: var(--accent);
   }
 
-  .key {
-    display: flex;
-    align-items: center;
-    gap: 0.3rem;
-    padding: 0.25rem 0.4rem;
-    border: 0;
-    border-radius: 0.25rem;
+  button {
+    display: grid;
+    place-items: center;
+    flex: none;
+    width: clamp(1.5rem, 16cqmin, 2rem);
+    aspect-ratio: 1;
+    border-radius: 0.2rem;
+    color: var(--accent);
+    background: var(--panel-2);
+    transition:
+      background-color var(--turn),
+      color var(--turn);
+  }
+
+  button:is(:hover, :focus-visible, .done) {
     background: var(--accent);
     color: var(--ink);
-    cursor: pointer;
-    transform: translateY(0.25rem);
-    opacity: 0;
   }
 
-  .key:focus-visible {
-    outline: 2px solid var(--accent);
-    outline-offset: 2px;
+  @container (height < 6rem) or (width < 8rem) {
+    .prompt {
+      display: none;
+    }
   }
 
-  .key .small {
-    color: inherit;
-  }
+  @container (width < 8rem) {
+    code::before {
+      display: none;
+    }
 
-  @media (prefers-reduced-motion: reduce) {
-    .key {
-      transform: none;
-      opacity: 1;
+    code {
+      flex: none;
+      max-width: 100%;
+      font-size: min(15cqw, 0.6875rem);
+    }
+
+    .well {
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 0;
+      background: none;
+      box-shadow: none;
+    }
+
+    .command .small {
+      font-size: min(12cqw, 0.5625rem);
     }
   }
 </style>

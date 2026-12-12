@@ -1,12 +1,9 @@
 <!--
   @component
   A release: what it is called and what changed, its version a small
-  tag over a heavy accent rule, its changes as a short list. On hover the
-  changes come forward one after another, each marked by kind.
+  tag over a heavy accent rule, its changes as a short list marked by kind.
 -->
 <script lang="ts">
-  import { hover, parts } from './motion.ts'
-
   import './presets.css'
 
   interface Change {
@@ -27,17 +24,7 @@
   let { project, version, title, changes }: Props = $props()
 </script>
 
-<article
-  class="preset release"
-  {@attach hover((gsap, node) =>
-    gsap.timeline().to(parts(node, 'change'), {
-      x: '0.25rem',
-      duration: 0.3,
-      ease: 'power2.out',
-      stagger: 0.06,
-    }),
-  )}
->
+<article class="preset release">
   <header class="slug">
     <span class="small">{project}</span>
     <span class="tag tabular">{version}</span>
@@ -45,7 +32,7 @@
   <h3 class="title">{title}</h3>
   <ul class="changes secondary">
     {#each changes as change (change.text)}
-      <li data-part="change">
+      <li>
         <span class="kind small">{change.kind}</span>
         <span>{change.text}</span>
       </li>
@@ -56,17 +43,25 @@
 <style>
   .release {
     padding: var(--pad);
-    border-top: 0.3rem solid var(--accent);
+    border-top: clamp(2px, 2cqmin, 5px) solid var(--accent);
     background: var(--panel);
   }
 
   .tag {
     padding: 0.1em 0.5em;
     border: 1px solid var(--accent);
-    border-radius: 999px;
+    border-radius: 0.125rem;
     color: var(--accent);
     font-size: var(--small);
     font-weight: 700;
+    transition:
+      background-color var(--turn),
+      color var(--turn);
+  }
+
+  .tag:hover {
+    color: var(--ink);
+    background: var(--accent);
   }
 
   .title {
@@ -75,20 +70,35 @@
   }
 
   .changes {
-    display: flex;
-    flex-direction: column;
-    gap: 0.3rem;
+    --row-pad: 0.2em;
     margin-top: auto;
+    padding-top: 0.6em;
+    border-top: 1px solid var(--line);
   }
 
   li {
     display: flex;
     align-items: baseline;
-    gap: 0.5rem;
+    gap: 0.6em;
   }
 
   .kind {
     flex: none;
     width: 4.5em;
+  }
+
+  @container (width < 10rem) {
+    .slug .small {
+      display: none;
+    }
+
+    .title {
+      font-size: 15cqw;
+      font-stretch: 68%;
+    }
+
+    .tag {
+      font-size: min(13cqw, 0.5625rem);
+    }
   }
 </style>

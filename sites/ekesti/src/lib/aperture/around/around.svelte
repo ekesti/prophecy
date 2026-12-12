@@ -46,14 +46,13 @@
    */
   const SPAN = 0.55
 
-  /**
-   * The space between pieces, and between them and the plate.
-   */
-  const GAP = 14
-
   let width = $state(0)
   let height = $state(0)
   let progress = $state(0)
+  /**
+   * The space between pieces, and between them and the plate.
+   */
+  const gap = $derived(Math.min(14, width / 72))
 
   /**
    * The plate's rectangle on the canvas, as the controller places it.
@@ -86,19 +85,19 @@
     return [
       {
         ...canvas.layout.above,
-        box: box(GAP, band, width - 2 * GAP, plate.y - GAP - band),
+        box: box(gap, band, width - 2 * gap, plate.y - gap - band),
       },
       {
         ...canvas.layout.below,
-        box: box(GAP, foot + GAP, width - 2 * GAP, bottom - foot - GAP),
+        box: box(gap, foot + gap, width - 2 * gap, bottom - foot - gap),
       },
       {
         ...canvas.layout.left,
-        box: box(GAP, plate.y, plate.x - 2 * GAP, plate.h),
+        box: box(gap, plate.y, plate.x - 2 * gap, plate.h),
       },
       {
         ...canvas.layout.right,
-        box: box(right + GAP, plate.y, width - right - 2 * GAP, plate.h),
+        box: box(right + gap, plate.y, width - right - 2 * gap, plate.h),
       },
     ]
   })
@@ -111,7 +110,7 @@
     if (!canvas || !width || !height) {
       return []
     }
-    const rects = [...compose(regions, GAP)]
+    const rects = [...compose(regions, gap)]
     const distances = rects.map(([, rect]) => apart(rect, plate))
     const far = Math.max(1, ...distances)
     return rects.map(([id, rect], index) => ({
@@ -233,6 +232,7 @@
   */
   .place {
     position: absolute;
+    container: piece / size;
     visibility: hidden;
     mask-size: var(--cell) var(--cell);
   }

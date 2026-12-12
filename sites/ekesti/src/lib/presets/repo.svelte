@@ -8,8 +8,6 @@
 <script lang="ts">
   import ArrowUpRight from '@lucide/svelte/icons/arrow-up-right'
 
-  import { hover, parts } from './motion.ts'
-
   import './presets.css'
 
   interface Props {
@@ -26,18 +24,9 @@
   let { code, name, text, version, meta }: Props = $props()
 </script>
 
-<article
-  class="preset repo"
-  {@attach hover((gsap, node) =>
-    gsap
-      .timeline({ defaults: { duration: 0.4, ease: 'power3.out' } })
-      .to(parts(node, 'corner'), { scale: 1 }, 0)
-      .to(parts(node, 'arrow'), { autoAlpha: 1, x: 0, y: 0 }, 0.05),
-  )}
->
-  <span class="corner" data-part="corner" aria-hidden="true"></span>
-  <span class="arrow" data-part="arrow" aria-hidden="true">
-    <ArrowUpRight size="1em" strokeWidth={2} />
+<article class="preset repo">
+  <span class="corner" aria-hidden="true">
+    <ArrowUpRight size="55%" strokeWidth={2} />
   </span>
   <span class="chip">{code}</span>
   <h3 class="name">{name}</h3>
@@ -50,9 +39,17 @@
 
 <style>
   .repo {
-    --cut: clamp(1.25rem, 14cqmin, 2rem);
+    --cut: clamp(1.25rem, 19cqmin, 2.5rem);
     padding: var(--pad);
-    border-radius: 0.5rem;
+    border-radius: 0.25rem 0 0.25rem 0.25rem;
+    isolation: isolate;
+  }
+
+  .repo::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
     background: var(--panel);
     clip-path: polygon(
       0 0,
@@ -67,27 +64,41 @@
     position: absolute;
     top: 0;
     right: 0;
+    display: grid;
+    place-items: center;
     width: var(--cut);
     height: var(--cut);
-    background: var(--accent);
-    clip-path: polygon(0 0, 100% 100%, 0 100%);
-    transform: scale(0);
-    transform-origin: 0 100%;
+    color: var(--ink);
   }
 
-  .arrow {
+  .corner::before {
+    content: '';
     position: absolute;
-    top: 0.3rem;
-    right: 0.3rem;
-    color: var(--accent);
-    font-size: 0.875rem;
-    opacity: 0;
-    visibility: hidden;
-    transform: translate(-0.4rem, 0.4rem);
+    inset: 0;
+    z-index: -1;
+    background: var(--panel-2);
+    clip-path: polygon(0 0, 0 0, 100% 100%, 0 100%);
+    transition:
+      clip-path var(--turn),
+      background-color var(--turn);
   }
 
-  .name {
-    padding-right: var(--cut);
+  .corner :global(svg) {
+    opacity: 0;
+    translate: -20% 20%;
+    transition:
+      translate var(--turn),
+      opacity var(--turn);
+  }
+
+  .repo:has(.name:hover, .corner:hover) .corner::before {
+    background: var(--accent);
+    clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
+  }
+
+  .repo:has(.name:hover, .corner:hover) .corner :global(svg) {
+    opacity: 1;
+    translate: none;
   }
 
   .text {
@@ -99,7 +110,37 @@
     align-items: center;
     justify-content: space-between;
     margin-top: auto;
-    padding-top: 0.5rem;
+    padding-top: 0.6em;
     border-top: 1px solid var(--line);
+  }
+
+  @container (width < 8rem) {
+    .foot span:last-child {
+      display: none;
+    }
+  }
+
+  @container piece (width < 6rem) {
+    .repo {
+      --cut: 0px;
+      padding: 0;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .corner,
+    .foot,
+    .chip,
+    .text {
+      display: none;
+    }
+
+    .name {
+      transition: color var(--turn);
+    }
+
+    .name:hover {
+      color: var(--accent);
+    }
   }
 </style>

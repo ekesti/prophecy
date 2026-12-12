@@ -5,8 +5,6 @@
   hover the statement is marked, a vermilion stroke sweeping behind it.
 -->
 <script lang="ts">
-  import { hover, parts } from './motion.ts'
-
   import './presets.css'
 
   interface Props {
@@ -18,19 +16,10 @@
   let { ordinal, statement, gloss }: Props = $props()
 </script>
 
-<article
-  class="preset principle"
-  {@attach hover((gsap, node) =>
-    gsap.timeline().to(parts(node, 'mark'), {
-      backgroundSize: '100% 100%',
-      duration: 0.5,
-      ease: 'power2.inOut',
-    }),
-  )}
->
+<article class="preset principle">
   <span class="ordinal tabular">{ordinal}</span>
   <p class="statement">
-    <span class="mark" data-part="mark">{statement}</span>
+    <span class="mark">{statement}</span>
   </p>
   <p class="gloss secondary">{gloss}</p>
 </article>
@@ -39,8 +28,8 @@
   .principle {
     display: grid;
     grid-template: auto 1fr / auto 1fr;
-    column-gap: 0.75rem;
-    padding-top: 0.6rem;
+    column-gap: 4cqw;
+    padding-top: var(--pad);
     border-top: 2px solid var(--on-ink);
   }
 
@@ -57,17 +46,29 @@
   }
 
   .mark {
-    padding-inline: 0.1em;
-    background: linear-gradient(
-        color-mix(in oklab, var(--accent) 45%, transparent),
-        color-mix(in oklab, var(--accent) 45%, transparent)
-      )
-      0 85% / 0% 40% no-repeat;
+    background: linear-gradient(var(--accent) 0 0) 0 100% / 0% 0.12em
+      no-repeat;
     box-decoration-break: clone;
+    transition: background-size var(--turn);
+  }
+
+  .mark:hover {
+    background-size: 100% 0.12em;
   }
 
   .gloss {
     align-self: end;
     color: var(--on-ink-2);
+  }
+
+  @container (width < 6rem) {
+    .principle {
+      display: flex;
+    }
+
+    .statement {
+      font-size: 13cqw;
+      font-stretch: 65%;
+    }
   }
 </style>

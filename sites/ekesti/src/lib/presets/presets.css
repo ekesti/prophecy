@@ -4,12 +4,13 @@
   the system: the small slug, the code chip, the condensed name.
 */
 .preset {
-  --line: color-mix(in oklab, var(--paper) 12%, transparent);
+  --line: color-mix(in oklab, var(--paper) 18%, transparent);
   --panel: color-mix(in oklab, var(--paper) 5%, var(--ink));
   --panel-2: color-mix(in oklab, var(--paper) 9%, var(--ink));
-  --pad: clamp(0.5rem, 6cqmin, 0.875rem);
+  --pad: clamp(0.25rem, 7cqmin, 1rem);
   --accent: var(--vermilion-on-ink);
-  --small: clamp(0.5625rem, 5cqmin, 0.6875rem);
+  --small: clamp(0.5rem, 5.25cqmin, 0.6875rem);
+  --turn: 340ms var(--respond, ease-out);
   position: relative;
   container-type: size;
   /* A preset may be a figure or a quote: it keeps no margin of its own. */
@@ -19,10 +20,10 @@
   height: 100%;
   display: flex;
   flex-direction: column;
-  gap: clamp(0.25rem, 3cqmin, 0.5rem);
+  gap: clamp(0.1875rem, 3.5cqmin, 0.625rem);
   overflow: hidden;
   color: var(--on-ink);
-  font: 500 clamp(0.6875rem, 6cqmin, 0.8125rem) / 1.35 var(--grotesk);
+  font: 500 clamp(0.5625rem, 7.5cqmin, 0.875rem) / 1.3 var(--grotesk);
 }
 
 .preset :where(h3, p, ol, ul, dl, dd, figure) {
@@ -38,11 +39,34 @@
   color: var(--on-ink-2);
   font-size: var(--small);
   font-weight: 600;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.055em;
+  text-transform: uppercase;
 }
 
 .preset .tabular {
   font-variant-numeric: tabular-nums;
+}
+
+.preset :is(.senses, .changes) li:not(:first-child) {
+  padding-top: var(--row-pad);
+}
+
+.preset :is(.senses, .changes) li:not(:last-child) {
+  padding-bottom: var(--row-pad);
+}
+
+.preset :is(.senses, .changes) li span {
+  transition:
+    translate var(--turn),
+    color var(--turn);
+}
+
+.preset :is(.senses, .changes) li:hover span:first-child {
+  color: var(--accent);
+}
+
+.preset :is(.senses, .changes) li:hover span:last-child {
+  translate: 0.3em;
 }
 
 .preset .slug {
@@ -55,7 +79,7 @@
 .preset .chip {
   align-self: flex-start;
   padding: 0.1em 0.45em;
-  border-radius: 0.25rem;
+  border-radius: 0.125rem;
   background: var(--accent);
   color: var(--ink);
   font-size: var(--small);
@@ -64,15 +88,32 @@
 }
 
 .preset .name {
-  font: 900 min(18cqh, 15cqw) / 0.86 var(--grotesk);
-  font-stretch: 62%;
+  width: fit-content;
+  max-width: 100%;
+  font: 900 min(18cqh, 18cqw) / 0.92 var(--grotesk);
+  font-stretch: 68%;
   letter-spacing: -0.01em;
   text-transform: uppercase;
 }
 
+@container piece (width < 6rem) and (aspect-ratio < 1) {
+  .preset .name {
+    writing-mode: vertical-rl;
+    rotate: 180deg;
+    font-size: min(78cqw, 24cqh, 1.625rem);
+    white-space: nowrap;
+  }
+}
+
 /* Secondary lines go when a box is too short to hold them. */
-@container (height < 7.5rem) {
+@container (height < 6rem) {
   .preset .secondary {
     display: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .preset {
+    --turn: 0s;
   }
 }

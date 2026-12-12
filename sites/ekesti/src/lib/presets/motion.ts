@@ -101,13 +101,6 @@ export function replay<E extends HTMLElement>(
 }
 
 /**
- * A colour token as the element resolves it, for GSAP to tween to.
- */
-export function tone(node: HTMLElement, token: string): string {
-  return getComputedStyle(node).getPropertyValue(`--${token}`).trim()
-}
-
-/**
  * The element's own parts marked `data-part="name"`.
  */
 export function parts(node: HTMLElement, name: string): HTMLElement[] {

@@ -7,8 +7,6 @@
 <script lang="ts">
   import ArrowUpRight from '@lucide/svelte/icons/arrow-up-right'
 
-  import { hover, parts, tone } from './motion.ts'
-
   import './presets.css'
 
   interface Props {
@@ -17,27 +15,18 @@
   }
 
   let { label, links }: Props = $props()
-
-  const row = hover<HTMLLIElement>((gsap, node) =>
-    gsap
-      .timeline({ defaults: { duration: 0.35, ease: 'power3.out' } })
-      .to(parts(node, 'fill'), { scaleX: 1 }, 0)
-      .to(parts(node, 'arrow'), { x: 3, y: -3 }, 0)
-      .to(node, { color: tone(node, 'ink') }, 0),
-  )
 </script>
 
 <nav class="preset index">
   <span class="small">{label}</span>
   <ol>
     {#each links as link, index (link)}
-      <li {@attach row}>
-        <span class="fill" data-part="fill" aria-hidden="true"></span>
+      <li>
         <span class="small tabular"
           >{String(index + 1).padStart(2, '0')}</span
         >
         <span class="link">{link}</span>
-        <span class="arrow" data-part="arrow">
+        <span class="arrow">
           <ArrowUpRight size="1em" strokeWidth={1.75} aria-hidden="true" />
         </span>
       </li>
@@ -47,29 +36,45 @@
 
 <style>
   .index {
-    padding-top: 0.25rem;
+    padding-top: 1.5cqmin;
+  }
+
+  ol {
+    display: grid;
+    grid-auto-rows: 1fr;
+    flex: 1;
+    min-height: 0;
   }
 
   li {
     position: relative;
+    isolation: isolate;
     display: flex;
     align-items: center;
-    gap: 0.6rem;
-    padding: clamp(0.3rem, 3cqh, 0.5rem) 0.25rem;
+    gap: 0.6em;
+    padding: 0 0.45em;
     border-bottom: 1px solid var(--line);
     font-weight: 600;
+    transition: color var(--turn);
   }
 
-  li > :not(.fill) {
-    position: relative;
-  }
-
-  .fill {
+  li::before {
+    content: '';
     position: absolute;
+    z-index: -1;
     inset: 0;
     background: var(--accent);
     transform: scaleX(0);
     transform-origin: 0 50%;
+    transition: transform var(--turn);
+  }
+
+  li:hover::before {
+    transform: scaleX(1);
+  }
+
+  li:hover {
+    color: var(--ink);
   }
 
   li:hover .small {
@@ -77,7 +82,6 @@
   }
 
   .link {
-    flex: 1;
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -86,5 +90,25 @@
 
   .arrow {
     display: grid;
+    margin-left: auto;
+  }
+
+  .arrow :global(svg) {
+    transition: translate var(--turn);
+  }
+
+  li:hover .arrow :global(svg) {
+    translate: 12% -12%;
+  }
+
+  @container (width < 6rem) {
+    li {
+      padding: 0;
+      font-size: min(15cqw, 15cqh);
+    }
+
+    li .small {
+      display: none;
+    }
   }
 </style>

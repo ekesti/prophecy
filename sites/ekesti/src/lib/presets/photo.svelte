@@ -22,14 +22,16 @@
   {@attach hover((gsap, node) =>
     gsap
       .timeline({ defaults: { duration: 0.5, ease: 'power3.out' } })
-      .to(parts(node, 'mark'), { scale: 0.8 }, 0)
-      .to(parts(node, 'picture'), { scale: 1.06 }, 0),
+      .to(parts(node, 'marks'), { scale: 0.9 }, 0)
+      .to(parts(node, 'picture'), { scale: 1.1 }, 0),
   )}
 >
-  <img src={photo} alt="" data-part="picture" />
-  <div class="marks" aria-hidden="true">
+  <div class="print">
+    <img src={photo} alt="" data-part="picture" />
+  </div>
+  <div class="marks" data-part="marks" aria-hidden="true">
     {#each ['tl', 'tr', 'bl', 'br'] as corner (corner)}
-      <span class="mark {corner}" data-part="mark"></span>
+      <span class="mark {corner}"></span>
     {/each}
   </div>
   <figcaption class="caption small">{caption}</figcaption>
@@ -41,26 +43,31 @@
     background: var(--ink);
   }
 
-  img {
+  .print {
     position: absolute;
     inset: 0;
+    mask: radial-gradient(circle, #000 55%, #0006 62%) 0 0 / 4px 4px;
+  }
+
+  img {
+    display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
     filter: grayscale(1) contrast(1.5) brightness(0.85);
-    mask: radial-gradient(circle, #000 55%, #0006 62%) 0 0 / 4px 4px;
   }
 
   .marks {
     position: absolute;
-    inset: 0.5rem;
-    z-index: 1;
+    inset: 4cqmin;
+    pointer-events: none;
+    filter: drop-shadow(0 0 1px var(--ink));
   }
 
   .mark {
     position: absolute;
-    width: 0.875rem;
-    height: 0.875rem;
+    width: 9cqmin;
+    aspect-ratio: 1;
     border: 0 solid var(--paper);
   }
 
@@ -68,37 +75,38 @@
     top: 0;
     left: 0;
     border-width: 1.5px 0 0 1.5px;
-    transform-origin: 0 0;
   }
 
   .tr {
     top: 0;
     right: 0;
     border-width: 1.5px 1.5px 0 0;
-    transform-origin: 100% 0;
   }
 
   .bl {
     bottom: 0;
     left: 0;
     border-width: 0 0 1.5px 1.5px;
-    transform-origin: 0 100%;
   }
 
   .br {
     right: 0;
     bottom: 0;
     border-width: 0 1.5px 1.5px 0;
-    transform-origin: 100% 100%;
   }
 
   .caption {
     position: absolute;
-    left: 0.875rem;
-    bottom: 0.875rem;
-    z-index: 1;
+    left: 11cqw;
+    bottom: 11cqh;
     padding: 0.15em 0.45em;
     background: var(--ink);
     color: var(--on-ink);
+  }
+
+  @container (width < 6rem) {
+    .caption {
+      display: none;
+    }
   }
 </style>
