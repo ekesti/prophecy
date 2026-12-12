@@ -2,10 +2,9 @@
   @component
   The Full plate in paper, a stencil over the hole and the film, with its
   cuts besides the hole glazed. Outside the index the fill keeps those cuts
-  solid ink, as the ground. In the index the fill fades off in lockstep with
-  the reel's 0.8 s step-back so the frosted blur lands completely as the
-  plate reaches its final position; closing, the fill returns and hides the
-  frost beneath it. Each pane sits behind the opaque paper plate and extends
+  solid ink, as the ground. As the film comes in the fill lifts with it,
+  so the cuts frost over as the film passes behind them; as it runs out,
+  the fill returns and hides the frost beneath it. Each pane sits behind the opaque paper plate and extends
   slightly under its borders instead of using an SVG clip-path, avoiding
   backdrop-filter edge glow and GPU tile flicker while the film scrolls. The
   hole stays clear.
@@ -15,18 +14,22 @@
 
   interface Props {
     /**
-     * The index is open: the cuts are frosted.
+     * The frost is in place under the fill: in the index, or for a scene.
      */
     glazed: boolean
+    /**
+     * A scene shows through the cuts: the fill is off for good.
+     */
+    clear: boolean
   }
 
-  let { glazed }: Props = $props()
+  let { glazed, clear }: Props = $props()
 </script>
 
 <div class={['glaze', 'e', 'frost', { glazed }]} aria-hidden="true"></div>
 <div class={['glaze', 'sti', 'frost', { glazed }]} aria-hidden="true"></div>
-<div class={['glaze', 'e', 'fill', { glazed }]} aria-hidden="true"></div>
-<div class={['glaze', 'sti', 'fill', { glazed }]} aria-hidden="true"></div>
+<div class={['glaze', 'e', 'fill', { clear }]} aria-hidden="true"></div>
+<div class={['glaze', 'sti', 'fill', { clear }]} aria-hidden="true"></div>
 
 <svg
   class="plate"
@@ -40,7 +43,7 @@
   /* The plate's box: its point (243, 80) at the centre of the screen. */
   .plate {
     position: absolute;
-    left: calc(50cqw - 243 * var(--u));
+    left: var(--ox);
     top: calc(50cqh - 80 * var(--u));
     width: calc(600 * var(--u));
     height: calc(160 * var(--u));
@@ -64,7 +67,7 @@
 
   /* Left pane behind the E cut (x 8..128, y 8..152), tucked under the paper. */
   .e {
-    left: calc(50cqw - 235 * var(--u));
+    left: calc(var(--ox) + 8 * var(--u));
     top: calc(50cqh - 72 * var(--u));
     width: calc(120 * var(--u));
     height: calc(144 * var(--u));
@@ -73,7 +76,7 @@
 
   /* Right pane behind ST and I (x 372..594, y 6..154), tucked under the paper. */
   .sti {
-    left: calc(50cqw + 129 * var(--u));
+    left: calc(var(--ox) + 372 * var(--u));
     top: calc(50cqh - 74 * var(--u));
     width: calc(222 * var(--u));
     height: calc(148 * var(--u));
@@ -86,7 +89,8 @@
       color-mix(in oklab, var(--paper) 4%, transparent);
     backdrop-filter: blur(10px);
     visibility: hidden;
-    transition: visibility 0s 0.3s;
+    /* Kept until the film has run out from behind it (TIMING.unthread). */
+    transition: visibility 0s 0.7s;
   }
 
   .frost.glazed {
@@ -94,15 +98,19 @@
     transition: visibility 0s 0s;
   }
 
+  /*
+    The fill lifts off the frost as the film comes in behind it, from the
+    controller's --film, so the cuts frost over as the film passes.
+  */
   .fill {
     background: var(--ink);
-    transition: opacity 0.3s var(--respond);
+    opacity: calc(1 - var(--film, 0));
+    transition: opacity 0.15s linear;
   }
 
-  /* Matches TIMING.index (0.8 s) and CURVES.reel so the blur lands with the plate. */
-  .fill.glazed {
+  .fill.clear {
     opacity: 0;
-    transition: opacity 0.8s cubic-bezier(0.55, 0, 0.1, 1);
+    transition-duration: 0.8s;
   }
 
   @media (prefers-reduced-motion: reduce) {

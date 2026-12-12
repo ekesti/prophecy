@@ -47,6 +47,16 @@ export class Intro {
   }
 
   /**
+   * Settles once `ready` has, and the loader has run on to full and held
+   * there.
+   */
+  async loaded(ready: Promise<unknown>): Promise<void> {
+    await ready
+    this.#parts.overlay.dataset.phase = 'loaded'
+    await wait(TIMING.fill + TIMING.full)
+  }
+
+  /**
    * Plays the intro once `ready` settles; `landing` is added to run as the
    * plate lands. Any key or press speeds the rest up.
    */
@@ -56,7 +66,7 @@ export class Intro {
   ): Promise<void> {
     this.#parts.overlay.dataset.state = 'busy'
     this.render()
-    await Promise.all([ready, wait(TIMING.rest)])
+    await Promise.all([this.loaded(ready), wait(TIMING.rest)])
     this.#parts.overlay.dataset.phase = 'expand'
     const render = (): void => {
       this.render()

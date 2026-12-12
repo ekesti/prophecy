@@ -34,8 +34,8 @@ export interface Parts {
    */
   lens: HTMLElement
   /**
-   * The hole's box, which carries the page. In the index it hands the hole
-   * over to the page's frame on the film.
+   * The hole's box, which carries the page. In the index it rides with the
+   * film, in the page's own hollow frame.
    */
   hole: HTMLElement
   /**
@@ -77,6 +77,41 @@ const ARRIVAL = 0.28
 const FILM_CENTRE = 280
 
 /**
+ * How far short of the gate the film starts as it threads in, and how far
+ * past it runs out, in frames.
+ */
+const RUN_IN = 1.6
+
+/**
+ * How long the second of the step back and the film waits on the first, in
+ * seconds: the film threads in as the plate settles, and the plate comes
+ * forward once the film is well away.
+ */
+const STAGGER = 0.3
+
+/**
+ * The camera's dials: `p` the step back, `f` the film.
+ */
+interface Camera {
+  p: number
+  f: number
+}
+
+/**
+ * A view the camera can rest in.
+ */
+export interface View {
+  /**
+   * The plate stepped back, whole, with what is around it in view.
+   */
+  back: boolean
+  /**
+   * The film in, through the hole: the index.
+   */
+  film: boolean
+}
+
+/**
  * How far the film gives past its first or last frame, in frames.
  */
 const OVERSHOOT = 0.16
@@ -94,7 +129,7 @@ export class Aperture {
    */
   #film: gsap.core.Timeline | undefined
   /**
-   * The camera's move to or from the index.
+   * The film view coming up, or going.
    */
   #shot: gsap.core.Timeline | undefined
   /**
@@ -110,10 +145,21 @@ export class Aperture {
    */
   #offset = 0
   /**
-   * The index camera: 0 at the gate, 1 stepped back.
+   * The camera: `p` how far the plate has stepped back from the gate, `f`
+   * how far the film is in. 0 and 0 at the gate; stepped back, 1 and 0; the
+   * index, 1 and 1.
    */
-  readonly #camera = { p: 0 }
-  #open = false
+  readonly #camera: Camera = { p: 0, f: 0 }
+  /**
+   * Where the camera is headed.
+   */
+  #view: View = { back: false, film: false }
+  /**
+   * Which way the film runs while it threads in or runs out: 1 up from
+   * below, as it threads in, -1 up and away, as it runs out. It turns only
+   * from rest, so a run turned back mid-way goes back the way it came.
+   */
+  #run_sign: 1 | -1 = 1
 
   constructor(parts: Parts) {
     this.#parts = parts
@@ -146,7 +192,7 @@ export class Aperture {
     // Still, without the move: the mark waits as long, then simply lifts.
     if (reduced_motion()) {
       this.#intro.render()
-      await ready
+      await this.#intro.loaded(ready)
       this.#land()
       return
     }
@@ -186,26 +232,80 @@ export class Aperture {
   }
 
   /**
-   * The index: the reel steps back around the hole, and the film comes up
-   * around it.
+   * Moves to a view: the plate stepped back or at the gate, the film in or
+   * out. The index steps back whatever `back` says. Called again mid-way,
+   * the camera turns and runs on from wherever it is. Settles once the view
+   * is reached, and never if another call took over.
    */
-  async open(): Promise<void> {
+  async view(next: View): Promise<void> {
     this.#film?.progress(1)
-    this.#open = true
-    await finished(this.#camera_to(1))
+    this.#view = next
+    this.#shot?.kill()
+    const target = aim(next)
+    this.#turn(target.f)
+    this.#shot = reduced_motion()
+      ? gsap.timeline().set(this.#camera, target)
+      : this.#move(target)
+    this.#shot.eventCallback('onUpdate', () => {
+      this.#shoot()
+    })
+    await finished(this.#shot)
+    this.#shoot()
+    if (this.#view === next) {
+      this.#rest()
+    }
   }
 
   /**
-   * Back from the index: the reel steps forward to the gate, and the page
-   * takes the hole back from its frame on the film.
+   * Sets which way the film runs, for a run starting from rest.
    */
-  async close(): Promise<void> {
-    this.#open = false
-    await finished(this.#camera_to(0))
+  #turn(f: number): void {
+    const from = this.#camera.f
+    if (from === 0 || from === 1) {
+      this.#run_sign = f < from ? -1 : 1
+    }
+  }
+
+  /**
+   * The camera's run to a view. Into the index the plate steps back first
+   * and the film threads in as it settles; out, the film runs off first and
+   * the plate comes forward behind it. Between the step back and the index
+   * only the film runs.
+   */
+  #move(target: Camera): gsap.core.Timeline {
+    const from = { ...this.#camera }
+    const leaving = target.f < from.f
+    const stepping = target.p !== from.p
+    // In, the film waits on the plate; out, the plate waits on the film.
+    const [step, film] = leaving
+      ? [STAGGER, 0]
+      : [0, stepping ? STAGGER : 0]
+    const timeline = gsap.timeline()
+    if (stepping) {
+      timeline.to(this.#camera, step_tween(target.p), step)
+    }
+    if (target.f !== from.f) {
+      timeline.to(this.#camera, film_tween(target.f, leaving), film)
+    }
+    return timeline
+  }
+
+  /**
+   * Once a view is reached, takes off what the camera set and the CSS
+   * layout already shows: the film's, out of the index, and the step
+   * back's, at the gate.
+   */
+  #rest(): void {
     const { body, lens, hole, strip, veil } = this.#parts
-    gsap.set([body, lens, veil], { clearProps: 'transform' })
-    gsap.set([hole, strip, veil], { clearProps: 'visibility,opacity' })
-    this.settle()
+    const { p, f } = this.#camera
+    if (!f) {
+      gsap.set([strip, veil], { clearProps: 'visibility,opacity' })
+      gsap.set(hole, { clearProps: 'transform' })
+      this.settle()
+    }
+    if (!p) {
+      gsap.set([body, lens, veil], { clearProps: 'transform' })
+    }
   }
 
   /**
@@ -222,14 +322,14 @@ export class Aperture {
     this.#glide?.kill()
     const y = -offset * this.#pitch()
     if (reduced_motion() || !distance) {
-      gsap.set(this.#parts.strip, { y })
+      gsap.set(this.#carried(), { y })
       arrived()
       return
     }
     const duration = TIMING.pull * (1 + 0.3 * (distance - 1))
     const timeline = gsap
       .timeline()
-      .to(this.#parts.strip, { y, duration, ease: EASE.respond }, 0)
+      .to(this.#carried(), { y, duration, ease: EASE.respond }, 0)
       .call(
         () => {
           const held = this.#hold()
@@ -259,12 +359,12 @@ export class Aperture {
     const y = -this.#offset * pitch
     this.#glide = gsap
       .timeline()
-      .to(this.#parts.strip, {
+      .to(this.#carried(), {
         y: y - direction * OVERSHOOT * pitch,
         duration: 0.16,
         ease: 'power2.out',
       })
-      .to(this.#parts.strip, { y, duration: 0.6, ease: 'back.out(2)' })
+      .to(this.#carried(), { y, duration: 0.6, ease: 'back.out(2)' })
   }
 
   /**
@@ -274,7 +374,15 @@ export class Aperture {
   settle(): void {
     this.#glide?.kill()
     this.#offset = 0
-    gsap.set(this.#parts.strip, { clearProps: 'transform' })
+    gsap.set(this.#carried(), { clearProps: 'transform' })
+  }
+
+  /**
+   * What the film carries as it runs in the index: the strip, and the page
+   * in the hole, which rides in its own hollow frame.
+   */
+  #carried(): HTMLElement[] {
+    return [this.#parts.strip, this.#parts.hole]
   }
 
   #hold(): Held {
@@ -305,20 +413,28 @@ export class Aperture {
       .timeline({
         onComplete: () => {
           trail.remove()
-          gsap.set([reel, body, lens], { clearProps: 'transform' })
+          gsap.set(reel, { clearProps: 'transform' })
         },
       })
       .to(trail, { y: -travel, ...film }, 0)
       .to(reel, { y: 0, ...film }, 0)
-      .to(
-        [body, lens],
-        {
-          keyframes: { scale: [1, 0.955, 1] },
-          duration: TIMING.film,
-          ease: 'sine.inOut',
-        },
-        0,
-      )
+    // At the gate the body eases back a little as the film pulls; stepped
+    // back, the camera holds it.
+    if (!this.#camera.p) {
+      this.#film
+        .to(
+          [body, lens],
+          {
+            keyframes: { scale: [1, 0.955, 1] },
+            duration: TIMING.film,
+            ease: 'sine.inOut',
+          },
+          0,
+        )
+        .call(() => {
+          gsap.set([body, lens], { clearProps: 'transform' })
+        })
+    }
   }
 
   /**
@@ -372,62 +488,100 @@ export class Aperture {
   }
 
   /**
-   * Moves the camera to the gate (0) or the index (1), from wherever it is.
+   * Places the camera: the step back, then the film.
    */
-  #camera_to(p: number): gsap.core.Timeline {
-    this.#shot?.kill()
-    this.#shot = gsap.timeline().to(this.#camera, {
-      p,
-      duration: reduced_motion() ? 0 : TIMING.index,
-      ease: EASE.reel,
-      onUpdate: () => {
-        this.#shoot()
-      },
-    })
-    return this.#shot
+  #shoot(): void {
+    this.#place()
+    this.#thread()
   }
 
   /**
-   * Places the body and the K and E for the camera's progress, as the intro
-   * places its plate: the scale moves evenly in log space, and the point at
-   * the screen's centre glides from the gate's to the hole's. The page
-   * hands the hole over to its own frame, which has the same layout, across
-   * most of the move, never at a stretch where the camera is quick; the
-   * film fades into the cuts early and out of them late.
+   * The step back: the body and the K and E scaled and moved as one, as the
+   * intro places its plate. The scale moves evenly in log space, and the
+   * point at the screen's centre glides from the gate's to the hole's.
    */
-  #shoot(): void {
-    const { site, body, lens, hole, strip, veil } = this.#parts
+  #place(): void {
+    const { site, body, lens, veil } = this.#parts
     const { clientWidth: width, clientHeight: height } = site
-    const { p } = this.#camera
+    const { p, f } = this.#camera
     const gate = pose('gate', width, height)
-    const index = pose('index', width, height)
-    const s = zoom(gate.s, index.s, p)
-    const x = lerp(gate.x, index.x, p)
+    const back = pose('back', width, height)
+    const s = zoom(gate.s, back.s, p)
+    const x = lerp(gate.x, back.x, p)
     gsap.set([body, lens], {
       scale: s / gate.s,
       x: (gate.x - x) * s,
-      y: (gate.y - lerp(gate.y, index.y, p)) * s,
+      y: (gate.y - lerp(gate.y, back.y, p)) * s,
     })
-    gsap.set(hole, { autoAlpha: 1 - smoothstep(0.02, 0.8, p) })
-    gsap.set(strip, { autoAlpha: smoothstep(0, 0.3, p) })
     // The veil follows the film's column across, and comes in only once the
     // plate is clear of the screen's edges.
     gsap.set(veil, {
       x: (FILM_CENTRE - x) * s,
       scaleX: s / gate.s,
-      autoAlpha: smoothstep(0.6, 1, p),
+      autoAlpha: smoothstep(0.6, 1, Math.min(p, f)),
     })
+  }
+
+  /**
+   * The film: short of the gate by `RUN_IN` frames, it shows at once and
+   * runs up until the page's own frame, which is hollow, registers around
+   * the page in the hole. The page stays put meanwhile; out, if the film
+   * was run on to another frame, the page slides back into the gate as the
+   * film goes. The site's `--film` and `--run` carry the same progress to
+   * what CSS draws around the film.
+   */
+  #thread(): void {
+    const { site, hole, strip } = this.#parts
+    const { f } = this.#camera
+    const sign = this.#run_sign
+    gsap.set(strip, {
+      autoAlpha: smoothstep(0, 0.12, f),
+      y: (-this.#offset + sign * RUN_IN * (1 - f)) * this.#pitch(),
+    })
+    gsap.set(hole, { y: -this.#offset * f * this.#pitch() })
+    site.style.setProperty('--film', String(f))
+    site.style.setProperty('--run', String(sign))
+  }
+
+  /**
+   * Whether the camera is off the gate: stepped back, or the film in.
+   */
+  #moved(): boolean {
+    return this.#camera.p > 0 || this.#camera.f > 0
   }
 
   #resize = (): void => {
     if (this.#intro.busy) {
       this.#intro.render()
     }
-    if (this.#open && !this.#shot?.isActive()) {
+    if (this.#moved() && !this.#shot?.isActive()) {
       this.#shoot()
-      gsap.set(this.#parts.strip, { y: -this.#offset * this.#pitch() })
+      gsap.set(this.#carried(), { y: -this.#offset * this.#pitch() })
     }
   }
+}
+
+/**
+ * The camera's settings for a view. The index is always stepped back.
+ */
+function aim(view: View): Camera {
+  return { p: view.back || view.film ? 1 : 0, f: view.film ? 1 : 0 }
+}
+
+/**
+ * The plate stepping back or forward.
+ */
+function step_tween(p: number): gsap.TweenVars {
+  return { p, duration: TIMING.index, ease: EASE.reel }
+}
+
+/**
+ * The film threading in, or running out.
+ */
+function film_tween(f: number, leaving: boolean): gsap.TweenVars {
+  return leaving
+    ? { f, duration: TIMING.unthread, ease: EASE.away }
+    : { f, duration: TIMING.thread, ease: EASE.respond }
 }
 
 /**

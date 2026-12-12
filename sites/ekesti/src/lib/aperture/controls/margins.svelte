@@ -99,7 +99,7 @@
   {/each}
 
   <div class="current" aria-hidden="true">
-    <span class="label cue">▸ Frame</span>
+    <span class="label cue">▸ LABEL04</span>
     <Slot key="current-number" anchor="end" class="number">
       {current.number}
     </Slot>
@@ -114,7 +114,7 @@
 
 <style>
   /*
-    In screen space. --s is the index's scale, as INDEX in plate/geometry.ts sets
+    In screen space. --s is the index's scale, as BACK in plate/geometry.ts sets
     it: the plate is 32% of the height, or its right side 47% of the width.
     The film's column runs x 168 to 392 around the plate's x 280, at the
     screen's centre.
@@ -133,10 +133,22 @@
     flex-direction: column;
     gap: calc(3 * var(--s));
     color: color-mix(in oklab, var(--paper) 82%, var(--ink));
-    opacity: 0;
-    transition:
-      opacity 0.3s var(--respond),
-      color 0.3s var(--settle);
+    transition: color 0.3s var(--settle);
+  }
+
+  /*
+    Everything here rides with the film, from the controller's --film (0
+    out, 1 in) and --run (1 as the film threads in from below, -1 as it
+    runs out above). Each part comes in over its own stretch of the run,
+    from --from, the side the film passes first first, and travels with it
+    by --travel; as the film runs out, each goes the same way.
+  */
+  .corner,
+  .current {
+    --shown: clamp(0, (var(--film, 0) - var(--from)) / 0.4, 1);
+    opacity: var(--shown);
+    translate: var(--dx, 0)
+      calc((1 - var(--shown)) * var(--run, 1) * var(--travel, 0px));
   }
 
   .corner:hover,
@@ -145,10 +157,27 @@
   }
 
   .open .corner {
-    opacity: 1;
     pointer-events: auto;
-    transition-duration: 0.6s, 0.3s;
-    transition-delay: 0.4s, 0s;
+  }
+
+  /* Below the plate first, the film's leading side, then above it. */
+  .after {
+    --from: 0.3;
+    --travel: calc(28 * var(--s));
+  }
+
+  .before {
+    --from: 0.45;
+    --travel: calc(28 * var(--s));
+  }
+
+  /* The facts and numbers left of the film trail a little behind. */
+  .end {
+    --from: 0.5;
+  }
+
+  .after.end {
+    --from: 0.38;
   }
 
   .before {
@@ -199,21 +228,16 @@
     position: absolute;
     top: 50cqh;
     right: calc(50cqw + 280 * var(--s) + var(--edge));
-    translate: 0 -50%;
     display: flex;
     flex-direction: column;
     align-items: flex-end;
     gap: calc(3 * var(--s));
     text-align: end;
     color: var(--on-ink);
-    opacity: 0;
-    transition: opacity 0.3s var(--respond);
-  }
-
-  .open .current {
-    opacity: 1;
-    transition-duration: 0.6s;
-    transition-delay: 0.4s;
+    /* It comes out from behind the plate's left end, last. */
+    --from: 0.55;
+    --dx: calc((1 - var(--shown)) * 24 * var(--s));
+    translate: var(--dx) -50%;
   }
 
   .current :global(.current-name) {
@@ -259,13 +283,6 @@
   @media (max-width: 1080px) {
     .current {
       display: none;
-    }
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    .open .corner,
-    .open .current {
-      transition-delay: 0s;
     }
   }
 </style>

@@ -2,8 +2,9 @@
   @component
   The film: every frame as a still of its page, on 35 mm stock with its
   leader and tail, laid out from the frame in the gate. It runs behind the
-  plate, so the gate shows only the frame in it; the rest is seen when the
-  reel steps back to the index.
+  plate, so the gate shows only the frame in it; the rest is seen in the
+  index. The page's own frame is left hollow: the page in the hole rides
+  in it as the film runs, so it is never drawn twice.
 -->
 <script lang="ts">
   import type { Frame } from '../frames/frames.ts'
@@ -55,7 +56,7 @@
   style:--lead={FILM.lead}
   style:--at={frames.indexOf(frame)}
 >
-  <div class="leader"><span class="print">Ekesti · Head</span></div>
+  <div class="leader"><span class="print">PRINT01</span></div>
   {#each frames as item (item.path)}
     <a
       class="cel"
@@ -66,13 +67,16 @@
         onchoose(item)
       }}
     >
-      <Page frame={item} hidden />
+      <!-- The page's own frame is hollow: the page itself rides in it. -->
+      {#if item !== frame}
+        <Page frame={item} hidden />
+      {/if}
       <span class="edge code" aria-hidden="true">▸ {item.number}</span>
-      <span class="edge stock" aria-hidden="true">Ekesti</span>
+      <span class="edge stock" aria-hidden="true">PRINT02</span>
       <span class="visually-hidden">{item.number} {item.name}</span>
     </a>
   {/each}
-  <div class="leader tail"><span class="print">Tail · 2026</span></div>
+  <div class="leader tail"><span class="print">PRINT03</span></div>
 </nav>
 
 <style>
@@ -96,7 +100,7 @@
     --perf-size: calc(var(--rail) * var(--u))
       calc(var(--pitch) / 4 * var(--u));
     position: absolute;
-    left: calc(50cqw - (45 + var(--rail)) * var(--u));
+    left: calc(var(--ox) + (198 - var(--rail)) * var(--u));
     top: calc(
       50cqh - (68 + var(--lead) + var(--line) + var(--at) * var(--pitch)) *
         var(--u)
@@ -160,7 +164,7 @@
     color: var(--on-ink);
   }
 
-  /* Drawn at the gate's size, so it is still a clear ring in the index. */
+  /* A clear ring at the plate's scale. */
   .cel:focus-visible {
     outline: calc(1.5 * var(--u)) solid var(--vermilion);
     outline-offset: calc(1 * var(--u));

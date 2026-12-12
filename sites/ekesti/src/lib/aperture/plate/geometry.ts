@@ -3,7 +3,8 @@ import { PLATE } from '#lib/brand/mark.ts'
 /**
  * The gate: the plate fills 7.5–92.5% of the height, centred on the K's
  * negative space and the hole (x 124 to 362), narrowed to fit tall screens.
- * The page stylesheet places the plate with the same numbers, in `--u`.
+ * The page stylesheet places the plate with the same numbers, in `--u` and
+ * `--ox`.
  */
 const GATE = {
   x: 243,
@@ -14,12 +15,12 @@ const GATE = {
 } as const
 
 /**
- * The index: the reel stepped back so the film can be seen running through
- * the hole. The plate fills about a third of the height, centred on the
- * hole (x 198 to 362), narrowed so the plate's right end stays on a narrow
- * screen.
+ * The step back: the plate whole, so what is around it can be seen, and the
+ * film run through the hole. The plate fills about a third of the height,
+ * centred on the hole (x 198 to 362), narrowed so the plate's ends stay on
+ * a narrow screen.
  */
-const INDEX = {
+const BACK = {
   x: 280,
   y: 80,
   height: 0.32,
@@ -58,7 +59,7 @@ export interface Pose {
   y: number
 }
 
-export type PoseName = 'mark' | 'full' | 'gate' | 'index'
+export type PoseName = 'mark' | 'full' | 'gate' | 'back'
 
 const POSES: Record<PoseName, (width: number, height: number) => Pose> = {
   // Lead alone at the centre, small.
@@ -81,14 +82,14 @@ const POSES: Record<PoseName, (width: number, height: number) => Pose> = {
     x: GATE.x,
     y: GATE.y,
   }),
-  // The index: stepped back around the hole, the film in view.
-  index: (width, height) => ({
+  // Stepped back around the hole: the plate whole, what is around it in view.
+  back: (width, height) => ({
     s: Math.min(
-      (height * INDEX.height) / PLATE.height,
-      (width * INDEX.width) / (2 * (PLATE.width - INDEX.x)),
+      (height * BACK.height) / PLATE.height,
+      (width * BACK.width) / (2 * (PLATE.width - BACK.x)),
     ),
-    x: INDEX.x,
-    y: INDEX.y,
+    x: BACK.x,
+    y: BACK.y,
   }),
 }
 
@@ -98,50 +99,4 @@ const POSES: Record<PoseName, (width: number, height: number) => Pose> = {
  */
 export function pose(name: PoseName, width: number, height: number): Pose {
   return POSES[name](width, height)
-}
-
-/**
- * The pan's ends, in plate units from the gate's resting place, and half
- * the screen's width in the same units.
- */
-export interface PanRange {
-  lo: number
-  hi: number
-  half: number
-}
-
-/**
- * How far the plate may pan sideways at the gate, in plate units from its
- * resting place: the plate runs off the screen's right on most screens, and
- * may crop the E on the left. Panning stops a little past either end, and
- * not at all where the whole plate fits.
- */
-export function pan_range(width: number, height: number): PanRange {
-  const half = width / (2 * pose('gate', width, height).s)
-  const margin = 12
-  return {
-    lo: Math.min(0, half - margin - GATE.x),
-    hi: Math.max(0, PLATE.width + margin - half - GATE.x),
-    half,
-  }
-}
-
-/**
- * The plate's x at the centre of the screen at the gate, before panning.
- */
-export const GATE_X = GATE.x
-
-/**
- * The three minimap stops: leftmost (E), the default gate (KE), and
- * rightmost (STI).
- */
-export type Stage = 'left' | 'center' | 'right'
-
-export const STAGES: readonly Stage[] = ['left', 'center', 'right']
-
-/**
- * The plate pan for a minimap stage, in plate units from the resting gate.
- */
-export function stage_pan(stage: Stage, range: PanRange): number {
-  return { left: range.lo, center: 0, right: range.hi }[stage]
 }

@@ -57,11 +57,9 @@ export interface Frame {
    */
   kicker: string
   /**
-   * The K: what fills its stem, and the status on the flag in its upper
-   * arm.
+   * The K: what fills its stem.
    */
   panel: Panel
-  status: string
   /**
    * The page in the hole, printed as well on its frame on the film, so the
    * frame reads as its page in miniature: a title, a lead, and up to four
@@ -81,87 +79,84 @@ export const FRAMES: readonly Frame[] = [
   {
     section: '',
     number: '01',
-    name: 'Index',
+    name: 'NAME01',
     path: '/',
-    note: 'The studio',
+    note: 'NOTE01',
     scene: 'none',
     accent: { on_paper: '#c8431f', on_ink: '#e07a52' },
-    kicker: 'Studio',
+    kicker: 'WORD01',
     panel: {
       kind: 'count',
-      value: '04',
-      label: 'Tools',
-      note: 'Built so far',
+      value: 'N1',
+      label: 'LABEL01',
+      note: 'CAPTION01',
     },
-    status: 'Open',
-    title: 'Small tools, grown in the open.',
-    lead: 'Ekesti makes open-source tools for writing and publishing.',
+    title: 'TITLE01',
+    lead: 'LEAD01',
     items: [
-      { name: 'Open source', detail: 'Public bench' },
-      { name: 'Plain text', detail: 'TOML first' },
-      { name: 'Small tools', detail: 'Built to keep' },
+      { name: 'ITEM01', detail: 'DETAIL01' },
+      { name: 'ITEM02', detail: 'DETAIL02' },
+      { name: 'ITEM03', detail: 'DETAIL03' },
     ],
     facts: [
-      ['Since', '2024'],
-      ['Licence', 'AGPL · MIT'],
-      ['Built in', 'Svelte · TOML'],
+      ['TERM01', 'VALUE01'],
+      ['TERM02', 'VALUE02'],
+      ['TERM03', 'VALUE03'],
     ],
   },
   {
     section: 'projects',
     number: '02',
-    name: 'Projects',
+    name: 'NAME02',
     path: '/projects',
-    note: 'Tools in work',
+    note: 'NOTE02',
     scene: 'forest',
     accent: { on_paper: '#2d6a4f', on_ink: '#6db892' },
-    kicker: 'Catalogue',
+    kicker: 'WORD02',
     panel: {
       kind: 'board',
       entries: [
-        ['Incipit', 'Active'],
-        ['Prophecy', 'Latest'],
-        ['Vertin', 'Active'],
-        ['Comark TOML', 'Active'],
+        ['ENTRY01', 'STATE01'],
+        ['ENTRY02', 'STATE02'],
+        ['ENTRY03', 'STATE03'],
+        ['ENTRY04', 'STATE04'],
       ],
     },
-    status: 'Active',
-    title: 'Four tools, one bench.',
-    lead: 'Each small, each open, each built in Svelte and TOML.',
+    title: 'TITLE02',
+    lead: 'LEAD02',
     items: [
-      { name: 'Svelte', detail: 'Interface' },
-      { name: 'TOML', detail: 'Data' },
-      { name: 'Open source', detail: 'AGPL · MIT' },
+      { name: 'ITEM04', detail: 'DETAIL04' },
+      { name: 'ITEM05', detail: 'DETAIL05' },
+      { name: 'ITEM06', detail: 'DETAIL06' },
     ],
     facts: [
-      ['In work', '4'],
-      ['Latest', 'Prophecy'],
-      ['Since', '2024'],
+      ['TERM04', 'VALUE04'],
+      ['TERM05', 'VALUE05'],
+      ['TERM06', 'VALUE06'],
     ],
   },
   {
     section: 'writing',
     number: '03',
-    name: 'Writing',
+    name: 'NAME03',
     path: '/writing',
-    note: 'Notes and essays',
+    note: 'NOTE03',
     scene: 'dusk',
     accent: { on_paper: '#b8561e', on_ink: '#f09a5e' },
-    kicker: 'Dispatch',
+    kicker: 'WORD03',
     panel: {
       kind: 'form',
-      value: '00',
-      label: 'Posts',
-      note: 'Filed so far',
+      value: 'N2',
+      label: 'LABEL02',
+      note: 'CAPTION02',
     },
-    status: 'Soon',
-    title: 'Nothing filed yet.',
-    lead: 'Notes and essays will land here first, with a feed to follow.',
-    items: [{ name: 'RSS feed', detail: 'Soon' }],
+    title: 'TITLE03',
+    lead: 'LEAD03',
+    items: [{ name: 'ITEM07', detail: 'DETAIL07' }],
     facts: [
-      ['Format', 'Notes · Essays'],
-      ['First', 'Soon'],
-      ['Cadence', 'Unhurried'],
+      ['TERM07', 'VALUE07'],
+      ['TERM08', 'VALUE08'],
+      ['TERM09', 'VALUE09'],
     ],
   },
 ]
@@ -190,18 +185,16 @@ export type Neighbour = Pick<
  * margins show it.
  */
 export function leader(end: 'head' | 'tail'): Neighbour {
+  const head = end === 'head'
   return {
     number: '00',
-    name: end === 'head' ? 'Head' : 'Tail',
-    note: `${end === 'head' ? 'Start' : 'End'} of the reel`,
-    items: [
-      { name: 'Ekesti' },
-      { name: `Reel 01 · ${FRAMES.length} frames` },
-    ],
+    name: head ? 'NAME04' : 'NAME05',
+    note: head ? 'NOTE04' : 'NOTE05',
+    items: [{ name: 'ITEM08' }, { name: 'ITEM09' }],
     facts: [
-      ['Frames', String(FRAMES.length)],
-      ['Stock', '35 mm'],
-      ['Year', '2026'],
+      ['TERM10', 'VALUE10'],
+      ['TERM11', 'VALUE11'],
+      ['TERM12', 'VALUE12'],
     ],
   }
 }

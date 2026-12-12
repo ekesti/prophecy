@@ -57,6 +57,8 @@ async function decode(src: string): Promise<void> {
  */
 function held(): Promise<void> {
   const [paint] = performance.getEntriesByName('first-contentful-paint')
-  const left = (paint?.startTime ?? 0) + HOLD - performance.now()
+  // No paint yet: the loader has not been seen, so the hold starts now.
+  const now = performance.now()
+  const left = (paint?.startTime ?? now) + HOLD - now
   return new Promise((resolve) => setTimeout(resolve, Math.max(0, left)))
 }

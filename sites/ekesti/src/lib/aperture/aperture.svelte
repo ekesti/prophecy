@@ -1,30 +1,28 @@
 <!--
   @component
-  The aperture site. The Full plate holds 7.5–92.5% of the screen's height
-  for good, in paper on an ink ground; the header and footer live collapsed
+  The aperture site. The Full plate holds 7.5–92.5% of the screen's height,
+  in paper on an ink ground; the header and footer live collapsed
   in the ink bands above and below it, the page lives in the hole, the K's
-  paper carries the frame's slip and status, and the E's ink its name,
-  count, facts and ticket.
+  paper carries the frame's panel, and the E's ink its word and facts.
   Laid out by CSS alone, so it stands without script; the controller
-  (motion/controller.ts) adds the intro, the film between frames, and the index,
-  where the reel steps back and the film runs through the hole to choose a
-  frame from.
+  (motion/controller.ts) adds the intro, the film between frames, the step
+  back, where the plate shows whole with room around it, and the index,
+  where the plate steps back and the film runs through the hole to choose
+  a frame from.
 -->
 <script lang="ts">
   import { goto } from '$app/navigation'
   import { onMount, tick, type Snippet } from 'svelte'
   import type { Attachment } from 'svelte/attachments'
-  import { cubicInOut, cubicOut } from 'svelte/easing'
   import { on } from 'svelte/events'
-  import { Tween, prefersReducedMotion } from 'svelte/motion'
 
   import Footer from '#lib/station/footer.svelte'
   import Header from '#lib/station/header.svelte'
 
   import Backdrop, { SCENES } from './backdrop/backdrop.svelte'
   import Margins from './controls/margins.svelte'
-  import Minimap from './controls/minimap.svelte'
   import Toggle from './controls/toggle.svelte'
+  import Zoom from './controls/zoom.svelte'
   import Intro from './entrance/intro.svelte'
   import { ready } from './entrance/ready.ts'
   import type { Frame } from './frames/frames.ts'
@@ -32,7 +30,6 @@
   import type { Aperture } from './motion/controller.ts'
   import E from './plate/e.svelte'
   import Film from './plate/film.svelte'
-  import { type Stage, pan_range, stage_pan } from './plate/geometry.ts'
   import K from './plate/k.svelte'
   import Plate from './plate/plate.svelte'
 
@@ -92,9 +89,14 @@
   let controller: Aperture | undefined
 
   /**
-   * The index is open: the reel stepped back, the film in view.
+   * The index is open: the plate stepped back, the film in view.
    */
   let open = $state(false)
+  /**
+   * The plate stepped back from the gate, whole, with what is around it in
+   * view. The index steps back as well, and closing it comes back here.
+   */
+  let back = $state(false)
   /**
    * The frame in the gate, named in the K: it changes as the frame arrives,
    * not when the film sets off.
@@ -110,20 +112,6 @@
   let pulling = false
   let gesture = { sum: 0, spent: false, sign: 0, trough: 0, at: 0 }
   let quiet: ReturnType<typeof setTimeout> | undefined
-
-  /**
-   * The screen's size, for the plate's pan range.
-   */
-  let width = $state(0)
-  let height = $state(0)
-  /**
-   * The plate's pan at the gate, in plate units from its resting place: the
-   * footer's map slides it sideways to show the rest of the mark.
-   */
-  let stage: Stage = $state('center')
-  const pan = new Tween(0, { duration: 420, easing: cubicOut })
-  const range = $derived(pan_range(width, height))
-  let returning = false
 
   const at = $derived(frames.indexOf(frame))
   const shown = $derived(open ? frames[gated] : frame)
@@ -147,46 +135,45 @@
   }
 
   /**
-   * Pans the plate to one of the three minimap stages. The index has its
-   * own camera: no panning there.
-   */
-  function slide(next: Stage): void {
-    if (open || returning || next === stage) {
-      return
-    }
-    stage = next
-    const duration = prefersReducedMotion.current ? 0 : 420
-    void pan.set(stage_pan(next, range), { duration, easing: cubicOut })
-  }
-
-  /**
-   * The index opens from the K and the E: a panned plate slides home first.
+   * The index: the plate steps back, if it has not, and the film comes up
+   * through the hole.
    */
   async function show(): Promise<void> {
-    if (returning) {
-      return
-    }
-    if (stage !== 'center') {
-      returning = true
-      stage = 'center'
-      const duration = prefersReducedMotion.current ? 0 : 420
-      await pan.set(0, { duration, easing: cubicInOut })
-      returning = false
-    }
     open = true
     cursor = gated = at
     await tick()
     film.focus_neighbour()
-    await controller?.open()
+    await controller?.view({ back, film: true })
   }
 
+  /**
+   * Out of the index, to the gate or to the plate stepped back, whichever
+   * it was opened from.
+   */
   async function close(): Promise<void> {
     if (strip?.contains(document.activeElement)) {
       toggle?.focus({ preventScroll: true })
     }
     open = false
-    await controller?.close()
+    await controller?.view({ back, film: false })
     cursor = gated = at
+  }
+
+  /**
+   * The footer's key: steps the plate back, or brings it up to the gate.
+   * From the index it leaves the film and stays stepped back.
+   */
+  function zoom(): void {
+    if (pulling) {
+      return
+    }
+    if (open) {
+      back = true
+      void close()
+      return
+    }
+    back = !back
+    void controller?.view({ back, film: false })
   }
 
   function flip(): void {
@@ -323,14 +310,6 @@
     step(direction)
   }
 
-  // Keep the plate locked to its stage when the viewport resizes.
-  $effect(() => {
-    const target = stage_pan(stage, range)
-    if (!returning && target !== pan.target) {
-      void pan.set(target, { duration: 0 })
-    }
-  })
-
   /*
     The first load. The server's page already shows the Lead and its loader
     (entrance/intro.svelte, CSS alone). From here two things run at once: the wait
@@ -386,19 +365,15 @@
   <Toggle {open} onclick={flip} bind:element={toggle} />
 {/snippet}
 
-{#snippet plate_map()}
-  <Minimap pan={pan.current} {stage} {range} plain={open} onstage={slide} />
+{#snippet step_back()}
+  <Zoom back={back && !open} onclick={zoom} />
 {/snippet}
 
 <div
   class="site"
   {@attach listen_wheel}
   bind:this={site}
-  bind:clientWidth={width}
-  bind:clientHeight={height}
   data-index={open ? 'open' : undefined}
-  data-immersive={immersive ? '' : undefined}
-  style:--pan={pan.current}
   style:--vermilion={shown.accent.on_paper}
   style:--vermilion-on-ink={shown.accent.on_ink}
 >
@@ -418,7 +393,7 @@
         {@render children()}
       </div>
     </div>
-    <Plate glazed={open || immersive} />
+    <Plate glazed={open || immersive} clear={immersive} />
   </div>
 
   <!-- The film's fade at the screen's top and bottom: over the film's column only. -->
@@ -456,23 +431,24 @@
   <Margins {frames} {gated} {open} onstep={step} />
 
   <div class="band bottom" bind:this={footer} data-chrome data-rise="10">
-    <div class="seat"><Footer end={plate_map} /></div>
+    <div class="seat"><Footer end={step_back} /></div>
   </div>
 </div>
 
 <style>
   /*
     Everything is placed in plate units. --u is pixels per unit at the gate:
-    the plate fills 85% of the height, or the K and the hole (238
-    units) fill 92% of the width, whichever is smaller. The plate's point
-    (243, 80) sits at the centre of the screen. plate/geometry.ts uses the same
-    numbers for the controller.
+    the plate fills 85% of the height, or the K and the hole (238 units)
+    fill 92% of the width, whichever is smaller. The plate's point (243, 80)
+    sits at the centre of the screen, so its left edge is at --ox.
+    plate/geometry.ts uses the same numbers for the controller.
 
     Colours are inverted from the page around it: an ink ground, a paper
     plate, and an ink hole where the page is printed in paper.
   */
   .site {
     --u: min(85cqh / 160, 92cqw / 238);
+    --ox: calc(50cqw - 243 * var(--u));
     /* The header and footer share the ground's ink so the plate sits seamlessly on it. */
     --slab: var(--ink);
     /* The controller's curves (motion/motion.ts), for the transitions CSS runs. */
@@ -506,14 +482,10 @@
         transparent 1.5px
       )
       50% 50% / 22px 22px;
-    opacity: 0;
+    /* With the film, as the controller runs it in and out. */
+    opacity: var(--film, 0);
     pointer-events: none;
-    transition: opacity 0.6s var(--respond);
     will-change: opacity;
-  }
-
-  .site[data-index]::before {
-    opacity: 1;
   }
 
   /*
@@ -526,12 +498,7 @@
   .lens {
     position: absolute;
     inset: 0;
-    /*
-      The pan, on CSS's own translate, apart from the transform the
-      controller animates, so neither clears the other.
-    */
-    translate: calc(var(--pan, 0) * -1 * var(--u)) 0;
-    will-change: transform, translate;
+    will-change: transform;
   }
 
   .lens {
@@ -541,7 +508,7 @@
   /* The hole's bounding box, x 198 to 362 and y 12 to 148; the plate covers its pointed corners. */
   .frame {
     position: absolute;
-    left: calc(50cqw - 45 * var(--u));
+    left: calc(var(--ox) + 198 * var(--u));
     top: calc(50cqh - 68 * var(--u));
     width: calc(164 * var(--u));
     height: calc(136 * var(--u));
@@ -560,9 +527,9 @@
 
   /*
     The veil: the ground's ink over the film's column at the top and bottom
-    of the screen, so the film runs on out of view. Sized for the film at
-    the gate; the controller scales it across with the film and fades it in
-    once the plate is clear of the screen's edges.
+    of the screen, so the film runs on out of view. Drawn at the gate's
+    scale around the screen's centre; the controller scales it across with
+    the plate and moves it over the film's column, x 280.
   */
   .veil {
     position: absolute;
@@ -586,7 +553,7 @@
   */
   .k {
     position: absolute;
-    left: calc(50cqw - 119 * var(--u));
+    left: calc(var(--ox) + 124 * var(--u));
     top: calc(50cqh - 68 * var(--u));
     width: calc(128 * var(--u));
     height: calc(136 * var(--u));
@@ -596,7 +563,7 @@
   /* The E: the ink letter, x 12 to 124 and y 12 to 148. */
   .e {
     position: absolute;
-    left: calc(50cqw - 231 * var(--u));
+    left: calc(var(--ox) + 12 * var(--u));
     top: calc(50cqh - 68 * var(--u));
     width: calc(112 * var(--u));
     height: calc(136 * var(--u));
@@ -604,9 +571,9 @@
 
   /*
     The collapsed header and footer: the original site's masthead and
-    colophon, each centred in its band above and below the plate. In the
-    index their slabs clear, and the film runs on under them, as through a
-    projector's body.
+    colophon, each centred in its band above and below the plate, with no
+    slab of their own: the ground, and in the index the film, run on under
+    them.
   */
   .band {
     position: absolute;
@@ -614,18 +581,11 @@
     z-index: 1;
     display: flex;
     flex-direction: column;
-    background-color: var(--slab);
-    transition: background-color 0.6s var(--respond);
   }
 
-  /* The band paints the slab, so it can clear in the index. */
+  /* No slab behind the header or footer: they sit straight on the ground. */
   .band :global(.slab) {
     background: transparent;
-  }
-
-  .site[data-index] .band,
-  .site[data-immersive] .band {
-    background-color: transparent;
   }
 
   .seat {

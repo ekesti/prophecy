@@ -35,7 +35,6 @@
   <svg class="mark" viewBox="0 0 {PLATE.lead} {PLATE.height}">
     <path d={LEAD} fill-rule="evenodd" />
   </svg>
-  <span class="loader"></span>
   <svg class="stage">
     <g bind:this={stage}>
       <path class="ground" bind:this={cover} fill-rule="evenodd" />
@@ -57,6 +56,8 @@
       <path class="face" bind:this={lead} d={LEAD} fill-rule="evenodd" />
     </g>
   </svg>
+  <!-- Last, so the stage's cover, which fills the screen, stays under it. -->
+  <span class="loader"></span>
 </div>
 
 <svelte:head>
@@ -107,9 +108,13 @@
   }
 
   /*
-    The loader: a track as wide as the mark, under it, with a short paper
-    run sweeping across it. It stays through the wait, the stage's Lead
-    included, and fades as the plate starts to expand.
+    The loader: a track as wide as the mark, under it, filling with paper.
+    Over the held second (entrance/ready.ts) it runs most of the way, then
+    creeps while anything is still coming, so it never sits still or runs
+    out. Once the page is ready a second run, in the same paper, sweeps
+    from the left over the first to full (TIMING.fill), and the bar holds
+    there full (TIMING.full) before it fades, slowly, as the plate starts
+    to expand.
   */
   .loader {
     position: absolute;
@@ -120,44 +125,97 @@
     overflow: hidden;
     translate: -50% 0;
     background: color-mix(in oklab, var(--paper) 16%, transparent);
-    transition: opacity 0.2s ease-out;
+    transform-origin: center;
+    animation: aperture-loader-in 0.4s cubic-bezier(0.2, 0, 0, 1) both;
   }
 
+  /* In: the track draws out from its centre as it fades up. */
+  @keyframes aperture-loader-in {
+    from {
+      opacity: 0;
+      scale: 0.4 1;
+    }
+  }
+
+  /* Out: it closes back in to its centre as it fades. */
+  @keyframes aperture-loader-out {
+    to {
+      opacity: 0;
+      scale: 0.4 1;
+    }
+  }
+
+  .loader::before,
   .loader::after {
     content: '';
     position: absolute;
-    inset-block: 0;
-    left: 0;
-    width: 36%;
+    inset: 0;
     background: var(--paper);
-    animation: aperture-load 1.1s cubic-bezier(0.65, 0, 0.35, 1) infinite;
+    transform-origin: left;
+    scale: 0 1;
+  }
+
+  .loader::after {
+    animation:
+      aperture-load 1s cubic-bezier(0.3, 0, 0.2, 1) both,
+      aperture-creep 8s 1s cubic-bezier(0, 0, 0.2, 1) both;
+  }
+
+  .intro:global([data-phase]) .loader::before {
+    animation: aperture-full 0.3s cubic-bezier(0.2, 0, 0, 1) both;
   }
 
   @keyframes aperture-load {
+    to {
+      scale: 0.8 1;
+    }
+  }
+
+  @keyframes aperture-creep {
     from {
-      translate: -100% 0;
+      scale: 0.8 1;
     }
 
     to {
-      translate: 280% 0;
+      scale: 0.96 1;
+    }
+  }
+
+  @keyframes aperture-full {
+    to {
+      scale: 1 1;
     }
   }
 
   .intro:global([data-phase='expand']) .loader {
-    opacity: 0;
+    animation: aperture-loader-out 0.45s cubic-bezier(0.4, 0, 1, 1) both;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    .loader::after {
-      width: 100%;
-      opacity: 0.5;
-      animation: aperture-wait 1.6s ease-in-out infinite alternate;
+    /* No run: the bar stands half lit while waiting, then lights fully. */
+    .loader {
+      animation-name: none;
     }
 
-    @keyframes aperture-wait {
+    .intro:global([data-phase='expand']) .loader {
+      animation: aperture-loader-fade 0.3s linear both;
+    }
+
+    @keyframes aperture-loader-fade {
       to {
-        opacity: 0.15;
+        opacity: 0;
       }
+    }
+
+    .loader::after {
+      scale: 1 1;
+      opacity: 0.4;
+      animation: none;
+    }
+
+    .intro:global([data-phase]) .loader::before {
+      scale: 1 1;
+      animation: none;
     }
   }
 

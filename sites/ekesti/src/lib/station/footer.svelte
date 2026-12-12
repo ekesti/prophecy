@@ -64,17 +64,6 @@
     justify-self: end;
     height: 6px;
     opacity: 0.5;
-    transition: opacity 240ms var(--settle, ease);
-  }
-
-  .base:has(.end :global(> :hover)) :global(.foot-glyphs) {
-    opacity: 0;
-    transition-delay: 350ms;
-  }
-
-  .base:has(.end :global(> :focus-visible)) :global(.foot-glyphs) {
-    opacity: 0;
-    transition-delay: 0s;
   }
 
   .end {
