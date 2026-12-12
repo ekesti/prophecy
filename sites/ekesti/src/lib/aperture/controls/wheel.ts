@@ -28,7 +28,7 @@ export class WheelSteps {
   /**
    * One wheel event's vertical delta, at `now` in milliseconds.
    */
-  feed(delta: number, now: number): void {
+  feed(delta: number, now: number, enabled = true): void {
     const previous = this.#last
     this.#last = now
     if (now - previous >= QUIET) {
@@ -39,6 +39,15 @@ export class WheelSteps {
     if (this.#inertia(delta, previous, now)) {
       return
     }
+    if (!enabled) {
+      this.#sum = 0
+      this.#spent_at = now
+      return
+    }
+    this.#accumulate(delta, now)
+  }
+
+  #accumulate(delta: number, now: number): void {
     this.#sum += delta
     if (Math.abs(this.#sum) >= STEP) {
       this.#spent_at = now

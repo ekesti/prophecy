@@ -11,6 +11,26 @@ function wheel(): { steps: number[]; wheel: WheelSteps } {
 }
 
 describe('WheelSteps', () => {
+  it('discards a swipe started while the film is opening', () => {
+    const { steps, wheel: trackpad } = wheel()
+    trackpad.feed(6, 0, false)
+    trackpad.feed(48, 16)
+    trackpad.feed(28, 32)
+    expect(steps).toEqual([])
+    trackpad.feed(-30, 250)
+    expect(steps).toEqual([-1])
+  })
+
+  it('drops wheel travel during navigation instead of queuing it', () => {
+    const { steps, wheel: trackpad } = wheel()
+    trackpad.feed(32, 0)
+    trackpad.feed(54, 220, false)
+    trackpad.feed(32, 270)
+    expect(steps).toEqual([1])
+    trackpad.feed(30, 510)
+    expect(steps).toEqual([1, 1])
+  })
+
   it('takes one step a gesture, however long it runs', () => {
     const { steps, wheel: w } = wheel()
     for (let at = 0; at < 600; at += 16) {

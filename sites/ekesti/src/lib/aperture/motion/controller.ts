@@ -247,7 +247,16 @@ export class Aperture {
     if (this.#shot === shot) {
       this.#shoot()
       this.#rest()
+      this.#shot = undefined
     }
+  }
+
+  get film_ready(): boolean {
+    return (
+      this.#camera.f === 1 &&
+      !this.#shot &&
+      ![this.#film, this.#glide].some((motion) => motion?.isActive())
+    )
   }
 
   /**

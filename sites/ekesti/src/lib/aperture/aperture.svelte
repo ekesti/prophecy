@@ -285,9 +285,13 @@
       return
     }
     event.preventDefault()
-    if (!pulling) {
-      steps.feed(event.deltaY, event.timeStamp)
-    }
+    steps.feed(event.deltaY, event.timeStamp, can_scroll())
+  }
+
+  function can_scroll(): boolean {
+    return (
+      !pulling && !pending && !browsing && controller?.film_ready === true
+    )
   }
 
   /*
