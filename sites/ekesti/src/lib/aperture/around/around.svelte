@@ -13,10 +13,11 @@
 <script lang="ts">
   import { onMount } from 'svelte'
 
+  import Preset from '#lib/presets/preset.svelte'
+
   import { pose } from '../plate/geometry.ts'
   import { type Rect, type Region, compose } from './canvas.ts'
   import { CELL, STEPS, dither_masks } from './dither.ts'
-  import Piece from './piece.svelte'
   import { LAYOUT, PIECES } from './pieces.ts'
 
   interface Props {
@@ -176,7 +177,7 @@
       style:height="{rect.h}px"
       style:--cell="{CELL * 8}px"
     >
-      <Piece piece={PIECES[id]} />
+      <Preset of={PIECES[id]} />
     </div>
   {/each}
 </div>

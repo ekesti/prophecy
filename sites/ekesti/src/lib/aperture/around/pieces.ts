@@ -1,95 +1,49 @@
+import type { Preset } from '#lib/presets/index.ts'
+
+import { PHOTOS } from '../backdrop/scenes.ts'
 import type { Axis, Node } from './canvas.ts'
 
 /**
- * A piece of the canvas around the plate, by kind. Each kind is a material
- * from the references: a dark panel, a paper slip, a treated picture, a
- * spot-colour slab, type on the ground. All the text is numbered
- * placeholders, to be written later.
+ * The pieces around the plate, each a preset with its content and a job:
+ * the projects, the line they stand on and the writing above, the news, a
+ * release, the principles and how to start below, a project and the call to
+ * join at the sides. All the text is numbered placeholders, to be written
+ * later.
  */
-export type Piece =
-  | {
-      kind: 'project'
-      code: string
-      label: string
-      name: string
-      text: string
-      version: string
-    }
-  | { kind: 'field'; scene: 'forest' | 'dusk'; caption: string }
-  | { kind: 'line'; line: string; credit: string }
-  | { kind: 'figure'; value: string; label: string; live?: boolean }
-  | { kind: 'stamp'; top: string; word: string }
-  | {
-      kind: 'ticket'
-      code: string
-      label: string
-      name: string
-      specs: readonly (readonly [string, string])[]
-      serial: string
-    }
-  | { kind: 'links'; label: string; links: readonly string[] }
-  | {
-      kind: 'dispatch'
-      label: string
-      entries: readonly (readonly [string, string])[]
-    }
-  | { kind: 'call'; name: string; text: string }
-  | {
-      kind: 'readout'
-      label: string
-      pairs: readonly (readonly [string, string])[]
-    }
-  | {
-      kind: 'board'
-      label: string
-      rows: readonly (readonly [string, string])[]
-    }
-  | { kind: 'script'; code: string; lines: number }
-  | { kind: 'swatch'; label: string; inks: readonly string[] }
-
-export const PIECES: Record<string, Piece> = {
+export const PIECES: Record<string, Preset> = {
   project1: {
-    kind: 'project',
+    preset: 'repo',
     code: 'CODE01',
-    label: 'LABEL06',
     name: 'NAME06',
     text: 'TEXT01',
     version: 'VERSION01',
+    meta: 'META01',
   },
-  figure1: { kind: 'figure', value: '04', label: 'LABEL07', live: true },
-  stamp1: { kind: 'stamp', top: 'STAMP01', word: 'STAMP02' },
-  field1: { kind: 'field', scene: 'forest', caption: 'CAPTION03' },
-  line1: { kind: 'line', line: 'LINE01', credit: 'ATTR01' },
-  readout1: {
-    kind: 'readout',
-    label: 'LABEL10',
-    pairs: [
-      ['TERM16', 'VALUE16'],
-      ['TERM17', 'VALUE17'],
-      ['TERM18', 'VALUE18'],
-      ['TERM19', 'VALUE19'],
-    ],
+  project2: {
+    preset: 'repo',
+    code: 'CODE04',
+    name: 'NAME08',
+    text: 'TEXT13',
+    version: 'VERSION02',
+    meta: 'META02',
   },
-  script1: { kind: 'script', code: 'CODE03', lines: 5 },
-  links1: {
-    kind: 'links',
+  photo: { preset: 'photo', photo: PHOTOS.forest, caption: 'CAPTION03' },
+  line: { preset: 'marquee', line: 'LINE01', credit: 'ATTR01' },
+  essay: {
+    preset: 'essay',
+    kicker: 'KICKER01',
+    title: 'HEADLINE01',
+    standfirst: 'STANDFIRST01',
+    byline: 'BYLINE01',
+    read: 'READ01',
+  },
+  links: {
+    preset: 'index',
     label: 'LABEL08',
     links: ['LINK01', 'LINK02', 'LINK03', 'LINK04'],
   },
-  ticket1: {
-    kind: 'ticket',
-    code: 'CODE02',
-    label: 'TICKET01',
-    name: 'NAME07',
-    specs: [
-      ['TERM13', 'VALUE13'],
-      ['TERM14', 'VALUE14'],
-      ['TERM15', 'VALUE15'],
-    ],
-    serial: 'SERIAL01',
-  },
-  dispatch1: {
-    kind: 'dispatch',
+  news: {
+    preset: 'timeline',
     label: 'LABEL09',
     entries: [
       ['DATE14', 'TITLE04'],
@@ -98,42 +52,37 @@ export const PIECES: Record<string, Piece> = {
       ['DATE17', 'TITLE07'],
     ],
   },
-  field2: { kind: 'field', scene: 'dusk', caption: 'CAPTION04' },
-  board1: {
-    kind: 'board',
-    label: 'LABEL11',
-    rows: [
-      ['ENTRY05', 'STATE05'],
-      ['ENTRY06', 'STATE06'],
-      ['ENTRY07', 'STATE07'],
-      ['ENTRY08', 'STATE08'],
+  release: {
+    preset: 'release',
+    project: 'NAME07',
+    version: 'VERSION03',
+    title: 'HEADLINE02',
+    changes: [
+      { kind: 'KIND01', text: 'CHANGE01' },
+      { kind: 'KIND02', text: 'CHANGE02' },
+      { kind: 'KIND03', text: 'CHANGE03' },
     ],
   },
-  call1: { kind: 'call', name: 'CALL01', text: 'TEXT12' },
-  project2: {
-    kind: 'project',
-    code: 'CODE04',
-    label: 'LABEL12',
-    name: 'NAME08',
-    text: 'TEXT13',
-    version: 'VERSION02',
+  principle: {
+    preset: 'principle',
+    ordinal: '01',
+    statement: 'PRINCIPLE01',
+    gloss: 'GLOSS01',
   },
-  readout2: {
-    kind: 'readout',
-    label: 'LABEL13',
-    pairs: [
-      ['TERM20', 'VALUE20'],
-      ['TERM21', 'VALUE21'],
-      ['TERM22', 'VALUE22'],
-    ],
+  definition: {
+    preset: 'definition',
+    word: 'WORD02',
+    said: 'SAID01',
+    kind: 'KIND04',
+    senses: ['SENSE01', 'SENSE02', 'SENSE03'],
   },
-  script2: { kind: 'script', code: 'CODE05', lines: 7 },
-  figure2: { kind: 'figure', value: '12', label: 'LABEL14' },
-  swatch1: {
-    kind: 'swatch',
-    label: 'LABEL15',
-    inks: ['INK01', 'INK02', 'INK03'],
+  install: {
+    preset: 'command',
+    label: 'LABEL16',
+    command: 'COMMAND01',
+    copied: 'COPIED01',
   },
+  join: { preset: 'call', name: 'CALL01', text: 'TEXT12' },
 }
 
 /**
@@ -149,55 +98,32 @@ export const LAYOUT: Record<
     axis: 'row',
     lines: 1,
     nodes: [
-      { id: 'project1', aspect: 1.35 },
-      {
-        aspect: 0.72,
-        stack: [
-          { id: 'figure1', aspect: 1.2 },
-          { id: 'stamp1', aspect: 1.2 },
-        ],
-      },
-      { id: 'field1', aspect: 0.8 },
-      { id: 'line1', aspect: 2.1 },
-      {
-        aspect: 1.25,
-        stack: [
-          { id: 'readout1', aspect: 2.2 },
-          { id: 'script1', aspect: 3.2 },
-        ],
-      },
-      { id: 'links1', aspect: 0.95 },
+      { id: 'project1', aspect: 1.3 },
+      { id: 'photo', aspect: 0.8 },
+      { id: 'line', aspect: 2 },
+      { id: 'essay', aspect: 1.45 },
+      { id: 'links', aspect: 0.95 },
     ],
   },
   below: {
     axis: 'row',
     lines: 1,
     nodes: [
-      { id: 'ticket1', aspect: 1.6 },
-      { id: 'dispatch1', aspect: 1.3 },
-      { id: 'field2', aspect: 0.75 },
-      { id: 'board1', aspect: 1.05 },
-      {
-        aspect: 0.95,
-        stack: [
-          { id: 'call1', aspect: 1.6 },
-          { id: 'figure2', aspect: 1.9 },
-        ],
-      },
-      { id: 'project2', aspect: 1.35 },
+      { id: 'news', aspect: 1.4 },
+      { id: 'release', aspect: 1.25 },
+      { id: 'principle', aspect: 1.3 },
+      { id: 'definition', aspect: 1.2 },
+      { id: 'install', aspect: 1.35 },
     ],
   },
   left: {
     axis: 'column',
     lines: 1,
-    nodes: [
-      { id: 'readout2', aspect: 1.25 },
-      { id: 'script2', aspect: 1.5 },
-    ],
+    nodes: [{ id: 'project2', aspect: 0.55 }],
   },
   right: {
     axis: 'column',
     lines: 1,
-    nodes: [{ id: 'swatch1', aspect: 0.55 }],
+    nodes: [{ id: 'join', aspect: 0.55 }],
   },
 }
