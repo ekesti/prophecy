@@ -156,12 +156,7 @@
   .cel {
     position: relative;
     flex: none;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
     height: calc(136 * var(--u));
-    padding: calc(20 * var(--u)) calc(12 * var(--u)) calc(20 * var(--u))
-      calc(40 * var(--u));
     border-radius: calc(3 * var(--u));
     background: var(--ink);
     color: var(--on-ink);

@@ -1,4 +1,3 @@
-export type Emblem = 'orbit' | 'modules' | 'folio'
 export type Scene = 'none' | 'forest' | 'dusk'
 
 export interface Accent {
@@ -14,9 +13,29 @@ export interface Accent {
 }
 
 /**
+ * What fills the K's stem, a different instrument for each scene: one count
+ * set as large as the stem allows; a board of entries, each with its state;
+ * or a count over a ruled, blank form.
+ */
+export type Panel =
+  | { kind: 'count'; value: string; label: string; note: string }
+  | { kind: 'board'; entries: readonly (readonly [string, string])[] }
+  | { kind: 'form'; value: string; label: string; note: string }
+
+/**
+ * An entry at the foot of a frame's page: a name and a word on it, and
+ * where it leads, if anywhere yet.
+ */
+export interface Item {
+  name: string
+  detail?: string
+  href?: string
+}
+
+/**
  * A top-level section of the showcase: one frame on the film. Each page
  * draws its text from its frame (page.svelte), and so do its still on the
- * film, the K space, the E ledger and the index's margins.
+ * film, the K, the E and the index's margins.
  */
 export interface Frame {
   section: string
@@ -33,24 +52,27 @@ export interface Frame {
   scene: Scene
   accent: Accent
   /**
-   * Non-number details for the K card: section category, status, technical
-   * emblem, short descriptor lines, station-script seed and colophon line.
+   * The scene's own word, up the E's spine, where the section's name would
+   * only repeat the page.
    */
   kicker: string
-  status: string
-  emblem: Emblem
-  tags: readonly [string, string, string]
-  glyphs: string
-  caption: string
   /**
-   * The page's title and lines, printed as well on its frame on the film,
-   * so the frame reads as its page in miniature.
+   * The K: what fills its stem, and the status on the flag in its upper
+   * arm.
+   */
+  panel: Panel
+  status: string
+  /**
+   * The page in the hole, printed as well on its frame on the film, so the
+   * frame reads as its page in miniature: a title, a lead, and up to four
+   * entries at its foot.
    */
   title: string
-  lines: readonly string[]
+  lead: string
+  items: readonly Item[]
   /**
-   * Three facts about the section, one for each arm of the plate's E: a
-   * label and a short value.
+   * Three facts about the section, a label and a short value each: one on
+   * each of the E's arms, and in the index's corners.
    */
   facts: readonly (readonly [string, string])[]
 }
@@ -60,72 +82,92 @@ export const FRAMES: readonly Frame[] = [
     section: '',
     number: '01',
     name: 'Index',
-    path: '/aperture',
+    path: '/',
     note: 'The studio',
     scene: 'none',
     accent: { on_paper: '#c8431f', on_ink: '#e07a52' },
     kicker: 'Studio',
+    panel: {
+      kind: 'count',
+      value: '04',
+      label: 'Tools',
+      note: 'Built so far',
+    },
     status: 'Open',
-    emblem: 'orbit',
-    tags: ['Open source', 'Writing tools', 'Public bench'],
-    glyphs: 'small tools grown in the open',
-    caption: 'Ekesti · Studio',
     title: 'Small tools, grown in the open.',
-    lines: ['Ekesti makes open-source tools for writing and publishing.'],
+    lead: 'Ekesti makes open-source tools for writing and publishing.',
+    items: [
+      { name: 'Open source', detail: 'Public bench' },
+      { name: 'Plain text', detail: 'TOML first' },
+      { name: 'Small tools', detail: 'Built to keep' },
+    ],
     facts: [
       ['Since', '2024'],
-      ['Projects', '4'],
       ['Licence', 'AGPL · MIT'],
+      ['Built in', 'Svelte · TOML'],
     ],
   },
   {
     section: 'projects',
     number: '02',
     name: 'Projects',
-    path: '/aperture/projects',
+    path: '/projects',
     note: 'Tools in work',
     scene: 'forest',
     accent: { on_paper: '#2d6a4f', on_ink: '#6db892' },
     kicker: 'Catalogue',
+    panel: {
+      kind: 'board',
+      entries: [
+        ['Incipit', 'Active'],
+        ['Prophecy', 'Latest'],
+        ['Vertin', 'Active'],
+        ['Comark TOML', 'Active'],
+      ],
+    },
     status: 'Active',
-    emblem: 'modules',
-    tags: ['Incipit · Prophecy', 'Vertin · Comark', 'Svelte · TOML'],
-    glyphs: 'incipit prophecy vertin comark',
-    caption: 'Ekesti · Tools',
-    title: 'Projects',
-    lines: ['Incipit', 'Prophecy', 'Vertin', 'Comark TOML'],
+    title: 'Four tools, one bench.',
+    lead: 'Each small, each open, each built in Svelte and TOML.',
+    items: [
+      { name: 'Svelte', detail: 'Interface' },
+      { name: 'TOML', detail: 'Data' },
+      { name: 'Open source', detail: 'AGPL · MIT' },
+    ],
     facts: [
-      ['Active', '4'],
-      ['Built in', 'Svelte · TOML'],
+      ['In work', '4'],
       ['Latest', 'Prophecy'],
+      ['Since', '2024'],
     ],
   },
   {
     section: 'writing',
     number: '03',
     name: 'Writing',
-    path: '/aperture/writing',
+    path: '/writing',
     note: 'Notes and essays',
     scene: 'dusk',
     accent: { on_paper: '#b8561e', on_ink: '#f09a5e' },
     kicker: 'Dispatch',
+    panel: {
+      kind: 'form',
+      value: '00',
+      label: 'Posts',
+      note: 'Filed so far',
+    },
     status: 'Soon',
-    emblem: 'folio',
-    tags: ['Notes · Essays', 'Field dispatches', 'Syndicated feed'],
-    glyphs: 'notes essays and dispatches',
-    caption: 'Ekesti · Feed',
-    title: 'Writing',
-    lines: ['Nothing here yet.'],
+    title: 'Nothing filed yet.',
+    lead: 'Notes and essays will land here first, with a feed to follow.',
+    items: [{ name: 'RSS feed', detail: 'Soon' }],
     facts: [
-      ['Posts', '0'],
+      ['Format', 'Notes · Essays'],
       ['First', 'Soon'],
-      ['Feed', 'RSS'],
+      ['Cadence', 'Unhurried'],
     ],
   },
 ]
 
 /**
- * The frame of a section, by its first path segment under /aperture.
+ * The frame of a section, by its first path segment.
  */
 export function frame(section: string): Frame {
   const found = FRAMES.find((item) => item.section === section)
@@ -140,7 +182,7 @@ export function frame(section: string): Frame {
  */
 export type Neighbour = Pick<
   Frame,
-  'number' | 'name' | 'note' | 'lines' | 'facts'
+  'number' | 'name' | 'note' | 'items' | 'facts'
 >
 
 /**
@@ -152,7 +194,10 @@ export function leader(end: 'head' | 'tail'): Neighbour {
     number: '00',
     name: end === 'head' ? 'Head' : 'Tail',
     note: `${end === 'head' ? 'Start' : 'End'} of the reel`,
-    lines: ['Ekesti', `Reel 01 · ${FRAMES.length} frames`],
+    items: [
+      { name: 'Ekesti' },
+      { name: `Reel 01 · ${FRAMES.length} frames` },
+    ],
     facts: [
       ['Frames', String(FRAMES.length)],
       ['Stock', '35 mm'],

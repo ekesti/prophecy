@@ -38,7 +38,9 @@ export default defineConfig(async () => {
         },
         adapter: adapter(),
         prerender: {
-          entries: [...site_paths(site), '/aperture'],
+          // The showcase's sections, at the root; the root's page takes it
+          // from the content's index page.
+          entries: [...site_paths(site), '/', '/projects', '/writing'],
           handleHttpError: 'fail',
           handleMissingId: 'fail',
         },

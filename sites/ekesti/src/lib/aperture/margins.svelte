@@ -91,7 +91,7 @@
       }}
     >
       <Slot key="{side}-lines" class="contents"
-        >{item.lines.join(' · ')}</Slot
+        >{item.items.map((entry) => entry.name).join(' · ')}</Slot
       >
       <Slot key="{side}-note" class="label note">{item.note}</Slot>
       <Slot key="{side}-name" class="word">{item.name}</Slot>

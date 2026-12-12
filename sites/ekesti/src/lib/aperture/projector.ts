@@ -7,7 +7,9 @@ import { FRAMES, type Frame } from './frames.ts'
 type Navigation = Parameters<Parameters<typeof onNavigate>[0]>[0]
 
 /**
- * The frame a URL belongs to, by its first segment under /aperture.
+ * The frame a URL belongs to, by its first path segment: the root is the
+ * index's, and a section's own pages are its frame's. Any other path, as a
+ * content page's, has none.
  */
 export function frame_of(
   url: Pick<URL, 'href'> | undefined | null,
@@ -15,12 +17,10 @@ export function frame_of(
   if (!url) {
     return undefined
   }
-  const [root, section = ''] = deLocalizeUrl(new URL(url.href))
+  const [section = ''] = deLocalizeUrl(new URL(url.href))
     .pathname.split('/')
     .filter(Boolean)
-  return root === 'aperture'
-    ? FRAMES.find((frame) => frame.section === section)
-    : undefined
+  return FRAMES.find((frame) => frame.section === section)
 }
 
 /**

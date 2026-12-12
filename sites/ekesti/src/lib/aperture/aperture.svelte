@@ -3,7 +3,8 @@
   The aperture site. The Full plate holds 7.5–92.5% of the screen's height
   for good, in paper on an ink ground; the header and footer live collapsed
   in the ink bands above and below it, the page lives in the hole, the K's
-  negative space names the frame and the E's arms carry its facts.
+  paper carries the frame's slip and status, and the E's ink its name,
+  count, facts and ticket.
   Laid out by CSS alone, so it stands without script; the controller
   (aperture.ts) adds the intro, the film between frames, and the index,
   where the reel steps back and the film runs through the hole to choose a
@@ -426,7 +427,7 @@
       data-rise="-10"
       aria-hidden="true"
     >
-      <Card {frames} {shown} />
+      <Card {shown} />
     </div>
     <div
       class="ledger"
@@ -435,7 +436,7 @@
       data-rise="-10"
       aria-hidden="true"
     >
-      <Ledger facts={shown.facts} />
+      <Ledger {shown} />
     </div>
   </div>
 
@@ -535,15 +536,10 @@
     will-change: opacity;
   }
 
+  /* The page lays itself out to the hole's shape (page.svelte). */
   .reel {
     position: absolute;
     inset: 0;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    /* Clear of the hole's point on the left, which is widest at mid-height. */
-    padding: calc(20 * var(--u)) calc(12 * var(--u)) calc(20 * var(--u))
-      calc(40 * var(--u));
     background: var(--ink);
     color: var(--on-ink);
     will-change: transform;
@@ -571,23 +567,26 @@
     will-change: transform, opacity;
   }
 
-  /* The K's negative space, x 132 to 190 and y 24 to 136. */
+  /*
+    The K: the paper between the E and the hole, x 124 to 252 and y 12 to
+    148, its right edge the hole's chevron.
+  */
   .k {
     position: absolute;
-    left: calc(50cqw - 111 * var(--u));
-    top: calc(50cqh - 56 * var(--u));
-    width: calc(58 * var(--u));
-    height: calc(112 * var(--u));
+    left: calc(50cqw - 119 * var(--u));
+    top: calc(50cqh - 68 * var(--u));
+    width: calc(128 * var(--u));
+    height: calc(136 * var(--u));
     overflow: hidden;
   }
 
-  /* The E's arms, from x 54, over the plate's full height. */
+  /* The E: the ink letter, x 12 to 124 and y 12 to 148. */
   .ledger {
     position: absolute;
-    left: calc(50cqw - 189 * var(--u));
-    top: calc(50cqh - 80 * var(--u));
-    width: calc(64 * var(--u));
-    height: calc(160 * var(--u));
+    left: calc(50cqw - 231 * var(--u));
+    top: calc(50cqh - 68 * var(--u));
+    width: calc(112 * var(--u));
+    height: calc(136 * var(--u));
   }
 
   /*
