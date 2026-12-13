@@ -88,6 +88,10 @@
   let view = $state<View>('gate')
   const open = $derived(view === 'film')
   const at_gate = $derived(view === 'gate')
+
+  $effect(() => {
+    surface.view = view
+  })
   let pending: View | undefined
   /**
    * The frame the film is running to while the index is open.
@@ -488,7 +492,7 @@
       {#if active_lead}
         {@render active_lead({ frame, active: at_gate })}
       {:else}
-        <E shown={frame} />
+        <E shown={frame} canvas={view === 'canvas'} />
       {/if}
     </div>
   </div>

@@ -4,6 +4,7 @@ import type { Preset } from '#lib/presets/index.ts'
 
 import type { Axis, Node, Rect } from './around/canvas.ts'
 import type { Frame } from './frames/frames.ts'
+import type { View } from './motion/camera.ts'
 
 /**
  * Declarative layout and preset content for the built-in justified
@@ -111,6 +112,7 @@ export interface AreaOverrides {
  * mismatch.
  */
 export class ApertureSurface {
+  view = $state<View>('gate')
   section = $state<string | undefined>(undefined)
   k = $state.raw<Snippet<[KContext]> | undefined>(undefined)
   lead = $state.raw<Snippet<[LeadContext]> | undefined>(undefined)

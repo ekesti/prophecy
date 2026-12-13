@@ -92,7 +92,7 @@
   }
 
   .repo:has(.name:hover, .corner:hover) .corner::before {
-    background: var(--accent);
+    background: var(--paper);
     clip-path: polygon(0 0, 100% 0, 100% 100%, 0 100%);
   }
 
@@ -140,7 +140,7 @@
     }
 
     .name:hover {
-      color: var(--accent);
+      color: var(--paper);
     }
   }
 </style>

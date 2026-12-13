@@ -79,13 +79,13 @@
 
   li:hover .node {
     scale: 1.25;
-    background: var(--accent);
-    border-color: var(--accent);
+    background: var(--paper);
+    border-color: var(--paper);
   }
 
   li:hover .title {
     text-indent: 0.25em;
-    color: var(--accent);
+    color: var(--paper);
   }
 
   @container (width < 9rem) {

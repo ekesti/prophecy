@@ -57,7 +57,12 @@
     </g>
   </svg>
   <!-- Last, so the stage's cover, which fills the screen, stays under it. -->
-  <span class="loader"></span>
+  <div class="loader">
+    <span class="seg"></span>
+    <span class="seg"></span>
+    <span class="seg"></span>
+    <span class="seg"></span>
+  </div>
 </div>
 
 <svelte:head>
@@ -108,25 +113,25 @@
   }
 
   /*
-    The loader: a track as wide as the mark, under it, filling with paper.
-    Over the held second (entrance/ready.ts) it runs most of the way, then
-    creeps while anything is still coming, so it never sits still or runs
-    out. Once the page is ready a second run, in the same paper, sweeps
-    from the left over the first to full (TIMING.fill), and the bar holds
-    there full (TIMING.full) before it fades, slowly, as the plate starts
-    to expand.
+    The loader: a four-stage segmented track as wide as the mark, under it.
+    Stages 1–3 step through sequentially over the held second
+    (entrance/ready.ts) with a brief beat between each stage; stage 4 creeps
+    while anything is still coming so the bar never stalls. Once the page is
+    ready (`[data-phase]`), stage 4 locks to full (TIMING.fill), holds full
+    (TIMING.full), and the track closes inward as the plate expands.
   */
   .loader {
     position: absolute;
     top: calc(50% + var(--mark) / 2 + max(14px, var(--mark) / 3));
     left: 50%;
     width: calc(var(--mark) * var(--lead));
-    height: 2px;
-    overflow: hidden;
+    height: 3px;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 3px;
     translate: -50% 0;
-    background: color-mix(in oklab, var(--paper) 16%, transparent);
     transform-origin: center;
-    animation: aperture-loader-in 0.4s cubic-bezier(0.2, 0, 0, 1) both;
+    animation: aperture-loader-in 0.35s cubic-bezier(0.2, 0, 0, 1) both;
   }
 
   /* In: the track draws out from its centre as it fades up. */
@@ -145,8 +150,14 @@
     }
   }
 
-  .loader::before,
-  .loader::after {
+  .seg {
+    position: relative;
+    overflow: hidden;
+    background: color-mix(in oklab, var(--paper) 16%, transparent);
+  }
+
+  .seg::before,
+  .seg::after {
     content: '';
     position: absolute;
     inset: 0;
@@ -155,29 +166,46 @@
     scale: 0 1;
   }
 
-  .loader::after {
-    animation:
-      aperture-load 1s cubic-bezier(0.3, 0, 0.2, 1) both,
-      aperture-creep 8s 1s cubic-bezier(0, 0, 0.2, 1) both;
+  .seg:nth-child(1)::after {
+    animation: aperture-stage 0.22s 0.08s cubic-bezier(0.25, 0.9, 0.3, 1)
+      both;
   }
 
-  .intro:global([data-phase]) .loader::before {
-    animation: aperture-full 0.3s cubic-bezier(0.2, 0, 0, 1) both;
+  .seg:nth-child(2)::after {
+    animation: aperture-stage 0.24s 0.36s cubic-bezier(0.25, 0.9, 0.3, 1)
+      both;
   }
 
-  @keyframes aperture-load {
+  .seg:nth-child(3)::after {
+    animation: aperture-stage 0.26s 0.66s cubic-bezier(0.25, 0.9, 0.3, 1)
+      both;
+  }
+
+  .seg:nth-child(4)::after {
+    animation: aperture-creep 6s 0.96s cubic-bezier(0, 0, 0.2, 1) both;
+  }
+
+  .intro:global([data-phase]) .seg::before {
+    animation: aperture-full 0.28s cubic-bezier(0.2, 0, 0, 1) both;
+  }
+
+  @keyframes aperture-stage {
+    from {
+      scale: 0 1;
+    }
+
     to {
-      scale: 0.8 1;
+      scale: 1 1;
     }
   }
 
   @keyframes aperture-creep {
     from {
-      scale: 0.8 1;
+      scale: 0 1;
     }
 
     to {
-      scale: 0.96 1;
+      scale: 0.72 1;
     }
   }
 
@@ -188,11 +216,11 @@
   }
 
   .intro:global([data-phase='expand']) .loader {
-    animation: aperture-loader-out 0.45s cubic-bezier(0.4, 0, 1, 1) both;
+    animation: aperture-loader-out 0.42s cubic-bezier(0.4, 0, 1, 1) both;
   }
 
   @media (prefers-reduced-motion: reduce) {
-    /* No run: the bar stands half lit while waiting, then lights fully. */
+    /* No run: the stages stand half lit while waiting, then light fully. */
     .loader {
       animation-name: none;
     }
@@ -207,13 +235,15 @@
       }
     }
 
-    .loader::after {
+    .seg::after,
+    .seg:nth-child(n)::after {
       scale: 1 1;
       opacity: 0.4;
       animation: none;
     }
 
-    .intro:global([data-phase]) .loader::before {
+    .intro:global([data-phase]) .seg::before,
+    .intro:global([data-phase]) .seg:nth-child(n)::before {
       scale: 1 1;
       animation: none;
     }

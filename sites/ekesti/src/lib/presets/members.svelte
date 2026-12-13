@@ -71,7 +71,7 @@
   .members {
     --notch-y: 78%;
     --notch-r: 0.44rem;
-    padding: var(--pad) calc(var(--pad) * 1.25);
+    padding: var(--pad);
     border-radius: 0.5rem;
     background:
       radial-gradient(
@@ -175,17 +175,17 @@
   }
 
   .handle {
-    font-size: clamp(0.5625rem, 5.2cqmin, 0.6875rem);
+    font-size: var(--small);
     line-height: 1.1;
   }
 
   .linked:is(:hover, :focus-visible) .avatar {
     translate: 0 -2px;
-    box-shadow: 0 0 0 1.5px var(--accent);
+    box-shadow: 0 0 0 1.5px var(--paper);
   }
 
   .linked:is(:hover, :focus-visible) .display {
-    color: var(--accent);
+    color: var(--paper);
   }
 
   .stub {

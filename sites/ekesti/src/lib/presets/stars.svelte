@@ -185,11 +185,11 @@
   }
 
   .stars:is(:hover, :focus-visible) .star {
-    color: var(--vermilion);
+    color: var(--ink);
   }
 
   .stars:is(:hover, :focus-visible) .star :global(svg) {
-    fill: var(--vermilion);
+    fill: var(--ink);
   }
 
   .stars:is(:hover, :focus-visible) .heading,
@@ -203,7 +203,7 @@
   }
 
   .stars:is(:hover, :focus-visible) .arrow {
-    color: var(--vermilion);
+    color: var(--ink);
     translate: 14% -14%;
   }
 

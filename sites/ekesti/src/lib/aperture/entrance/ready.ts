@@ -33,9 +33,16 @@ export async function ready(
   images: readonly string[],
 ): Promise<void> {
   const text = root.textContent ?? ''
+  const urls = new Set(images)
+  for (const image of root.querySelectorAll('svg image')) {
+    const href = image.getAttribute('href')
+    if (href) {
+      urls.add(href)
+    }
+  }
   await Promise.allSettled([
     ...FACES.map((face) => document.fonts.load(face, text)),
-    ...images.map(decode),
+    ...[...urls].map(decode),
     held(),
   ])
   await document.fonts.ready

@@ -61,7 +61,7 @@
 
   .tag:hover {
     color: var(--ink);
-    background: var(--accent);
+    background: var(--paper);
   }
 
   .title {

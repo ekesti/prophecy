@@ -65,7 +65,7 @@
     position: absolute;
     inset: auto 0 -0.12em;
     height: 0.08em;
-    background: var(--vermilion);
+    background: var(--ink);
     transform: scaleX(0);
     transform-origin: 0 50%;
     transition: transform var(--turn);

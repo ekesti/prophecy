@@ -65,6 +65,14 @@ export function initial_feed(): FeedState {
   }
 }
 
+function settle_feed(seed: FeedState): FeedState {
+  const rows = seed.rows.slice(-3).map((row) => {
+    const entry = OBSERVATIONS[row.id % OBSERVATIONS.length]
+    return to_row(row.id, entry)
+  })
+  return { rows, shifting: false }
+}
+
 /**
  * Drives the automatic line-by-line field observation log: appends a new
  * numbered row beneath the viewport, smoothly scrolls the track up by one
@@ -74,10 +82,12 @@ export function initial_feed(): FeedState {
 export function run_observer(
   commit: (state: FeedState) => void,
   onsite: (site: 0 | 1 | 2) => void,
+  seed?: FeedState,
 ): () => void {
-  let state = initial_feed()
-  let next_id = state.rows.length
-  let cursor = state.rows.length % OBSERVATIONS.length
+  let state = seed ? settle_feed(seed) : initial_feed()
+  const last = state.rows[state.rows.length - 1]
+  let next_id = last.id + 1
+  let cursor = next_id % OBSERVATIONS.length
   const timers = new Set<ReturnType<typeof setTimeout>>()
   let raf_a = 0
   let raf_b = 0
@@ -135,7 +145,10 @@ export function run_observer(
     })
   }
 
-  onsite(state.rows[state.rows.length - 1].site)
+  if (seed?.shifting) {
+    commit(state)
+  }
+  onsite(last.site)
   after(DWELL_MS, push_line)
 
   return () => {
@@ -146,5 +159,8 @@ export function run_observer(
       clearTimeout(id)
     }
     timers.clear()
+    if (state.shifting || state.rows.length > 3) {
+      commit(settle_feed(state))
+    }
   }
 }

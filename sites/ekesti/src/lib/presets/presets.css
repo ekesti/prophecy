@@ -7,9 +7,9 @@
   --line: color-mix(in oklab, var(--paper) 20%, transparent);
   --panel: color-mix(in oklab, var(--paper) 5.5%, var(--ink));
   --panel-2: color-mix(in oklab, var(--paper) 10%, var(--ink));
-  --pad: clamp(0.25rem, 7cqmin, 1rem);
+  --pad: clamp(0.625rem, 4.5cqmin, 0.9375rem);
   --accent: var(--vermilion-on-ink);
-  --small: clamp(0.5rem, 5.25cqmin, 0.6875rem);
+  --small: clamp(0.625rem, 3.8cqmin, 0.6875rem);
   --turn: 340ms var(--respond, ease-out);
   position: relative;
   container-type: size;
@@ -23,7 +23,7 @@
   gap: clamp(0.1875rem, 3.5cqmin, 0.625rem);
   overflow: hidden;
   color: var(--on-ink);
-  font: 500 clamp(0.5625rem, 7.5cqmin, 0.875rem) / 1.3 var(--grotesk);
+  font: 500 clamp(0.75rem, 5.2cqmin, 0.875rem) / 1.35 var(--grotesk);
 }
 
 /*
@@ -81,7 +81,7 @@
 }
 
 .preset :is(.senses, .changes) li:hover span:first-child {
-  color: var(--accent);
+  color: var(--on-ink);
 }
 
 .preset :is(.senses, .changes) li:hover span:last-child {

@@ -144,7 +144,7 @@
 
   a.item:hover,
   a.item:focus-visible {
-    border-top-color: var(--vermilion-on-ink);
+    border-top-color: var(--paper);
   }
 
   a.item:focus-visible {
@@ -166,6 +166,6 @@
   }
 
   a.item:hover .detail {
-    color: var(--vermilion-on-ink);
+    color: var(--paper);
   }
 </style>

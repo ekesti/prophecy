@@ -9,26 +9,52 @@
 
   import './presets.css'
 
+  type LinkEntry = string | { label: string; href: string }
+
   interface Props {
     label: string
-    links: readonly string[]
+    links: readonly LinkEntry[]
   }
 
   let { label, links }: Props = $props()
+
+  function item_label(entry: LinkEntry): string {
+    return typeof entry === 'string' ? entry : entry.label
+  }
+
+  function item_href(entry: LinkEntry): string | undefined {
+    return typeof entry === 'string' ? undefined : entry.href
+  }
 </script>
 
 <nav class="preset index">
   <span class="small">{label}</span>
   <ol>
-    {#each links as link, index (link)}
-      <li>
-        <span class="small tabular"
-          >{String(index + 1).padStart(2, '0')}</span
+    {#each links as entry, index (item_label(entry))}
+      {@const href = item_href(entry)}
+      {@const external = Boolean(href?.startsWith('http'))}
+      <li class:placeholder={!href}>
+        <svelte:element
+          this={href ? 'a' : 'div'}
+          class="row"
+          {href}
+          target={external ? '_blank' : undefined}
+          rel={external ? 'noreferrer' : undefined}
         >
-        <span class="link">{link}</span>
-        <span class="arrow">
-          <ArrowUpRight size="1em" strokeWidth={1.75} aria-hidden="true" />
-        </span>
+          <span class="small tabular"
+            >{String(index + 1).padStart(2, '0')}</span
+          >
+          <span class="link">{item_label(entry)}</span>
+          {#if href}
+            <span class="arrow">
+              <ArrowUpRight
+                size="1em"
+                strokeWidth={1.75}
+                aria-hidden="true"
+              />
+            </span>
+          {/if}
+        </svelte:element>
       </li>
     {/each}
   </ol>
@@ -36,7 +62,7 @@
 
 <style>
   .index {
-    padding-top: 1.5cqmin;
+    padding: var(--pad);
   }
 
   ol {
@@ -44,18 +70,30 @@
     grid-auto-rows: 1fr;
     flex: 1;
     min-height: 0;
+    margin-inline: -0.45em;
   }
 
   li {
     position: relative;
     isolation: isolate;
+    border-bottom: 1px solid var(--line);
+    font-weight: 600;
+    transition: color var(--turn);
+  }
+
+  li:last-child {
+    border-bottom: 0;
+  }
+
+  .row {
+    width: 100%;
+    height: 100%;
     display: flex;
     align-items: center;
     gap: 0.6em;
     padding: 0 0.45em;
-    border-bottom: 1px solid var(--line);
-    font-weight: 600;
-    transition: color var(--turn);
+    color: inherit;
+    text-decoration: none;
   }
 
   li::before {
@@ -63,22 +101,27 @@
     position: absolute;
     z-index: -1;
     inset: 0;
-    background: var(--accent);
+    background: var(--paper);
     transform: scaleX(0);
     transform-origin: 0 50%;
     transition: transform var(--turn);
   }
 
-  li:hover::before {
+  li:not(.placeholder):hover::before {
     transform: scaleX(1);
   }
 
-  li:hover {
+  li:not(.placeholder):hover {
     color: var(--ink);
   }
 
-  li:hover .small {
+  li:not(.placeholder):hover .small {
     color: inherit;
+  }
+
+  li.placeholder {
+    color: var(--on-ink-2);
+    opacity: 0.65;
   }
 
   .link {

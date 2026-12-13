@@ -65,6 +65,7 @@
   class:still
   viewBox="0 0 820 680"
   aria-hidden="true"
+  data-figure
   {@attach static_view ? undefined : parallax}
 >
   {#if scene === 'none'}

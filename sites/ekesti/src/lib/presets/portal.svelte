@@ -57,7 +57,7 @@
     position: absolute;
     inset: 0 0 auto;
     height: clamp(2px, 2cqmin, 4px);
-    background: var(--portal-accent);
+    background: var(--paper);
     transform: scaleX(0);
     transform-origin: 0 50%;
     transition: transform var(--turn);
@@ -97,7 +97,7 @@
   .portal:is(:hover, :focus-visible) {
     background: var(--panel-2);
     box-shadow: inset 0 0 0 1px
-      color-mix(in oklab, var(--portal-accent) 45%, transparent);
+      color-mix(in oklab, var(--paper) 45%, transparent);
   }
 
   .portal:is(:hover, :focus-visible)::before {
@@ -105,7 +105,7 @@
   }
 
   .portal:is(:hover, :focus-visible) .arrow {
-    color: var(--portal-accent);
+    color: var(--paper);
     translate: 14% -14%;
   }
 

@@ -17,9 +17,15 @@
      * The frame shown: the page's own, or the one in the gate in the index.
      */
     shown: Frame
+    /**
+     * Plate is stepped back into the canvas overview: redact the small
+     * accent labels into crisp spoiler blocks, leaving only the clear value
+     * lines.
+     */
+    canvas?: boolean
   }
 
-  let { shown }: Props = $props()
+  let { shown, canvas = false }: Props = $props()
 
   /**
    * Where each arm's fact box starts, 25 deep and centred on its arm.
@@ -27,14 +33,20 @@
   const ARMS = [4, 55.5, 107]
 </script>
 
-<div class="e">
+<div class={['e', { canvas }]}>
   <div class="upright">
     <Slot key="e-word" class="title">{shown.kicker}</Slot>
   </div>
 
   {#each shown.facts as [term, value], index (index)}
-    <div class="arm" style:top="calc({ARMS[index]} * var(--u))">
-      <Slot key="e-{index}-term" class="term">{term}</Slot>
+    <div
+      class="arm"
+      style:top="calc({ARMS[index]} * var(--u))"
+      style:--delay="{index * 55}ms"
+    >
+      <span class="term-wrap">
+        <Slot key="e-{index}-term" class="term">{term}</Slot>
+      </span>
       <Slot key="e-{index}-value" class="value">{value}</Slot>
     </div>
   {/each}
@@ -82,14 +94,59 @@
     height: calc(25 * var(--u));
   }
 
-  .arm :global(.term) {
+  .term-wrap {
+    position: relative;
+    display: block;
+    width: fit-content;
+    min-width: calc(14 * var(--u));
     font: 500 max(0.5625rem, 2.53 * var(--u)) / 1.2 var(--grotesk);
+  }
+
+  .term-wrap::after {
+    content: '';
+    position: absolute;
+    inset: 0.14em 0 0.12em;
+    background: var(--vermilion-on-ink);
+    transform-origin: 100% 50%;
+    transform: scaleX(0);
+    pointer-events: none;
+  }
+
+  .arm :global(.term) {
+    font: inherit;
     color: var(--vermilion-on-ink);
+  }
+
+  .canvas .term-wrap :global(.term) {
+    opacity: 0;
+  }
+
+  .canvas .term-wrap::after {
+    transform-origin: 0% 50%;
+    transform: scaleX(1);
   }
 
   .arm :global(.value) {
     font: 800 calc(8 * var(--u)) / 1 var(--grotesk);
     font-stretch: 70%;
     text-transform: uppercase;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .term-wrap :global(.term) {
+      transition: opacity 150ms ease 80ms;
+    }
+
+    .canvas .term-wrap :global(.term) {
+      transition: opacity 160ms ease calc(var(--delay, 0ms) + 120ms);
+    }
+
+    .term-wrap::after {
+      transition: transform 380ms var(--respond) var(--delay, 0ms);
+    }
+
+    .canvas .term-wrap::after {
+      transition: transform 420ms var(--respond) var(--delay, 0ms);
+    }
   }
 </style>

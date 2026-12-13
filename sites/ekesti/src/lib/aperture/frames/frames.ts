@@ -121,9 +121,9 @@ export const FRAMES: readonly Frame[] = [
       },
     ],
     facts: [
-      ['Founded', '2024'],
-      ['Active', '4 Tools'],
-      ['Licence', 'AGPL · MIT'],
+      ['Est.', '2026'],
+      ['Form', 'Independent'],
+      ['Scope', 'Open systems'],
     ],
     still: Ecology,
   },

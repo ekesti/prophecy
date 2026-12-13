@@ -113,6 +113,11 @@ const OVERSHOOT = 0.16
  */
 const PAGE_LINES = 'h1, h2, p, li, [data-settle]'
 
+/**
+ * The figure inside the E hole, which develops in as the plate lands.
+ */
+const PAGE_FIGURES = '[data-figure]'
+
 export class Aperture {
   readonly #parts: Parts
   readonly #intro: Intro
@@ -191,9 +196,16 @@ export class Aperture {
       this.#land()
       return
     }
-    gsap.set([...this.#parts.chrome, ...this.#page_lines()], {
-      autoAlpha: 0,
-    })
+    gsap.set(
+      [
+        ...this.#parts.chrome,
+        ...this.#page_lines(),
+        ...this.#page_figures(),
+      ],
+      {
+        autoAlpha: 0,
+      },
+    )
     await this.#intro.play(ready, () => this.#settle_in())
     this.#land()
   }
@@ -493,16 +505,27 @@ export class Aperture {
   }
 
   /**
-   * The page's lines and the chrome, settling in as the plate lands.
+   * The figure, page lines, and chrome, settling in as the plate lands.
    */
   #settle_in(): gsap.core.Timeline {
-    return gsap
-      .timeline({ defaults: { ease: EASE.settle, duration: 0.65 } })
+    const figures = this.#page_figures()
+    const tl = gsap.timeline({
+      defaults: { ease: EASE.settle, duration: 0.65 },
+    })
+    if (figures.length) {
+      tl.fromTo(
+        figures,
+        { autoAlpha: 0, scale: 1.055, y: 14 },
+        { autoAlpha: 1, scale: 1, y: 0, duration: 0.9 },
+        0,
+      )
+    }
+    return tl
       .fromTo(
         this.#page_lines(),
         { autoAlpha: 0, y: '0.6em' },
         { autoAlpha: 1, y: 0, stagger: 0.07 },
-        0,
+        figures.length ? 0.14 : 0,
       )
       .fromTo(
         this.#parts.chrome,
@@ -512,7 +535,7 @@ export class Aperture {
             Number(element.dataset.rise ?? 0),
         },
         { autoAlpha: 1, y: 0, stagger: 0.08 },
-        0.1,
+        0.16,
       )
   }
 
@@ -521,13 +544,24 @@ export class Aperture {
    */
   #land(): void {
     this.#intro.end()
-    gsap.set([...this.#parts.chrome, ...this.#page_lines()], {
-      clearProps: 'all',
-    })
+    gsap.set(
+      [
+        ...this.#parts.chrome,
+        ...this.#page_lines(),
+        ...this.#page_figures(),
+      ],
+      {
+        clearProps: 'all',
+      },
+    )
   }
 
   #page_lines(): Element[] {
     return [...this.#parts.reel.querySelectorAll(PAGE_LINES)]
+  }
+
+  #page_figures(): Element[] {
+    return [...this.#parts.reel.querySelectorAll(PAGE_FIGURES)]
   }
 
   #pitch(): number {

@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Frame } from '#lib/aperture/frames/frames.ts'
+  import { use_surface } from '#lib/aperture/surface.svelte.ts'
   import Glyphs from '#lib/station/glyphs.svelte'
 
   import Landscape from './landscape.svelte'
@@ -11,6 +12,8 @@
   }
 
   let { frame, hidden = false }: Props = $props()
+  const surface = use_surface()
+  const canvas = $derived(!hidden && surface.view === 'canvas')
   let index = $state(0)
 </script>
 
@@ -38,6 +41,7 @@
     {:else}
       <Observer
         still={hidden}
+        {canvas}
         onsite={(site) => {
           index = site
         }}

@@ -6,6 +6,7 @@
   reticle marker (`01` / `02` / `03`).
 -->
 <script lang="ts">
+  import { untrack } from 'svelte'
   import type { Attachment } from 'svelte/attachments'
   import { prefersReducedMotion } from 'svelte/motion'
 
@@ -18,13 +19,19 @@
 
   interface Props {
     still?: boolean
+    /**
+     * Plate is stepped back into the canvas overview: pause the live feed
+     * and redact each line into a crisp spoiler block (white on the upper
+     * two lines, accent on the clearest active line).
+     */
+    canvas?: boolean
     onsite?: (site: 0 | 1 | 2) => void
   }
 
-  let { still = false, onsite }: Props = $props()
+  let { still = false, canvas = false, onsite }: Props = $props()
 
   let feed = $state<FeedState>(initial_feed())
-  const paused = $derived(still || prefersReducedMotion.current)
+  const paused = $derived(still || canvas || prefersReducedMotion.current)
 
   const observe: Attachment<HTMLElement> = () =>
     run_observer(
@@ -34,6 +41,7 @@
       (site) => {
         onsite?.(site)
       },
+      untrack(() => feed),
     )
 
   function format_num(id: number): string {
@@ -42,21 +50,21 @@
 </script>
 
 <div
-  class="terminal"
+  class={['terminal', { canvas }]}
   data-settle
   style:--scroll="{SCROLL_MS}ms"
-  aria-live={still ? undefined : 'polite'}
+  aria-live={still || canvas ? undefined : 'polite'}
   aria-label="Field observation log"
   {@attach paused ? undefined : observe}
 >
   <div class={['track', { shifting: feed.shifting }]}>
     {#each feed.rows as row, index (row.id)}
       {@const active = index === feed.rows.length - 1}
-      <div class={['line', { active }]}>
+      <div class={['line', { active }]} style:--delay="{index * 55}ms">
         <span class="num">{format_num(row.id)}</span>
         <span class="sep" aria-hidden="true">▸</span>
         <span class="msg">
-          {row.text}{#if active && !still}<span
+          {row.text}{#if active && !still && !canvas}<span
               class="caret"
               aria-hidden="true"
             ></span>{/if}
@@ -105,6 +113,7 @@
   }
 
   .line {
+    position: relative;
     height: var(--row-h);
     display: grid;
     grid-template-columns: auto auto 1fr auto;
@@ -112,6 +121,29 @@
     gap: calc(1.5 * var(--u));
     color: color-mix(in oklab, var(--paper) 78%, transparent);
     transition: color 360ms var(--settle);
+  }
+
+  .line::after {
+    content: '';
+    position: absolute;
+    inset: 0.28em 0 0.26em;
+    background: var(--paper);
+    transform-origin: 100% 50%;
+    transform: scaleX(0);
+    pointer-events: none;
+  }
+
+  .active::after {
+    background: var(--signal);
+  }
+
+  .canvas .line > :is(.num, .sep, .msg, .status) {
+    opacity: 0;
+  }
+
+  .canvas .line::after {
+    transform-origin: 0% 50%;
+    transform: scaleX(1);
   }
 
   .active {
@@ -187,6 +219,26 @@
     .sep,
     .status {
       display: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .line > * {
+      transition:
+        opacity 150ms ease 80ms,
+        color 360ms var(--settle);
+    }
+
+    .canvas .line > * {
+      transition: opacity 160ms ease calc(var(--delay, 0ms) + 120ms);
+    }
+
+    .line::after {
+      transition: transform 380ms var(--respond) var(--delay, 0ms);
+    }
+
+    .canvas .line::after {
+      transition: transform 420ms var(--respond) var(--delay, 0ms);
     }
   }
 

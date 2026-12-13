@@ -11,6 +11,7 @@ import Call from './call.svelte'
 import Command from './command.svelte'
 import Definition from './definition.svelte'
 import Essay from './essay.svelte'
+import Geometry from './geometry.svelte'
 import Index from './index.svelte'
 import Marquee from './marquee.svelte'
 import Members from './members.svelte'
@@ -27,6 +28,7 @@ export const PRESETS = {
   command: Command,
   definition: Definition,
   essay: Essay,
+  geometry: Geometry,
   index: Index,
   marquee: Marquee,
   members: Members,

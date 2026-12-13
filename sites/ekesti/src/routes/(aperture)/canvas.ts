@@ -41,7 +41,7 @@ export function home_canvas({
       left: {
         axis: 'column',
         lines: 1,
-        nodes: [{ id: 'principle', aspect: 0.55 }],
+        nodes: [{ id: 'geometry', aspect: 0.55 }],
       },
       right: {
         axis: 'column',
@@ -53,11 +53,11 @@ export function home_canvas({
       definition: {
         preset: 'definition',
         word: 'Ekesti',
-        said: '/ɛˈkɛs.ti/',
-        kind: 'n.',
+        said: '/eˈkes.ti/',
+        kind: 'eo. v.',
         senses: [
+          'To come into being; to begin to exist (Esperanto).',
           'An independent group exploring software, craft, and open systems.',
-          'A quiet bench for work meant to last.',
         ],
       },
       photo: {
@@ -68,6 +68,11 @@ export function home_canvas({
       marquee: {
         preset: 'marquee',
         line: "Make what isn't.",
+        lines: [
+          'OPEN SYSTEMS · QUIET CLARITY · WORK MEANT TO LAST ·',
+          'HUMAN SCALE · SOFTWARE & CRAFT · INDEPENDENT LAB ·',
+          "MAKE WHAT ISN'T · EKESTI LABS · MAKE WHAT ISN'T ·",
+        ],
         credit: 'Ekesti Labs',
       },
       stars: {
@@ -75,16 +80,14 @@ export function home_canvas({
         count: stars,
         org: 'ekesti',
       },
-      principle: {
-        preset: 'principle',
-        ordinal: '01',
-        statement: 'Human scale first.',
-        gloss: 'Software meant to be lived with, not raced through.',
+      geometry: {
+        preset: 'geometry',
+        label: 'Lissajous',
       },
       call: {
         preset: 'call',
-        name: 'Say hello',
-        text: 'Open bench for ideas, craft, and code.',
+        name: 'Lab 01',
+        text: 'Still in progress.',
       },
       members: {
         preset: 'members',
@@ -110,7 +113,12 @@ export function home_canvas({
       channels: {
         preset: 'index',
         label: 'Links',
-        links: ['GitHub', 'Discussions', 'Email', 'AGPL · MIT'],
+        links: [
+          { label: 'GitHub', href: 'https://github.com/ekesti' },
+          { label: 'Source', href: 'https://github.com/ekesti/prophecy' },
+          { label: 'Email', href: 'mailto:hello@ekesti.org' },
+          'Coming soon',
+        ],
       },
     },
   }

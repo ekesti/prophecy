@@ -194,7 +194,6 @@
   }
 
   button:enabled:is(:hover, :focus-visible) .action {
-    color: var(--vermilion);
     letter-spacing: 0.075em;
   }
 

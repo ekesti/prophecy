@@ -46,7 +46,7 @@
   }
 
   .mark {
-    background: linear-gradient(var(--accent) 0 0) 0 100% / 0% 0.12em
+    background: linear-gradient(var(--paper) 0 0) 0 100% / 0% 0.12em
       no-repeat;
     box-decoration-break: clone;
     transition: background-size var(--turn);
