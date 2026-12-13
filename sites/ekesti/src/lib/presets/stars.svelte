@@ -207,10 +207,95 @@
     translate: 14% -14%;
   }
 
-  @container (width < 7rem) {
-    .heading,
-    .org span {
+  @container (width < 11rem) {
+    .heading {
+      font-size: 0.5625rem;
+    }
+
+    .stat {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.15em;
+    }
+
+    .figure {
+      font-size: min(46cqh, 42cqw);
+    }
+
+    .gh {
       display: none;
+    }
+  }
+
+  @container piece (height < 6.5rem) and (width >= 11rem) {
+    .stars {
+      flex-direction: row;
+      align-items: center;
+      gap: 0.75rem;
+    }
+
+    .head {
+      flex: none;
+    }
+
+    .heading,
+    .prefix {
+      display: none;
+    }
+
+    .stat {
+      margin-block: 0;
+    }
+
+    .figure {
+      font-size: min(62cqh, 24cqw);
+    }
+
+    .foot {
+      margin-left: auto;
+      padding-top: 0;
+      border-top: 0;
+    }
+  }
+
+  @container piece (width < 11rem) {
+    .prefix {
+      display: none;
+    }
+
+    .heading {
+      font-size: clamp(0.53rem, 8.9cqw, 0.62rem);
+      letter-spacing: 0.03em;
+    }
+
+    .stat {
+      align-items: flex-start;
+    }
+
+    .figure {
+      font-size: min(43cqh, 58cqw);
+    }
+  }
+
+  @container piece (height < 7rem) and (width < 11rem) {
+    .foot {
+      display: none;
+    }
+  }
+
+  @container piece (height < 5rem) {
+    .stars {
+      padding-block: 5px;
+    }
+
+    .head,
+    .stat {
+      flex-direction: row;
+      align-items: center;
+    }
+
+    .heading {
+      font-size: 0.5625rem;
     }
   }
 

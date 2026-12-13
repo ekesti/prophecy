@@ -41,7 +41,7 @@
   {#each shown.facts as [term, value], index (index)}
     <div
       class="arm"
-      style:top="calc({ARMS[index]} * var(--u))"
+      style:--arm={ARMS[index]}
       style:--delay="{index * 55}ms"
     >
       <span class="term-wrap">
@@ -85,6 +85,7 @@
   /* Each arm's fact, from x 56, centred on the arm. */
   .arm {
     position: absolute;
+    top: calc(var(--arm) * var(--u));
     left: calc(44 * var(--u));
     right: calc(4 * var(--u));
     display: flex;
@@ -130,6 +131,44 @@
     font: 800 calc(8 * var(--u)) / 1 var(--grotesk);
     font-stretch: 70%;
     text-transform: uppercase;
+  }
+
+  @media (width < 680px) and (max-aspect-ratio: 20/23) {
+    :global(.site:not([data-back])) .upright,
+    :global(.site:not([data-back])) .arm {
+      display: none;
+    }
+  }
+
+  @media (height < 580px) and (min-aspect-ratio: 1) and (max-aspect-ratio: 2) {
+    :global(.site:not([data-back])) .arm {
+      left: calc(52 * var(--u));
+    }
+  }
+
+  @media (width < 680px) and (height >= 640px) and (max-aspect-ratio: 1/2) {
+    :global(.site:not([data-back])) .arm {
+      display: flex;
+      top: calc((111 - var(--arm)) * var(--u));
+      left: clamp(
+        77 * var(--u),
+        156.5 * var(--u) - var(--room) / 4,
+        84 * var(--u)
+      );
+      width: calc(30 * var(--u));
+      align-items: center;
+      text-align: center;
+      rotate: -90deg;
+    }
+
+    :global(.site:not([data-back])) .term-wrap {
+      font-size: calc(4.8 * var(--u));
+    }
+
+    :global(.site:not([data-back])) .arm :global(.value) {
+      font-size: calc(4.85 * var(--u));
+      font-stretch: 64%;
+    }
   }
 
   @media (prefers-reduced-motion: no-preference) {

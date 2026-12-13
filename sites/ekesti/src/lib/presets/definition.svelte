@@ -81,25 +81,114 @@
     color: var(--on-ink);
   }
 
-  @container (width < 10rem) {
+  @container (width < 15rem) {
     .head .small {
       display: none;
     }
 
+    .head {
+      padding-bottom: 0.35em;
+    }
+
+    .word {
+      font-size: clamp(1rem, 11cqw, 1.35rem);
+    }
+  }
+
+  @container (width < 10rem) {
     .word {
       font-size: min(19cqw, 19cqh);
       font-stretch: 72%;
     }
   }
 
-  @container (height < 6rem) {
+  @container (height < 8.5rem) {
     .head {
-      padding-bottom: 0.25em;
+      padding-bottom: 0.3em;
     }
 
     .senses {
-      --row-pad: 0.05em;
-      font-size: min(13cqw, 13cqh);
+      --row-pad: 0.12em;
+      font-size: clamp(0.6875rem, 10cqh, 0.8125rem);
+    }
+  }
+
+  @container (height < 6.75rem) or ((height < 8.5rem) and (width < 11rem)) {
+    li:nth-child(n + 2) {
+      display: none;
+    }
+  }
+
+  @container piece (height >= 10.5rem) and (width >= 13rem) {
+    .head .small {
+      display: inline;
+    }
+
+    .word {
+      font-size: min(13cqw, 16cqh);
+    }
+
+    .senses {
+      font-size: clamp(0.75rem, 7.6cqh, 0.875rem);
+    }
+  }
+
+  @media (width < 680px) and (max-aspect-ratio: 20/23) {
+    @container piece (height >= 7rem) and (width >= 10rem) {
+      li:nth-child(n + 2) {
+        display: flex;
+      }
+    }
+
+    @container piece (7rem <= height < 10.5rem) {
+      .definition {
+        padding-block: 6cqh;
+        gap: 3cqh;
+      }
+
+      .senses {
+        font-size: min(10cqh, 7.3cqw, 0.78rem);
+        line-height: 1.25;
+      }
+    }
+
+    @container piece (height >= 11rem) and (width >= 13rem) {
+      .definition {
+        gap: 6cqh;
+      }
+
+      .senses {
+        --row-pad: 0.45em;
+        font-size: min(8.3cqh, 7.2cqw, 1rem);
+        text-wrap: pretty;
+      }
+    }
+  }
+
+  @container piece (height < 6rem) {
+    .definition {
+      padding-block: 6px;
+      justify-content: center;
+    }
+
+    .head {
+      border: 0;
+      padding: 0;
+    }
+
+    .word {
+      font-size: min(32cqh, 1.25rem);
+    }
+  }
+
+  @container piece (height < 4rem) or ((height < 5rem) and (width < 11rem)) {
+    .senses,
+    .head .kind {
+      display: none;
+    }
+
+    .head .small:not(.kind) {
+      display: block;
     }
   }
 </style>

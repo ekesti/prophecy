@@ -148,6 +148,19 @@
     }
   }
 
+  @container piece (height < 6rem) and (width >= 12rem) {
+    .command {
+      flex-direction: row;
+      align-items: center;
+      padding-block: 4px;
+    }
+
+    .well {
+      flex: 1;
+      min-width: 0;
+    }
+  }
+
   @container (width < 8rem) {
     code::before {
       display: none;

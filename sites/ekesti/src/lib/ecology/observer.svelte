@@ -212,8 +212,30 @@
   @container aperture (width < 560px) or (height < 410px) {
     .terminal {
       --row-h: calc(7 * var(--u));
-      height: calc(2 * var(--row-h));
       font-size: calc(4 * var(--u));
+    }
+
+    .line {
+      grid-template-columns: auto 1fr;
+    }
+
+    .sep,
+    .status {
+      display: none;
+    }
+  }
+
+  @media (width < 680px) and (max-aspect-ratio: 20/23) {
+    :global(.site:not([data-back]) .reel) .terminal {
+      --row-h: calc(7.8 * var(--u));
+      font-size: calc(5 * var(--u));
+      letter-spacing: 0;
+      mask-image: linear-gradient(#0005, #000 82%);
+    }
+
+    .line {
+      grid-template-columns: auto 1fr;
+      gap: calc(2.5 * var(--u));
     }
 
     .sep,

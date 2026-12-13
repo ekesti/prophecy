@@ -6,15 +6,20 @@ import type { Axis, Node, Rect } from './around/canvas.ts'
 import type { Frame } from './frames/frames.ts'
 import type { View } from './motion/camera.ts'
 
+export type CanvasLayout = Record<
+  'above' | 'below' | 'left' | 'right',
+  { axis: Axis; lines: number; nodes: readonly Node[] }
+>
+
 /**
  * Declarative layout and preset content for the built-in justified
  * step-back canvas (`around/around.svelte`).
  */
 export interface CanvasSpec {
-  layout: Record<
-    'above' | 'below' | 'left' | 'right',
-    { axis: Axis; lines: number; nodes: readonly Node[] }
-  >
+  layout: CanvasLayout
+  medium?: CanvasLayout
+  compact?: CanvasLayout
+  short?: CanvasLayout
   pieces: Readonly<Record<string, Preset>>
 }
 

@@ -13,7 +13,7 @@
 
   import Preset from '#lib/presets/preset.svelte'
 
-  import { pose } from '../plate/geometry.ts'
+  import { band_height, portrait, pose } from '../plate/geometry.ts'
   import type { CanvasSpec, ExpandedContext } from '../surface.svelte.ts'
   import { type Rect, type Region, compose } from './canvas.ts'
   import { CELL, STEPS, dither_masks } from './dither.ts'
@@ -52,7 +52,9 @@
   /**
    * The space between pieces, and between them and the plate.
    */
-  const gap = $derived(Math.min(14, width / 72))
+  const gap = $derived(
+    Math.max(6, Math.min(14, Math.max(8, width / 72), height / 55)),
+  )
 
   /**
    * The plate's rectangle on the canvas, as the controller places it.
@@ -65,42 +67,88 @@
   })
 
   /**
-   * The header and footer bands' height, as the gate's scale sets it.
+   * The header and footer bands' height, capped on compact/portrait
+   * viewports to the real bar height so canvas cards fill the vertical
+   * viewport cleanly.
    */
-  const band = $derived(height / 2 - 80 * pose('gate', width, height).s)
+  const band = $derived(band_height(width, height))
+  const margin = $derived(portrait(width, height) ? plate.x : gap)
+  const short = $derived(
+    width >= 480 && plate.y - band < 170 ? canvas?.short : undefined,
+  )
 
   const regions = $derived.by((): Region[] => {
     if (!canvas) {
       return []
     }
+    const side = plate.x - 2 * gap
+    const active = short ?? pick_layout(canvas, width, side)
     const bottom = height - band
     const right = plate.x + plate.w
     const foot = plate.y + plate.h
-    const box = (x: number, y: number, w: number, h: number): Rect => ({
-      x,
-      y,
-      w,
-      h,
-    })
+    const side_w = side >= 72 ? side : 0
+    const right_w = side >= 72 ? width - right - 2 * gap : 0
+    const min_lines = default_lines(canvas, width)
     return [
       {
-        ...canvas.layout.above,
-        box: box(gap, band, width - 2 * gap, plate.y - gap - band),
+        ...active.above,
+        lines: Math.max(active.above.lines, min_lines),
+        box: {
+          x: margin,
+          y: band,
+          w: width - 2 * margin,
+          h: plate.y - gap - band,
+        },
       },
       {
-        ...canvas.layout.below,
-        box: box(gap, foot + gap, width - 2 * gap, bottom - foot - gap),
+        ...active.below,
+        lines: Math.max(active.below.lines, min_lines),
+        box: {
+          x: margin,
+          y: foot + gap,
+          w: width - 2 * margin,
+          h: bottom - foot - gap,
+        },
       },
       {
-        ...canvas.layout.left,
-        box: box(gap, plate.y, plate.x - 2 * gap, plate.h),
+        ...active.left,
+        box: { x: gap, y: plate.y, w: side_w, h: plate.h },
       },
       {
-        ...canvas.layout.right,
-        box: box(right + gap, plate.y, width - right - 2 * gap, plate.h),
+        ...active.right,
+        box: { x: right + gap, y: plate.y, w: right_w, h: plate.h },
       },
     ]
   })
+
+  function default_lines(spec: CanvasSpec, viewport_w: number): number {
+    return !spec.compact && viewport_w < 760 ? 2 : 1
+  }
+
+  function layout_tier(
+    viewport_w: number,
+    side_w: number,
+    compact_below: number,
+  ): 'compact' | 'medium' | 'wide' {
+    if (viewport_w < compact_below) {
+      return 'compact'
+    }
+    if (viewport_w < 1024 || side_w < 110) {
+      return 'medium'
+    }
+    return 'wide'
+  }
+
+  function pick_layout(
+    spec: CanvasSpec,
+    viewport_w: number,
+    side_w: number,
+  ): CanvasSpec['layout'] {
+    const medium = spec.medium ?? spec.layout
+    const compact = spec.compact ?? medium
+    const layouts = { compact, medium, wide: spec.layout }
+    return layouts[layout_tier(viewport_w, side_w, spec.medium ? 680 : 900)]
+  }
 
   /**
    * Each piece's place, and when its dither sets off: by its distance from
@@ -218,6 +266,7 @@
   .around {
     position: absolute;
     inset: 0;
+    rotate: var(--plate-rot);
     pointer-events: none;
     will-change: transform;
   }
@@ -235,5 +284,11 @@
     container: piece / size;
     visibility: hidden;
     mask-size: var(--cell) var(--cell);
+  }
+
+  @media (width < 1024px), (height < 580px) {
+    .place {
+      background: var(--ink);
+    }
   }
 </style>

@@ -106,4 +106,15 @@
       display: none;
     }
   }
+
+  @media (width < 680px), (height < 580px) {
+    .brand {
+      min-height: 44px;
+    }
+
+    .source {
+      width: 40px;
+      height: min(40px, var(--band) - 8px);
+    }
+  }
 </style>

@@ -49,6 +49,85 @@ export function home_canvas({
         nodes: [{ id: 'call', aspect: 0.55 }],
       },
     },
+    medium: {
+      above: {
+        axis: 'row',
+        lines: 2,
+        nodes: [
+          { id: 'definition', aspect: 1.7 },
+          { id: 'stars', aspect: 1.35 },
+          { id: 'marquee', aspect: 2.2 },
+          { id: 'photo', aspect: 0.9 },
+        ],
+      },
+      below: {
+        axis: 'row',
+        lines: 2,
+        nodes: [
+          { id: 'members', aspect: 1.75 },
+          { id: 'projects', aspect: 1.25 },
+          { id: 'writing', aspect: 1.25 },
+          { id: 'channels', aspect: 1.45 },
+        ],
+      },
+      left: { axis: 'column', lines: 1, nodes: [] },
+      right: { axis: 'column', lines: 1, nodes: [] },
+    },
+    compact: {
+      above: {
+        axis: 'column',
+        lines: 1,
+        nodes: [
+          {
+            aspect: 2,
+            stack: [
+              { id: 'definition', aspect: 1.8 },
+              { id: 'stars', aspect: 1 },
+            ],
+          },
+          { id: 'marquee', aspect: 4.1 },
+        ],
+      },
+      below: {
+        axis: 'column',
+        lines: 1,
+        nodes: [
+          { id: 'members', aspect: 4.3 },
+          {
+            aspect: 2.85,
+            stack: [
+              { id: 'projects', aspect: 1.4 },
+              { id: 'writing', aspect: 1.4 },
+            ],
+          },
+          { id: 'channels', aspect: 5.1 },
+        ],
+      },
+      left: { axis: 'column', lines: 1, nodes: [] },
+      right: { axis: 'column', lines: 1, nodes: [] },
+    },
+    short: {
+      above: {
+        axis: 'row',
+        lines: 1,
+        nodes: [
+          { id: 'definition', aspect: 1.5 },
+          { id: 'stars', aspect: 1 },
+          { id: 'members', aspect: 1.7 },
+        ],
+      },
+      below: {
+        axis: 'row',
+        lines: 1,
+        nodes: [
+          { id: 'projects', aspect: 1 },
+          { id: 'writing', aspect: 1 },
+          { id: 'channels', aspect: 1.65 },
+        ],
+      },
+      left: { axis: 'column', lines: 1, nodes: [] },
+      right: { axis: 'column', lines: 1, nodes: [] },
+    },
     pieces: {
       definition: {
         preset: 'definition',

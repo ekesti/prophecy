@@ -131,15 +131,22 @@ export class Intro {
     const a = { ...mark, x: lerp(mark.x, pose('full', width, height).x, u) }
     const b = pose('gate', width, height)
     const s = zoom(a.s, b.s, k)
+    const r = lerp(a.r, b.r, k)
     const tx = width / 2 - lerp(a.x, b.x, k) * s
     const ty = height / 2 - lerp(a.y, b.y, k) * s
     const { stage, cover, full, shutter: blind } = this.#parts
-    stage.setAttribute('transform', `matrix(${s} 0 0 ${s} ${tx} ${ty})`)
-    // The cover is the screen in plate units, with the hole cut once Full is out.
-    const x0 = -tx / s - 1
-    const y0 = -ty / s - 1
-    const x1 = (width - tx) / s + 1
-    const y1 = (height - ty) / s + 1
+    const transform = r
+      ? `rotate(${r} ${width / 2} ${height / 2}) matrix(${s} 0 0 ${s} ${tx} ${ty})`
+      : `matrix(${s} 0 0 ${s} ${tx} ${ty})`
+    stage.setAttribute('transform', transform)
+    // Cover spans the full diagonal in plate units so rotation never exposes edges.
+    const reach = Math.hypot(width, height) / s
+    const cx = lerp(a.x, b.x, k)
+    const cy = lerp(a.y, b.y, k)
+    const x0 = cx - reach
+    const y0 = cy - reach
+    const x1 = cx + reach
+    const y1 = cy + reach
     const screen = `M${x0} ${y0}H${x1}V${y1}H${x0}Z`
     const open = full.style.display !== 'none'
     cover.setAttribute('d', open ? screen + HOLE : screen)

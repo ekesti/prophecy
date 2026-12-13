@@ -47,6 +47,38 @@ export const FILM = {
  */
 const MARK = 56
 
+export const PHONE_MARGIN = 12
+
+/**
+ * Whether the viewport is a portrait phone where rotating the Gate 90°
+ * clockwise lets the K+E aperture fill the vertical screen instead of
+ * shrinking to a narrow horizontal strip.
+ */
+export function portrait(width: number, height: number): boolean {
+  return width > 0 && width < 680 && width * 23 <= height * 20
+}
+
+function compact_band(width: number, height: number): number {
+  if (width < 680) {
+    return Math.max(44, Math.min(60, height * 0.1 - 12))
+  }
+  if (height < 580) {
+    return 44
+  }
+  return 0
+}
+
+function phone_span(width: number): number {
+  return Math.max(1, width - 2 * PHONE_MARGIN)
+}
+
+export function band_height(width: number, height: number): number {
+  return (
+    compact_band(width, height) ||
+    Math.min(height / 2 - 80 * pose('gate', width, height).s, 76)
+  )
+}
+
 export interface Pose {
   /**
    * Pixels per plate unit.
@@ -57,6 +89,10 @@ export interface Pose {
    */
   x: number
   y: number
+  /**
+   * Clockwise rotation of the plate about the screen's centre, in degrees.
+   */
+  r: number
 }
 
 export type PoseName = 'mark' | 'full' | 'gate' | 'back' | 'canvas'
@@ -66,37 +102,69 @@ const POSES: Record<PoseName, (width: number, height: number) => Pose> = {
   mark: (width, height) => {
     const fit = (width * 0.8 * PLATE.height) / PLATE.width
     const s = Math.min(MARK, height * 0.08, fit) / PLATE.height
-    return { s, x: PLATE.lead / 2, y: 80 }
+    return { s, x: PLATE.lead / 2, y: 80, r: 0 }
   },
   // Full at the mark's size, centred on the plate: Lead unfolded, not yet grown.
   full: (width, height) => ({
     ...POSES.mark(width, height),
     x: PLATE.width / 2,
   }),
-  // The resting composition.
-  gate: (width, height) => ({
-    s: Math.min(
-      (height * GATE.height) / PLATE.height,
-      (width * GATE.width) / GATE.span,
-    ),
-    x: GATE.x,
-    y: GATE.y,
-  }),
-  // Stepped back around the hole: the plate whole, what is around it in view.
-  back: (width, height) => ({
+  // The resting composition: horizontal on wide screens, turned 90° clockwise
+  // on portrait phones so K sits above the E hole at full vertical presence.
+  gate: (width, height) => {
+    const room = Math.max(1, height - 2 * compact_band(width, height))
+    if (portrait(width, height)) {
+      return {
+        s: Math.min(phone_span(width) / PLATE.height, room / 256),
+        x: GATE.x,
+        y: GATE.y,
+        r: 90,
+      }
+    }
+    return {
+      s: Math.min(
+        (height * GATE.height) / PLATE.height,
+        room / PLATE.height,
+        (width * GATE.width) / GATE.span,
+      ),
+      x: GATE.x,
+      y: GATE.y,
+      r: 0,
+    }
+  },
+  // Stepped back around the hole for the film index: on portrait phones the
+  // outer E/STI ends bleed past the edges so the 35 mm reel stays large and
+  // thumb-swipeable.
+  back: (width, height) => {
+    if (portrait(width, height)) {
+      return {
+        s: Math.min((height * 0.24) / PLATE.height, (width * 0.48) / 164),
+        x: BACK.x,
+        y: BACK.y,
+        r: 0,
+      }
+    }
+    return {
+      s: Math.min(
+        (height * BACK.height) / PLATE.height,
+        (width * BACK.width) / (2 * (PLATE.width - BACK.x)),
+      ),
+      x: BACK.x,
+      y: BACK.y,
+      r: 0,
+    }
+  },
+  // The whole plate centred horizontally in the canvas overview: cards sit
+  // evenly around it.
+  canvas: (width, height) => ({
     s: Math.min(
       (height * BACK.height) / PLATE.height,
-      (width * BACK.width) / (2 * (PLATE.width - BACK.x)),
+      (portrait(width, height) ? phone_span(width) : width * BACK.width) /
+        PLATE.width,
     ),
-    x: BACK.x,
-    y: BACK.y,
-  }),
-  // The step back at the same scale, centred on the whole plate: what is
-  // around it is laid out evenly on both sides. The index stays centred on
-  // the hole, where the film runs.
-  canvas: (width, height) => ({
-    ...POSES.back(width, height),
     x: PLATE.width / 2,
+    y: BACK.y,
+    r: 0,
   }),
 }
 

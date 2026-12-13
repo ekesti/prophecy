@@ -61,6 +61,7 @@
   {#each sides as { side, item, cue, icon: Icon, go } (side)}
     <button
       class={['corner', side, 'end']}
+      class:limit={!frames[gated + go]}
       type="button"
       aria-label="{cue} frame: {item.name}"
       onclick={() => {
@@ -99,7 +100,7 @@
   {/each}
 
   <div class="current" aria-hidden="true">
-    <span class="label cue">▸ LABEL04</span>
+    <span class="label cue">▸ FRAME</span>
     <Slot key="current-number" anchor="end" class="number">
       {current.number}
     </Slot>
@@ -274,15 +275,77 @@
   }
 
   /* Where the corners are too small to hold the type, they stay empty. */
-  @media (max-height: 640px), (max-width: 900px) {
-    .margins {
+  @media (max-width: 1080px) {
+    .current {
       display: none;
     }
   }
 
-  @media (max-width: 1080px) {
+  @media (width < 680px) and (max-aspect-ratio: 20/23) {
+    .margins {
+      --s: min(24cqh / 160, 48cqw / 164);
+    }
+  }
+
+  @media (max-height: 640px), (max-width: 900px) {
+    .margins {
+      --gutter: calc(50cqw - 112 * var(--s));
+    }
+
     .current {
+      display: flex;
+      right: auto;
+      left: 0;
+      top: auto;
+      bottom: calc(50cqh + 80 * var(--s) + 10px);
+      width: var(--gutter);
+      align-items: center;
+      translate: 0 calc((1 - var(--shown)) * 12px);
+    }
+
+    .current :global(.current-name) {
+      font-size: min(3.6cqw, 1.125rem);
+      font-stretch: 68%;
+    }
+
+    .current :global(.number) {
+      color: var(--vermilion-on-ink);
+      font-size: min(11cqw, 9cqh, 3.25rem);
+    }
+
+    .current .cue,
+    .current :global(.note),
+    .corner.limit,
+    .corner.start,
+    .corner :global(.fact),
+    .corner :global(.number) {
       display: none;
+    }
+
+    .corner.end {
+      right: 0;
+      width: var(--gutter);
+      min-height: 52px;
+      align-items: center;
+      justify-content: center;
+      text-shadow: 0 1px 3px var(--ink);
+    }
+
+    .corner .cue {
+      flex-direction: column;
+      font-size: 0.625rem;
+      font-weight: 650;
+      color: var(--paper);
+    }
+
+    .after .cue {
+      flex-direction: column-reverse;
+    }
+
+    .corner .cue :global(svg) {
+      width: 20px;
+      height: 20px;
+      color: var(--vermilion-on-ink);
     }
   }
 </style>

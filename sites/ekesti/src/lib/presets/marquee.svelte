@@ -152,6 +152,31 @@
     color: var(--paper);
   }
 
+  @container (height < 8rem) {
+    .head,
+    .faint {
+      display: none;
+    }
+
+    .row {
+      font-size: min(26cqh, 7.2cqw);
+    }
+  }
+
+  @container piece (height < 7rem) {
+    .marquee {
+      padding-block: 0.25rem;
+    }
+
+    .row {
+      font-size: min(36cqh, 8cqw);
+    }
+
+    .outline .run {
+      -webkit-text-stroke-width: 0.8px;
+    }
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     .rail {
       animation: danmu var(--dur) linear var(--phase) infinite;

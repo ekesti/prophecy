@@ -78,10 +78,16 @@ async function fetch_page(
   headers: HeadersInit,
 ): Promise<RepoSummary[] | null> {
   const url = `https://api.github.com/orgs/${ORG}/repos?type=public&per_page=${PER_PAGE}&page=${page}`
-  const response = await fetcher(url, {
+  let response = await fetcher(url, {
     headers,
     signal: AbortSignal.timeout(TIMEOUT_MS),
   })
+  if (response.status === 403 || response.status === 404) {
+    response = await fetcher(url, {
+      headers: request_headers(undefined),
+      signal: AbortSignal.timeout(TIMEOUT_MS),
+    })
+  }
   if (!response.ok) {
     return null
   }

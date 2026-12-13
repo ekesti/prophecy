@@ -179,4 +179,24 @@
     width: fit-content;
     will-change: clip-path, transform, opacity;
   }
+
+  /* In portrait 90° gate, keep the slogan in the unobstructed upper-left paper band above the chevron. */
+  @media (width < 680px) and (max-aspect-ratio: 20/23) {
+    :global(.site:not([data-back])) .slogan {
+      left: 0;
+      top: var(--panel-top);
+      height: calc(45 * var(--u));
+    }
+
+    :global(.site:not([data-back])) .cue {
+      left: calc(-4 * var(--u));
+      top: calc(0.8 * var(--u));
+      bottom: calc(1 * var(--u));
+      width: var(--u);
+    }
+
+    :global(.site:not([data-back])) .slogan :global(.slogan-line) {
+      font-size: calc(12.2 * var(--u));
+    }
+  }
 </style>

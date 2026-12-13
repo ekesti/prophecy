@@ -51,7 +51,7 @@
             </span>
           {/if}
           <span class="display">{member.name}</span>
-          <span class="small handle secondary">@{member.handle}</span>
+          <span class="small handle">@{member.handle}</span>
         </svelte:element>
       </li>
     {/each}
@@ -186,6 +186,96 @@
     justify-content: space-between;
     padding-top: 0.45em;
     border-top: 1px dashed var(--line);
+  }
+
+  @container piece (height < 10rem) {
+    .members {
+      flex-direction: row;
+      align-items: center;
+      padding-block: 0;
+      gap: 0;
+      background: var(--panel);
+      mask: none;
+    }
+
+    .head {
+      height: 68%;
+      padding-right: var(--pad);
+      border-right: 1px dashed var(--line);
+    }
+
+    .stub {
+      display: none;
+    }
+
+    .avatars {
+      flex: 1;
+      margin-block: 0;
+      min-width: 0;
+      justify-content: space-around;
+      gap: 0.35rem;
+    }
+
+    li {
+      min-width: 0;
+    }
+
+    .person {
+      display: grid;
+      grid-template-columns: auto minmax(0, 1fr);
+      align-content: center;
+      align-items: center;
+      min-height: 44px;
+      column-gap: 0.45rem;
+      row-gap: 0.1rem;
+      text-align: left;
+    }
+
+    .avatar,
+    .badge {
+      width: clamp(1.55rem, 64cqh, 2.75rem);
+      height: clamp(1.55rem, 64cqh, 2.75rem);
+      margin-bottom: 0;
+    }
+
+    .display {
+      font-size: 1rem;
+    }
+
+    .display,
+    .handle {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .handle {
+      align-self: start;
+      font-size: 0.5625rem;
+    }
+  }
+
+  @container piece (height < 10rem) and (width < 21rem) {
+    .head {
+      display: none;
+    }
+  }
+
+  @container piece (height < 10rem) and (width < 17rem) {
+    .handle {
+      display: none;
+    }
+  }
+
+  @container piece (height < 10rem) and (width >= 17rem) {
+    .avatar,
+    .badge {
+      grid-row: span 2;
+    }
+
+    .display {
+      align-self: end;
+    }
   }
 
   @container (width < 8rem) {

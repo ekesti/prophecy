@@ -64,6 +64,7 @@
   class="landscape"
   class:still
   viewBox="0 0 820 680"
+  preserveAspectRatio="xMidYMid slice"
   aria-hidden="true"
   data-figure
   {@attach static_view ? undefined : parallax}
@@ -227,6 +228,17 @@
     width: 100%;
     height: 100%;
     pointer-events: none;
+  }
+
+  @media (width < 680px) and (max-aspect-ratio: 20/23) {
+    .landscape:not(.still) {
+      --bleed: calc(34 * var(--u) * sin(2 * var(--plate-rot)));
+      --sky: calc(26 * var(--u) * var(--portrait-gate));
+      left: calc(-1 * var(--bleed));
+      top: calc(var(--sky) - var(--bleed));
+      width: calc(100% + 2 * var(--bleed));
+      height: calc(100% + 2 * var(--bleed) - var(--sky));
+    }
   }
 
   .survey {

@@ -34,6 +34,13 @@
   }: Props = $props()
 </script>
 
+{#snippet leader(mark: 'Start' | 'End', stock: string)}
+  <div class="leader" class:tail={mark === 'End'}>
+    <span class="registration" aria-hidden="true">{mark}</span>
+    <span class="print">{stock}</span>
+  </div>
+{/snippet}
+
 <nav
   id="aperture-film"
   class="strip"
@@ -46,7 +53,7 @@
   style:--lead={FILM.lead}
   style:--at={frames.indexOf(frame)}
 >
-  <div class="leader"><span class="print">PRINT01</span></div>
+  {@render leader('Start', 'PRINT01')}
   {#each frames as item (item.path)}
     <a
       class="cel"
@@ -70,7 +77,7 @@
       <span class="visually-hidden">{item.number} {item.name}</span>
     </a>
   {/each}
-  <div class="leader tail"><span class="print">PRINT03</span></div>
+  {@render leader('End', 'PRINT03')}
 </nav>
 
 <style>
@@ -136,12 +143,44 @@
   }
 
   .tail {
-    justify-content: flex-start;
+    flex-direction: column-reverse;
   }
 
   .print {
     font: 500 calc(5.75 * var(--u)) / 1.2 var(--grotesk);
     color: color-mix(in oklab, var(--paper) 45%, transparent);
+  }
+
+  .registration {
+    --rule: color-mix(in oklab, var(--paper) 26%, transparent);
+    display: grid;
+    place-items: center;
+    width: 100%;
+    height: calc(136 * var(--u));
+    margin-block: calc(12 * var(--u));
+    border-block: 1px solid var(--rule);
+    background:
+      linear-gradient(var(--rule), var(--rule)) center / 1px 100% no-repeat,
+      linear-gradient(var(--rule), var(--rule)) center / 100% 1px no-repeat,
+      radial-gradient(
+        circle closest-side,
+        transparent 80%,
+        var(--rule) 80% 81%,
+        transparent 81% 90%,
+        var(--rule) 90% 91%,
+        transparent 91%
+      );
+    font: 900 calc(25 * var(--u)) / 1 var(--grotesk);
+    font-stretch: 62%;
+    color: color-mix(in oklab, var(--paper) 60%, transparent);
+    text-transform: uppercase;
+  }
+
+  @media (width < 680px) and (max-aspect-ratio: 20/23) {
+    .print {
+      font-size: calc(8 * var(--u));
+      letter-spacing: 0.12em;
+    }
   }
 
   /*

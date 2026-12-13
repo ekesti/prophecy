@@ -151,4 +151,49 @@
       );
     border-bottom: calc(1.2 * var(--u)) solid var(--ink);
   }
+
+  @media (width < 680px) and (max-aspect-ratio: 20/23) {
+    :global(.site:not([data-back])) .stem {
+      inset: var(--panel-top) 0 auto;
+      width: auto;
+      height: var(--panel-height);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: calc(4 * var(--u)) var(--column-gap);
+    }
+
+    :global(.site:not([data-back])) .stem :global(.entry-state),
+    :global(.site:not([data-back])) .what :global(.what-note) {
+      font-size: calc(5.5 * var(--u));
+    }
+
+    :global(.site:not([data-back])) .entry :global(.entry-name) {
+      font-size: calc(11 * var(--u));
+    }
+
+    :global(.site:not([data-back])) .form :global(.figure) {
+      align-self: end;
+      margin: 0;
+      font-size: calc(36 * var(--u));
+    }
+
+    :global(.site:not([data-back])) .ruled {
+      grid-area: 1 / 2 / 3;
+      margin: 0;
+    }
+
+    :global(.site[data-back]) .entry {
+      justify-content: center;
+    }
+
+    :global(.site[data-back]) .entry :global(.entry-state),
+    :global(.site[data-back]) .what :global(.what-note) {
+      display: none;
+    }
+
+    :global(.site[data-back]) .entry :global(.entry-name),
+    :global(.site[data-back]) .what :global(.what-label) {
+      font-size: calc(14 * var(--u));
+    }
+  }
 </style>

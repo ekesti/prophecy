@@ -202,6 +202,47 @@
     color: var(--on-ink);
   }
 
+  @container (height < 8.5rem) {
+    .art {
+      opacity: 0.42;
+    }
+
+    .name {
+      font-size: min(30cqh, 18cqw);
+    }
+  }
+
+  @container piece (height < 5rem) {
+    .portal {
+      flex-direction: row;
+      align-items: center;
+      gap: 0.35rem;
+    }
+
+    .motif,
+    .note {
+      display: none;
+    }
+
+    .head {
+      display: contents;
+    }
+
+    .body {
+      margin-top: 0;
+      order: 1;
+    }
+
+    .arrow {
+      order: 2;
+      margin-left: auto;
+    }
+
+    .name {
+      font-size: min(42cqh, 15cqw);
+    }
+  }
+
   @container piece (width < 6rem) {
     .portal {
       padding: 0;

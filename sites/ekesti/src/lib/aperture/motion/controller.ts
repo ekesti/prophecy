@@ -585,24 +585,32 @@ export class Aperture {
   }
 
   /**
-   * The step back: the body and the K and E scaled and moved as one, as the
-   * intro places its plate. The scale moves evenly in log space, and the
-   * point at the screen's centre glides from the gate's to the hole's.
+   * The step back: the body and the K and E scaled, rotated (from 90° on
+   * portrait phones back to 0° horizontal), and moved as one. The scale
+   * moves evenly in log space, and the point at the screen's centre glides
+   * from the gate's to the hole's or the whole plate's.
    */
   #place(): void {
-    const { site, body, lens, reel, veil } = this.#parts
+    const { site, body, lens, veil } = this.#parts
     const { clientWidth: width, clientHeight: height } = site
     const { p, f, c } = this.#camera
     const gate = pose('gate', width, height)
     const back = pose('back', width, height)
-    const s = zoom(gate.s, back.s, p)
-    const centre = lerp(back.x, pose('canvas', width, height).x, c)
+    const canvas = pose('canvas', width, height)
+    const end_s = zoom(back.s, canvas.s, c)
+    const s = zoom(gate.s, end_s, p)
+    const rot = lerp(gate.r, 0, p)
+    const centre = lerp(back.x, canvas.x, c)
     const x = lerp(gate.x, centre, p)
-    reel.style.setProperty('--gate-progress', String(1 - p))
+    const angle = (rot * Math.PI) / 180
+    const offset = (gate.x - x) * s
+    site.style.setProperty('--gate-progress', String(1 - p))
+    site.toggleAttribute('data-back', p >= 0.5)
     gsap.set([body, lens], {
       scale: s / gate.s,
-      x: (gate.x - x) * s,
-      y: (gate.y - lerp(gate.y, back.y, p)) * s,
+      rotation: rot,
+      x: offset * Math.cos(angle),
+      y: offset * Math.sin(angle),
     })
     // The veil follows the film's column across, and comes in only once the
     // plate is clear of the screen's edges.
@@ -612,9 +620,9 @@ export class Aperture {
       autoAlpha: smoothstep(0.6, 1, Math.min(p, f)),
     })
     this.#surround(
-      s / back.s,
+      s / canvas.s,
       (centre - x) * s,
-      (back.y - lerp(gate.y, back.y, p)) * s,
+      (canvas.y - lerp(gate.y, back.y, p)) * s,
     )
   }
 
@@ -669,7 +677,10 @@ export class Aperture {
     if (this.#intro.busy) {
       this.#intro.render()
     }
-    if (this.#moved() && !this.#shot?.isActive()) {
+    if (!this.#moved()) {
+      return
+    }
+    if (!this.#shot?.isActive()) {
       this.#shoot()
     }
   }

@@ -201,6 +201,103 @@
     translate: -12% 10%;
   }
 
+  /* In portrait 90° gate, seat Labs + identity beside the slogan with clean breathing room, and Explore across y 55–65u above the chevron apex. */
+  @media (width < 900px), (height < 580px) {
+    .philosophy {
+      display: none;
+    }
+
+    .identity {
+      font-size: calc(5.4 * var(--u));
+    }
+
+    .discovery button {
+      height: calc(12 * var(--u));
+    }
+  }
+
+  @media (width < 680px) and (max-aspect-ratio: 20/23) {
+    :global(.site[data-back]) .identity {
+      display: none;
+    }
+
+    :global(.site[data-back]) .figure {
+      padding-bottom: calc(10 * var(--u));
+      font-size: calc(12 * var(--u));
+    }
+
+    :global(.site[data-back]) .plate {
+      width: calc(34 * var(--u));
+    }
+
+    :global(.site[data-back]) .action {
+      font-size: calc(8 * var(--u));
+    }
+
+    :global(.site:not([data-back])) .discovery {
+      inset: var(--panel-top) 0 auto;
+      width: auto;
+      height: var(--panel-height);
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-end;
+    }
+
+    :global(.site:not([data-back])) .figure {
+      top: calc(0.7 * var(--u));
+      left: var(--second-column);
+      bottom: auto;
+      padding-bottom: 0;
+      font-size: calc(8.5 * var(--u));
+    }
+
+    :global(.site:not([data-back])) .plate {
+      width: calc(29 * var(--u));
+    }
+
+    :global(.site:not([data-back])) .identity {
+      position: absolute;
+      top: calc(13 * var(--u));
+      left: var(--second-column);
+      right: 0;
+      max-width: none;
+      font-size: calc(6.5 * var(--u));
+      line-height: 1.24;
+      text-wrap: balance;
+    }
+
+    :global(.site:not([data-back])) :is(.line, .copy) {
+      display: inline;
+      opacity: 1;
+    }
+
+    :global(.site:not([data-back])) .line::after {
+      display: none;
+    }
+
+    :global(.site:not([data-back])) .trigger {
+      position: relative;
+    }
+
+    :global(.site:not([data-back])) .trigger::before,
+    :global(.site:not([data-back])) .plate::before {
+      content: '';
+      position: absolute;
+      inset: 50% 0 auto;
+      height: 44px;
+      translate: 0 -50%;
+    }
+
+    :global(.site:not([data-back])) .arrow {
+      margin-left: calc(-0.75 * var(--u));
+      width: calc(7.2 * var(--u));
+    }
+
+    :global(.site:not([data-back])) .action {
+      font-size: calc(6.5 * var(--u));
+    }
+  }
+
   @media (prefers-reduced-motion: no-preference) {
     .copy {
       transition: opacity 150ms ease 80ms;

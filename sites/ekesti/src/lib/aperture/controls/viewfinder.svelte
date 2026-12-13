@@ -17,7 +17,7 @@
     End: () => views.length - 1,
   }
 
-  let buttons: HTMLButtonElement[] = []
+  let buttons: HTMLButtonElement[] = $state([])
 
   export function focus(next: View): void {
     buttons[views.indexOf(next)]?.focus({ preventScroll: true })
@@ -108,6 +108,25 @@
     width: var(--step);
     height: 28px;
     border-radius: 4px;
+  }
+
+  @media (width < 680px), (height < 580px) {
+    .finder {
+      --step: 44px;
+    }
+
+    button {
+      position: relative;
+      height: min(36px, var(--band) - 12px);
+    }
+
+    button::after {
+      content: '';
+      position: absolute;
+      inset: 50% 0 auto;
+      height: 44px;
+      translate: 0 -50%;
+    }
   }
 
   button:hover {

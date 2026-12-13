@@ -135,5 +135,57 @@ export const LAYOUT: Record<
  */
 export const DEFAULT_CANVAS: CanvasSpec = {
   layout: LAYOUT,
+  compact: {
+    above: {
+      axis: 'column',
+      lines: 1,
+      nodes: [
+        {
+          aspect: 2,
+          stack: [
+            { id: 'project1', aspect: 1.4 },
+            { id: 'photo', aspect: 1 },
+          ],
+        },
+        { id: 'line', aspect: 4.1 },
+      ],
+    },
+    below: {
+      axis: 'column',
+      lines: 1,
+      nodes: [
+        {
+          aspect: 2,
+          stack: [
+            { id: 'essay', aspect: 1.25 },
+            { id: 'release', aspect: 1.4 },
+          ],
+        },
+        { id: 'install', aspect: 4.1 },
+      ],
+    },
+    left: { axis: 'column', lines: 1, nodes: [] },
+    right: { axis: 'column', lines: 1, nodes: [] },
+  },
+  short: {
+    above: {
+      axis: 'row',
+      lines: 1,
+      nodes: [
+        { id: 'photo', aspect: 1 },
+        { id: 'line', aspect: 2 },
+      ],
+    },
+    below: {
+      axis: 'row',
+      lines: 1,
+      nodes: [
+        { id: 'definition', aspect: 1.2 },
+        { id: 'install', aspect: 1.4 },
+      ],
+    },
+    left: { axis: 'column', lines: 1, nodes: [] },
+    right: { axis: 'column', lines: 1, nodes: [] },
+  },
   pieces: PIECES,
 }

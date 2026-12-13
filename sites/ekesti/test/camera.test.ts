@@ -1,10 +1,51 @@
 import { describe, expect, it } from 'bun:test'
 
 import { type Camera, aim, plan } from '#lib/aperture/motion/camera.ts'
+import { band_height, pose } from '#lib/aperture/plate/geometry.ts'
 
 const GATE = aim('gate')
 const CANVAS = aim('canvas')
 const INDEX = aim('film')
+
+describe('phone framing', () => {
+  it('turns only the gate at the portrait breakpoint', () => {
+    expect(pose('gate', 600, 689).r).toBe(0)
+    expect(pose('gate', 600, 690).r).toBe(90)
+    expect(pose('gate', 680, 850).r).toBe(0)
+    expect(pose('back', 390, 844).r).toBe(0)
+    expect(pose('canvas', 390, 844).r).toBe(0)
+  })
+
+  it('keeps the upright panel and scene inside the two bands', () => {
+    for (const [width, height] of [
+      [320, 568],
+      [390, 844],
+      [430, 932],
+    ]) {
+      const gate = pose('gate', width, height)
+      const room = height - 2 * band_height(width, height)
+      expect(gate.s * 238).toBeLessThan(room)
+      expect(gate.s * 160).toBeLessThan(width)
+      expect(pose('canvas', width, height).s * 600).toBeLessThan(width)
+      expect(pose('back', width, height).s * 224).toBeLessThan(width - 88)
+    }
+  })
+
+  it('keeps the horizontal plate clear of short landscape controls', () => {
+    const room = 320 - 2 * band_height(568, 320)
+    expect(pose('gate', 568, 320).s * 160).toBeLessThanOrEqual(room)
+  })
+
+  it('aligns the gate and canvas to the same phone margins', () => {
+    for (const width of [320, 375, 390, 414, 430]) {
+      const height = width * 2
+      const gate = pose('gate', width, height)
+      const canvas = pose('canvas', width, height)
+      expect(width / 2 - gate.s * 80).toBeCloseTo(12)
+      expect(width / 2 - canvas.s * 300).toBeCloseTo(12)
+    }
+  })
+})
 
 function starts(from: Camera, to: Camera): Record<string, number> {
   return Object.fromEntries(

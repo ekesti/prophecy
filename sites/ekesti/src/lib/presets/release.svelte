@@ -87,6 +87,12 @@
     width: 4.5em;
   }
 
+  @container (height < 8rem) {
+    .changes {
+      display: none;
+    }
+  }
+
   @container (width < 10rem) {
     .slug .small {
       display: none;

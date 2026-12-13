@@ -33,6 +33,7 @@
   import type { Aperture } from './motion/controller.ts'
   import E from './plate/e.svelte'
   import Film from './plate/film.svelte'
+  import { PHONE_MARGIN } from './plate/geometry.ts'
   import K from './plate/k.svelte'
   import Plate from './plate/plate.svelte'
   import { type CanvasSpec, create_surface } from './surface.svelte.ts'
@@ -270,7 +271,7 @@
    * as it arrives; past either end the film gives and springs back.
    */
   function step(direction: 1 | -1): void {
-    if (pulling) {
+    if (!can_scroll()) {
       return
     }
     const next = cursor + direction
@@ -330,6 +331,55 @@
    */
   const listen_wheel: Attachment<HTMLElement> = () =>
     on(window, 'wheel', wheel, { passive: false })
+
+  /**
+   * Vertical touch-swipe listener for stepping the 35 mm film strip on
+   * phones when the film index is open.
+   */
+  const listen_touch: Attachment<HTMLElement> = (node) => {
+    let start_y: number | null = null
+    let stepped = false
+    const on_start = (event: TouchEvent): void => {
+      if (!open || event.touches.length !== 1) {
+        start_y = null
+        return
+      }
+      start_y = event.touches[0].clientY
+      stepped = false
+    }
+    const on_move = (event: TouchEvent): void => {
+      if (start_y === null || stepped) {
+        return
+      }
+      const dy = event.touches[0].clientY - start_y
+      if (Math.abs(dy) < 34) {
+        return
+      }
+      event.preventDefault()
+      stepped = true
+      flick(dy)
+    }
+    const flick = (dy: number): void => {
+      if (open) {
+        step(dy < 0 ? 1 : -1)
+      }
+    }
+    const on_end = (): void => {
+      start_y = null
+      stepped = false
+    }
+    const offs = [
+      on(node, 'touchstart', on_start, { passive: true }),
+      on(node, 'touchmove', on_move, { passive: false }),
+      on(node, 'touchend', on_end, { passive: true }),
+      on(node, 'touchcancel', on_end, { passive: true }),
+    ]
+    return () => {
+      for (const off of offs) {
+        off()
+      }
+    }
+  }
 
   const steps = new WheelSteps(step)
 
@@ -408,8 +458,9 @@
 <div
   class="site"
   {@attach listen_wheel}
+  {@attach listen_touch}
   bind:this={site}
-  data-index={open ? 'open' : undefined}
+  style:--phone-margin="{PHONE_MARGIN}px"
   style:--vermilion={frame.accent.on_paper}
   style:--vermilion-on-ink={frame.accent.on_ink}
 >
@@ -469,17 +520,19 @@
       inert={!at_gate}
       aria-hidden={active_k ? !at_gate || undefined : true}
     >
-      {#if active_k}
-        {@render active_k({
-          frame,
-          active: at_gate,
-          open,
-          back: !at_gate,
-          zoom,
-        })}
-      {:else}
-        <K shown={frame} />
-      {/if}
+      <div class="k-inner">
+        {#if active_k}
+          {@render active_k({
+            frame,
+            active: at_gate,
+            open,
+            back: !at_gate,
+            zoom,
+          })}
+        {:else}
+          <K shown={frame} />
+        {/if}
+      </div>
     </div>
     <div
       class="e"
@@ -523,8 +576,12 @@
     plate, and an ink hole where the page is printed in paper.
   */
   .site {
-    --u: min(85cqh / 160, 92cqw / 238);
+    --room: max(1px, 100cqh - 2 * var(--band, 0px));
+    --u: min(85cqh / 160, 92cqw / 238, var(--room) / 160);
     --ox: calc(50cqw - 243 * var(--u));
+    --rest-rot: 0deg;
+    --plate-rot: calc(90deg * var(--portrait-gate));
+    --portrait-gate: 0;
     /* The header and footer share the ground's ink so the plate sits seamlessly on it. */
     --slab: var(--ink);
     /* The controller's curves (motion/motion.ts), for the transitions CSS runs. */
@@ -539,6 +596,33 @@
     transition:
       --vermilion 0.7s var(--respond),
       --vermilion-on-ink 0.7s var(--respond);
+  }
+
+  /* On portrait phones, turn the resting gate 90° clockwise so K + E fill the screen. */
+  @media (height < 580px) {
+    .site {
+      --band: 44px;
+    }
+  }
+
+  @media (width < 680px) {
+    .site {
+      --band: clamp(44px, 10cqh - 12px, 60px);
+    }
+  }
+
+  @media (width < 680px) and (max-aspect-ratio: 20/23) {
+    .site {
+      --span: max(1px, 100cqw - 2 * var(--phone-margin));
+      --u: min(var(--span) / 160, var(--room) / 256);
+      --rest-rot: 90deg;
+      --portrait-gate: var(--gate-progress, 1);
+      --lettering: clamp(
+        0,
+        (abs(var(--portrait-gate) - 0.5) - 0.18) * 4,
+        1
+      );
+    }
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -574,6 +658,7 @@
   .lens {
     position: absolute;
     inset: 0;
+    transform: rotate(var(--rest-rot, 0deg));
     will-change: transform;
   }
 
@@ -589,6 +674,7 @@
     width: calc(164 * var(--u));
     height: calc(136 * var(--u));
     overflow: hidden;
+    background: var(--ink);
     will-change: opacity;
   }
 
@@ -603,10 +689,15 @@
     cursor: pointer;
   }
 
-  /* The page lays itself out to the hole's shape (plate/page.svelte). */
+  /* The page lays itself out to the hole's shape, counter-rotated so it stays upright. */
   .reel {
     position: absolute;
-    inset: 0;
+    left: 50%;
+    top: 50%;
+    width: calc((164 - 28 * var(--portrait-gate, 0)) * var(--u));
+    height: calc((136 + 28 * var(--portrait-gate, 0)) * var(--u));
+    translate: -50% -50%;
+    rotate: calc(-1 * var(--plate-rot, 0deg));
     background: var(--ink);
     color: var(--on-ink);
     will-change: transform;
@@ -647,6 +738,36 @@
     overflow: hidden;
   }
 
+  .k-inner {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: calc(128 * var(--u));
+    height: calc(136 * var(--u));
+    translate: -50% -50%;
+    opacity: var(--lettering, 1);
+  }
+
+  @media (width < 680px) and (max-aspect-ratio: 20/23) {
+    .site:not([data-back]) .k {
+      overflow: visible;
+    }
+
+    .site:not([data-back]) .k-inner {
+      --panel-top: calc(6 * var(--u));
+      --panel-height: calc(60 * var(--u));
+      --column-gap: calc(8 * var(--u));
+      --second-column: calc(50% + var(--column-gap) / 2);
+      width: calc(136 * var(--u));
+      height: calc(128 * var(--u));
+      rotate: -90deg;
+    }
+
+    .e {
+      opacity: calc(var(--lettering, 1) * (1 - var(--film, 0)));
+    }
+  }
+
   /* The E: the ink letter, x 12 to 124 and y 12 to 148. */
   .e {
     position: absolute;
@@ -682,15 +803,54 @@
     min-height: 0;
   }
 
-  /* Each band meets the plate's top and bottom tangent edges cleanly. */
+  /* Each band meets the plate's edges on wide screens, capped on portrait so bars stay pinned. */
   .top {
     top: 0;
-    height: calc(50cqh - 80 * var(--u));
+    height: min(calc(50cqh - 80 * var(--u)), 76px);
   }
 
   .bottom {
-    top: calc(50cqh + 80 * var(--u));
     bottom: 0;
+    height: min(calc(50cqh - 80 * var(--u)), 76px);
+  }
+
+  @media (width < 680px), (height < 580px) {
+    .top,
+    .bottom {
+      height: var(--band);
+    }
+
+    .band::before {
+      content: '';
+      position: absolute;
+      inset: 0 0 -30%;
+      z-index: -1;
+      pointer-events: none;
+      opacity: var(--portrait-gate);
+      background: linear-gradient(
+        color-mix(in oklab, var(--ink) 94%, transparent),
+        color-mix(in oklab, var(--ink) 78%, transparent) 45%,
+        transparent
+      );
+    }
+
+    .bottom::before {
+      inset: -30% 0 0;
+      scale: 1 -1;
+    }
+
+    .bottom :global(.slab) {
+      color: color-mix(
+        in oklab,
+        var(--paper) calc(62% + 20% * var(--portrait-gate)),
+        var(--ink)
+      );
+    }
+
+    .band :global(.slab) {
+      height: var(--band);
+      padding-inline: calc(var(--phone-margin) - var(--margin));
+    }
   }
 
   /* Before the script, the chrome waits; if it never comes, it shows. */

@@ -32,13 +32,7 @@
     <Glyphs text="open systems" />
   </header>
   <footer class:log={!frame.section}>
-    {#if frame.section}
-      <div class="entry">
-        <span class="title">{frame.title}</span>
-        <p>{frame.lead}</p>
-      </div>
-      <span class="edition">{frame.number}</span>
-    {:else}
+    {#if !frame.section}
       <Observer
         still={hidden}
         {canvas}
@@ -47,6 +41,16 @@
         }}
       />
     {/if}
+    <div class="caption">
+      <div class="entry">
+        <span class="title">{frame.section ? frame.title : frame.name}</span
+        >
+        {#if frame.section}
+          <p>{frame.lead}</p>
+        {/if}
+      </div>
+      <span class="edition">{frame.number}</span>
+    </div>
   </footer>
 </article>
 
@@ -98,6 +102,14 @@
     padding-top: 0;
   }
 
+  .caption {
+    display: contents;
+  }
+
+  .log .caption {
+    display: none;
+  }
+
   .title {
     display: inline-flex;
     align-items: center;
@@ -118,6 +130,10 @@
     margin-top: calc(1 * var(--u));
     font: 480 calc(3.25 * var(--u)) / 1.25 var(--grotesk);
     color: var(--on-ink-2);
+  }
+
+  .ecology:not(.still) :is(header, footer) {
+    opacity: var(--lettering, 1);
   }
 
   @container aperture (width < 800px) or (height < 580px) {
@@ -157,6 +173,80 @@
       height: calc(22 * var(--u));
       font-size: calc(9 * var(--u));
       font-stretch: 70%;
+    }
+  }
+
+  /* In portrait 90° gate, the chevron sits at the top edge so header and footer span the full vertical hole width. */
+  @media (width < 680px) and (max-aspect-ratio: 20/23) {
+    .ecology:not(.still) {
+      overflow: visible;
+    }
+
+    :global(.site:not([data-back])) .ecology:not(.still) header {
+      top: calc(27 * var(--u));
+      inset-inline: 0;
+      justify-content: center;
+      font-size: calc(5 * var(--u));
+      font-stretch: 82%;
+      letter-spacing: 0.05em;
+    }
+
+    header :global(.glyphs) {
+      display: none;
+    }
+
+    :global(.site:not([data-back])) .ecology:not(.still) footer {
+      left: calc(6 * var(--u));
+      right: calc(6 * var(--u));
+      bottom: calc(6 * var(--u));
+      padding-top: calc(4 * var(--u));
+    }
+
+    :global(.site:not([data-back]))
+      .ecology:not(.still)
+      :is(.title, .edition) {
+      height: auto;
+      font-size: calc(12 * var(--u));
+    }
+
+    :global(.site:not([data-back])) .ecology:not(.still) .entry p {
+      display: block;
+      font-size: calc(5.5 * var(--u));
+    }
+
+    .still header,
+    :global(.site[data-back]) header {
+      top: calc(7 * var(--u));
+      font-size: calc(6.5 * var(--u));
+      font-stretch: 78%;
+    }
+
+    .still footer,
+    :global(.site[data-back]) footer {
+      inset: auto calc(6 * var(--u)) calc(6 * var(--u)) calc(55 * var(--u));
+      padding-top: calc(4 * var(--u));
+      border-top: 1px solid
+        color-mix(in oklab, var(--paper) 32%, transparent);
+    }
+
+    .still .log .caption,
+    :global(.site[data-back]) .log .caption {
+      display: contents;
+    }
+
+    .still .log :global(.terminal),
+    :global(.site[data-back]) .log :global(.terminal) {
+      display: none;
+    }
+
+    .entry p {
+      display: none;
+    }
+
+    .title,
+    .edition {
+      height: auto;
+      font-size: calc(13 * var(--u));
     }
   }
 </style>
