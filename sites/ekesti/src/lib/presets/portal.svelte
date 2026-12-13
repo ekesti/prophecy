@@ -1,8 +1,8 @@
 <!--
   @component
-  A doorway to another aperture section: frame number, section name, brief
-  note and a corner arrow, tinted with the destination's own accent. On hover
-  an accent bar sweeps across the top edge and the arrow steps out.
+  A doorway to another aperture section: frame number and corner arrow at top,
+  section name and brief note anchored at the bottom, with a quiet background
+  architectural or editorial vector motif seated in the upper-right field.
 -->
 <script lang="ts">
   import ArrowUpRight from '@lucide/svelte/icons/arrow-up-right'
@@ -15,9 +15,17 @@
     note: string
     href: string
     accent?: string
+    motif?: 'blueprint' | 'folio'
   }
 
-  let { number, name, note, href, accent }: Props = $props()
+  let {
+    number,
+    name,
+    note,
+    href,
+    accent,
+    motif = 'blueprint',
+  }: Props = $props()
 </script>
 
 <a
@@ -25,6 +33,43 @@
   {href}
   style:--portal-accent={accent ?? 'var(--accent)'}
 >
+  <svg
+    class="motif"
+    viewBox="0 0 240 160"
+    preserveAspectRatio="xMaxYMin slice"
+    aria-hidden="true"
+  >
+    {#if motif === 'blueprint'}
+      <g class="art">
+        <!-- Oversized cropped drafting circles & precision crosshairs -->
+        <circle class="hair" cx="182" cy="54" r="66" />
+        <circle class="hair dash" cx="182" cy="54" r="44" />
+        <circle class="wire" cx="182" cy="54" r="22" />
+        <line class="hair dash" x1="88" y1="54" x2="240" y2="54" />
+        <line class="hair dash" x1="182" y1="0" x2="182" y2="148" />
+        <!-- Cropped chamfered aperture frame -->
+        <path
+          class="wire"
+          d="M128 54 L148 34 H216 Q224 34 224 42 V66 Q224 74 216 74 H148 Z"
+        />
+        <circle class="dot" cx="182" cy="54" r="2.5" />
+      </g>
+    {:else}
+      <g class="art">
+        <!-- Subtle editorial ruled grid & offset margin column -->
+        <line class="hair" x1="124" y1="0" x2="124" y2="160" />
+        <line class="hair dash" x1="142" y1="0" x2="142" y2="160" />
+        <line class="wire" x1="154" y1="30" x2="226" y2="30" />
+        <line class="hair" x1="154" y1="44" x2="218" y2="44" />
+        <line class="hair" x1="154" y1="58" x2="224" y2="58" />
+        <line class="hair" x1="154" y1="72" x2="206" y2="72" />
+        <line class="hair" x1="154" y1="86" x2="214" y2="86" />
+        <line class="hair dash" x1="154" y1="100" x2="192" y2="100" />
+        <rect class="dot" x="131" y="28" width="4" height="18" rx="1" />
+      </g>
+    {/if}
+  </svg>
+
   <header class="head">
     <span class="num tabular">{number}</span>
     <span class="arrow" aria-hidden="true">
@@ -61,6 +106,45 @@
     transform: scaleX(0);
     transform-origin: 0 50%;
     transition: transform var(--turn);
+  }
+
+  .motif {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+  }
+
+  .art {
+    transition:
+      transform var(--turn),
+      opacity var(--turn);
+    opacity: 0.72;
+  }
+
+  .motif .hair {
+    fill: none;
+    stroke: color-mix(in oklab, var(--paper) 12%, transparent);
+    stroke-width: 1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .motif .dash {
+    stroke-dasharray: 2 5;
+  }
+
+  .motif .wire {
+    fill: none;
+    stroke: color-mix(in oklab, var(--paper) 22%, transparent);
+    stroke-width: 1.1;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .motif .dot {
+    fill: var(--portal-accent);
+    opacity: 0.7;
   }
 
   .head {
@@ -104,6 +188,11 @@
     transform: scaleX(1);
   }
 
+  .portal:is(:hover, :focus-visible) .art {
+    opacity: 1;
+    transform: translate(-3px, 2px);
+  }
+
   .portal:is(:hover, :focus-visible) .arrow {
     color: var(--paper);
     translate: 14% -14%;
@@ -123,6 +212,7 @@
     }
 
     .head,
+    .motif,
     .note {
       display: none;
     }

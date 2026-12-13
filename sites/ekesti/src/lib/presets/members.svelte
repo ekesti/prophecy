@@ -25,9 +25,6 @@
 <section class="preset members">
   <header class="head">
     <span class="small heading">{label}</span>
-    <span class="small count tabular"
-      >{String(members.length).padStart(2, '0')}</span
-    >
   </header>
 
   <ul class="avatars">
@@ -115,11 +112,6 @@
   .heading {
     text-transform: uppercase;
     letter-spacing: 0.06em;
-  }
-
-  .count {
-    color: var(--accent);
-    font-weight: 700;
   }
 
   .avatars {

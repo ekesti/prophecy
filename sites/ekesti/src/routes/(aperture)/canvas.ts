@@ -101,6 +101,7 @@ export function home_canvas({
         note: 'Tools & systems',
         href: '/projects',
         accent: '#6db892',
+        motif: 'blueprint',
       },
       writing: {
         preset: 'portal',
@@ -109,6 +110,7 @@ export function home_canvas({
         note: 'Notes & essays',
         href: '/writing',
         accent: '#f09a5e',
+        motif: 'folio',
       },
       channels: {
         preset: 'index',

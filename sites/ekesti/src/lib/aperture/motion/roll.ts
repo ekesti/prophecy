@@ -66,6 +66,7 @@ export function roll(
     .timeline({
       onComplete: () => {
         drop(leaving)
+        drop(held.panels.map((panel) => panel.copy))
         gsap.set(arriving, { clearProps: 'transform,opacity,visibility' })
       },
     })
@@ -133,6 +134,7 @@ function roll_panel(
  */
 export function release(held: Held): void {
   drop(held.lines.values())
+  drop(held.panels.map((panel) => panel.copy))
 }
 
 function lines(root: HTMLElement): HTMLElement[] {
