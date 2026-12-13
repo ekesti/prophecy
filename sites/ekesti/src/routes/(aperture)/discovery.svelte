@@ -298,7 +298,7 @@
     }
   }
 
-  @media (prefers-reduced-motion: no-preference) {
+  @media (prefers-reduced-motion: no-preference) and (hover: hover) {
     .copy {
       transition: opacity 150ms ease 80ms;
     }

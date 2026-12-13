@@ -233,6 +233,14 @@
       mask-image: linear-gradient(#0005, #000 82%);
     }
 
+    .line::after {
+      display: none;
+    }
+
+    .canvas .line > :is(.num, .msg) {
+      opacity: 1;
+    }
+
     .line {
       grid-template-columns: auto 1fr;
       gap: calc(2.5 * var(--u));
@@ -244,7 +252,7 @@
     }
   }
 
-  @media (prefers-reduced-motion: no-preference) {
+  @media (prefers-reduced-motion: no-preference) and (hover: hover) {
     .line > * {
       transition:
         opacity 150ms ease 80ms,

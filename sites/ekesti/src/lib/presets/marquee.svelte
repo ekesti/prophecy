@@ -127,7 +127,6 @@
   .rail {
     display: flex;
     width: max-content;
-    will-change: transform;
   }
 
   .run {
@@ -178,23 +177,19 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .rail {
+    .run {
       animation: danmu var(--dur) linear var(--phase) infinite;
     }
 
-    :global(.around:not(.shown)) .rail,
-    .marquee:hover .rail {
+    :global(.around:not(.shown)) .run,
+    .marquee:hover .run {
       animation-play-state: paused;
     }
   }
 
   @keyframes danmu {
-    from {
-      transform: translate3d(0, 0, 0);
-    }
-
     to {
-      transform: translate3d(-50%, 0, 0);
+      transform: translateX(-100%);
     }
   }
 </style>

@@ -582,8 +582,6 @@
     --u: min(85cqh / 160, 92cqw / 238, var(--room) / 160);
     --ox: calc(50cqw - 243 * var(--u));
     --rest-rot: 0deg;
-    --plate-rot: calc(90deg * var(--portrait-gate));
-    --portrait-gate: 0;
     /* The header and footer share the ground's ink so the plate sits seamlessly on it. */
     --slab: var(--ink);
     /* The controller's curves (motion/motion.ts), for the transitions CSS runs. */
@@ -618,7 +616,12 @@
       --span: max(1px, 100cqw - 2 * var(--phone-margin));
       --u: min(var(--span) / 160, var(--room) / 256);
       --rest-rot: 90deg;
+    }
+
+    .reel,
+    .lens {
       --portrait-gate: var(--gate-progress, 1);
+      --plate-rot: calc(90deg * var(--portrait-gate));
       --lettering: clamp(
         0,
         (abs(var(--portrait-gate) - 0.5) - 0.18) * 4,
@@ -629,6 +632,12 @@
 
   .site.light {
     transition: none;
+  }
+
+  .site.light:not([data-film]) :global(:is(.strip, .margins)),
+  .site.light:not([data-film]) .veil,
+  .site.light:not([data-film])::before {
+    display: none;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -837,7 +846,7 @@
       inset: 0 0 -30%;
       z-index: -1;
       pointer-events: none;
-      opacity: var(--portrait-gate);
+      opacity: 0;
       background: linear-gradient(
         color-mix(in oklab, var(--ink) 94%, transparent),
         color-mix(in oklab, var(--ink) 78%, transparent) 45%,
@@ -851,16 +860,28 @@
     }
 
     .bottom :global(.slab) {
-      color: color-mix(
-        in oklab,
-        var(--paper) calc(62% + 20% * var(--portrait-gate)),
-        var(--ink)
-      );
+      color: color-mix(in oklab, var(--paper) 62%, var(--ink));
     }
 
     .band :global(.slab) {
       height: var(--band);
       padding-inline: calc(var(--phone-margin) - var(--margin));
+    }
+  }
+
+  @media (width < 680px) and (max-aspect-ratio: 20/23) {
+    .site:not([data-back]) .band::before {
+      opacity: 1;
+    }
+
+    .site:not([data-back]) .bottom :global(.slab) {
+      color: color-mix(in oklab, var(--paper) 82%, var(--ink));
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .band::before {
+        transition: opacity 180ms var(--respond);
+      }
     }
   }
 

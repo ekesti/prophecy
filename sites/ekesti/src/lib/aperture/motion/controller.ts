@@ -2,7 +2,14 @@ import { gsap } from 'gsap'
 
 import { Intro, type IntroParts } from '../entrance/play.ts'
 import { FILM, pose } from '../plate/geometry.ts'
-import { type Camera, type View, aim, plan } from './camera.ts'
+import {
+  type Camera,
+  type View,
+  aim,
+  fixed_canvas_reveal,
+  plan,
+} from './camera.ts'
+import { desktop_effects } from './effects.ts'
 import {
   EASE,
   TIMING,
@@ -573,21 +580,13 @@ export class Aperture {
   }
 
   /**
-   * Places the camera: the step back, then the film.
-   */
-  #shoot(): void {
-    const unit = this.#place()
-    this.#thread(unit)
-  }
-
-  /**
    * The step back: the body and the K and E scaled, rotated (from 90° on
    * portrait phones back to 0° horizontal), and moved as one. The scale
    * moves evenly in log space, and the point at the screen's centre glides
    * from the gate's to the hole's or the whole plate's.
    */
-  #place(): number {
-    const { site, body, lens, veil } = this.#parts
+  #shoot(): void {
+    const { site, body, lens, reel, veil } = this.#parts
     const { clientWidth: width, clientHeight: height } = site
     const { p, f, c } = this.#camera
     const gate = pose('gate', width, height)
@@ -600,7 +599,8 @@ export class Aperture {
     const x = lerp(gate.x, centre, p)
     const angle = (rot * Math.PI) / 180
     const offset = (gate.x - x) * s
-    site.style.setProperty('--gate-progress', String(1 - p))
+    reel.style.setProperty('--gate-progress', String(1 - p))
+    lens.style.setProperty('--gate-progress', String(1 - p))
     site.toggleAttribute('data-back', p >= 0.5)
     gsap.set([body, lens], {
       scale: s / gate.s,
@@ -610,17 +610,19 @@ export class Aperture {
     })
     // The veil follows the film's column across, and comes in only once the
     // plate is clear of the screen's edges.
-    gsap.set(veil, {
-      x: (FILM_CENTRE - x) * s,
-      scaleX: s / gate.s,
-      autoAlpha: smoothstep(0.6, 1, Math.min(p, f)),
-    })
+    if (f || site.hasAttribute('data-film')) {
+      gsap.set(veil, {
+        x: (FILM_CENTRE - x) * s,
+        scaleX: s / gate.s,
+        autoAlpha: smoothstep(0.6, 1, Math.min(p, f)),
+      })
+      this.#thread(gate.s)
+    }
     this.#surround(
       s / canvas.s,
       (centre - x) * s,
       (canvas.y - lerp(gate.y, back.y, p)) * s,
     )
-    return gate.s
   }
 
   /**
@@ -632,6 +634,10 @@ export class Aperture {
   #surround(scale: number, x: number, y: number): void {
     const { around } = this.#parts
     const { a } = this.#camera
+    if (!desktop_effects.current) {
+      around.reveal(fixed_canvas_reveal(this.#camera))
+      return
+    }
     around.reveal(a)
     if (a > 0) {
       around.place(scale, x, y)
@@ -652,6 +658,7 @@ export class Aperture {
     const { site, hole, strip } = this.#parts
     const pitch = FILM.pitch * unit
     const { f } = this.#camera
+    site.toggleAttribute('data-film', f > 0)
     const sign = this.#run_sign
     const { pos } = this.#reel
     const run = sign > 0 ? RUN_IN * (1 - f) : 0

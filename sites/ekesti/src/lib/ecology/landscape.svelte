@@ -232,17 +232,6 @@
     pointer-events: none;
   }
 
-  @media (width < 680px) and (max-aspect-ratio: 20/23) {
-    :global(.reel) .landscape {
-      --bleed: calc(0.5 * sin(2 * var(--plate-rot)));
-      inset: 50% auto auto 50%;
-      width: calc(164 * var(--u));
-      height: calc(136 * var(--u));
-      translate: -50% calc(-50% + 13 * var(--u) * var(--portrait-gate));
-      scale: calc(1 + var(--portrait-gate) / 68 + var(--bleed));
-    }
-  }
-
   .survey {
     opacity: 0.55;
   }

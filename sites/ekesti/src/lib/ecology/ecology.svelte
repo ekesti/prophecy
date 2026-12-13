@@ -193,6 +193,16 @@
       overflow: visible;
     }
 
+    .ecology:not(.still) [data-figure] {
+      --bleed: calc(0.5 * sin(2 * var(--plate-rot)));
+      inset: 50% auto auto 50%;
+      width: calc(164 * var(--u));
+      height: calc(136 * var(--u));
+      translate: -50% calc(-50% + 13 * var(--u) * var(--portrait-gate));
+      scale: calc(1 + var(--portrait-gate) / 68 + var(--bleed));
+      will-change: transform;
+    }
+
     :global(.site:not([data-back])) .ecology:not(.still) header {
       top: calc(27 * var(--u));
       inset-inline: 0;

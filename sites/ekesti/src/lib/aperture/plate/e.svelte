@@ -165,13 +165,21 @@
       font-size: calc(4.8 * var(--u));
     }
 
+    :global(.site:not([data-back])) .term-wrap::after {
+      display: none;
+    }
+
+    :global(.site:not([data-back])) .term-wrap :global(.term) {
+      opacity: 1;
+    }
+
     :global(.site:not([data-back])) .arm :global(.value) {
       font-size: calc(4.85 * var(--u));
       font-stretch: 64%;
     }
   }
 
-  @media (prefers-reduced-motion: no-preference) {
+  @media (prefers-reduced-motion: no-preference) and (hover: hover) {
     .term-wrap :global(.term) {
       transition: opacity 150ms ease 80ms;
     }

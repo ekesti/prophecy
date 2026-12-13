@@ -5,7 +5,7 @@
  */
 import type { gsap } from 'gsap'
 
-import { EASE, TIMING } from './motion.ts'
+import { EASE, TIMING, smoothstep } from './motion.ts'
 
 /**
  * How long the second of the step back and the film waits on the first, in
@@ -63,6 +63,10 @@ export function aim(view: View): Camera {
     a: canvas,
     c: canvas,
   }
+}
+
+export function fixed_canvas_reveal({ a, p, c }: Camera): number {
+  return a * smoothstep(0.94, 1, Math.min(p, c))
 }
 
 /**

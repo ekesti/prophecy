@@ -1,6 +1,11 @@
 import { describe, expect, it } from 'bun:test'
 
-import { type Camera, aim, plan } from '#lib/aperture/motion/camera.ts'
+import {
+  type Camera,
+  aim,
+  fixed_canvas_reveal,
+  plan,
+} from '#lib/aperture/motion/camera.ts'
 import { band_height, pose } from '#lib/aperture/plate/geometry.ts'
 
 const GATE = aim('gate')
@@ -8,6 +13,20 @@ const CANVAS = aim('canvas')
 const INDEX = aim('film')
 
 describe('phone framing', () => {
+  it('keeps the fixed grid hidden during the turn and film centering', () => {
+    expect(fixed_canvas_reveal(GATE)).toBe(0)
+    expect(fixed_canvas_reveal(INDEX)).toBe(0)
+    expect(fixed_canvas_reveal({ ...CANVAS, p: 0.9 })).toBe(0)
+    expect(fixed_canvas_reveal({ ...CANVAS, c: 0.9 })).toBe(0)
+    expect(fixed_canvas_reveal(CANVAS)).toBe(1)
+  })
+
+  it('fades the fixed grid from the current pose on reversal', () => {
+    const arriving = { ...CANVAS, p: 0.97, c: 0.97 }
+    expect(fixed_canvas_reveal(arriving)).toBeCloseTo(0.5)
+    expect(fixed_canvas_reveal({ ...arriving, a: 0.4 })).toBeCloseTo(0.2)
+  })
+
   it('turns only the gate at the portrait breakpoint', () => {
     expect(pose('gate', 600, 689).r).toBe(0)
     expect(pose('gate', 600, 690).r).toBe(90)

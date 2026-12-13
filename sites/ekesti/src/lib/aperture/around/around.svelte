@@ -38,7 +38,7 @@
 
   let { shown, expanded, canvas = null }: Props = $props()
 
-  let layer: HTMLDivElement
+  let transform = $state('')
 
   /**
    * How much of the dial each piece's dither takes: the rest is the spread
@@ -191,7 +191,7 @@
    * centre and moved by `x` and `y`, in pixels.
    */
   export function place(scale: number, x: number, y: number): void {
-    layer.style.transform = `translate(${x}px, ${y}px) scale(${scale})`
+    transform = `translate(${x}px, ${y}px) scale(${scale})`
   }
 
   /**
@@ -208,7 +208,7 @@
   aria-hidden={!shown}
   style:opacity={!expanded && !masks ? progress : undefined}
   style:visibility={!expanded && !progress ? 'hidden' : undefined}
-  bind:this={layer}
+  style:transform={masks ? transform : undefined}
   bind:clientWidth={width}
   bind:clientHeight={height}
 >
@@ -242,9 +242,15 @@
   .around {
     position: absolute;
     inset: 0;
-    rotate: var(--plate-rot);
     pointer-events: none;
+  }
+
+  :global(.site:not(.light)) .around {
     will-change: transform;
+  }
+
+  :global(.site.light) .around {
+    contain: paint;
   }
 
   .shown .place {
