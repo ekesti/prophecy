@@ -4,11 +4,19 @@ import { parseMarkdown } from 'comark'
 import toml from 'comark-toml'
 import { cmd } from 'vertin'
 
+import { check_data_refs, collect_site_data } from '#src/data/collect.ts'
+import { data_coverage } from '#src/data/resolve.ts'
 import { error, format_diagnostic } from '#src/diagnostics.ts'
 import type { Diagnostic } from '#src/diagnostics.ts'
 import { project } from '#src/options.ts'
 import { coverage, resolve_site } from '#src/resolve.ts'
 import type { Site } from '#src/resolve.ts'
+import {
+  check_strings,
+  collect_site_strings,
+  string_coverage,
+} from '#src/strings/collect.ts'
+import type { DeclaredString } from '#src/strings/collect.ts'
 
 function describe(reason: unknown): string {
   return reason instanceof Error ? reason.message : String(reason)
@@ -38,7 +46,37 @@ async function parse_bodies(site: Site): Promise<Diagnostic[]> {
   )
 }
 
-function print_coverage(site: Site): void {
+function print_data_coverage(site: Site): void {
+  for (const { locale, translated, total, missing } of data_coverage(
+    site,
+  )) {
+    if (total === 0) continue
+    const percent = Math.round((translated / total) * 100)
+
+    console.log(`data ${locale}  ${translated}/${total}  ${percent}%`)
+    for (const key of missing) console.log(`  missing _data/${key}.toml`)
+  }
+}
+
+function print_string_coverage(
+  site: Site,
+  declared: readonly DeclaredString[],
+): void {
+  for (const { locale, translated, total, missing } of string_coverage(
+    site,
+    declared,
+  )) {
+    const percent = Math.round((translated / total) * 100)
+
+    console.log(`strings ${locale}  ${translated}/${total}  ${percent}%`)
+    for (const key of missing) console.log(`  missing ${key}`)
+  }
+}
+
+function print_coverage(
+  site: Site,
+  declared: readonly DeclaredString[],
+): void {
   for (const { locale, translated, total, missing } of coverage(site)) {
     const percent =
       total === 0 ? 100 : Math.round((translated / total) * 100)
@@ -46,6 +84,8 @@ function print_coverage(site: Site): void {
     console.log(`${locale}  ${translated}/${total}  ${percent}%`)
     for (const slug of missing) console.log(`  missing /${slug}`)
   }
+  print_data_coverage(site)
+  print_string_coverage(site, declared)
 }
 
 interface _Report {
@@ -55,17 +95,38 @@ interface _Report {
 
 function report(
   site: Site | undefined,
+  declared: readonly DeclaredString[],
   diagnostics: readonly Diagnostic[],
   options: _Report,
 ): number {
   for (const diagnostic of diagnostics) {
     console.error(format_diagnostic(diagnostic))
   }
-  if (site && options.coverage) print_coverage(site)
+  if (site && options.coverage) print_coverage(site, declared)
 
   return diagnostics.filter(
     ({ level }) => level === 'error' || options.strict,
   ).length
+}
+
+async function check_site(site: Site): Promise<{
+  readonly declared: DeclaredString[]
+  readonly diagnostics: Diagnostic[]
+}> {
+  const [declared, data_refs, body_issues] = await Promise.all([
+    collect_site_strings(site.root),
+    collect_site_data(site.root),
+    parse_bodies(site),
+  ])
+
+  return {
+    declared,
+    diagnostics: [
+      ...check_strings(site, declared),
+      ...check_data_refs(site, data_refs),
+      ...body_issues,
+    ],
+  }
 }
 
 export const check = cmd(
@@ -100,12 +161,15 @@ export const check = cmd(
       config: ctx.flags.config,
       drafts: ctx.flags.drafts,
     })
-    const diagnostics = [
-      ...found,
-      ...(site ? await parse_bodies(site) : []),
-    ]
-
-    const failing = report(site, diagnostics, ctx.flags)
+    const extra = site
+      ? await check_site(site)
+      : { declared: [], diagnostics: [] }
+    const failing = report(
+      site,
+      extra.declared,
+      [...found, ...extra.diagnostics],
+      ctx.flags,
+    )
 
     if (failing > 0) throw new Error(`${failing} problem(s) found`)
 

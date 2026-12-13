@@ -1,47 +1,47 @@
+import { getContext, setContext } from 'svelte'
+
 export interface Observation {
   /**
    * Which landscape marker (0, 1, or 2) this log line is observing.
    */
-  site: 0 | 1 | 2
-  message: string
-  status: string
+  readonly site: 0 | 1 | 2
+  readonly message: string
+  readonly status: string
 }
 
 export interface FeedRow {
-  id: number
-  site: 0 | 1 | 2
-  text: string
-  status: string
+  readonly id: number
+  readonly site: 0 | 1 | 2
+  readonly text: string
+  readonly status: string
 }
 
 export interface FeedState {
-  rows: FeedRow[]
+  readonly rows: FeedRow[]
   /**
    * True while a newly appended 4th row is smoothly scrolling the track up
    * by one row height before the departed top row is trimmed in place.
    */
-  shifting: boolean
+  readonly shifting: boolean
 }
 
-export const OBSERVATIONS: readonly Observation[] = [
-  { site: 0, message: 'beacon steady above the mist', status: 'LOCK' },
-  { site: 1, message: 'deck lamps warm in low fog', status: 'WARM' },
-  { site: 2, message: 'valley crossing quiet after dusk', status: 'STILL' },
-  {
-    site: 0,
-    message: 'ridge air clearing along north crest',
-    status: 'CLEAR',
-  },
-  { site: 2, message: 'flock passing west over pines', status: 'DRIFT' },
-  { site: 1, message: 'lift car resting at lower bench', status: 'IDLE' },
-  { site: 0, message: 'upper relay holding quiet signal', status: 'SYNC' },
-  { site: 2, message: 'stream mist rising under span', status: 'SLOW' },
-  { site: 1, message: 'field log written to local archive', status: 'OK' },
-]
-
+const OBSERVATIONS_KEY = Symbol('ekesti-observations')
 const CHAR_MS = 28
 const DWELL_MS = 2700
 export const SCROLL_MS = 520
+
+export function provide_observations(
+  read: () => readonly Observation[],
+): void {
+  setContext(OBSERVATIONS_KEY, read)
+}
+
+export function use_observations(): readonly Observation[] {
+  const read = getContext<(() => readonly Observation[]) | undefined>(
+    OBSERVATIONS_KEY,
+  )
+  return read ? read() : []
+}
 
 function to_row(id: number, entry: Observation, chars?: number): FeedRow {
   const full = entry.message
@@ -54,20 +54,23 @@ function to_row(id: number, entry: Observation, chars?: number): FeedRow {
   }
 }
 
-export function initial_feed(): FeedState {
+export function initial_feed(
+  observations: readonly Observation[],
+): FeedState {
   return {
-    rows: [
-      to_row(0, OBSERVATIONS[0]),
-      to_row(1, OBSERVATIONS[1]),
-      to_row(2, OBSERVATIONS[2]),
-    ],
+    rows: observations
+      .slice(0, 3)
+      .map((entry, index) => to_row(index, entry)),
     shifting: false,
   }
 }
 
-function settle_feed(seed: FeedState): FeedState {
+function settle_feed(
+  observations: readonly Observation[],
+  seed: FeedState,
+): FeedState {
   const rows = seed.rows.slice(-3).map((row) => {
-    const entry = OBSERVATIONS[row.id % OBSERVATIONS.length]
+    const entry = observations[row.id % observations.length]
     return to_row(row.id, entry)
   })
   return { rows, shifting: false }
@@ -80,14 +83,20 @@ function settle_feed(seed: FeedState): FeedState {
  * invisibly after the glide lands, and types the incoming observation.
  */
 export function run_observer(
+  observations: readonly Observation[],
   commit: (state: FeedState) => void,
   onsite: (site: 0 | 1 | 2) => void,
   seed?: FeedState,
 ): () => void {
-  let state = seed ? settle_feed(seed) : initial_feed()
+  if (observations.length === 0) {
+    return () => undefined
+  }
+  let state = seed
+    ? settle_feed(observations, seed)
+    : initial_feed(observations)
   const last = state.rows[state.rows.length - 1]
   let next_id = last.id + 1
-  let cursor = next_id % OBSERVATIONS.length
+  let cursor = next_id % observations.length
   const timers = new Set<ReturnType<typeof setTimeout>>()
   let raf_a = 0
   let raf_b = 0
@@ -123,8 +132,8 @@ export function run_observer(
   }
 
   function push_line(): void {
-    const entry = OBSERVATIONS[cursor]
-    cursor = (cursor + 1) % OBSERVATIONS.length
+    const entry = observations[cursor]
+    cursor = (cursor + 1) % observations.length
     const id = next_id
     next_id += 1
     onsite(entry.site)
@@ -160,7 +169,7 @@ export function run_observer(
     }
     timers.clear()
     if (state.shifting || state.rows.length > 3) {
-      commit(settle_feed(state))
+      commit(settle_feed(observations, state))
     }
   }
 }

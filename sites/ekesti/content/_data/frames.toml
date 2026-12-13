@@ -1,0 +1,46 @@
+order = ["home", "projects", "writing"]
+
+[frames.home]
+section = ""
+number = "01"
+scene = "none"
+glyphs = "open systems"
+
+[frames.home.accent]
+on_paper = "#c8431f"
+on_ink = "#e07a52"
+
+[frames.home.panel]
+kind = "count"
+
+[frames.projects]
+section = "projects"
+number = "02"
+scene = "forest"
+glyphs = "open systems"
+
+[frames.projects.accent]
+on_paper = "#2d6a4f"
+on_ink = "#6db892"
+
+[frames.projects.panel]
+kind = "board"
+
+[frames.writing]
+section = "writing"
+number = "03"
+scene = "dusk"
+glyphs = "open systems"
+
+[frames.writing.accent]
+on_paper = "#b8561e"
+on_ink = "#f09a5e"
+
+[frames.writing.panel]
+kind = "form"
+
+[leaders.head]
+number = "00"
+
+[leaders.tail]
+number = "00"

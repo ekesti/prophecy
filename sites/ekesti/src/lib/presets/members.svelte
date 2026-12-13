@@ -17,9 +17,10 @@
   interface Props {
     label: string
     members: readonly Member[]
+    footer?: readonly [string, string]
   }
 
-  let { label, members }: Props = $props()
+  let { label, members, footer }: Props = $props()
 </script>
 
 <section class="preset members">
@@ -57,10 +58,12 @@
     {/each}
   </ul>
 
-  <footer class="stub">
-    <span class="small">Ekesti Labs</span>
-    <span class="small">@ekesti</span>
-  </footer>
+  {#if footer}
+    <footer class="stub">
+      <span class="small">{footer[0]}</span>
+      <span class="small">{footer[1]}</span>
+    </footer>
+  {/if}
 </section>
 
 <style>

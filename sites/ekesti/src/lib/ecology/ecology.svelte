@@ -6,14 +6,18 @@
 
   import Landscape from './landscape.svelte'
   import Observer from './observer.svelte'
+  import { type Observation, use_observations } from './observer.ts'
 
   interface Props {
     frame: Frame
+    observations?: readonly Observation[]
     hidden?: boolean
   }
 
-  let { frame, hidden = false }: Props = $props()
+  let { frame, observations, hidden = false }: Props = $props()
   const surface = use_surface()
+  const fallback_observations = use_observations()
+  const feed = $derived(observations ?? fallback_observations)
   const canvas = $derived(!hidden && surface.view === 'canvas')
   const still_log = $derived(
     hidden || (surface.view === 'film' && !desktop_effects.current),
@@ -35,11 +39,12 @@
   </div>
   <header>
     <p>{frame.note}</p>
-    <Glyphs text="open systems" />
+    <Glyphs text={frame.glyphs} />
   </header>
   <footer class:log={!frame.section}>
-    {#if !frame.section}
+    {#if !frame.section && feed.length > 0}
       <Observer
+        observations={feed}
         still={still_log}
         {canvas}
         onsite={(site) => {

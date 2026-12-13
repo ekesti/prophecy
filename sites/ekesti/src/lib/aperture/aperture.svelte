@@ -27,7 +27,7 @@
   import { WheelSteps } from './controls/wheel.ts'
   import Intro from './entrance/intro.svelte'
   import { ready } from './entrance/ready.ts'
-  import type { Frame } from './frames/frames.ts'
+  import type { Frame, Leaders } from './frames/frames.ts'
   import type { Gate } from './frames/projector.ts'
   import type { View } from './motion/camera.ts'
   import type { Aperture } from './motion/controller.ts'
@@ -49,6 +49,10 @@
      */
     frames: readonly Frame[]
     /**
+     * Head and tail film leaders shown past the first and last frames.
+     */
+    leaders: Leaders
+    /**
      * Default step-back expanded canvas spec when a route does not provide
      * its own `expanded` snippet or `canvas` via `<Areas>`.
      */
@@ -56,7 +60,7 @@
     children: Snippet
   }
 
-  let { frame, frames, canvas = null, children }: Props = $props()
+  let { frame, frames, leaders, canvas = null, children }: Props = $props()
 
   const surface = create_surface()
 
@@ -113,7 +117,12 @@
    */
   let travel: Promise<void> = Promise.resolve()
 
-  const at = $derived(frames.indexOf(frame))
+  const at = $derived(
+    Math.max(
+      0,
+      frames.findIndex((item) => item.section === frame.section),
+    ),
+  )
   const immersive = $derived(frame.scene !== 'none')
   const owned = $derived(surface.section === frame.section)
   const active_k = $derived(owned ? surface.k : undefined)
@@ -157,7 +166,9 @@
     if (!controller || pulling) {
       return
     }
-    const index = frames.indexOf(target)
+    const index = frames.findIndex(
+      (item) => item.section === target.section,
+    )
     pulling = true
     cursor = at
     view = 'film'
@@ -230,7 +241,7 @@
    */
   function browse(index: number): Promise<void> {
     const target = frames[index]
-    if (target === frame) {
+    if (target.section === frame.section) {
       return travel
     }
     browsing += 1
@@ -294,7 +305,9 @@
     if (pulling || !controller) {
       return
     }
-    const index = frames.indexOf(target)
+    const index = frames.findIndex(
+      (item) => item.section === target.section,
+    )
     pulling = true
     cursor = index
     try {
@@ -559,7 +572,7 @@
     canvas={active_canvas}
   />
 
-  <Margins {frames} gated={at} {open} onstep={step} />
+  <Margins {frames} {leaders} gated={at} {open} onstep={step} />
 
   <div class="band bottom" bind:this={footer} data-chrome data-rise="10">
     <div class="seat"><Footer /></div>

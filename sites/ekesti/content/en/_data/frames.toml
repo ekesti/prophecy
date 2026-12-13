@@ -1,0 +1,96 @@
+[frames.home]
+name = "Ekesti"
+note = "Make what isn't"
+kicker = "Ekesti"
+title = "Small tools, grown in the open."
+lead = "Independent open-source lab building local-first software for writing, publishing and structured docs."
+facts = [
+  ["Est.", "2026"],
+  ["Form", "Independent"],
+  ["Scope", "Open systems"],
+]
+
+[frames.home.panel]
+value = "04"
+label = "Active tools"
+note = "Open-source bench"
+
+[[frames.home.items]]
+name = "Prophecy"
+detail = "One source, many sites."
+href = "/projects"
+
+[[frames.home.items]]
+name = "Incipit"
+detail = "A local-first writing bench."
+href = "/projects"
+
+[[frames.home.items]]
+name = "Writing"
+detail = "Field notes from the lab."
+href = "/writing"
+
+[frames.projects]
+name = "Projects"
+note = "Seed Vault · Lab 02"
+kicker = "Projects"
+title = "Projects"
+lead = "Open-source tools from the lab."
+facts = [
+  ["License", "Open"],
+  ["Focus", "Systems"],
+  ["Status", "In progress"],
+]
+
+[frames.projects.panel]
+entries = [
+  ["Prophecy", "Active"],
+  ["Incipit", "Drafting"],
+  ["Comark", "Plugin"],
+  ["Bench", "Open"],
+]
+
+[[frames.projects.items]]
+name = "Prophecy"
+detail = "Site group framework."
+
+[[frames.projects.items]]
+name = "Incipit"
+detail = "Local-first writing bench."
+
+[[frames.projects.items]]
+name = "Comark TOML"
+detail = "TOML frontmatter plugin."
+
+[frames.writing]
+name = "Writing"
+note = "Cloud Relay · Lab 03"
+kicker = "Writing"
+title = "Writing"
+lead = "Field notes from the lab."
+facts = [
+  ["Format", "Notes"],
+  ["Cadence", "Occasional"],
+  ["Archive", "Open"],
+]
+
+[frames.writing.panel]
+value = "01"
+label = "Field notes"
+note = "Lab essays & logs"
+
+[[frames.writing.items]]
+name = "Archive"
+detail = "Notes coming soon."
+
+[leaders.head]
+name = "Leader"
+note = "Film head"
+items = [{ name = "Start" }, { name = "Print 01" }]
+facts = [["Stock", "35 mm"], ["Mark", "Head"], ["Lab", "Ekesti"]]
+
+[leaders.tail]
+name = "Tail"
+note = "Film end"
+items = [{ name = "End" }, { name = "Print 03" }]
+facts = [["Stock", "35 mm"], ["Mark", "Tail"], ["Lab", "Ekesti"]]

@@ -1,24 +1,6 @@
 import type { gsap } from 'gsap'
 
-/**
- * Six-beat closed call-and-response cycle for the root K area: alternates
- * strictly between the outer pair (lines 0 + 3) and the inner pair (lines 1 +
- * 2), keeping half the slogan anchored on every beat while preserving a
- * clean diagonal taper along the K's chevron edge.
- */
-export const SLOGANS: readonly (readonly [
-  string,
-  string,
-  string,
-  string,
-])[] = [
-  ['Considered', 'Stillness', 'Dwells', 'Here'],
-  ['Welcoming', 'Stillness', 'Dwells', 'Near'],
-  ['Welcoming', 'Daylight', 'Glows', 'Near'],
-  ['Wandering', 'Daylight', 'Glows', 'Calm'],
-  ['Wandering', 'Presence', 'Lingers', 'Calm'],
-  ['Considered', 'Presence', 'Lingers', 'Here'],
-]
+export type Slogan = readonly [string, string, string, string]
 
 export interface WipeState {
   text: string
@@ -48,8 +30,8 @@ const CYCLE_HOLD = 3.0
 const CUE_LEAD = 0.22
 const PAIR_ECHO = 0.28
 
-export function initial_view(): SloganView {
-  const [[l0, l1, l2, l3]] = SLOGANS
+export function initial_view(slogans: readonly Slogan[]): SloganView {
+  const [[l0, l1, l2, l3]] = slogans
   return {
     wipe: { text: l0, hold: '' },
     rewrite: { before: l1, active: '', after: '' },
@@ -303,22 +285,26 @@ function add_curtain(
 }
 
 /**
- * Cycles through `SLOGANS` with GSAP in alternating outer/inner
+ * Cycles through `slogans` with GSAP in alternating outer/inner
  * call-and-response pairs, preceded by a quiet vermilion margin cue along
  * the register rail. Lazy-loads GSAP and stays static under reduced
  * motion.
  */
 export function loop_slogans(
   root: HTMLElement,
+  slogans: readonly Slogan[],
   commit: (view: SloganView) => void,
 ): () => void {
-  if (matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  if (
+    slogans.length < 2 ||
+    matchMedia('(prefers-reduced-motion: reduce)').matches
+  ) {
     return () => undefined
   }
   let gone = false
   let active: gsap.core.Timeline | undefined
   let index = 0
-  const view = initial_view()
+  const view = initial_view(slogans)
 
   function emit(): void {
     commit({ ...view })
@@ -328,9 +314,9 @@ export function loop_slogans(
     if (gone) {
       return
     }
-    const next = (index + 1) % SLOGANS.length
-    const from = SLOGANS[index]
-    const to = SLOGANS[next]
+    const next = (index + 1) % slogans.length
+    const from = slogans[index]
+    const to = slogans[next]
     active = engine.timeline({
       delay,
       onComplete: () => {

@@ -43,7 +43,10 @@ async function scan_locale(
   const names = await readdir(base, { recursive: true })
 
   return names
-    .filter((name) => name.endsWith('.md'))
+    .filter((name) => {
+      if (!name.endsWith('.md')) return false
+      return !name.split(/[/\\]/).some((part) => part.startsWith('_'))
+    })
     .map((name) => {
       const absolute = join(base, name)
 
@@ -63,6 +66,12 @@ function stray_file(name: string, file: string): Diagnostic[] {
     : [error('Content must live in a locale folder', { file })]
 }
 
+const DATA_DIR = '_data'
+
+function allowed_dir(name: string, locales: readonly string[]): boolean {
+  return name === DATA_DIR || locales.includes(name)
+}
+
 function stray(
   root: string,
   content: string,
@@ -72,7 +81,7 @@ function stray(
   const file = relative(root, join(content, entry.name))
 
   if (entry.isFile()) return stray_file(entry.name, file)
-  if (!entry.isDirectory() || locales.includes(entry.name)) return []
+  if (!entry.isDirectory() || allowed_dir(entry.name, locales)) return []
 
   const near = locales.find(
     (tag) => tag.toLowerCase() === entry.name.toLowerCase(),

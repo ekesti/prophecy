@@ -10,15 +10,24 @@
   on with the film. Pressing a side runs the film that way.
 -->
 <script lang="ts">
+  import { strings } from '@ekesti/prophecy/runtime'
   import ChevronDown from '@lucide/svelte/icons/chevron-down'
   import ChevronUp from '@lucide/svelte/icons/chevron-up'
   import type { Component } from 'svelte'
 
-  import { type Frame, type Neighbour, leader } from '../frames/frames.ts'
+  import type { Frame, Leaders, Neighbour } from '../frames/frames.ts'
   import Slot from '../plate/slot.svelte'
+
+  const t = strings('margins', {
+    frame: 'FRAME',
+    previous: 'Previous',
+    next: 'Next',
+    step: '{cue} frame: {name}',
+  })
 
   interface Props {
     frames: readonly Frame[]
+    leaders: Leaders
     /**
      * The frame in the gate.
      */
@@ -27,7 +36,7 @@
     onstep: (direction: 1 | -1) => void
   }
 
-  let { frames, gated, open, onstep }: Props = $props()
+  let { frames, leaders, gated, open, onstep }: Props = $props()
 
   interface Side {
     side: 'before' | 'after'
@@ -42,15 +51,15 @@
   const sides: Side[] = $derived([
     {
       side: 'before',
-      item: frames[gated - 1] ?? leader('head'),
-      cue: 'Previous',
+      item: frames[gated - 1] ?? leaders.head,
+      cue: t.previous(),
       icon: ChevronUp,
       go: -1,
     },
     {
       side: 'after',
-      item: frames[gated + 1] ?? leader('tail'),
-      cue: 'Next',
+      item: frames[gated + 1] ?? leaders.tail,
+      cue: t.next(),
       icon: ChevronDown,
       go: 1,
     },
@@ -63,7 +72,7 @@
       class={['corner', side, 'end']}
       class:limit={!frames[gated + go]}
       type="button"
-      aria-label="{cue} frame: {item.name}"
+      aria-label={t.step({ cue, name: item.name })}
       onclick={() => {
         onstep(go)
       }}
@@ -100,7 +109,7 @@
   {/each}
 
   <div class="current" aria-hidden="true">
-    <span class="label cue">▸ FRAME</span>
+    <span class="label cue">▸ {t.frame()}</span>
     <Slot key="current-number" anchor="end" class="number">
       {current.number}
     </Slot>

@@ -1,5 +1,4 @@
 import type { Reroute } from '@sveltejs/kit/hooks'
+import { reroute as prophecy_reroute } from 'virtual:prophecy/runtime'
 
-import { deLocalizeUrl } from '#lib/paraglide/runtime.js'
-
-export const reroute: Reroute = ({ url }) => deLocalizeUrl(url).pathname
+export const reroute: Reroute = prophecy_reroute

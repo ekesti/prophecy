@@ -1,5 +1,14 @@
 <script lang="ts">
+  import { strings } from '@ekesti/prophecy/runtime'
+
   import type { View } from '../motion/camera.ts'
+
+  const t = strings('viewfinder', {
+    toolbar: 'View',
+    gate: 'gate',
+    canvas: 'canvas',
+    film: 'film',
+  })
 
   interface Props {
     view: View
@@ -9,6 +18,11 @@
   let { view, onselect }: Props = $props()
 
   const views: readonly View[] = ['gate', 'canvas', 'film']
+  const labels: Record<View, () => string> = {
+    gate: t.gate,
+    canvas: t.canvas,
+    film: t.film,
+  }
   const position = $derived(views.indexOf(view))
   const keys: Partial<Record<string, (index: number) => number>> = {
     ArrowLeft: (index) => (index + views.length - 1) % views.length,
@@ -36,7 +50,7 @@
 <div
   class="finder"
   role="toolbar"
-  aria-label="View"
+  aria-label={t.toolbar()}
   style:--position={position}
 >
   {#each views as mode, index (mode)}
@@ -72,7 +86,7 @@
       </svg>
       <span class="caption">
         <span aria-hidden="true">0{index + 1}</span>
-        {mode}
+        {labels[mode]()}
       </span>
     </button>
   {/each}

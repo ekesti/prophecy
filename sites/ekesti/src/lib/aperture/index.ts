@@ -7,7 +7,15 @@ export type {
   KContext,
   LeadContext,
 } from './surface.svelte.ts'
-export { FRAMES, frame, type Frame } from './frames/frames.ts'
+export {
+  frame_in,
+  section_of,
+  type Frame,
+  type FrameData,
+  type Leaders,
+  type Neighbour,
+  type Scene,
+} from './frames/frames.ts'
 export { frame_of, project } from './frames/projector.ts'
 export { default as Page } from './plate/page.svelte'
 export { default as Slot } from './plate/slot.svelte'

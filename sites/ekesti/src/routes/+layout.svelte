@@ -1,7 +1,13 @@
 <script lang="ts">
   import type { LayoutProps } from './$types'
 
-  let { children }: LayoutProps = $props()
+  let { data, children }: LayoutProps = $props()
+
+  $effect(() => {
+    document.documentElement.lang = data.locale
+  })
 </script>
 
-{@render children()}
+{#key data.locale}
+  {@render children()}
+{/key}

@@ -1,7 +1,21 @@
 <script lang="ts">
+  import { strings } from '@ekesti/prophecy/runtime'
+
   import { FULL, PLATE } from '#lib/brand/mark.ts'
 
+  const t = strings('discovery', {
+    explore: 'Explore the lab',
+  })
+
+  interface DiscoveryCopy {
+    readonly brand: string
+    readonly suffix: string
+    readonly identity: readonly [string, string]
+    readonly philosophy: string
+  }
+
   interface Props {
+    copy: DiscoveryCopy
     active: boolean
     /**
      * Plate is stepped back into the canvas overview: redact the small copy
@@ -11,24 +25,22 @@
     zoom: () => void
   }
 
-  let { active, canvas = false, zoom }: Props = $props()
+  let { copy, active, canvas = false, zoom }: Props = $props()
 </script>
 
 <div class={['discovery', { canvas }]} data-roll="k-discovery">
   <p class="identity">
-    <span class="visually-hidden">Ekesti Labs.</span>
+    <span class="visually-hidden">{copy.brand}</span>
     <span class="line" style:--delay="0ms">
-      <span class="copy">An independent group exploring</span>
+      <span class="copy">{copy.identity[0]}</span>
     </span>
     <span class="line" style:--delay="55ms">
-      <span class="copy">software, craft, and open systems.</span>
+      <span class="copy">{copy.identity[1]}</span>
     </span>
   </p>
   <p class="philosophy">
     <span class="line" style:--delay="110ms">
-      <span class="copy">
-        Guided by human scale, quiet&nbsp;clarity, and work meant to last.
-      </span>
+      <span class="copy">{copy.philosophy}</span>
     </span>
   </p>
 
@@ -39,7 +51,7 @@
           <path d={FULL} fill="currentColor" fill-rule="evenodd" />
         </svg>
       </span>
-      Labs
+      {copy.suffix}
     </span>
     <span class="trigger">
       <svg class="arrow" viewBox="0 0 24 24" aria-hidden="true">
@@ -50,7 +62,7 @@
           stroke-width="3"
         />
       </svg>
-      <span class="action">Explore the lab</span>
+      <span class="action">{t.explore()}</span>
     </span>
   </button>
 </div>

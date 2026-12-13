@@ -1,0 +1,37 @@
+github_org = "ekesti"
+team_handles = ["caelyreth", "so1ve"]
+
+[cards.photo]
+photo = "forest"
+
+[cards.stars]
+org = "ekesti"
+
+[cards.members]
+footer = ["Ekesti Labs", "@ekesti"]
+
+[cards.projects]
+number = "02"
+section = "projects"
+accent = "#6db892"
+motif = "blueprint"
+
+[cards.writing]
+number = "03"
+section = "writing"
+accent = "#f09a5e"
+motif = "folio"
+
+[cards.channels]
+order = ["github", "source", "email", "soon"]
+
+[cards.channels.items.github]
+href = "https://github.com/ekesti"
+
+[cards.channels.items.source]
+href = "https://github.com/ekesti/prophecy"
+
+[cards.channels.items.email]
+href = "mailto:hello@ekesti.org"
+
+[cards.channels.items.soon]

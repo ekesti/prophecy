@@ -124,7 +124,9 @@ async function collection_files(content: string): Promise<string[]> {
   try {
     const names = await readdir(content)
 
-    return names.filter((name) => name.endsWith('.toml')).toSorted()
+    return names
+      .filter((name) => !name.startsWith('_') && name.endsWith('.toml'))
+      .toSorted()
   } catch {
     return []
   }

@@ -4,11 +4,17 @@
   well, with a key that copies it and a status line above it.
 -->
 <script lang="ts">
+  import { strings } from '@ekesti/prophecy/runtime'
   import Check from '@lucide/svelte/icons/check'
   import Copy from '@lucide/svelte/icons/copy'
   import { onDestroy } from 'svelte'
 
   import './presets.css'
+
+  const t = strings('command', {
+    copy: 'Copy {command}',
+    failed: 'Copy failed',
+  })
 
   interface Props {
     label: string
@@ -22,7 +28,11 @@
   let { label, command, copied }: Props = $props()
 
   let status = $state<'idle' | 'copied' | 'failed'>('idle')
-  const message = $derived({ idle: label, copied, failed: 'Copy failed' })
+  const message = $derived({
+    idle: label,
+    copied,
+    failed: t.failed(),
+  })
   let reset: ReturnType<typeof setTimeout> | undefined
 
   onDestroy(() => clearTimeout(reset))
@@ -54,7 +64,7 @@
     <button
       type="button"
       onclick={() => void copy()}
-      aria-label="Copy {command}"
+      aria-label={t.copy({ command })}
       class:done={status === 'copied'}
     >
       {#if status === 'copied'}

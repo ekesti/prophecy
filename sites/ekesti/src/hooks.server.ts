@@ -1,11 +1,4 @@
 import type { Handle } from '@sveltejs/kit/hooks'
+import { handle as prophecy_handle } from 'virtual:prophecy/server'
 
-import { paraglideMiddleware } from '#lib/paraglide/server.js'
-
-export const handle: Handle = ({ event, resolve }) =>
-  paraglideMiddleware(event.request, ({ locale }) =>
-    resolve(event, {
-      transformPageChunk: ({ html }) =>
-        html.replace('%paraglide.lang%', locale),
-    }),
-  )
+export const handle: Handle = prophecy_handle

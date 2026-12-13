@@ -1,8 +1,6 @@
 import type { onNavigate } from '$app/navigation'
 
-import { deLocalizeUrl } from '#lib/paraglide/runtime.js'
-
-import { FRAMES, type Frame } from './frames.ts'
+import { type Frame, section_of } from './frames.ts'
 
 type Navigation = Parameters<Parameters<typeof onNavigate>[0]>[0]
 
@@ -12,15 +10,13 @@ type Navigation = Parameters<Parameters<typeof onNavigate>[0]>[0]
  * content page's, has none.
  */
 export function frame_of(
+  frames: readonly Frame[],
   url: Pick<URL, 'href'> | undefined | null,
 ): Frame | undefined {
-  if (!url) {
-    return undefined
-  }
-  const [section = ''] = deLocalizeUrl(new URL(url.href))
-    .pathname.split('/')
-    .filter(Boolean)
-  return FRAMES.find((frame) => frame.section === section)
+  const section = section_of(url)
+  return section === undefined
+    ? undefined
+    : frames.find((frame) => frame.section === section)
 }
 
 /**
@@ -40,15 +36,20 @@ export interface Gate {
  * navigation is left alone.
  */
 export function project(
+  frames: readonly Frame[],
   navigation: Navigation,
   gate: Gate | undefined,
 ): Promise<void> | void {
-  const travel = crossing(navigation)
+  const travel = crossing(frames, navigation)
   if (!travel || !gate) {
     return
   }
   const [from, to] = travel
-  const direction = FRAMES.indexOf(to) > FRAMES.indexOf(from) ? 1 : -1
+  const from_index = frames.findIndex(
+    (item) => item.section === from.section,
+  )
+  const to_index = frames.findIndex((item) => item.section === to.section)
+  const direction = to_index > from_index ? 1 : -1
   return gate.advance(direction, navigation.complete, to)
 }
 
@@ -56,9 +57,12 @@ export function project(
  * The two frames a navigation crosses between, if it leaves one for
  * another.
  */
-function crossing(navigation: Navigation): [Frame, Frame] | undefined {
+function crossing(
+  frames: readonly Frame[],
+  navigation: Navigation,
+): [Frame, Frame] | undefined {
   const [from, to] = [navigation.from, navigation.to].map((end) =>
-    frame_of(end?.url),
+    frame_of(frames, end?.url),
   )
-  return from && to && from !== to ? [from, to] : undefined
+  return from && to && from.section !== to.section ? [from, to] : undefined
 }

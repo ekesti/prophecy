@@ -7,9 +7,15 @@
   in it as the film runs, so it is never drawn twice.
 -->
 <script lang="ts">
+  import { strings } from '@ekesti/prophecy/runtime'
+
   import type { Frame } from '../frames/frames.ts'
   import { FILM } from './geometry.ts'
   import Page from './page.svelte'
+
+  const t = strings('film', {
+    nav: 'Frames',
+  })
 
   interface Props {
     frames: readonly Frame[]
@@ -45,27 +51,31 @@
   id="aperture-film"
   class="strip"
   bind:this={element}
-  aria-label="Frames"
+  aria-label={t.nav()}
   inert={!open}
   style:--rail={FILM.rail}
   style:--line={FILM.line}
   style:--pitch={FILM.pitch}
   style:--lead={FILM.lead}
-  style:--at={frames.indexOf(frame)}
+  style:--at={Math.max(
+    0,
+    frames.findIndex((item) => item.section === frame.section),
+  )}
 >
   {@render leader('Start', 'PRINT01')}
-  {#each frames as item (item.path)}
+  {#each frames as item (item.section)}
+    {@const active = item.section === frame.section}
     <a
       class="cel"
       href={item.path}
-      aria-current={item === frame ? 'page' : undefined}
+      aria-current={active ? 'page' : undefined}
       onclick={(event) => {
         event.preventDefault()
         onchoose(item)
       }}
     >
       <!-- The page's own frame is hollow: the page itself rides in it. -->
-      {#if item !== frame}
+      {#if !active}
         {#if item.still === undefined}
           <Page frame={item} hidden />
         {:else if item.still}

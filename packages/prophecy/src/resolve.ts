@@ -7,6 +7,10 @@ import { scan_content } from '#src/content/scan.ts'
 import type { FoundFile } from '#src/content/scan.ts'
 import { build_tree, check_order } from '#src/content/tree.ts'
 import type { NavNode } from '#src/content/tree.ts'
+import { check_data_identity } from '#src/data/identity.ts'
+import { index_data, read_data_files } from '#src/data/read.ts'
+import type { DataStore } from '#src/data/read.ts'
+import { scan_data } from '#src/data/scan.ts'
 import { format_diagnostic, has_errors } from '#src/diagnostics.ts'
 import type { Diagnostic } from '#src/diagnostics.ts'
 import { locale_chain } from '#src/i18n.ts'
@@ -60,6 +64,7 @@ export interface Site {
    */
   readonly entries: ReadonlyMap<string, ReadonlyMap<string, Entry>>
   readonly collections: readonly Collection[]
+  readonly data: DataStore
 }
 
 export interface Resolution {
@@ -174,12 +179,14 @@ export async function resolve_site(
 
   if (!spec) return { diagnostics: loaded.diagnostics }
 
-  const scan = await scan_content(
-    root,
-    spec.i18n.locales,
-    spec.i18n.default,
-  )
-  const read = await read_entries(spec, scan.files)
+  const [scan, data_scan] = await Promise.all([
+    scan_content(root, spec.i18n.locales, spec.i18n.default),
+    scan_data(root, spec.i18n.locales),
+  ])
+  const [read, read_data] = await Promise.all([
+    read_entries(spec, scan.files),
+    read_data_files(data_scan.files),
+  ])
   const kept = read.entries.filter(
     (entry) => options.drafts === true || !entry.frontmatter.draft,
   )
@@ -191,12 +198,16 @@ export async function resolve_site(
       spec,
       entries: index_entries(spec, kept),
       collections: built.collections,
+      data: index_data(spec.i18n.locales, read_data.files),
     },
     diagnostics: [
       ...scan.diagnostics,
       ...read.diagnostics,
       ...check_identity(scan.files, spec.i18n.default),
       ...built.diagnostics,
+      ...data_scan.diagnostics,
+      ...read_data.diagnostics,
+      ...check_data_identity(data_scan.files, spec.i18n.default),
     ],
   }
 }

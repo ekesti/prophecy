@@ -1,22 +1,19 @@
 import { readFile } from 'node:fs/promises'
 
-import { find_entry, localize, path_of } from '@ekesti/prophecy'
+import { findEntry, getLocale, pathOf } from '@ekesti/prophecy'
 import { error } from '@sveltejs/kit'
 import { parseMarkdown } from 'comark'
 import toml from 'comark-toml'
-
-import { getLocale } from '#lib/paraglide/runtime.js'
-import { get_site } from '#lib/site.server.ts'
+import { site } from 'virtual:prophecy/server'
 
 import type { PageServerLoad } from './$types'
 
 export const prerender = true
 
 export const load: PageServerLoad = async ({ params }) => {
-  const site = await get_site()
   const locale = getLocale()
   const slug = params.path
-  const found = find_entry(site, locale, slug)
+  const found = findEntry(site, locale, slug)
 
   if (!found) error(404, 'Not found')
 
@@ -31,18 +28,15 @@ export const load: PageServerLoad = async ({ params }) => {
     document,
     fallback,
     title: entry.frontmatter.title,
-    site_title: localize(site.spec, site.spec.site.title, locale),
     languages: locales.map((tag) => ({
       locale: tag,
-      href: path_of(site.spec, tag, slug),
+      href: pathOf(site.spec, tag, slug),
     })),
     // Only real translations are alternates; a fallback page points
     // search engines at the page it shows instead.
     alternates: locales
       .filter((tag) => site.entries.get(tag)?.has(slug))
-      .map((tag) => ({ locale: tag, href: path_of(site.spec, tag, slug) })),
-    canonical: fallback
-      ? path_of(site.spec, entry.locale, slug)
-      : undefined,
+      .map((tag) => ({ locale: tag, href: pathOf(site.spec, tag, slug) })),
+    canonical: fallback ? pathOf(site.spec, entry.locale, slug) : undefined,
   }
 }

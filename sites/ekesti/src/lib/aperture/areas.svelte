@@ -9,7 +9,7 @@
   import { page } from '$app/state'
   import { onDestroy, type Snippet, untrack } from 'svelte'
 
-  import { frame_of } from './frames/projector.ts'
+  import { section_of } from './frames/frames.ts'
   import {
     type CanvasSpec,
     type ExpandedContext,
@@ -52,7 +52,7 @@
   const owner = Symbol('aperture-areas')
 
   function resolve_section(): string {
-    return section ?? frame_of(page.url)?.section ?? ''
+    return section ?? section_of(page.url) ?? ''
   }
 
   // Register synchronously so SSR/prerendering renders all regions on pass 1.

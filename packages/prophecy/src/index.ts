@@ -1,22 +1,89 @@
 export {
-  coverage,
-  find_entry,
-  load_site,
-  resolve_site,
-} from '#src/resolve.ts'
-export { site_paths } from '#src/paths.ts'
+  check_data_refs as checkDataRefs,
+  collect_site_data as collectSiteData,
+  extract_data_from_source as extractDataFromSource,
+} from '#src/data/collect.ts'
+export type { DeclaredData } from '#src/data/collect.ts'
+export { data } from '#src/data/define.ts'
+export type { DataContext, DefinedData } from '#src/data/define.ts'
 export {
-  inlang_settings,
+  data_coverage as dataCoverage,
+  deep_merge as deepMerge,
+  find_data as findData,
+  require_data as requireData,
+} from '#src/data/resolve.ts'
+export type {
+  DataCoverage,
+  DataSchema,
+  FoundData,
+} from '#src/data/resolve.ts'
+export type { DataFile, DataRecord, DataStore } from '#src/data/read.ts'
+export {
+  coverage,
+  find_entry as findEntry,
+  load_site as loadSite,
+  resolve_site as resolveSite,
+} from '#src/resolve.ts'
+export { site_paths as sitePaths } from '#src/paths.ts'
+export {
+  inlang_settings as inlangSettings,
   MESSAGE_FORMAT_MODULE,
-  url_patterns,
-  write_inlang_project,
+  url_patterns as urlPatterns,
+  write_inlang_project as writeInlangProject,
 } from '#src/inlang.ts'
 export type { InlangProject, InlangSettings } from '#src/inlang.ts'
-export { locale_chain, localize, path_of } from '#src/i18n.ts'
-export type { Path } from '#src/i18n.ts'
-export { load_spec } from '#src/spec/load.ts'
-export { slug_of } from '#src/content/entry.ts'
-export { format_diagnostic, has_errors } from '#src/diagnostics.ts'
+export {
+  delocalize_path as delocalizePath,
+  locale_chain as localeChain,
+  locale_of as localeOf,
+  localize,
+  path_of as pathOf,
+} from '#src/i18n.ts'
+export type { I18nSpec, Path, SpecLike } from '#src/i18n.ts'
+export {
+  delocalize,
+  get_i18n as getI18n,
+  get_locale as getLocale,
+  get_site as getSite,
+  href,
+  lookup_string as lookupString,
+  register_runtime as registerRuntime,
+  resolve_string as resolveString,
+  with_runtime as withRuntime,
+} from '#src/runtime.ts'
+export type {
+  ProphecyRuntime,
+  StringCatalog,
+  StringTable,
+} from '#src/runtime.ts'
+export {
+  check_strings as checkStrings,
+  collect_site_strings as collectSiteStrings,
+  extract_strings_from_source as extractStringsFromSource,
+  string_coverage as stringCoverage,
+} from '#src/strings/collect.ts'
+export type {
+  DeclaredString,
+  StringCoverage,
+} from '#src/strings/collect.ts'
+export {
+  extract_placeholders as extractPlaceholders,
+  format_template as formatTemplate,
+  strings,
+} from '#src/strings/define.ts'
+export type {
+  Placeholders,
+  StringCaller,
+  StringsOf,
+  StringTree,
+  TemplateParams,
+} from '#src/strings/define.ts'
+export { load_spec as loadSpec } from '#src/spec/load.ts'
+export { slug_of as slugOf } from '#src/content/entry.ts'
+export {
+  format_diagnostic as formatDiagnostic,
+  has_errors as hasErrors,
+} from '#src/diagnostics.ts'
 
 export type {
   Collection,

@@ -1,10 +1,13 @@
 <script lang="ts">
   import { MarkdownDocument } from '@comark/svelte'
-
-  import { m } from '#lib/paraglide/messages.js'
-  import { getLocale } from '#lib/paraglide/runtime.js'
+  import { strings } from '@ekesti/prophecy/runtime'
 
   import type { PageProps } from './$types'
+
+  const t = strings('doc', {
+    languages: 'Languages',
+    untranslated: 'This page is not available in your language yet.',
+  })
 
   let { data }: PageProps = $props()
 
@@ -28,12 +31,12 @@
 </svelte:head>
 
 {#if data.languages.length > 1}
-  <nav aria-label={m.languages()}>
+  <nav aria-label={t.languages()}>
     {#each data.languages as { locale, href } (locale)}
       <a
         {href}
         hreflang={locale}
-        aria-current={locale === getLocale() ? 'page' : undefined}
+        aria-current={locale === data.locale ? 'page' : undefined}
       >
         {locale}
       </a>
@@ -42,7 +45,7 @@
 {/if}
 
 {#if data.fallback}
-  <p>{m.untranslated()}</p>
+  <p>{t.untranslated()}</p>
 {/if}
 
 <MarkdownDocument value={data.document} />

@@ -1,0 +1,25 @@
+[cards.photo]
+photo = "forest"
+
+[cards.home]
+number = "01"
+section = ""
+accent = "#e07a52"
+motif = "blueprint"
+
+[cards.writing]
+number = "03"
+section = "writing"
+accent = "#f09a5e"
+motif = "folio"
+
+[cards.links]
+order = ["github", "prophecy", "soon"]
+
+[cards.links.items.github]
+href = "https://github.com/ekesti"
+
+[cards.links.items.prophecy]
+href = "https://github.com/ekesti/prophecy"
+
+[cards.links.items.soon]

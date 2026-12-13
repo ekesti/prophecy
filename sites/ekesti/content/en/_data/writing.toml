@@ -1,0 +1,47 @@
+[cards.essay]
+kicker = "Field Note · 01"
+title = "Work meant to last"
+standfirst = "Notes on building quiet software and keeping systems understandable over time."
+byline = "Ekesti Labs"
+read = "Coming soon"
+
+[cards.photo]
+caption = "Cloud Relay · 03"
+
+[cards.marquee]
+line = "Field notes from the bench."
+credit = "Ekesti Labs"
+lines = [
+  "CLOUD RELAY · NOTES & ESSAYS · FIELD LOGS ·",
+  "QUIET CLARITY · DESIGN & SYSTEMS · ARCHIVE ·",
+  "WRITING · EKESTI LABS · WRITING ·",
+]
+
+[cards.principle]
+ordinal = "01"
+statement = "Write to clarify, not to fill space."
+gloss = "Notes published only when an idea has settled."
+
+[cards.call]
+name = "Lab 03"
+text = "Essays in progress."
+
+[cards.home]
+name = "Ekesti"
+note = "Back to the lab"
+
+[cards.projects]
+name = "Projects"
+note = "Tools & systems"
+
+[cards.links]
+label = "Archive"
+
+[cards.links.items.github]
+label = "GitHub"
+
+[cards.links.items.email]
+label = "Email"
+
+[cards.links.items.soon]
+label = "RSS soon"

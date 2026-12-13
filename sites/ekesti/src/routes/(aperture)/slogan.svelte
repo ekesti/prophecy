@@ -6,16 +6,28 @@
   updates.
 -->
 <script lang="ts">
+  import { untrack } from 'svelte'
   import type { Attachment } from 'svelte/attachments'
 
   import { Slot } from '#lib/aperture/index.ts'
 
-  import { type SloganView, initial_view, loop_slogans } from './slogan.ts'
+  import {
+    type Slogan,
+    type SloganView,
+    initial_view,
+    loop_slogans,
+  } from './slogan.ts'
 
-  let view = $state<SloganView>(initial_view())
+  interface Props {
+    slogans: readonly Slogan[]
+  }
+
+  let { slogans }: Props = $props()
+
+  let view = $state<SloganView>(untrack(() => initial_view(slogans)))
 
   const animate: Attachment<HTMLElement> = (node) =>
-    loop_slogans(node, (next) => {
+    loop_slogans(node, slogans, (next) => {
       view = next
     })
 </script>

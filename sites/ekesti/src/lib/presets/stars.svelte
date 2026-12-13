@@ -6,10 +6,18 @@
   inverting the card to ink-on-paper while filling the star in vermilion.
 -->
 <script lang="ts">
+  import { strings } from '@ekesti/prophecy/runtime'
   import ArrowUpRight from '@lucide/svelte/icons/arrow-up-right'
   import Star from '@lucide/svelte/icons/star'
 
   import './presets.css'
+
+  const t = strings('stars', {
+    label: 'GitHub Stars',
+    total: 'Total',
+    org: '{org} on GitHub',
+    count: '{count} {label} on {org}',
+  })
 
   interface Props {
     /**
@@ -24,7 +32,7 @@
   let {
     count,
     org,
-    label = 'GitHub Stars',
+    label = t.label(),
     href = `https://github.com/${org}`,
   }: Props = $props()
 
@@ -39,8 +47,8 @@
   target="_blank"
   rel="noreferrer"
   aria-label={count === null
-    ? `${org} on GitHub`
-    : `${formatted} ${label} on ${org}`}
+    ? t.org({ org })
+    : t.count({ count: formatted, label, org })}
 >
   <header class="head">
     <span class="star" aria-hidden="true">
@@ -50,7 +58,7 @@
   </header>
 
   <div class="stat">
-    <span class="prefix small">Total</span>
+    <span class="prefix small">{t.total()}</span>
     <span class="figure tabular">{formatted}</span>
   </div>
 

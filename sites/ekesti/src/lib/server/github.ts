@@ -2,7 +2,6 @@ import { existsSync, readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
 import { env } from 'node:process'
 
-const ORG = 'ekesti'
 const PER_PAGE = 100
 const MAX_PAGES = 5
 const TIMEOUT_MS = 4000
@@ -74,10 +73,11 @@ function fallback_member(handle: string): GithubMember {
 
 async function fetch_page(
   fetcher: typeof fetch,
+  org: string,
   page: number,
   headers: HeadersInit,
 ): Promise<RepoSummary[] | null> {
-  const url = `https://api.github.com/orgs/${ORG}/repos?type=public&per_page=${PER_PAGE}&page=${page}`
+  const url = `https://api.github.com/orgs/${org}/repos?type=public&per_page=${PER_PAGE}&page=${page}`
   let response = await fetcher(url, {
     headers,
     signal: AbortSignal.timeout(TIMEOUT_MS),
@@ -104,11 +104,12 @@ function sum_stars(repos: readonly RepoSummary[]): number {
 
 async function collect_stars(
   fetcher: typeof fetch,
+  org: string,
   headers: HeadersInit,
   page: number,
   acc: number,
 ): Promise<number | null> {
-  const repos = await fetch_page(fetcher, page, headers)
+  const repos = await fetch_page(fetcher, org, page, headers)
   if (!repos) {
     return null
   }
@@ -116,7 +117,7 @@ async function collect_stars(
   if (repos.length < PER_PAGE || page >= MAX_PAGES) {
     return total
   }
-  return collect_stars(fetcher, headers, page + 1, total)
+  return collect_stars(fetcher, org, headers, page + 1, total)
 }
 
 function display_name(user: UserSummary, handle: string): string {
@@ -165,18 +166,24 @@ async function fetch_member(
  */
 export async function fetch_org_stars(
   fetcher: typeof fetch,
+  org: string,
 ): Promise<number | null> {
   const token = github_token()
   if (import.meta.env.DEV && !token) {
     return MOCK_ORG_STARS
   }
   try {
-    const total = await collect_stars(fetcher, request_headers(token), 1, 0)
-    if (total === null) {
-      return last_known_stars
+    const total = await collect_stars(
+      fetcher,
+      org,
+      request_headers(token),
+      1,
+      0,
+    )
+    if (total !== null) {
+      last_known_stars = total
     }
-    last_known_stars = total
-    return total
+    return last_known_stars
   } catch {
     return last_known_stars
   }

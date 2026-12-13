@@ -1,5 +1,11 @@
 <script lang="ts">
+  import { strings } from '@ekesti/prophecy/runtime'
+
   import Glyphs from './glyphs.svelte'
+
+  const t = strings('footer', {
+    copyright: '© 2026 Ekesti Labs',
+  })
 </script>
 
 <!--
@@ -8,7 +14,7 @@
 -->
 <footer class="foot">
   <div class="slab">
-    <span class="label owner">© 2026 Ekesti Labs</span>
+    <span class="label owner">{t.copyright()}</span>
     <Glyphs text="end of transmission ekesti" class="foot-glyphs" />
   </div>
 </footer>

@@ -6,18 +6,25 @@
   reticle marker (`01` / `02` / `03`).
 -->
 <script lang="ts">
+  import { strings } from '@ekesti/prophecy/runtime'
   import { untrack } from 'svelte'
   import type { Attachment } from 'svelte/attachments'
   import { prefersReducedMotion } from 'svelte/motion'
 
   import {
     type FeedState,
+    type Observation,
     SCROLL_MS,
     initial_feed,
     run_observer,
   } from './observer.ts'
 
+  const t = strings('observer', {
+    log: 'Field observation log',
+  })
+
   interface Props {
+    observations: readonly Observation[]
     still?: boolean
     /**
      * Plate is stepped back into the canvas overview: pause the live feed
@@ -28,13 +35,19 @@
     onsite?: (site: 0 | 1 | 2) => void
   }
 
-  let { still = false, canvas = false, onsite }: Props = $props()
+  let {
+    observations,
+    still = false,
+    canvas = false,
+    onsite,
+  }: Props = $props()
 
-  let feed = $state<FeedState>(initial_feed())
+  let feed = $state<FeedState>(untrack(() => initial_feed(observations)))
   const paused = $derived(still || canvas || prefersReducedMotion.current)
 
   const observe: Attachment<HTMLElement> = () =>
     run_observer(
+      observations,
       (next) => {
         feed = next
       },
@@ -54,7 +67,7 @@
   data-settle
   style:--scroll="{SCROLL_MS}ms"
   aria-live={still || canvas ? undefined : 'polite'}
-  aria-label="Field observation log"
+  aria-label={t.log()}
   {@attach paused ? undefined : observe}
 >
   <div class={['track', { shifting: feed.shifting }]}>

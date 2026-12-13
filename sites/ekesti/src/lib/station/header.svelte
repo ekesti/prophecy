@@ -1,8 +1,15 @@
 <script lang="ts">
+  import { strings } from '@ekesti/prophecy/runtime'
   import Search from '@lucide/svelte/icons/search'
   import type { Snippet } from 'svelte'
 
   import Logo from '#lib/brand/logo.svelte'
+
+  const t = strings('header', {
+    search: 'Search',
+    home: 'Ekesti, home',
+    github: 'Ekesti on GitHub',
+  })
 
   interface Props {
     /**
@@ -23,20 +30,20 @@
   <div class="slab">
     <a class="brand" href={home}>
       <Logo label="" class="mast-logo" />
-      <span class="visually-hidden">Ekesti, home</span>
+      <span class="visually-hidden">{t.home()}</span>
     </a>
     <div class="end">
       <a class="search key field label" href={home}>
         <span class="find">
           <Search size={14} strokeWidth={2} aria-hidden="true" />
-          Search
+          {t.search()}
         </span>
         <kbd>/</kbd>
       </a>
       <a
         class="source key"
         href="https://github.com/ekesti"
-        aria-label="Ekesti on GitHub"
+        aria-label={t.github()}
       >
         <svg width="18" height="18" viewBox="0 0 16 16" aria-hidden="true">
           <path
