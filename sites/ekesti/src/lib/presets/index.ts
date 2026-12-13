@@ -13,10 +13,13 @@ import Definition from './definition.svelte'
 import Essay from './essay.svelte'
 import Index from './index.svelte'
 import Marquee from './marquee.svelte'
+import Members from './members.svelte'
 import Photo from './photo.svelte'
+import Portal from './portal.svelte'
 import Principle from './principle.svelte'
 import Release from './release.svelte'
 import Repo from './repo.svelte'
+import Stars from './stars.svelte'
 import Timeline from './timeline.svelte'
 
 export const PRESETS = {
@@ -26,12 +29,22 @@ export const PRESETS = {
   essay: Essay,
   index: Index,
   marquee: Marquee,
+  members: Members,
   photo: Photo,
+  portal: Portal,
   principle: Principle,
   release: Release,
   repo: Repo,
+  stars: Stars,
   timeline: Timeline,
 } as const
+
+export interface Member {
+  name: string
+  handle: string
+  avatar?: string
+  href?: string
+}
 
 export type PresetName = keyof typeof PRESETS
 

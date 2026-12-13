@@ -27,7 +27,11 @@ export function frame_of(
  * What the projector needs from the aperture.
  */
 export interface Gate {
-  advance(direction: 1 | -1, updated: Promise<unknown>): void
+  advance(
+    direction: 1 | -1,
+    updated: Promise<unknown>,
+    target: Frame,
+  ): Promise<void> | void
 }
 
 /**
@@ -38,14 +42,14 @@ export interface Gate {
 export function project(
   navigation: Navigation,
   gate: Gate | undefined,
-): void {
+): Promise<void> | void {
   const travel = crossing(navigation)
   if (!travel || !gate) {
     return
   }
   const [from, to] = travel
   const direction = FRAMES.indexOf(to) > FRAMES.indexOf(from) ? 1 : -1
-  gate.advance(direction, navigation.complete)
+  return gate.advance(direction, navigation.complete, to)
 }
 
 /**

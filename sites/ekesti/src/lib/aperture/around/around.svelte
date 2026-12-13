@@ -236,4 +236,37 @@
     visibility: hidden;
     mask-size: var(--cell) var(--cell);
   }
+
+  /* Content-agnostic corner registration ticks framing every canvas cell. */
+  .place::after {
+    --tick: 6px;
+    --mark: color-mix(in oklab, var(--paper) 16%, transparent);
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: 2;
+    pointer-events: none;
+    background:
+      linear-gradient(var(--mark), var(--mark)) 0 0 / var(--tick) 1px
+        no-repeat,
+      linear-gradient(var(--mark), var(--mark)) 0 0 / 1px var(--tick)
+        no-repeat,
+      linear-gradient(var(--mark), var(--mark)) 100% 0 / var(--tick) 1px
+        no-repeat,
+      linear-gradient(var(--mark), var(--mark)) 100% 0 / 1px var(--tick)
+        no-repeat,
+      linear-gradient(var(--mark), var(--mark)) 0 100% / var(--tick) 1px
+        no-repeat,
+      linear-gradient(var(--mark), var(--mark)) 0 100% / 1px var(--tick)
+        no-repeat,
+      linear-gradient(var(--mark), var(--mark)) 100% 100% / var(--tick) 1px
+        no-repeat,
+      linear-gradient(var(--mark), var(--mark)) 100% 100% / 1px var(--tick)
+        no-repeat;
+    transition: opacity 280ms var(--respond, ease-out);
+  }
+
+  .shown .place:is(:hover, :focus-within)::after {
+    --mark: color-mix(in oklab, var(--vermilion-on-ink) 80%, var(--paper));
+  }
 </style>

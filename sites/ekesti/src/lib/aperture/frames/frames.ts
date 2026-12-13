@@ -91,7 +91,7 @@ export const FRAMES: readonly Frame[] = [
     number: '01',
     name: 'Ekesti',
     path: '/',
-    note: 'Synthetic Ecology · Lab 01',
+    note: "Make what isn't",
     scene: 'none',
     accent: { on_paper: '#c8431f', on_ink: '#e07a52' },
     kicker: 'Ekesti',

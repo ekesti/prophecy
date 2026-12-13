@@ -118,21 +118,66 @@
   )
 
   /**
-   * What the projector moves between pages; in the index, navigation from
-   * elsewhere closes it instead.
+   * What the projector moves between pages: in the gate the film advances
+   * through the hole; in the canvas it threads the film, auto-glides to the
+   * target frame with scroll locked, commits the route, and returns to the
+   * canvas; in the index it closes back to the canvas.
    */
   export const gate: Gate = {
-    advance(direction, updated) {
+    advance(direction, updated, target) {
+      if (!controller) {
+        return
+      }
       if (browsing) {
-        controller?.roll_frame(direction, updated)
+        controller.roll_frame(direction, updated)
         return
       }
       if (open) {
         select('canvas')
         return
       }
-      controller?.advance(direction, updated)
+      if (view === 'canvas') {
+        return relay(target, direction, updated)
+      }
+      controller.advance(direction, updated)
     },
+  }
+
+  async function relay(
+    target: Frame,
+    direction: 1 | -1,
+    updated: Promise<unknown>,
+  ): Promise<void> {
+    if (!controller || pulling) {
+      return
+    }
+    const index = frames.indexOf(target)
+    pulling = true
+    cursor = at
+    view = 'film'
+    finder.focus('film')
+    try {
+      await controller.relay_in(index - at, () => {
+        cursor = index
+      })
+      controller.roll_frame(direction, updated)
+      void finish_relay(updated)
+    } catch {
+      pulling = false
+    }
+  }
+
+  async function finish_relay(updated: Promise<unknown>): Promise<void> {
+    try {
+      await updated.catch(() => undefined)
+      await tick()
+      await new Promise((resolve) => setTimeout(resolve, 140))
+      view = 'canvas'
+      finder.focus('canvas')
+      await controller?.view('canvas', 1.15)
+    } finally {
+      pulling = false
+    }
   }
 
   function select(next: View): void {
@@ -212,13 +257,20 @@
     select(at_gate ? 'canvas' : 'gate')
   }
 
+  function in_reel(index: number): boolean {
+    return index >= 0 && index < frames.length
+  }
+
   /**
    * Runs the film one frame on in the index, and the frame becomes the page
    * as it arrives; past either end the film gives and springs back.
    */
   function step(direction: 1 | -1): void {
+    if (pulling) {
+      return
+    }
     const next = cursor + direction
-    if (next < 0 || next >= frames.length) {
+    if (!in_reel(next)) {
       controller?.bump(direction)
       return
     }

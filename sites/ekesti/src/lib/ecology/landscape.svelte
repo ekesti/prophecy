@@ -192,7 +192,7 @@
     width="896"
     height="400"
   />
-  <g class={['plane', index === 2 ? 'crossing' : 'station']}>
+  <g class={['plane', index === 2 ? 'crossing' : 'station']} data-settle>
     {#key index}
       {@render marker()}
     {/key}
@@ -202,7 +202,8 @@
 {#snippet marker()}
   <g transform="translate({site.left} {site.top})">
     <g class="pointer" fill="none" stroke="var(--paper)">
-      <circle r="10" />
+      <circle class="ping" r="10" />
+      <circle class="ring" r="10" />
       <path
         d="M0 0 {bend} {site.rise}H{site.end}"
         pathLength="1"
@@ -210,8 +211,10 @@
       />
     </g>
     <g transform="translate({site.end} {site.rise})">
-      <rect x="-17" y="-11" width="34" height="22" fill="var(--signal)" />
-      <text y="5" text-anchor="middle">0{index + 1}</text>
+      <g class="tag">
+        <rect x="-17" y="-11" width="34" height="22" fill="var(--signal)" />
+        <text y="5" text-anchor="middle">0{index + 1}</text>
+      </g>
     </g>
   </g>
 {/snippet}
@@ -245,6 +248,10 @@
   .pointer {
     stroke-width: 1.25;
     filter: drop-shadow(0 1px 1px var(--ink));
+  }
+
+  .ping {
+    opacity: 0;
   }
 
   text {
@@ -292,9 +299,28 @@
       animation: light 11s steps(1) infinite;
     }
 
+    .landscape:not(.still) .ring {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: lock 380ms var(--respond) both;
+    }
+
+    .landscape:not(.still) .ping {
+      transform-box: fill-box;
+      transform-origin: center;
+      stroke: var(--signal);
+      animation: ping 680ms ease-out both;
+    }
+
     .landscape:not(.still) .wire {
       stroke-dasharray: 1;
-      animation: trace 0.6s var(--settle);
+      animation: trace 480ms var(--settle) 70ms both;
+    }
+
+    .landscape:not(.still) .tag {
+      transform-box: fill-box;
+      transform-origin: center;
+      animation: badge 340ms var(--respond) 220ms both;
     }
 
     :global(.reel[inert]) .landscape:not(.still) * {
@@ -378,6 +404,31 @@
     48%,
     78% {
       opacity: 0;
+    }
+  }
+
+  @keyframes lock {
+    from {
+      opacity: 0;
+      scale: 1.7;
+    }
+  }
+
+  @keyframes ping {
+    from {
+      opacity: 0.75;
+      scale: 0.9;
+    }
+    to {
+      opacity: 0;
+      scale: 2.3;
+    }
+  }
+
+  @keyframes badge {
+    from {
+      opacity: 0;
+      scale: 0.82;
     }
   }
 

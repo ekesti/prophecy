@@ -7,6 +7,10 @@ node_modules
 /sites/*/src/lib/paraglide
 /.direnv
 /sites/*/build
+.env
+.env.*
+!.env.example
+.vercel
 
 # agents
 /.claude

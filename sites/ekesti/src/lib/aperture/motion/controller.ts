@@ -111,7 +111,7 @@ const OVERSHOOT = 0.16
 /**
  * The page's lines, which rise in one after another as the intro lands.
  */
-const PAGE_LINES = 'h1, h2, p, li'
+const PAGE_LINES = 'h1, h2, p, li, [data-settle]'
 
 export class Aperture {
   readonly #parts: Parts
@@ -231,14 +231,12 @@ export class Aperture {
    * camera turns and runs on from wherever it is. Settles once the view is
    * reached, and never if another call took over.
    */
-  async view(next: View): Promise<void> {
+  async view(next: View, speed?: number): Promise<void> {
     this.#film?.progress(1)
     this.#shot?.kill()
     const target = aim(next)
     this.#turn(target.f)
-    const shot = reduced_motion()
-      ? gsap.timeline().set(this.#camera, target)
-      : this.#move(target)
+    const shot = this.#shot_for(target, speed)
     this.#shot = shot
     shot.eventCallback('onUpdate', () => {
       this.#shoot()
@@ -249,6 +247,13 @@ export class Aperture {
       this.#rest()
       this.#shot = undefined
     }
+  }
+
+  #shot_for(target: Camera, speed?: number): gsap.core.Timeline {
+    if (reduced_motion()) {
+      return gsap.timeline().set(this.#camera, target)
+    }
+    return this.#move(target).timeScale(speed ?? 1)
   }
 
   get film_ready(): boolean {
@@ -320,9 +325,12 @@ export class Aperture {
    * `arrived` is called as the frame comes into the gate, and the frame's
    * details roll over with it, from the side the film runs from.
    */
-  async glide(offset: number, arrived?: () => void): Promise<void> {
-    const delta = offset - this.#offset
-    const distance = Math.abs(delta)
+  async glide(
+    offset: number,
+    arrived?: () => void,
+    speed?: number,
+  ): Promise<void> {
+    const distance = Math.abs(offset - this.#offset)
     this.#offset = offset
     this.#glide?.kill()
     if (reduced_motion() || !distance) {
@@ -331,7 +339,7 @@ export class Aperture {
       arrived?.()
       return
     }
-    const duration = TIMING.pull * (1 + 0.3 * (distance - 1))
+    const duration = this.#glide_duration(distance, speed)
     const timeline = gsap
       .timeline({
         onUpdate: () => {
@@ -342,6 +350,23 @@ export class Aperture {
       .call(() => arrived?.(), [], duration * ARRIVAL)
     this.#glide = timeline
     await finished(timeline)
+  }
+
+  #glide_duration(distance: number, speed?: number): number {
+    return (TIMING.pull * (1 + 0.3 * (distance - 1))) / (speed ?? 1)
+  }
+
+  /**
+   * Overlapped canvas-to-film relay: begins gliding toward `offset` as the
+   * film finishes threading in so the motion flows without a dead pause.
+   */
+  async relay_in(offset: number, on_glide?: () => void): Promise<void> {
+    const entering = this.view('film', 1.2)
+    if (!reduced_motion()) {
+      await new Promise((resolve) => setTimeout(resolve, 860))
+    }
+    on_glide?.()
+    await Promise.all([entering, this.glide(offset, undefined, 1.15)])
   }
 
   /**

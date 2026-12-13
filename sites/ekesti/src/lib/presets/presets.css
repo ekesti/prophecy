@@ -4,9 +4,9 @@
   the system: the small slug, the code chip, the condensed name.
 */
 .preset {
-  --line: color-mix(in oklab, var(--paper) 18%, transparent);
-  --panel: color-mix(in oklab, var(--paper) 5%, var(--ink));
-  --panel-2: color-mix(in oklab, var(--paper) 9%, var(--ink));
+  --line: color-mix(in oklab, var(--paper) 20%, transparent);
+  --panel: color-mix(in oklab, var(--paper) 5.5%, var(--ink));
+  --panel-2: color-mix(in oklab, var(--paper) 10%, var(--ink));
   --pad: clamp(0.25rem, 7cqmin, 1rem);
   --accent: var(--vermilion-on-ink);
   --small: clamp(0.5rem, 5.25cqmin, 0.6875rem);
@@ -24,6 +24,25 @@
   overflow: hidden;
   color: var(--on-ink);
   font: 500 clamp(0.5625rem, 7.5cqmin, 0.875rem) / 1.3 var(--grotesk);
+}
+
+/*
+  Quiet matte paper-on-ink surface tint shared across cards (skipped on
+  `.photo`, which carries its own halftone screen). Avoids specular gradients,
+  `mask-image`, and micro-dot patterns so cards read as matte archival stock
+  and composite cleanly during scale + Bayer dither transitions.
+*/
+.preset:not(.photo)::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse 110% 95% at 50% 0%,
+    color-mix(in oklab, var(--paper) 2%, transparent) 0%,
+    transparent 75%
+  );
 }
 
 .preset :where(h3, p, ol, ul, dl, dd, figure) {

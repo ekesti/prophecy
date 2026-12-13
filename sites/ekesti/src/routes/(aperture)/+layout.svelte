@@ -22,9 +22,7 @@
     frame === FRAMES[0] ? 'Ekesti' : `${frame.name} · Ekesti`,
   )
 
-  onNavigate((navigation) => {
-    project(navigation, aperture?.gate)
-  })
+  onNavigate((navigation) => project(navigation, aperture?.gate))
 </script>
 
 <svelte:head><title>{title}</title></svelte:head>
