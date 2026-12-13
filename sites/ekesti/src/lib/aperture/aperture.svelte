@@ -407,6 +407,7 @@
     <div
       class="k"
       bind:this={k}
+      data-roll-panel
       data-chrome
       data-rise="-10"
       inert={!at_gate}
