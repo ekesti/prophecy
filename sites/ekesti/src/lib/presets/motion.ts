@@ -7,6 +7,8 @@ import type { gsap } from 'gsap'
 import type { Attachment } from 'svelte/attachments'
 import { on } from 'svelte/events'
 
+import { desktop_effects } from '#lib/aperture/motion/effects.ts'
+
 export type Gsap = typeof gsap
 export type Timeline = gsap.core.Timeline
 
@@ -29,7 +31,7 @@ export function interaction<E extends HTMLElement>(
   setup: (gsap: Gsap, node: E) => (() => void) | undefined,
 ): Attachment<E> {
   return (node) => {
-    if (still()) {
+    if (!desktop_effects.current || still()) {
       return
     }
     let gone = false

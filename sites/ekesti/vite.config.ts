@@ -5,7 +5,7 @@ import {
   write_inlang_project,
 } from '@ekesti/prophecy'
 import { paraglideVitePlugin } from '@inlang/paraglide-js'
-import adapter from '@sveltejs/adapter-auto'
+import adapter from '@sveltejs/adapter-vercel'
 import { sveltekit } from '@sveltejs/kit/vite'
 import { defineConfig } from 'vite'
 
@@ -38,11 +38,11 @@ export default defineConfig(async () => {
         },
         adapter: adapter(),
         prerender: {
-          // The showcase's sections, at the root; the root's page takes it
-          // from the content's index page.
-          entries: [...site_paths(site), '/', '/projects', '/writing'],
+          // Static content pages are prerendered; aperture routes use Vercel ISR.
+          entries: [...site_paths(site)],
           handleHttpError: 'fail',
           handleMissingId: 'fail',
+          handleUnseenRoutes: 'ignore',
         },
       }),
     ],

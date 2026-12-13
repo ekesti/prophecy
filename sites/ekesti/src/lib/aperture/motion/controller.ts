@@ -564,10 +564,6 @@ export class Aperture {
     return [...this.#parts.reel.querySelectorAll(PAGE_FIGURES)]
   }
 
-  #pitch(): number {
-    return FILM.pitch * this.#unit()
-  }
-
   /**
    * Pixels per plate unit at the gate: the CSS `--u`.
    */
@@ -580,8 +576,8 @@ export class Aperture {
    * Places the camera: the step back, then the film.
    */
   #shoot(): void {
-    this.#place()
-    this.#thread()
+    const unit = this.#place()
+    this.#thread(unit)
   }
 
   /**
@@ -590,7 +586,7 @@ export class Aperture {
    * moves evenly in log space, and the point at the screen's centre glides
    * from the gate's to the hole's or the whole plate's.
    */
-  #place(): void {
+  #place(): number {
     const { site, body, lens, veil } = this.#parts
     const { clientWidth: width, clientHeight: height } = site
     const { p, f, c } = this.#camera
@@ -624,6 +620,7 @@ export class Aperture {
       (centre - x) * s,
       (canvas.y - lerp(gate.y, back.y, p)) * s,
     )
+    return gate.s
   }
 
   /**
@@ -651,17 +648,18 @@ export class Aperture {
    * film shows leaves the page in the gate. The site's `--film` and `--run`
    * carry the same progress to what CSS draws around the film.
    */
-  #thread(): void {
+  #thread(unit = this.#unit()): void {
     const { site, hole, strip } = this.#parts
+    const pitch = FILM.pitch * unit
     const { f } = this.#camera
     const sign = this.#run_sign
     const { pos } = this.#reel
     const run = sign > 0 ? RUN_IN * (1 - f) : 0
     gsap.set(strip, {
       autoAlpha: sign > 0 ? smoothstep(0, 0.12, f) : smoothstep(0, 1, f),
-      y: (run - pos) * this.#pitch(),
+      y: (run - pos) * pitch,
     })
-    gsap.set(hole, { y: -pos * f * this.#pitch() })
+    gsap.set(hole, { y: -pos * f * pitch })
     site.style.setProperty('--film', String(f))
     site.style.setProperty('--run', String(sign))
   }

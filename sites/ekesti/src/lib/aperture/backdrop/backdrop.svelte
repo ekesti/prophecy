@@ -9,8 +9,9 @@
   import { prefersReducedMotion } from 'svelte/motion'
 
   import type { Scene } from '../frames/frames.ts'
-  import { GlyphBackdrop } from './renderer.ts'
-  import { PHOTOS } from './scenes.ts'
+  import { desktop_effects } from '../motion/effects.ts'
+  import type { GlyphBackdrop } from './renderer.ts'
+  import { PHOTOS, PRINTS } from './scenes.ts'
 
   interface Props {
     scene: Scene
@@ -19,17 +20,26 @@
   let { scene }: Props = $props()
 
   let renderer = $state.raw<GlyphBackdrop>()
+  let fallback = $state(false)
 
   const mount: Attachment<HTMLCanvasElement> = (canvas) => {
-    const live = GlyphBackdrop.create(canvas)
-    if (!live) {
-      return
-    }
-    live.load(PHOTOS)
-    renderer = live
+    let gone = false
+    void import('./renderer.ts').then(({ GlyphBackdrop }) => {
+      if (gone) {
+        return
+      }
+      const live = GlyphBackdrop.create(canvas)
+      if (!live) {
+        fallback = true
+        return
+      }
+      live.load(PHOTOS)
+      renderer = live
+    })
     return () => {
+      gone = true
+      renderer?.destroy()
       renderer = undefined
-      live.destroy()
     }
   }
 
@@ -38,7 +48,15 @@
   })
 </script>
 
-<canvas class="backdrop" {@attach mount} aria-hidden="true"></canvas>
+{#if desktop_effects.current && !fallback}
+  <canvas class="backdrop" {@attach mount} aria-hidden="true"></canvas>
+{:else if scene !== 'none'}
+  <div
+    class="backdrop"
+    style:background-image={`url("${PRINTS[scene]}")`}
+    aria-hidden="true"
+  ></div>
+{/if}
 
 <style>
   .backdrop {
@@ -46,6 +64,7 @@
     inset: 0;
     width: 100%;
     height: 100%;
+    background: center / cover no-repeat;
     pointer-events: none;
   }
 </style>

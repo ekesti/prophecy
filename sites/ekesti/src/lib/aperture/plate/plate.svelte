@@ -116,6 +116,11 @@
     transition: visibility 0s 0s;
   }
 
+  :global(.site.light) .frost {
+    backdrop-filter: none;
+    background: color-mix(in oklab, var(--ink) 32%, transparent);
+  }
+
   /*
     The fill lifts off the frost as the film comes in behind it, from the
     controller's --film, so the cuts frost over as the film passes.

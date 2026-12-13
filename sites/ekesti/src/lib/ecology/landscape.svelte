@@ -2,6 +2,7 @@
   import { prefersReducedMotion } from 'svelte/motion'
 
   import type { Scene } from '#lib/aperture/frames/frames.ts'
+  import { desktop_effects } from '#lib/aperture/motion/effects.ts'
 
   import city from './arc-city.webp'
   import lookout from './arc-lookout.webp'
@@ -57,16 +58,17 @@
   const site = $derived(sites[index])
   const bend = $derived(Math.sign(site.end) * Math.abs(site.rise))
 
-  const static_view = $derived(still || prefersReducedMotion.current)
+  const static_view = $derived(
+    still || !desktop_effects.current || prefersReducedMotion.current,
+  )
 </script>
 
 <svg
   class="landscape"
-  class:still
+  class:still={static_view}
   viewBox="0 0 820 680"
   preserveAspectRatio="xMidYMid slice"
   aria-hidden="true"
-  data-figure
   {@attach static_view ? undefined : parallax}
 >
   {#if scene === 'none'}
@@ -231,13 +233,13 @@
   }
 
   @media (width < 680px) and (max-aspect-ratio: 20/23) {
-    .landscape:not(.still) {
-      --bleed: calc(34 * var(--u) * sin(2 * var(--plate-rot)));
-      --sky: calc(26 * var(--u) * var(--portrait-gate));
-      left: calc(-1 * var(--bleed));
-      top: calc(var(--sky) - var(--bleed));
-      width: calc(100% + 2 * var(--bleed));
-      height: calc(100% + 2 * var(--bleed) - var(--sky));
+    :global(.reel) .landscape {
+      --bleed: calc(0.5 * sin(2 * var(--plate-rot)));
+      inset: 50% auto auto 50%;
+      width: calc(164 * var(--u));
+      height: calc(136 * var(--u));
+      translate: -50% calc(-50% + 13 * var(--u) * var(--portrait-gate));
+      scale: calc(1 + var(--portrait-gate) / 68 + var(--bleed));
     }
   }
 
@@ -260,6 +262,9 @@
 
   .pointer {
     stroke-width: 1.25;
+  }
+
+  .landscape:not(.still) .pointer {
     filter: drop-shadow(0 1px 1px var(--ink));
   }
 
@@ -282,7 +287,7 @@
       );
     }
 
-    :global(.reel:not([inert])) .plane {
+    :global(.reel:not([inert])) .landscape:not(.still) .plane {
       will-change: transform;
     }
 

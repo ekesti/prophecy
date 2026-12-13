@@ -182,6 +182,7 @@
       animation: danmu var(--dur) linear var(--phase) infinite;
     }
 
+    :global(.around:not(.shown)) .rail,
     .marquee:hover .rail {
       animation-play-state: paused;
     }

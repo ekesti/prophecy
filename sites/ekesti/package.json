@@ -22,7 +22,7 @@
     "@fontsource-variable/archivo": "^5.3.1",
     "@inlang/paraglide-js": "^3.5.1",
     "@lucide/svelte": "^1.90.0",
-    "@sveltejs/adapter-auto": "^10.0.0",
+    "@sveltejs/adapter-vercel": "^7.0.5",
     "@sveltejs/kit": "^3.5.2",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "comark": "^0.10.0",

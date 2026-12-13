@@ -9,10 +9,10 @@
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte'
-  import type { Attachment } from 'svelte/attachments'
 
   import Preset from '#lib/presets/preset.svelte'
 
+  import { desktop_effects } from '../motion/effects.ts'
   import { band_height, portrait, pose } from '../plate/geometry.ts'
   import type { CanvasSpec, ExpandedContext } from '../surface.svelte.ts'
   import { type Rect, type Region, compose } from './canvas.ts'
@@ -177,35 +177,14 @@
     return Math.hypot(dx, dy)
   }
 
-  let places: HTMLDivElement[] = $state([])
-  let masks: string[] = []
-  /**
-   * The step each piece shows now, so a frame only writes what changed.
-   */
-  const steps = new WeakMap<HTMLElement, number>()
+  const masks = $derived(
+    desktop_effects.current ? dither_masks(devicePixelRatio) : null,
+  )
 
-  const init_masks: Attachment<HTMLElement> = () => {
-    masks = dither_masks(devicePixelRatio)
+  function dither_step(from: number): number {
+    const fraction = (progress - from) / SPAN
+    return Math.round(Math.min(1, Math.max(0, fraction)) * STEPS)
   }
-
-  function apply_dither(around: number): void {
-    placed.forEach(({ from }, index) => {
-      const place = places[index]
-      const t = Math.min(1, Math.max(0, (around - from) / SPAN))
-      const step = Math.round(t * STEPS)
-      if (place && steps.get(place) !== step) {
-        steps.set(place, step)
-        draw(place, step)
-      }
-    })
-  }
-
-  // Re-sync newly mounted places when a route changes its canvas while stepped back.
-  $effect(() => {
-    if (!expanded && placed.length) {
-      apply_dither(progress)
-    }
-  })
 
   /**
    * Places the layer with the plate: scaled by `scale` about the screen's
@@ -220,14 +199,6 @@
    */
   export function reveal(around: number): void {
     progress = around
-    if (!expanded) {
-      apply_dither(around)
-    }
-  }
-
-  function draw(place: HTMLDivElement, step: number): void {
-    place.style.visibility = step ? 'visible' : 'hidden'
-    place.style.maskImage = step < STEPS ? (masks[step] ?? '') : ''
   }
 </script>
 
@@ -235,7 +206,8 @@
   class={['around', { shown }]}
   inert={!shown}
   aria-hidden={!shown}
-  {@attach init_masks}
+  style:opacity={!expanded && !masks ? progress : undefined}
+  style:visibility={!expanded && !progress ? 'hidden' : undefined}
   bind:this={layer}
   bind:clientWidth={width}
   bind:clientHeight={height}
@@ -243,12 +215,16 @@
   {#if expanded}
     {@render expanded({ shown, progress, plate, band, width, height })}
   {:else if canvas}
-    {#each placed as { id, rect }, index (id)}
+    {#each placed as { id, rect, from } (id)}
       {@const piece = canvas.pieces[id]}
+      {@const step = masks ? dither_step(from) : STEPS}
       {#if piece}
         <div
           class="place"
-          bind:this={places[index]}
+          style:visibility={step ? undefined : 'hidden'}
+          style:mask-image={step && step < STEPS
+            ? masks?.[step]
+            : undefined}
           style:left="{rect.x}px"
           style:top="{rect.y}px"
           style:width="{rect.w}px"
@@ -282,7 +258,6 @@
   .place {
     position: absolute;
     container: piece / size;
-    visibility: hidden;
     mask-size: var(--cell) var(--cell);
   }
 

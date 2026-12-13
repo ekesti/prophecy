@@ -1,5 +1,6 @@
 <script lang="ts">
   import type { Frame } from '#lib/aperture/frames/frames.ts'
+  import { desktop_effects } from '#lib/aperture/motion/effects.ts'
   import { use_surface } from '#lib/aperture/surface.svelte.ts'
   import Glyphs from '#lib/station/glyphs.svelte'
 
@@ -14,6 +15,9 @@
   let { frame, hidden = false }: Props = $props()
   const surface = use_surface()
   const canvas = $derived(!hidden && surface.view === 'canvas')
+  const still_log = $derived(
+    hidden || (surface.view === 'film' && !desktop_effects.current),
+  )
   let index = $state(0)
 </script>
 
@@ -26,7 +30,9 @@
   {#if !hidden}
     <h1 class="visually-hidden">Ekesti Labs — {frame.title}</h1>
   {/if}
-  <Landscape scene={frame.scene} {index} still={hidden} />
+  <div data-figure>
+    <Landscape scene={frame.scene} {index} still={hidden} />
+  </div>
   <header>
     <p>{frame.note}</p>
     <Glyphs text="open systems" />
@@ -34,7 +40,7 @@
   <footer class:log={!frame.section}>
     {#if !frame.section}
       <Observer
-        still={hidden}
+        still={still_log}
         {canvas}
         onsite={(site) => {
           index = site
@@ -61,6 +67,11 @@
     overflow: hidden;
     color: var(--paper);
     background: var(--ink);
+  }
+
+  [data-figure] {
+    position: absolute;
+    inset: 0;
   }
 
   header,

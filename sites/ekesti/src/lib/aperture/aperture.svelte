@@ -21,7 +21,7 @@
 
   import Around from './around/around.svelte'
   import Backdrop from './backdrop/backdrop.svelte'
-  import { SCENES } from './backdrop/scenes.ts'
+  import { scene_images } from './backdrop/scenes.ts'
   import Margins from './controls/margins.svelte'
   import Viewfinder from './controls/viewfinder.svelte'
   import { WheelSteps } from './controls/wheel.ts'
@@ -31,6 +31,7 @@
   import type { Gate } from './frames/projector.ts'
   import type { View } from './motion/camera.ts'
   import type { Aperture } from './motion/controller.ts'
+  import { desktop_effects } from './motion/effects.ts'
   import E from './plate/e.svelte'
   import Film from './plate/film.svelte'
   import { PHONE_MARGIN } from './plate/geometry.ts'
@@ -410,7 +411,7 @@
   onMount(() => {
     const patience = new Promise((resolve) => setTimeout(resolve, PATIENCE))
     const needed = Promise.race([
-      ready(site, SCENES[frame.scene]),
+      ready(site, scene_images(frame.scene, desktop_effects.current)),
       patience,
     ])
     let gone = false
@@ -457,6 +458,7 @@
 
 <div
   class="site"
+  class:light={!desktop_effects.current}
   {@attach listen_wheel}
   {@attach listen_touch}
   bind:this={site}
@@ -625,6 +627,10 @@
     }
   }
 
+  .site.light {
+    transition: none;
+  }
+
   @media (prefers-reduced-motion: reduce) {
     .site {
       transition-duration: 0s;
@@ -694,8 +700,8 @@
     position: absolute;
     left: 50%;
     top: 50%;
-    width: calc((164 - 28 * var(--portrait-gate, 0)) * var(--u));
-    height: calc((136 + 28 * var(--portrait-gate, 0)) * var(--u));
+    width: 100%;
+    height: 100%;
     translate: -50% -50%;
     rotate: calc(-1 * var(--plate-rot, 0deg));
     background: var(--ink);
@@ -749,6 +755,11 @@
   }
 
   @media (width < 680px) and (max-aspect-ratio: 20/23) {
+    .site:not([data-back]) .reel {
+      width: calc(136 * var(--u));
+      height: calc(164 * var(--u));
+    }
+
     .site:not([data-back]) .k {
       overflow: visible;
     }

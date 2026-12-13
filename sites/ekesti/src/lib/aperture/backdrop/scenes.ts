@@ -1,5 +1,7 @@
 import type { Scene } from '../frames/frames.ts'
+import dusk_print from './dusk-print.webp'
 import dusk from './dusk.webp'
+import forest_print from './forest-print.webp'
 import forest from './forest.webp'
 
 /**
@@ -8,12 +10,12 @@ import forest from './forest.webp'
  * the plate expands on a frame that shows one.
  */
 export const PHOTOS = { forest, dusk } as const
+export const PRINTS = { forest: forest_print, dusk: dusk_print } as const
 
 /**
  * The photographs each scene needs.
  */
-export const SCENES: Readonly<Record<Scene, readonly string[]>> = {
-  none: [],
-  forest: [forest],
-  dusk: [dusk],
+export function scene_images(scene: Scene, desktop: boolean): string[] {
+  const sources = desktop ? PHOTOS : PRINTS
+  return scene === 'none' ? [] : [sources[scene]]
 }

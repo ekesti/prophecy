@@ -131,6 +131,10 @@
     will-change: transform;
   }
 
+  :global(.site.light) .strip {
+    --grain: none;
+  }
+
   /* Leader and tail: bare stock, printed where they meet the first and last frames. */
   .leader {
     flex: none;
