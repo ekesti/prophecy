@@ -7,9 +7,9 @@
 </script>
 
 <Areas section="">
-  {#snippet k({ active, zoom })}
+  {#snippet k({ active, back, open, zoom })}
     <Slogan />
-    <Discovery {active} {zoom} />
+    <Discovery {active} canvas={back && !open} {zoom} />
   {/snippet}
   <Ecology frame={frame('')} />
 </Areas>

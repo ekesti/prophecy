@@ -3,16 +3,33 @@
 
   interface Props {
     active: boolean
+    /**
+     * Plate is stepped back into the canvas overview: redact the small copy
+     * into crisp spoiler blocks instead of shrinking illegible text.
+     */
+    canvas?: boolean
     zoom: () => void
   }
 
-  let { active, zoom }: Props = $props()
+  let { active, canvas = false, zoom }: Props = $props()
 </script>
 
-<div class="discovery" data-roll="k-discovery">
+<div class={['discovery', { canvas }]} data-roll="k-discovery">
   <p class="identity">
     <span class="visually-hidden">Ekesti Labs.</span>
-    Open-source tools for writing and publishing.
+    <span class="line" style:--delay="0ms">
+      <span class="copy">An independent group exploring</span>
+    </span>
+    <span class="line" style:--delay="55ms">
+      <span class="copy">software, craft, and open systems.</span>
+    </span>
+  </p>
+  <p class="philosophy">
+    <span class="line" style:--delay="110ms">
+      <span class="copy">
+        Guided by human scale, quiet&nbsp;clarity, and work meant to last.
+      </span>
+    </span>
   </p>
 
   <button type="button" disabled={!active} onclick={zoom}>
@@ -48,10 +65,51 @@
   }
 
   .identity {
+    max-width: calc(82 * var(--u));
     font: 450 clamp(4.25 * var(--u), 1.0625rem, 6.75 * var(--u)) / 1.25
       var(--grotesk);
     letter-spacing: -0.01em;
-    text-wrap: balance;
+  }
+
+  .philosophy {
+    margin-top: calc(1.8 * var(--u));
+    color: var(--ink-3);
+    font: 430 clamp(3.3 * var(--u), 0.875rem, 5.2 * var(--u)) / 1.35
+      var(--grotesk);
+    letter-spacing: -0.005em;
+  }
+
+  .line {
+    position: relative;
+    display: block;
+    width: fit-content;
+  }
+
+  .copy {
+    display: block;
+  }
+
+  .line::after {
+    content: '';
+    position: absolute;
+    inset: 0.18em 0 0.14em;
+    background: currentColor;
+    transform-origin: 100% 50%;
+    transform: scaleX(0);
+    pointer-events: none;
+  }
+
+  .philosophy .line::after {
+    inset: 0.22em 0 0.16em;
+  }
+
+  .canvas .copy {
+    opacity: 0;
+  }
+
+  .canvas .line::after {
+    transform-origin: 0% 50%;
+    transform: scaleX(1);
   }
 
   button,
@@ -63,7 +121,7 @@
 
   button {
     width: 100%;
-    height: calc(14 * var(--u));
+    height: calc(8.5 * var(--u));
     pointer-events: none;
   }
 
@@ -145,6 +203,22 @@
   }
 
   @media (prefers-reduced-motion: no-preference) {
+    .copy {
+      transition: opacity 150ms ease 80ms;
+    }
+
+    .canvas .copy {
+      transition: opacity 160ms ease calc(var(--delay, 0ms) + 120ms);
+    }
+
+    .line::after {
+      transition: transform 380ms var(--respond) var(--delay, 0ms);
+    }
+
+    .canvas .line::after {
+      transition: transform 420ms var(--respond) var(--delay, 0ms);
+    }
+
     .plate::after {
       transition: inset 440ms var(--respond);
     }

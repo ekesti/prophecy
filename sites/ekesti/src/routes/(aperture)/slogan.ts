@@ -12,12 +12,12 @@ export const SLOGANS: readonly (readonly [
   string,
   string,
 ])[] = [
-  ['Thoughtful', 'Software', 'Shaped', 'Open'],
-  ['Weightless', 'Software', 'Shaped', 'Fast'],
-  ['Weightless', 'Products', 'Moving', 'Fast'],
-  ['Responsive', 'Products', 'Moving', 'Free'],
-  ['Responsive', 'Surfaces', 'Grown', 'Free'],
-  ['Thoughtful', 'Surfaces', 'Grown', 'Open'],
+  ['Considered', 'Stillness', 'Dwells', 'Here'],
+  ['Welcoming', 'Stillness', 'Dwells', 'Near'],
+  ['Welcoming', 'Daylight', 'Glows', 'Near'],
+  ['Wandering', 'Daylight', 'Glows', 'Calm'],
+  ['Wandering', 'Presence', 'Lingers', 'Calm'],
+  ['Considered', 'Presence', 'Lingers', 'Here'],
 ]
 
 export interface WipeState {
