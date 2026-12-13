@@ -1,7 +1,7 @@
 {
-  "extends": "$app/tsconfig",
+  "extends": ["$app/tsconfig", "./.prophecy/tsconfig.json"],
   "compilerOptions": {
     "strict": true
   },
-  "include": ["src", "vite.config.ts"]
+  "include": ["src"]
 }

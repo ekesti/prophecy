@@ -4,6 +4,7 @@ import { join, relative } from 'node:path'
 import type { DataFile, DataRecord } from '#src/data/read.ts'
 import { error, warn } from '#src/diagnostics.ts'
 import type { Diagnostic } from '#src/diagnostics.ts'
+import { APP_DIR } from '#src/engine/workspace.ts'
 import type { Site } from '#src/resolve.ts'
 import { extract_placeholders } from '#src/strings/define.ts'
 
@@ -383,24 +384,52 @@ async function list_sources(dir: string): Promise<string[]> {
   }
 }
 
+async function collect_from_files(
+  files: readonly { readonly absolute: string; readonly label: string }[],
+): Promise<DeclaredString[]> {
+  const found = await Promise.all(
+    files.map(async ({ absolute, label }) => {
+      const text = await readFile(absolute, 'utf8')
+
+      return extract_strings_from_source(text, label)
+    }),
+  )
+
+  return found.flat()
+}
+
 /**
- * Scans `src/` inside a site root and collects every co-located
+ * Scans `src/` inside a site root together with any non-overridden files
+ * from Prophecy's built-in app shell, collecting every co-located
  * `strings(...)` declaration.
  */
 export async function collect_site_strings(
   root: string,
   src_dir = 'src',
 ): Promise<DeclaredString[]> {
-  const files = await list_sources(join(root, src_dir))
-  const found = await Promise.all(
-    files.map(async (absolute) => {
-      const text = await readFile(absolute, 'utf8')
-
-      return extract_strings_from_source(text, relative(root, absolute))
-    }),
+  const src_root = join(root, src_dir)
+  const [site_files, app_files] = await Promise.all([
+    list_sources(src_root),
+    list_sources(APP_DIR),
+  ])
+  const overridden = new Set(
+    site_files.map((file) => relative(src_root, file)),
   )
+  const active = [
+    ...site_files.map((absolute) => ({
+      absolute,
+      label: relative(root, absolute),
+    })),
+    ...app_files
+      .filter((file) => !overridden.has(relative(APP_DIR, file)))
+      .map((absolute) => ({
+        absolute,
+        label: `@ekesti/prophecy/app/${relative(APP_DIR, absolute)}`,
+      })),
+  ]
+  const found = await collect_from_files(active)
 
-  return found.flat().toSorted((a, b) => a.key.localeCompare(b.key))
+  return found.toSorted((a, b) => a.key.localeCompare(b.key))
 }
 
 function is_plain_table(value: unknown): value is DataRecord {

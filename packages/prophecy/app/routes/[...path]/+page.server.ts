@@ -6,11 +6,13 @@ import { parseMarkdown } from 'comark'
 import toml from 'comark-toml'
 import { site } from 'virtual:prophecy/server'
 
-import type { PageServerLoad } from './$types'
-
 export const prerender = true
 
-export const load: PageServerLoad = async ({ params }) => {
+export async function load({
+  params,
+}: {
+  readonly params: { readonly path: string }
+}) {
   const locale = getLocale()
   const slug = params.path
   const found = findEntry(site, locale, slug)
@@ -25,15 +27,16 @@ export const load: PageServerLoad = async ({ params }) => {
   )
 
   return {
+    slug,
     document,
     fallback,
+    frontmatter: entry.frontmatter,
     title: entry.frontmatter.title,
+    description: entry.frontmatter.description,
     languages: locales.map((tag) => ({
       locale: tag,
       href: pathOf(site.spec, tag, slug),
     })),
-    // Only real translations are alternates; a fallback page points
-    // search engines at the page it shows instead.
     alternates: locales
       .filter((tag) => site.entries.get(tag)?.has(slug))
       .map((tag) => ({ locale: tag, href: pathOf(site.spec, tag, slug) })),

@@ -496,20 +496,30 @@ describe('co-located string collector and validator', () => {
       {
         locale: 'ja',
         translated: 1,
-        total: 2,
-        missing: ['stars.label'],
+        total: 4,
+        missing: ['doc.languages', 'doc.untranslated', 'stars.label'],
       },
       {
         locale: 'zh-Hans',
         translated: 0,
-        total: 2,
-        missing: ['stars.count', 'stars.label'],
+        total: 4,
+        missing: [
+          'doc.languages',
+          'doc.untranslated',
+          'stars.count',
+          'stars.label',
+        ],
       },
       {
         locale: 'zh-Hant',
         translated: 0,
-        total: 2,
-        missing: ['stars.count', 'stars.label'],
+        total: 4,
+        missing: [
+          'doc.languages',
+          'doc.untranslated',
+          'stars.count',
+          'stars.label',
+        ],
       },
     ])
   })

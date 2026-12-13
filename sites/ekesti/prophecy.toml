@@ -4,3 +4,6 @@ prophecy = 1
 [site]
 id = "ekesti"
 title = "Ekesti"
+
+[build]
+adapter = "vercel"

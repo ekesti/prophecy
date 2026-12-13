@@ -284,6 +284,28 @@
       },
       "additionalProperties": false
     },
+    "build": {
+      "default": {},
+      "type": "object",
+      "properties": {
+        "adapter": {
+          "default": "static",
+          "type": "string",
+          "enum": [
+            "static",
+            "vercel",
+            "node",
+            "auto"
+          ]
+        },
+        "out": {
+          "default": "build",
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "additionalProperties": false
+    },
     "versions": {
       "default": [],
       "type": "array",

@@ -27,10 +27,15 @@
     "test": "bun test"
   },
   "dependencies": {
+    "@comark/svelte": "^0.10.0",
+    "@sveltejs/kit": "^3.5.2",
+    "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "comark": "^0.10.0",
     "comark-toml": "workspace:*",
     "smol-toml": "^1.9.1",
+    "svelte": "^5.60.2",
     "vertin": "^0.4.0",
+    "vite": "^8.4.2",
     "zod": "^4.6.7"
   },
   "engines": {

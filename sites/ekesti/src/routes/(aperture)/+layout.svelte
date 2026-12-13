@@ -26,8 +26,8 @@
   const frame = $derived(frame_of(frames, page.url) ?? frames[0])
   const title = $derived(
     frame.section === ''
-      ? data.site_title
-      : `${frame.name} · ${data.site_title}`,
+      ? data.siteTitle
+      : `${frame.name} · ${data.siteTitle}`,
   )
 
   onNavigate((navigation) => project(frames, navigation, aperture?.gate))

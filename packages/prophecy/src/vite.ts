@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs'
 import { join, relative, resolve as resolve_path, sep } from 'node:path'
 
 import { check_data_refs, collect_site_data } from '#src/data/collect.ts'
@@ -322,6 +323,7 @@ export function prophecy(
   const config = options.config ?? 'prophecy.toml'
   const src_name = options.src ?? 'src'
   const src_dir = join(root, src_name)
+  const app_dir = join(root, '.prophecy', 'app')
   const content_targets = [join(root, config), join(root, 'content')]
 
   let cached_site: Site | undefined
@@ -355,8 +357,21 @@ export function prophecy(
     return declared
   }
 
-  function update_source_file(file: string, code: string): void {
-    const rel = relative(root, file)
+  function source_label(file: string): string | undefined {
+    if (is_watched(file, [src_dir])) {
+      return relative(root, file)
+    }
+    if (is_watched(file, [app_dir])) {
+      const rel = relative(app_dir, file)
+
+      return existsSync(join(src_dir, rel))
+        ? join(src_name, rel)
+        : `@ekesti/prophecy/app/${rel}`
+    }
+    return undefined
+  }
+
+  function update_source_file(rel: string, code: string): void {
     const next = extract_strings_from_source(code, rel)
 
     if (same_entries(by_file.get(rel), next)) return
@@ -393,9 +408,10 @@ export function prophecy(
     },
     transform(code, id) {
       const file = strip_query(id)
+      const label = SOURCE_FILE.test(file) ? source_label(file) : undefined
 
-      if (SOURCE_FILE.test(file) && is_watched(file, [src_dir])) {
-        update_source_file(file, code)
+      if (label) {
+        update_source_file(label, code)
       }
       return null
     },

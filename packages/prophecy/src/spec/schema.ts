@@ -85,6 +85,14 @@ export const spec_schema = z.strictObject({
       scheme: z.enum(['auto', 'light', 'dark']).default('auto'),
     })
     .prefault({}),
+  build: z
+    .strictObject({
+      adapter: z
+        .enum(['static', 'vercel', 'node', 'auto'])
+        .default('static'),
+      out: z.string().min(1).default('build'),
+    })
+    .prefault({}),
   versions: z
     .array(
       z.strictObject({
