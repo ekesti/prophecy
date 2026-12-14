@@ -21,20 +21,31 @@ export function parse_segment(raw: string): Segment {
 }
 
 /**
+ * Returns true when a path segment acts as its folder's index page (`index`
+ * or case-insensitive `README`).
+ */
+export function is_index_name(name: string): boolean {
+  return name === 'index' || name.toLowerCase() === 'readme'
+}
+
+/**
  * Turns an entry key into its slug: prefixes are dropped from every segment
- * and a trailing `index` stands for its folder.
+ * and a trailing `index` or `README` (case-insensitive) stands for its
+ * folder.
  *
  * @example
  *   ;```ts
  *   slug_of('guide/02-basics/01-sheets') // 'guide/basics/sheets'
  *   slug_of('guide/index') // 'guide'
+ *   slug_of('guide/README') // 'guide'
  *   slug_of('index') // ''
  *   ```
  */
 export function slug_of(key: string): string {
   const names = key.split('/').map((raw) => parse_segment(raw).name)
+  const last = names.at(-1)
 
-  if (names.at(-1) === 'index') names.pop()
+  if (last !== undefined && is_index_name(last)) names.pop()
 
   return names.join('/')
 }

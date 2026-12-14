@@ -29,6 +29,7 @@ interface _Folder {
   readonly segment: Segment
   readonly slug: string
   index?: string
+  readme?: string
   readonly files: Map<string, string>
   readonly folders: Map<string, _Folder>
 }
@@ -53,8 +54,10 @@ function insert(root: _Folder, key: string): void {
   const [, ...inner] = key.split('/')
   const leaf = inner.pop() ?? ''
   const parent = inner.reduce(child_folder, root)
+  const { name } = parse_segment(leaf)
 
-  if (leaf === 'index') parent.index = key
+  if (name === 'index') parent.index = key
+  else if (name.toLowerCase() === 'readme') parent.readme = key
   else parent.files.set(leaf, key)
 }
 
@@ -94,7 +97,7 @@ function build(node: _Folder, id: string, order: _Order): NavNode {
   return {
     name: node.segment.name,
     slug: node.slug,
-    key: node.index,
+    key: node.index ?? node.readme,
     prefix: node.segment.prefix,
     children: [...files, ...folders].toSorted(compare(list)),
   }

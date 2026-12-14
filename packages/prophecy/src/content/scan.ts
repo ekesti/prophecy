@@ -1,12 +1,13 @@
 import type { Dirent } from 'node:fs'
-import { readdir } from 'node:fs/promises'
-import { join, relative } from 'node:path'
+import { readdir, realpath, stat } from 'node:fs/promises'
+import { join, relative, resolve as resolve_path } from 'node:path'
 
 import { error } from '#src/diagnostics.ts'
 import type { Diagnostic } from '#src/diagnostics.ts'
+import type { CollectionSource } from '#src/spec/validate.ts'
 
 /**
- * A Markdown file found under a locale folder.
+ * A Markdown file found under a locale folder or mounted collection source.
  */
 export interface FoundFile {
   readonly locale: string
@@ -16,9 +17,20 @@ export interface FoundFile {
   readonly key: string
   readonly absolute: string
   /**
-   * Path relative to the site root.
+   * Path relative to the site root (or source root for mounted
+   * collections).
    */
   readonly file: string
+}
+
+/**
+ * External or relative directory mounted directly as a collection's
+ * content.
+ */
+export interface MountedSource {
+  readonly id: string
+  readonly source: string
+  readonly origin?: CollectionSource
 }
 
 export interface Scan {
@@ -34,30 +46,139 @@ async function list(dir: string): Promise<Dirent[] | undefined> {
   }
 }
 
+async function safe_realpath(dir: string): Promise<string> {
+  try {
+    return await realpath(dir)
+  } catch {
+    return resolve_path(dir)
+  }
+}
+
+async function stat_kind(full: string): Promise<'dir' | 'file' | 'other'> {
+  try {
+    const info = await stat(full)
+
+    if (info.isDirectory()) return 'dir'
+    return info.isFile() ? 'file' : 'other'
+  } catch {
+    return 'other'
+  }
+}
+
+async function entry_kind(
+  entry: Dirent,
+  full: string,
+): Promise<'dir' | 'file' | 'other'> {
+  if (entry.isDirectory()) return 'dir'
+  if (entry.isFile()) return 'file'
+  return entry.isSymbolicLink() ? stat_kind(full) : 'other'
+}
+
+function is_ignored_name(name: string): boolean {
+  return name.startsWith('_') || name.startsWith('.')
+}
+
+function relative_entry(prefix: string, name: string): string {
+  return prefix ? `${prefix}/${name}` : name
+}
+
+async function walk_entry(
+  entry: Dirent,
+  dir: string,
+  prefix: string,
+  visited: Set<string>,
+): Promise<string[]> {
+  if (is_ignored_name(entry.name)) return []
+
+  const full = join(dir, entry.name)
+  const rel = relative_entry(prefix, entry.name)
+  const kind = await entry_kind(entry, full)
+
+  if (kind === 'dir') return walk_markdown(full, rel, visited)
+  return kind === 'file' && entry.name.endsWith('.md') ? [rel] : []
+}
+
+async function walk_markdown(
+  dir: string,
+  prefix = '',
+  visited = new Set<string>(),
+): Promise<string[]> {
+  const real = await safe_realpath(dir)
+
+  if (visited.has(real)) return []
+  visited.add(real)
+
+  const entries = await list(dir)
+
+  if (!entries) return []
+  const nested = await Promise.all(
+    entries.map((entry) => walk_entry(entry, dir, prefix, visited)),
+  )
+
+  return nested.flat()
+}
+
 async function scan_locale(
   root: string,
   content: string,
   locale: string,
 ): Promise<FoundFile[]> {
   const base = join(content, locale)
-  const names = await readdir(base, { recursive: true })
+  const names = await walk_markdown(base)
 
   return names
-    .filter((name) => {
-      if (!name.endsWith('.md')) return false
-      return !name.split(/[/\\]/).some((part) => part.startsWith('_'))
-    })
     .map((name) => {
       const absolute = join(base, name)
 
       return {
         locale,
-        key: name.split(/[/\\]/).join('/').slice(0, -'.md'.length),
+        key: name.slice(0, -'.md'.length),
         absolute,
         file: relative(root, absolute),
       }
     })
     .toSorted((a, b) => a.key.localeCompare(b.key))
+}
+
+function source_path(origin: CollectionSource | undefined): string {
+  return origin?.path ? `${origin.path}.source` : 'source'
+}
+
+async function scan_mounted_source(
+  root: string,
+  mounted: MountedSource,
+  base: string,
+): Promise<Scan> {
+  const dir = resolve_path(root, mounted.source)
+  const entries = await list(dir)
+
+  if (entries === undefined) {
+    return {
+      files: [],
+      diagnostics: [
+        error(`Source directory not found: "${mounted.source}"`, {
+          file: mounted.origin?.file,
+          path: source_path(mounted.origin),
+        }),
+      ],
+    }
+  }
+
+  const names = await walk_markdown(dir)
+  const files = names
+    .map((name): FoundFile => {
+      const absolute = join(dir, name)
+
+      return {
+        locale: base,
+        key: `${mounted.id}/${name.slice(0, -'.md'.length)}`,
+        absolute,
+        file: name,
+      }
+    })
+    .toSorted((a, b) => a.key.localeCompare(b.key))
+
+  return { files, diagnostics: [] }
 }
 
 function stray_file(name: string, file: string): Diagnostic[] {
@@ -97,15 +218,24 @@ function stray(
   ]
 }
 
-/**
- * Lists every entry under `content/<locale>/` for configured locales and
- * reports anything in `content/` that is not a locale folder or a
- * collection spec.
- */
-export async function scan_content(
+function missing_base_diagnostics(
+  present: ReadonlySet<string>,
+  base: string,
+  has_mounted: boolean,
+): Diagnostic[] {
+  if (present.has(base) || has_mounted) return []
+  return [
+    error(`The default locale needs a folder: content/${base}`, {
+      file: 'content',
+    }),
+  ]
+}
+
+async function scan_content_dir(
   root: string,
   locales: readonly string[],
   base: string,
+  has_mounted: boolean,
 ): Promise<Scan> {
   const content = join(root, 'content')
   const entries = (await list(content))?.toSorted((a, b) =>
@@ -115,7 +245,9 @@ export async function scan_content(
   if (entries === undefined) {
     return {
       files: [],
-      diagnostics: [error('No content folder', { file: 'content' })],
+      diagnostics: has_mounted
+        ? []
+        : [error('No content folder', { file: 'content' })],
     }
   }
 
@@ -127,19 +259,39 @@ export async function scan_content(
       .filter((locale) => present.has(locale))
       .map((locale) => scan_locale(root, content, locale)),
   )
-  const missing_base = present.has(base)
-    ? []
-    : [
-        error(`The default locale needs a folder: content/${base}`, {
-          file: 'content',
-        }),
-      ]
 
   return {
     files: found.flat(),
     diagnostics: [
-      ...missing_base,
+      ...missing_base_diagnostics(present, base, has_mounted),
       ...entries.flatMap((entry) => stray(root, content, entry, locales)),
+    ],
+  }
+}
+
+/**
+ * Lists every entry under `content/<locale>/` for configured locales and
+ * any mounted collection `source` directories, reporting anything in
+ * `content/` that is not a locale folder or a collection spec.
+ */
+export async function scan_content(
+  root: string,
+  locales: readonly string[],
+  base: string,
+  mounted: readonly MountedSource[] = [],
+): Promise<Scan> {
+  const [local, external] = await Promise.all([
+    scan_content_dir(root, locales, base, mounted.length > 0),
+    Promise.all(
+      mounted.map((item) => scan_mounted_source(root, item, base)),
+    ),
+  ])
+
+  return {
+    files: [...local.files, ...external.flatMap(({ files }) => files)],
+    diagnostics: [
+      ...local.diagnostics,
+      ...external.flatMap(({ diagnostics }) => diagnostics),
     ],
   }
 }

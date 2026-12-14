@@ -43,7 +43,29 @@ export const icon = z.union(
 export const collection_schema = z.looseObject({
   preset: z.string().min(1),
   title: localized.optional(),
+  source: z.string().min(1).optional(),
   order: z.record(z.string(), z.array(z.string())).optional(),
+})
+
+/**
+ * Table-of-contents setting for a docs collection.
+ */
+export const docs_toc_schema = z.union([
+  z.boolean(),
+  z.strictObject({
+    depth: z.number().int().min(1).max(5).default(3),
+  }),
+])
+
+/**
+ * Options supported by collections using `preset = "docs"`.
+ */
+export const docs_collection_schema = collection_schema.extend({
+  toc: docs_toc_schema.default({ depth: 3 }),
+  edit_link: z.boolean().default(true),
+  pagination: z.boolean().default(true),
+  breadcrumbs: z.boolean().default(true),
+  search: z.boolean().default(true),
 })
 
 export const spec_schema = z.strictObject({
@@ -53,6 +75,7 @@ export const spec_schema = z.strictObject({
     origin: z.url().optional(),
     title: localized,
     description: localized.optional(),
+    preset: z.string().min(1).optional(),
     icon: icon.optional(),
     logo: icon.optional(),
   }),
@@ -119,6 +142,7 @@ export const frontmatter_schema = z.looseObject({
 export type Localized = z.output<typeof localized>
 export type Icon = z.output<typeof icon>
 export type CollectionSpec = z.output<typeof collection_schema>
+export type DocsCollectionOptions = z.output<typeof docs_collection_schema>
 export type RawSpec = z.output<typeof spec_schema>
 export type Frontmatter = z.output<typeof frontmatter_schema>
 

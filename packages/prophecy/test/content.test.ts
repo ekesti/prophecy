@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'bun:test'
 
 import { slug_of } from '#src/content/entry.ts'
+import { extract_h1_title } from '#src/content/frontmatter.ts'
 import { find_entry, resolve_site } from '#src/resolve.ts'
 import type { Site } from '#src/resolve.ts'
 import { make_site, messages, MINIMAL, MULTI } from '#test/site.ts'
@@ -17,8 +18,12 @@ describe('slug_of', () => {
   it.each([
     ['guide/02-basics/01-sheets', 'guide/basics/sheets'],
     ['guide/index', 'guide'],
+    ['guide/README', 'guide'],
+    ['guide/readme', 'guide'],
     ['01-guide/index', 'guide'],
+    ['01-guide/README', 'guide'],
     ['index', ''],
+    ['README', ''],
     ['about', 'about'],
     ['2026-recap', '2026-recap'],
   ])('%s becomes "%s"', (key, slug) => {
@@ -173,5 +178,82 @@ describe('cross-locale identity', () => {
     })
 
     expect(diagnostics).toEqual([])
+  })
+})
+
+describe('H1 title fallback', () => {
+  it('extracts clean H1 titles and skips fenced code blocks', () => {
+    expect(
+      extract_h1_title(
+        '```sh\n# not a heading\n```\n\n[Bread](../README.md)\n\n# CLI Reference (`etch`)\n',
+      ),
+    ).toBe('CLI Reference (etch)')
+    expect(
+      extract_h1_title('+++\n# toml comment\n+++\n# **Bold** & `code`\n'),
+    ).toBe('Bold & code')
+  })
+
+  it('populates missing frontmatter title from the first H1', async () => {
+    const { site, diagnostics } = await resolve({
+      'prophecy.toml': MINIMAL,
+      'content/en/README.md': '# Welcome to `Etch`\n\nIntro paragraph.\n',
+      'content/en/explicit.md':
+        '+++\ntitle = "Explicit"\n+++\n\n# Ignored H1\n',
+    })
+
+    expect(diagnostics).toEqual([])
+    expect(
+      site && find_entry(site, 'en', '')?.entry.frontmatter.title,
+    ).toBe('Welcome to Etch')
+    expect(
+      site && find_entry(site, 'en', 'explicit')?.entry.frontmatter.title,
+    ).toBe('Explicit')
+  })
+})
+
+describe('mounted collection source', () => {
+  it('mounts an external markdown folder without copying into content/en', async () => {
+    const external = await make_site({
+      'README.md': '# Etch Docs\n',
+      'getting-started/README.md': '# Getting Started\n',
+      'getting-started/quickstart.md': '# Quickstart\n',
+      '.DS_Store': 'ignored',
+      '_drafts/secret.md': '# Ignored\n',
+    })
+    const { site, diagnostics } = await resolve({
+      'prophecy.toml': MINIMAL,
+      'content/docs.toml': `preset = "docs"\ntitle = "Docs"\nsource = ${JSON.stringify(external)}\n`,
+    })
+
+    expect(diagnostics).toEqual([])
+    expect(slugs(site, 'en')).toEqual([
+      'docs',
+      'docs/getting-started',
+      'docs/getting-started/quickstart',
+    ])
+    expect(
+      site && find_entry(site, 'en', 'docs')?.entry.frontmatter.title,
+    ).toBe('Etch Docs')
+    expect(
+      site &&
+        find_entry(site, 'en', 'docs/getting-started/quickstart')?.entry
+          .file,
+    ).toBe('getting-started/quickstart.md')
+  })
+
+  it('reports a missing source directory', async () => {
+    const { diagnostics } = await resolve({
+      'prophecy.toml': MINIMAL,
+      'content/docs.toml': 'preset = "docs"\nsource = "./does-not-exist"\n',
+    })
+
+    expect(diagnostics).toMatchObject([
+      {
+        level: 'error',
+        file: 'content/docs.toml',
+        path: 'source',
+        message: 'Source directory not found: "./does-not-exist"',
+      },
+    ])
   })
 })

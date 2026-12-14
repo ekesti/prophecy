@@ -4,7 +4,7 @@ import { slug_of } from '#src/content/entry.ts'
 import { read_frontmatter } from '#src/content/frontmatter.ts'
 import { check_identity } from '#src/content/identity.ts'
 import { scan_content } from '#src/content/scan.ts'
-import type { FoundFile } from '#src/content/scan.ts'
+import type { FoundFile, MountedSource } from '#src/content/scan.ts'
 import { build_tree, check_order } from '#src/content/tree.ts'
 import type { NavNode } from '#src/content/tree.ts'
 import { check_data_identity } from '#src/data/identity.ts'
@@ -165,6 +165,17 @@ function build_collections(
   }
 }
 
+function mounted_sources(
+  spec: Spec,
+  sources: Readonly<Record<string, CollectionSource>>,
+): MountedSource[] {
+  return Object.entries(spec.collections).flatMap(([id, collection]) =>
+    collection.source
+      ? [{ id, source: collection.source, origin: sources[id] }]
+      : [],
+  )
+}
+
 /**
  * Resolves a site: loads its spec, reads every entry's frontmatter,
  * enforces cross-locale identity and builds ordered collections.
@@ -179,8 +190,9 @@ export async function resolve_site(
 
   if (!spec) return { diagnostics: loaded.diagnostics }
 
+  const mounted = mounted_sources(spec, sources)
   const [scan, data_scan] = await Promise.all([
-    scan_content(root, spec.i18n.locales, spec.i18n.default),
+    scan_content(root, spec.i18n.locales, spec.i18n.default, mounted),
     scan_data(root, spec.i18n.locales),
   ])
   const [read, read_data] = await Promise.all([

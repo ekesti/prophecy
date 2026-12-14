@@ -237,6 +237,9 @@ export async function resolve_vite_config(
   const base: UserConfig = {
     root,
     server: { fs: { allow: [root, PROPHECY_ROOT] } },
+    ssr: {
+      noExternal: ['@ekesti/prophecy', '@comark/svelte', '@lucide/svelte'],
+    },
     plugins: [
       prophecy_engine_resolve(root),
       prophecy({

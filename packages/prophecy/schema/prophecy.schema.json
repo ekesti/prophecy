@@ -49,6 +49,10 @@
             }
           ]
         },
+        "preset": {
+          "type": "string",
+          "minLength": 1
+        },
         "icon": {
           "anyOf": [
             {
@@ -191,6 +195,10 @@
                 }
               }
             ]
+          },
+          "source": {
+            "type": "string",
+            "minLength": 1
           },
           "order": {
             "type": "object",

@@ -54,6 +54,27 @@ describe('build_tree', () => {
     expect(basics?.key).toBe('guide/03-basics/index')
     expect(basics?.children[0]?.slug).toBe('guide/basics/sheets')
   })
+
+  it('uses README as folder index when index is absent and prefers index over README', () => {
+    const readme_tree = build_tree('docs', [
+      'docs/README',
+      'docs/getting-started/README',
+      'docs/getting-started/quickstart',
+    ])
+    const section = readme_tree.children.find(
+      ({ name }) => name === 'getting-started',
+    )
+
+    expect(readme_tree.key).toBe('docs/README')
+    expect(section?.key).toBe('docs/getting-started/README')
+    expect(section?.children.map(({ name }) => name)).toEqual([
+      'quickstart',
+    ])
+
+    const both_tree = build_tree('docs', ['docs/README', 'docs/index'])
+
+    expect(both_tree.key).toBe('docs/index')
+  })
 })
 
 describe('order lists', () => {
