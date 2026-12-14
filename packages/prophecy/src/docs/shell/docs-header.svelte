@@ -1,0 +1,406 @@
+<!--
+  @component
+  Sticky 56px Ekesti-derived docs masthead with brand mark, version pill,
+  top-level nav, tactile `.p-key.p-field` search trigger with `/` chip,
+  locale switcher, color scheme toggle, repo icon, and mobile drawer toggle.
+-->
+<script lang="ts">
+  import Menu from '@lucide/svelte/icons/menu'
+  import Search from '@lucide/svelte/icons/search'
+  import X from '@lucide/svelte/icons/x'
+
+  import type { DocsNavLink, DocsVersionLink } from '#src/docs/nav.ts'
+  import { docsStrings } from '#src/docs/strings.ts'
+  import type { Icon } from '#src/spec/schema.ts'
+
+  import { isExternalHref, resolveLogoSources } from './helpers.ts'
+  import type {
+    DocsLocaleLink,
+    DocsRepoConfig,
+    DocsThemeConfig,
+  } from './helpers.ts'
+  import LocaleSwitcher from './locale-switcher.svelte'
+  import ThemeToggle from './theme-toggle.svelte'
+  import VersionSwitcher from './version-switcher.svelte'
+
+  interface Props {
+    readonly siteTitle: string
+    readonly siteLogo?: Icon
+    readonly homeHref: string
+    readonly locale: string
+    readonly nav: readonly DocsNavLink[]
+    readonly versions: readonly DocsVersionLink[]
+    readonly languages: readonly DocsLocaleLink[]
+    readonly theme: DocsThemeConfig
+    readonly repo?: DocsRepoConfig
+    readonly searchEnabled: boolean
+    readonly menuOpen: boolean
+    readonly onToggleMenu: () => void
+    readonly onOpenSearch: () => void
+  }
+
+  let {
+    siteTitle,
+    siteLogo,
+    homeHref,
+    locale,
+    nav,
+    versions,
+    languages,
+    theme,
+    repo,
+    searchEnabled,
+    menuOpen,
+    onToggleMenu,
+    onOpenSearch,
+  }: Props = $props()
+
+  const logo = $derived(resolveLogoSources(siteLogo))
+  const menuLabel = $derived(
+    menuOpen ? docsStrings.nav.closeMenu() : docsStrings.nav.menu(),
+  )
+</script>
+
+<header class="p-header">
+  <div class="p-header-inner">
+    <div class="p-header-start">
+      <button
+        type="button"
+        class="p-key p-menu-toggle"
+        aria-label={menuLabel}
+        aria-expanded={menuOpen}
+        onclick={onToggleMenu}
+      >
+        {#if menuOpen}
+          <X size={16} strokeWidth={2} aria-hidden="true" />
+        {:else}
+          <Menu size={16} strokeWidth={2} aria-hidden="true" />
+        {/if}
+      </button>
+
+      <a href={homeHref} class="p-brand">
+        {#if logo}
+          {#if logo.dark}
+            <img
+              src={logo.light}
+              alt=""
+              class="p-brand-logo is-light"
+              aria-hidden="true"
+            />
+            <img
+              src={logo.dark}
+              alt=""
+              class="p-brand-logo is-dark"
+              aria-hidden="true"
+            />
+          {:else}
+            <img
+              src={logo.light}
+              alt=""
+              class="p-brand-logo"
+              aria-hidden="true"
+            />
+          {/if}
+        {/if}
+        <span class="p-brand-title">{siteTitle}</span>
+      </a>
+
+      {#if versions.length > 0}
+        <VersionSwitcher {versions} />
+      {/if}
+    </div>
+
+    {#if nav.length > 0}
+      <nav class="p-topnav" aria-label={docsStrings.nav.collections()}>
+        {#each nav as item (`${item.href}-${item.label}`)}
+          {@const external = isExternalHref(item.href)}
+          <a
+            href={item.href}
+            target={external ? '_blank' : undefined}
+            rel={external ? 'noopener noreferrer' : undefined}
+            class="p-topnav-link"
+            class:is-active={item.active}
+            aria-current={item.active ? 'true' : undefined}
+          >
+            {item.label}
+          </a>
+        {/each}
+      </nav>
+    {/if}
+
+    <div class="p-header-end">
+      {#if searchEnabled}
+        <button
+          type="button"
+          class="p-key p-field p-search-trigger"
+          aria-label={docsStrings.search.button()}
+          onclick={onOpenSearch}
+        >
+          <span class="p-search-find">
+            <Search size={14} strokeWidth={2} aria-hidden="true" />
+            <span class="p-search-text">{docsStrings.search.button()}</span>
+          </span>
+          <kbd class="p-search-kbd">{docsStrings.search.shortcut()}</kbd>
+        </button>
+      {/if}
+
+      {#if languages.length > 1}
+        <LocaleSwitcher {locale} {languages} />
+      {/if}
+
+      {#if theme.scheme === 'auto'}
+        <ThemeToggle />
+      {/if}
+
+      {#if repo}
+        <a
+          href={repo.url}
+          class="p-key p-repo-link"
+          target="_blank"
+          rel="noopener noreferrer"
+          aria-label={repo.url}
+          title={repo.url}
+        >
+          <svg
+            width="16"
+            height="16"
+            viewBox="0 0 16 16"
+            aria-hidden="true"
+          >
+            <path
+              fill="currentColor"
+              d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.65 7.65 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"
+            />
+          </svg>
+        </a>
+      {/if}
+    </div>
+  </div>
+</header>
+
+<style>
+  .p-header {
+    position: sticky;
+    top: 0;
+    z-index: 40;
+    height: var(--p-header-h);
+    border-bottom: 1px solid var(--p-border);
+    background: var(--p-bg);
+    color: var(--p-fg);
+  }
+
+  .p-header-inner {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    height: 100%;
+    max-width: 92rem;
+    margin-inline: auto;
+    padding-inline: 1rem;
+  }
+
+  .p-header-start {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    min-width: 0;
+  }
+
+  .p-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-width: 0;
+    color: var(--p-fg);
+    text-decoration: none;
+  }
+
+  .p-brand-logo {
+    height: 22px;
+    width: auto;
+    flex: none;
+  }
+
+  .p-brand-logo.is-dark {
+    display: none;
+  }
+
+  :global(:root[data-theme='dark']) .p-brand-logo.is-light {
+    display: none;
+  }
+
+  :global(:root[data-theme='dark']) .p-brand-logo.is-dark {
+    display: block;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :global(:root:not([data-theme='light'])) .p-brand-logo.is-light {
+      display: none;
+    }
+
+    :global(:root:not([data-theme='light'])) .p-brand-logo.is-dark {
+      display: block;
+    }
+  }
+
+  .p-brand-title {
+    font-family: var(--p-font-sans);
+    font-size: 0.96875rem;
+    font-weight: 800;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .p-topnav {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    height: 100%;
+  }
+
+  .p-topnav-link {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    height: 100%;
+    padding: 0 0.65rem;
+    color: var(--p-fg-muted);
+    font-size: var(--p-text-sm);
+    font-weight: 550;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: color var(--p-dur) var(--p-ease);
+  }
+
+  .p-topnav-link:hover,
+  .p-topnav-link:focus-visible {
+    color: var(--p-fg);
+  }
+
+  .p-topnav-link.is-active {
+    color: var(--p-fg);
+    font-weight: 650;
+  }
+
+  .p-topnav-link.is-active::after {
+    content: '';
+    position: absolute;
+    right: 0.65rem;
+    bottom: -1px;
+    left: 0.65rem;
+    height: 2px;
+    background: var(--p-accent);
+  }
+
+  .p-header-end {
+    display: flex;
+    align-items: center;
+    gap: 0.45rem;
+    margin-left: auto;
+  }
+
+  /* Ekesti tactile `.key` + `.key.field` controls */
+  .p-key {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    height: 32px;
+    padding-inline: 0.65rem;
+    border: 1px solid var(--p-border);
+    border-radius: var(--p-radius-md);
+    background: var(--p-surface);
+    color: var(--p-fg-muted);
+    font-family: var(--p-font-sans);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      background-color var(--p-dur) var(--p-ease),
+      border-color var(--p-dur) var(--p-ease),
+      color var(--p-dur) var(--p-ease);
+  }
+
+  .p-key:hover,
+  .p-key:focus-visible {
+    border-color: var(--p-border-strong);
+    background: var(--p-fg);
+    color: var(--p-bg);
+  }
+
+  .p-field {
+    justify-content: space-between;
+    min-width: 176px;
+    padding-right: 5px;
+  }
+
+  .p-search-find {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+  }
+
+  .p-search-kbd {
+    display: grid;
+    place-items: center;
+    min-width: 22px;
+    height: 22px;
+    padding-inline: 4px;
+    border: 1px solid var(--p-border);
+    border-radius: var(--p-radius-sm);
+    background: var(--p-bg);
+    color: var(--p-fg);
+    font-family: var(--p-font-mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    line-height: 1;
+    transition:
+      background-color var(--p-dur) var(--p-ease),
+      border-color var(--p-dur) var(--p-ease),
+      color var(--p-dur) var(--p-ease);
+  }
+
+  .p-key:hover .p-search-kbd,
+  .p-key:focus-visible .p-search-kbd {
+    border-color: transparent;
+    background: var(--p-bg);
+    color: var(--p-fg);
+  }
+
+  .p-repo-link,
+  .p-menu-toggle {
+    width: 32px;
+    padding: 0;
+  }
+
+  .p-menu-toggle {
+    display: none;
+  }
+
+  @media (width < 1024px) {
+    .p-menu-toggle {
+      display: inline-flex;
+    }
+
+    .p-topnav {
+      display: none;
+    }
+  }
+
+  @media (width < 640px) {
+    .p-field {
+      min-width: 32px;
+      width: 32px;
+      padding: 0;
+      justify-content: center;
+    }
+
+    .p-search-text,
+    .p-search-kbd {
+      display: none;
+    }
+  }
+</style>

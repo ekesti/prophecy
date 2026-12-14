@@ -1,0 +1,582 @@
+<!--
+  @component
+  Keyboard-first documentation search modal (`/` and `Cmd/Ctrl+K`).
+  Lazily fetches the per-locale search index on first open and caches it
+  per locale in memory.
+-->
+<script lang="ts">
+  import CornerDownLeft from '@lucide/svelte/icons/corner-down-left'
+  import Hash from '@lucide/svelte/icons/hash'
+  import Search from '@lucide/svelte/icons/search'
+  import X from '@lucide/svelte/icons/x'
+  import { tick } from 'svelte'
+
+  import { search_docs as searchDocs } from '#src/docs/search-client.ts'
+  import type { SearchRecord } from '#src/docs/search-client.ts'
+  import { docsStrings } from '#src/docs/strings.ts'
+
+  import { isEditableTarget, sliceSnippetSegments } from './helpers.ts'
+
+  type SearchLoader = (locale: string) => Promise<readonly SearchRecord[]>
+
+  const indexCache = new Map<string, readonly SearchRecord[]>()
+
+  interface Props {
+    open?: boolean
+    readonly locale: string
+    readonly loadIndex?: SearchLoader
+    readonly onClose?: () => void
+  }
+
+  let {
+    open = $bindable(false),
+    locale,
+    loadIndex,
+    onClose,
+  }: Props = $props()
+
+  let query = $state('')
+  let activeIndex = $state(0)
+  let loading = $state(false)
+  let records = $state<readonly SearchRecord[]>([])
+  let inputEl = $state<HTMLInputElement | undefined>(undefined)
+  let listEl = $state<HTMLUListElement | undefined>(undefined)
+
+  const trimmed = $derived(query.trim())
+  const hits = $derived(trimmed ? searchDocs(records, trimmed) : [])
+
+  function close(): void {
+    open = false
+    onClose?.()
+  }
+
+  function openModal(): void {
+    open = true
+  }
+
+  async function ensureIndex(targetLocale: string): Promise<void> {
+    const cached = indexCache.get(targetLocale)
+
+    if (cached) {
+      records = cached
+      return
+    }
+    if (!loadIndex) return
+
+    loading = true
+    try {
+      const loaded = await loadIndex(targetLocale)
+
+      indexCache.set(targetLocale, loaded)
+      records = loaded
+    } finally {
+      loading = false
+    }
+  }
+
+  function scrollActiveIntoView(): void {
+    const el = listEl?.querySelector<HTMLElement>(
+      `[data-hit-index="${activeIndex}"]`,
+    )
+
+    el?.scrollIntoView({ block: 'nearest' })
+  }
+
+  function moveActive(delta: number): void {
+    if (hits.length === 0) return
+    activeIndex = (activeIndex + delta + hits.length) % hits.length
+    scrollActiveIntoView()
+  }
+
+  function activateCurrent(): void {
+    const link = listEl?.querySelector<HTMLAnchorElement>(
+      `[data-hit-index="${activeIndex}"] a`,
+    )
+
+    if (!link) return
+    link.click()
+    close()
+  }
+
+  function isPaletteShortcut(event: KeyboardEvent): boolean {
+    return (
+      (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k'
+    )
+  }
+
+  function isSlashShortcut(event: KeyboardEvent): boolean {
+    return (
+      event.key === '/' &&
+      !event.metaKey &&
+      !event.ctrlKey &&
+      !event.altKey &&
+      !isEditableTarget(event.target)
+    )
+  }
+
+  function toggleModal(): void {
+    if (open) close()
+    else openModal()
+  }
+
+  function handleClosedKeydown(event: KeyboardEvent): void {
+    if (!isSlashShortcut(event)) return
+    event.preventDefault()
+    openModal()
+  }
+
+  function handleOpenKeydown(event: KeyboardEvent): void {
+    if (event.key !== 'Escape') return
+    event.preventDefault()
+    close()
+  }
+
+  function handleWindowKeydown(event: KeyboardEvent): void {
+    if (isPaletteShortcut(event)) {
+      event.preventDefault()
+      toggleModal()
+      return
+    }
+    if (open) handleOpenKeydown(event)
+    else handleClosedKeydown(event)
+  }
+
+  function handleInputKeydown(event: KeyboardEvent): void {
+    if (event.key === 'ArrowDown') {
+      event.preventDefault()
+      moveActive(1)
+    } else if (event.key === 'ArrowUp') {
+      event.preventDefault()
+      moveActive(-1)
+    } else if (event.key === 'Enter') {
+      event.preventDefault()
+      activateCurrent()
+    }
+  }
+
+  $effect(() => {
+    if (!open) return
+    const currentLocale = locale
+
+    void ensureIndex(currentLocale)
+    void tick().then(() => {
+      inputEl?.focus()
+      inputEl?.select()
+    })
+  })
+
+  $effect(() => {
+    void trimmed
+    activeIndex = 0
+  })
+
+  $effect(() => {
+    if (!open || typeof document === 'undefined') return
+    const previous = document.body.style.overflow
+
+    document.body.style.overflow = 'hidden'
+    return () => {
+      document.body.style.overflow = previous
+    }
+  })
+</script>
+
+<svelte:window onkeydown={handleWindowKeydown} />
+
+{#if open}
+  <div class="p-search-backdrop">
+    <button
+      type="button"
+      class="p-search-scrim"
+      aria-label={docsStrings.search.close()}
+      onclick={close}
+    ></button>
+
+    <div
+      class="p-search-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-label={docsStrings.search.button()}
+    >
+      <div class="p-search-bar">
+        <Search
+          size={16}
+          strokeWidth={2}
+          class="p-search-icon"
+          aria-hidden="true"
+        />
+        <input
+          bind:this={inputEl}
+          bind:value={query}
+          type="search"
+          class="p-search-input"
+          placeholder={docsStrings.search.placeholder()}
+          aria-label={docsStrings.search.placeholder()}
+          autocomplete="off"
+          spellcheck="false"
+          onkeydown={handleInputKeydown}
+        />
+        {#if query}
+          <button
+            type="button"
+            class="p-search-clear"
+            aria-label={docsStrings.search.close()}
+            onclick={() => {
+              query = ''
+              inputEl?.focus()
+            }}
+          >
+            <X size={14} strokeWidth={2} aria-hidden="true" />
+          </button>
+        {/if}
+        <button
+          type="button"
+          class="p-search-esc"
+          aria-label={docsStrings.search.close()}
+          onclick={close}
+        >
+          <kbd>ESC</kbd>
+        </button>
+      </div>
+
+      <div class="p-search-body">
+        {#if loading && records.length === 0}
+          <p class="p-search-state">{docsStrings.search.placeholder()}</p>
+        {:else if !trimmed}
+          <p class="p-search-state">{docsStrings.search.empty()}</p>
+        {:else if hits.length === 0}
+          <p class="p-search-state">
+            {docsStrings.search.noResults({ query: trimmed })}
+          </p>
+        {:else}
+          <ul
+            bind:this={listEl}
+            class="p-search-list"
+            role="listbox"
+            aria-label={docsStrings.search.button()}
+          >
+            {#each hits as hit, index (`${hit.href}-${index}`)}
+              {@const selected = index === activeIndex}
+              {@const segments = sliceSnippetSegments(
+                hit.snippet,
+                hit.matches,
+              )}
+              <li
+                class="p-search-hit"
+                class:is-selected={selected}
+                role="option"
+                aria-selected={selected}
+                data-hit-index={index}
+                onmouseenter={() => {
+                  activeIndex = index
+                }}
+              >
+                <a href={hit.href} class="p-search-link" onclick={close}>
+                  {#if hit.breadcrumbs.length > 0}
+                    <span class="p-search-crumbs">
+                      {hit.breadcrumbs.join(' / ')}
+                    </span>
+                  {/if}
+                  <span class="p-search-title-row">
+                    <span class="p-search-title">{hit.title}</span>
+                    {#if hit.heading}
+                      <span class="p-search-heading">
+                        <Hash
+                          size={12}
+                          strokeWidth={2}
+                          aria-hidden="true"
+                        />
+                        <span>{hit.heading}</span>
+                      </span>
+                    {/if}
+                  </span>
+                  {#if segments.length > 0}
+                    <span class="p-search-snippet">
+                      {#each segments as segment, segIndex (`${segIndex}-${segment.mark}`)}
+                        {#if segment.mark}
+                          <mark>{segment.text}</mark>
+                        {:else}
+                          {segment.text}
+                        {/if}
+                      {/each}
+                    </span>
+                  {/if}
+                </a>
+                {#if selected}
+                  <CornerDownLeft
+                    size={14}
+                    strokeWidth={2}
+                    class="p-search-enter"
+                    aria-hidden="true"
+                  />
+                {/if}
+              </li>
+            {/each}
+          </ul>
+        {/if}
+      </div>
+
+      <footer class="p-search-foot">
+        <span class="p-search-hint">
+          <kbd>↑</kbd><kbd>↓</kbd>
+          <span>{docsStrings.search.navigate()}</span>
+        </span>
+        <span class="p-search-hint">
+          <kbd>↵</kbd>
+          <span>{docsStrings.search.select()}</span>
+        </span>
+        <span class="p-search-hint">
+          <kbd>ESC</kbd>
+          <span>{docsStrings.search.close()}</span>
+        </span>
+      </footer>
+    </div>
+  </div>
+{/if}
+
+<style>
+  .p-search-backdrop {
+    position: fixed;
+    inset: 0;
+    z-index: 100;
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+    padding: min(11vh, 6rem) 1rem 1.5rem;
+  }
+
+  .p-search-scrim {
+    position: fixed;
+    inset: 0;
+    border: 0;
+    padding: 0;
+    background: color-mix(in oklab, #000 52%, transparent);
+    cursor: default;
+  }
+
+  .p-search-dialog {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    flex-direction: column;
+    width: min(620px, 100%);
+    max-height: min(72vh, 540px);
+    border: 1px solid var(--p-border-strong);
+    border-radius: var(--p-radius-md);
+    background: var(--p-bg);
+    color: var(--p-fg);
+    box-shadow: 0 20px 56px color-mix(in oklab, #000 28%, transparent);
+    overflow: hidden;
+  }
+
+  .p-search-bar {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    padding: 0.75rem 0.875rem;
+    border-bottom: 1px solid var(--p-border);
+    background: var(--p-surface);
+  }
+
+  .p-search-bar :global(.p-search-icon) {
+    flex: none;
+    color: var(--p-fg-muted);
+  }
+
+  .p-search-input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    background: transparent;
+    color: var(--p-fg);
+    font-family: var(--p-font-sans);
+    font-size: var(--p-text-base);
+    line-height: 1.4;
+    outline: none;
+  }
+
+  .p-search-input::placeholder {
+    color: var(--p-fg-subtle);
+  }
+
+  .p-search-input::-webkit-search-cancel-button {
+    display: none;
+  }
+
+  .p-search-clear {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 24px;
+    height: 24px;
+    padding: 0;
+    border: 0;
+    border-radius: var(--p-radius-sm);
+    background: transparent;
+    color: var(--p-fg-muted);
+    cursor: pointer;
+  }
+
+  .p-search-clear:hover {
+    background: var(--p-surface-2);
+    color: var(--p-fg);
+  }
+
+  .p-search-esc {
+    padding: 0;
+    border: 0;
+    background: transparent;
+    cursor: pointer;
+  }
+
+  .p-search-dialog kbd {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 1.375rem;
+    height: 1.375rem;
+    padding: 0 0.35rem;
+    border: 1px solid var(--p-border-strong);
+    border-radius: var(--p-radius-sm);
+    background: var(--p-bg);
+    color: var(--p-fg-muted);
+    font-family: var(--p-font-mono);
+    font-size: 0.6875rem;
+    font-weight: 500;
+    line-height: 1;
+  }
+
+  .p-search-body {
+    flex: 1;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    padding: 0.5rem;
+    scrollbar-width: thin;
+    scrollbar-color: var(--p-border-strong) transparent;
+  }
+
+  .p-search-state {
+    margin: 0;
+    padding: 2.25rem 1rem;
+    text-align: center;
+    font-size: var(--p-text-sm);
+    color: var(--p-fg-muted);
+  }
+
+  .p-search-list {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .p-search-hit {
+    position: relative;
+    display: flex;
+    align-items: center;
+    border: 1px solid transparent;
+    border-radius: var(--p-radius-sm);
+    transition:
+      background-color var(--p-dur) var(--p-ease),
+      border-color var(--p-dur) var(--p-ease);
+  }
+
+  .p-search-hit.is-selected {
+    border-color: var(--p-border);
+    background: var(--p-surface);
+    box-shadow: inset 2px 0 0 var(--p-accent);
+  }
+
+  .p-search-link {
+    display: flex;
+    flex-direction: column;
+    gap: 0.2rem;
+    flex: 1;
+    min-width: 0;
+    padding: 0.625rem 0.75rem;
+    color: var(--p-fg);
+    text-decoration: none;
+  }
+
+  .p-search-crumbs {
+    font-size: 0.6875rem;
+    font-weight: 600;
+    letter-spacing: var(--p-tracking-kicker);
+    text-transform: uppercase;
+    color: var(--p-fg-subtle);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .p-search-title-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.45rem;
+  }
+
+  .p-search-title {
+    font-size: 0.9375rem;
+    font-weight: 700;
+    color: var(--p-fg);
+  }
+
+  .p-search-hit.is-selected .p-search-title {
+    color: var(--p-accent);
+  }
+
+  .p-search-heading {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.2rem;
+    font-size: var(--p-text-xs);
+    font-weight: 500;
+    color: var(--p-fg-muted);
+  }
+
+  .p-search-snippet {
+    font-size: 0.8125rem;
+    line-height: 1.45;
+    color: var(--p-fg-muted);
+    overflow: hidden;
+    display: -webkit-box;
+    line-clamp: 2;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+  }
+
+  .p-search-snippet mark {
+    padding: 0.04em 0.18em;
+    border-radius: var(--p-radius-xs);
+    background: var(--p-accent-soft);
+    color: var(--p-accent);
+    font-weight: 600;
+  }
+
+  .p-search-hit :global(.p-search-enter) {
+    flex: none;
+    margin-right: 0.75rem;
+    color: var(--p-accent);
+  }
+
+  .p-search-foot {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.55rem 0.875rem;
+    border-top: 1px solid var(--p-border);
+    background: var(--p-surface);
+    font-size: var(--p-text-xs);
+    color: var(--p-fg-muted);
+  }
+
+  .p-search-hint {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+  }
+</style>
