@@ -5,6 +5,9 @@ import { check_data_refs, collect_site_data } from '#src/data/collect.ts'
 import { deep_merge } from '#src/data/resolve.ts'
 import { format_diagnostic, has_errors } from '#src/diagnostics.ts'
 import type { Diagnostic } from '#src/diagnostics.ts'
+import { is_docs_site } from '#src/docs/nav.ts'
+import type { SearchRecord } from '#src/docs/search-client.ts'
+import { build_search_index } from '#src/docs/search.ts'
 import { load_site } from '#src/resolve.ts'
 import type { ResolveOptions, Site } from '#src/resolve.ts'
 import type { StringCatalog } from '#src/runtime.ts'
@@ -18,16 +21,31 @@ import type { DeclaredString } from '#src/strings/collect.ts'
 export const VIRTUAL_RUNTIME_ID = 'virtual:prophecy/runtime'
 export const VIRTUAL_SERVER_ID = 'virtual:prophecy/server'
 export const VIRTUAL_STRINGS_ID = 'virtual:prophecy/strings'
+export const VIRTUAL_SEARCH_ID = 'virtual:prophecy/search'
+export const VIRTUAL_SEARCH_PREFIX = 'virtual:prophecy/search/'
+export const VIRTUAL_COMPONENTS_ID = 'virtual:prophecy/components'
 
 const RESOLVED_RUNTIME_ID = `\0${VIRTUAL_RUNTIME_ID}`
 const RESOLVED_SERVER_ID = `\0${VIRTUAL_SERVER_ID}`
 const RESOLVED_STRINGS_ID = `\0${VIRTUAL_STRINGS_ID}`
+const RESOLVED_SEARCH_ID = `\0${VIRTUAL_SEARCH_ID}`
+const RESOLVED_SEARCH_PREFIX = `\0${VIRTUAL_SEARCH_PREFIX}`
+const RESOLVED_COMPONENTS_ID = `\0${VIRTUAL_COMPONENTS_ID}`
 
 const VIRTUAL_MAP: Readonly<Record<string, string>> = {
   [VIRTUAL_RUNTIME_ID]: RESOLVED_RUNTIME_ID,
   [VIRTUAL_SERVER_ID]: RESOLVED_SERVER_ID,
   [VIRTUAL_STRINGS_ID]: RESOLVED_STRINGS_ID,
+  [VIRTUAL_SEARCH_ID]: RESOLVED_SEARCH_ID,
+  [VIRTUAL_COMPONENTS_ID]: RESOLVED_COMPONENTS_ID,
 }
+
+const COMPONENT_CANDIDATES = [
+  'components.ts',
+  'components.mts',
+  'components.js',
+  'components.mjs',
+]
 
 const SOURCE_FILE = /\.(?:svelte|ts|mts|js|mjs)$/
 
@@ -231,6 +249,66 @@ export function serializeStringsManifest(
   return `export const declared = ${to_js(declared)};\n`
 }
 
+/**
+ * Serializes the lazy per-locale search loader (`virtual:prophecy/search`).
+ */
+export function serializeSearchLoader(site: Site): string {
+  if (!is_docs_site(site)) {
+    return 'export async function loadSearchIndex() { return []; }\n'
+  }
+  const entries = site.spec.i18n.locales
+    .map(
+      (locale) =>
+        `  ${JSON.stringify(locale)}: () => import(${JSON.stringify(`${VIRTUAL_SEARCH_PREFIX}${locale}`)}).then((m) => m.records),`,
+    )
+    .join('\n')
+
+  return `const loaders = {\n${entries}\n}\n\nexport async function loadSearchIndex(locale) {\n  const load = loaders[locale] ?? loaders[${JSON.stringify(site.spec.i18n.default)}]\n  return load ? load() : []\n}\n`
+}
+
+/**
+ * Serializes a single locale's search index chunk
+ * (`virtual:prophecy/search/<locale>`).
+ */
+export function serializeSearchLocale(
+  records: readonly SearchRecord[],
+): string {
+  return `export const records = ${to_js(records)};\nexport default records;\n`
+}
+
+/**
+ * Serializes the optional site component registry
+ * (`virtual:prophecy/components`).
+ */
+export function serializeComponents(file: string | undefined): string {
+  if (!file) {
+    return 'export const components = {};\nexport default components;\n'
+  }
+  return `import * as userComponents from ${JSON.stringify(file)};\nexport const components = userComponents.components ?? userComponents.default ?? {};\nexport default components;\n`
+}
+
+function find_components_file(src_dir: string): string | undefined {
+  for (const name of COMPONENT_CANDIDATES) {
+    const file = join(src_dir, name)
+
+    if (existsSync(file)) return file
+  }
+  return undefined
+}
+
+function resolve_virtual_id(id: string): string | undefined {
+  if (Object.hasOwn(VIRTUAL_MAP, id)) return VIRTUAL_MAP[id]
+  if (id.startsWith(VIRTUAL_SEARCH_PREFIX)) return `\0${id}`
+  return undefined
+}
+
+function mounted_source_dirs(root: string, site: Site): string[] {
+  return Object.values(site.spec.collections)
+    .map((collection) => collection.source)
+    .filter((source): source is string => typeof source === 'string')
+    .map((source) => resolve_path(root, source))
+}
+
 function is_watched(file: string, targets: readonly string[]): boolean {
   const normalized = resolve_path(file)
 
@@ -325,25 +403,45 @@ export function prophecy(
   const src_dir = join(root, src_name)
   const app_dir = join(root, '.prophecy', 'app')
   const content_targets = [join(root, config), join(root, 'content')]
+  const component_targets = COMPONENT_CANDIDATES.map((name) =>
+    join(src_dir, name),
+  )
 
   let cached_site: Site | undefined
+  let search_cache = new Map<string, string>()
   let by_file = new Map<string, DeclaredString[]>()
   let dev_server: _WatchServer | undefined
+  const watched_sources = new Set<string>()
+
+  function watch_mounted_sources(site: Site): void {
+    if (!dev_server) return
+    for (const dir of mounted_source_dirs(root, site)) {
+      if (watched_sources.has(dir)) continue
+      watched_sources.add(dir)
+      content_targets.push(dir)
+      dev_server.watcher.add(dir)
+    }
+  }
 
   async function ensure_site(): Promise<Site> {
-    cached_site ??= await load_site(root, {
-      config: options.config,
-      drafts: options.drafts,
-    })
+    if (!cached_site) {
+      cached_site = await load_site(root, {
+        config: options.config,
+        drafts: options.drafts,
+      })
+      watch_mounted_sources(cached_site)
+    }
     return cached_site
   }
 
   async function refresh_manifest(
     strict: boolean,
   ): Promise<DeclaredString[]> {
-    const [site, declared, data_refs] = await Promise.all([
-      ensure_site(),
-      collect_site_strings(root, src_name),
+    const site = await ensure_site()
+    const [declared, data_refs] = await Promise.all([
+      collect_site_strings(root, src_name, {
+        include_docs: is_docs_site(site),
+      }),
       collect_site_data(root, src_name),
     ])
 
@@ -355,6 +453,48 @@ export function prophecy(
       'Declared data references have missing files',
     )
     return declared
+  }
+
+  async function load_search_locale(locale: string): Promise<string> {
+    const cached = search_cache.get(locale)
+
+    if (cached !== undefined) return cached
+    const site = await ensure_site()
+    const code = serializeSearchLocale(
+      await build_search_index(site, locale),
+    )
+
+    search_cache.set(locale, code)
+    return code
+  }
+
+  async function load_virtual_module(
+    id: string,
+  ): Promise<string | undefined> {
+    if (id === RESOLVED_STRINGS_ID) {
+      return serializeStringsManifest(flatten_manifest(by_file))
+    }
+    if (id === RESOLVED_COMPONENTS_ID) {
+      return serializeComponents(find_components_file(src_dir))
+    }
+    if (id.startsWith(RESOLVED_SEARCH_PREFIX)) {
+      return load_search_locale(id.slice(RESOLVED_SEARCH_PREFIX.length))
+    }
+    return load_site_module(id)
+  }
+
+  const site_serializers: Readonly<Record<string, (site: Site) => string>> =
+    {
+      [RESOLVED_RUNTIME_ID]: serializeRuntime,
+      [RESOLVED_SERVER_ID]: serializeServer,
+      [RESOLVED_SEARCH_ID]: serializeSearchLoader,
+    }
+
+  async function load_site_module(id: string): Promise<string | undefined> {
+    const serialize = site_serializers[id]
+
+    if (!serialize) return undefined
+    return serialize(await ensure_site())
   }
 
   function source_label(file: string): string | undefined {
@@ -388,24 +528,13 @@ export function prophecy(
 
   return {
     name: 'prophecy-site',
-    resolveId: (id) => VIRTUAL_MAP[id],
+    resolveId: resolve_virtual_id,
     async buildStart() {
       cached_site = undefined
+      search_cache = new Map()
       await refresh_manifest(dev_server === undefined)
     },
-    async load(id) {
-      if (id === RESOLVED_STRINGS_ID) {
-        return serializeStringsManifest(flatten_manifest(by_file))
-      }
-      if (id !== RESOLVED_RUNTIME_ID && id !== RESOLVED_SERVER_ID) {
-        return undefined
-      }
-      const site = await ensure_site()
-
-      return id === RESOLVED_RUNTIME_ID
-        ? serializeRuntime(site)
-        : serializeServer(site)
-    },
+    load: load_virtual_module,
     transform(code, id) {
       const file = strip_query(id)
       const label = SOURCE_FILE.test(file) ? source_label(file) : undefined
@@ -417,11 +546,14 @@ export function prophecy(
     },
     configureServer(server) {
       dev_server = server
-      server.watcher.add(content_targets)
+      server.watcher.add([...content_targets, ...component_targets])
 
       const reload_content = (file: string): void => {
-        if (!is_watched(file, content_targets)) return
+        if (!is_watched(file, [...content_targets, ...component_targets])) {
+          return
+        }
         cached_site = undefined
+        search_cache = new Map()
         server.moduleGraph.invalidateAll()
         server.ws.send({ type: 'full-reload' })
       }

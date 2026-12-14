@@ -1,0 +1,58 @@
+import { strings } from '#src/strings/define.ts'
+
+/**
+ * Built-in translatable UI chrome strings for the Prophecy docs preset.
+ * Override per locale via `content/<locale>/_strings.toml` under
+ * `[docs.*]`.
+ */
+export const docsStrings = strings('docs', {
+  search: {
+    button: 'Search',
+    placeholder: 'Search documentation…',
+    empty: 'Type to search documentation',
+    noResults: 'No results for "{query}"',
+    shortcut: '/',
+    close: 'Close search',
+    navigate: 'Navigate',
+    select: 'Select',
+  },
+  nav: {
+    menu: 'Open menu',
+    closeMenu: 'Close menu',
+    sidebar: 'Documentation navigation',
+    breadcrumb: 'Breadcrumb',
+    collections: 'Collections',
+    languages: 'Language',
+    versions: 'Version',
+    skipToContent: 'Skip to content',
+  },
+  toc: {
+    title: 'On this page',
+    onThisPage: 'On this page',
+  },
+  page: {
+    previous: 'Previous',
+    next: 'Next',
+    editPage: 'Edit this page',
+    untranslated: 'This page is not yet translated into this language.',
+    viewOriginal: 'View original',
+    copyCode: 'Copy',
+    copied: 'Copied',
+    copyFailed: 'Copy failed',
+    copyHeadingLink: 'Copy link to section',
+  },
+  theme: {
+    toggle: 'Toggle color scheme',
+    light: 'Light',
+    dark: 'Dark',
+  },
+  callout: {
+    note: 'Note',
+    info: 'Info',
+    tip: 'Tip',
+    important: 'Important',
+    warning: 'Warning',
+    caution: 'Caution',
+    danger: 'Danger',
+  },
+})

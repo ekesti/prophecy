@@ -33,3 +33,22 @@ export type {
   StringTree,
   TemplateParams,
 } from '#src/strings/define.ts'
+export { search_docs as searchDocs } from '#src/docs/search-client.ts'
+export type {
+  SearchHit,
+  SearchOptions,
+  SearchRange,
+  SearchRecord,
+  SearchSection,
+} from '#src/docs/search-client.ts'
+export { docsStrings } from '#src/docs/strings.ts'
+export type { TocItem } from '#src/docs/markdown.ts'
+export type {
+  DocsBreadcrumb,
+  DocsCollectionTab,
+  DocsNavLink,
+  DocsNavNode,
+  DocsPageLink,
+  DocsPageMeta,
+  DocsVersionLink,
+} from '#src/docs/nav.ts'

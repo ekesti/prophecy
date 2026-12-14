@@ -35,3 +35,23 @@ declare module 'virtual:prophecy/strings' {
 
   export const declared: readonly DeclaredString[]
 }
+
+declare module 'virtual:prophecy/search' {
+  import type { SearchRecord } from '@ekesti/prophecy/runtime'
+
+  export function loadSearchIndex(
+    locale: string,
+  ): Promise<readonly SearchRecord[]>
+}
+
+declare module 'virtual:prophecy/search/*' {
+  import type { SearchRecord } from '@ekesti/prophecy/runtime'
+
+  export const records: readonly SearchRecord[]
+  export default records
+}
+
+declare module 'virtual:prophecy/components' {
+  export const components: Readonly<Record<string, unknown>>
+  export default components
+}

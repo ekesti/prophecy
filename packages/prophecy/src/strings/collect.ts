@@ -1,10 +1,13 @@
 import { readdir, readFile } from 'node:fs/promises'
 import { join, relative } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 import type { DataFile, DataRecord } from '#src/data/read.ts'
 import { error, warn } from '#src/diagnostics.ts'
 import type { Diagnostic } from '#src/diagnostics.ts'
+import { is_docs_site } from '#src/docs/nav.ts'
 import { APP_DIR } from '#src/engine/workspace.ts'
+import { resolve_site } from '#src/resolve.ts'
 import type { Site } from '#src/resolve.ts'
 import { extract_placeholders } from '#src/strings/define.ts'
 
@@ -398,23 +401,56 @@ async function collect_from_files(
   return found.flat()
 }
 
+export interface CollectStringsOptions {
+  /**
+   * Explicitly include or omit built-in `docs.*` strings. When omitted,
+   * automatically enabled only if the site uses the docs preset.
+   */
+  readonly include_docs?: boolean
+}
+
+const DOCS_STRINGS_PATH = fileURLToPath(
+  new URL('../docs/strings.ts', import.meta.url),
+)
+
+async function site_uses_docs(
+  root: string,
+  options?: CollectStringsOptions,
+): Promise<boolean> {
+  if (options?.include_docs !== undefined) return options.include_docs
+  const { site } = await resolve_site(root)
+
+  return site ? is_docs_site(site) : false
+}
+
 /**
  * Scans `src/` inside a site root together with any non-overridden files
- * from Prophecy's built-in app shell, collecting every co-located
- * `strings(...)` declaration.
+ * from Prophecy's built-in app shell (and built-in docs strings when the
+ * site uses the docs preset), collecting every co-located `strings(...)`
+ * declaration.
  */
 export async function collect_site_strings(
   root: string,
   src_dir = 'src',
+  options?: CollectStringsOptions,
 ): Promise<DeclaredString[]> {
   const src_root = join(root, src_dir)
-  const [site_files, app_files] = await Promise.all([
+  const [site_files, app_files, include_docs] = await Promise.all([
     list_sources(src_root),
     list_sources(APP_DIR),
+    site_uses_docs(root, options),
   ])
   const overridden = new Set(
     site_files.map((file) => relative(src_root, file)),
   )
+  const docs_files = include_docs
+    ? [
+        {
+          absolute: DOCS_STRINGS_PATH,
+          label: '@ekesti/prophecy/docs/strings.ts',
+        },
+      ]
+    : []
   const active = [
     ...site_files.map((absolute) => ({
       absolute,
@@ -426,6 +462,7 @@ export async function collect_site_strings(
         absolute,
         label: `@ekesti/prophecy/app/${relative(APP_DIR, absolute)}`,
       })),
+    ...docs_files,
   ]
   const found = await collect_from_files(active)
 

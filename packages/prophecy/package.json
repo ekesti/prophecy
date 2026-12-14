@@ -16,6 +16,7 @@
   },
   "exports": {
     ".": "./src/index.ts",
+    "./docs": "./src/docs/index.ts",
     "./runtime": "./src/client.ts",
     "./vite": "./src/vite.ts",
     "./virtual": "./virtual.d.ts",
