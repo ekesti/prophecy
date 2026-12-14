@@ -1,0 +1,195 @@
+/*
+ * Prophecy Docs Design Tokens — Ekesti archival craft palette.
+ * Warm Paper light theme & Deep Charcoal Ink dark theme, driven by
+ * `data-theme="light" | "dark"` on `<html>` with `prefers-color-scheme`
+ * fallback when unset, plus `--p-user-accent` theme override hook.
+ */
+@layer prophecy.tokens, prophecy.base, prophecy.prose, prophecy.components;
+
+@layer prophecy.tokens {
+  :root {
+    color-scheme: light;
+
+    /* Surfaces & paper tones */
+    --p-bg: #f3eee4;
+    --p-surface: #e6dfd1;
+    --p-surface-2: #dcd4c3;
+    --p-code-bg: #ebe4d6;
+    --p-code-header: #e1d9c8;
+
+    /* Ink & typography colors */
+    --p-fg: #171614;
+    --p-fg-muted: #5e594f;
+    --p-fg-subtle: #787266;
+
+    /* Vermilion accent with site override hook */
+    --p-accent: var(--p-user-accent, #c8431f);
+    --p-accent-fg: #f3eee4;
+    --p-accent-soft: color-mix(in oklab, var(--p-accent) 11%, transparent);
+
+    /* Crisp 1px hairlines */
+    --p-border: color-mix(in oklab, var(--p-fg) 14%, transparent);
+    --p-border-strong: color-mix(in oklab, var(--p-fg) 26%, transparent);
+
+    /* Semantic archival tones (callouts, badges) */
+    --p-tone-note: #385a73;
+    --p-tone-info: #385a73;
+    --p-tone-tip: #2f6b48;
+    --p-tone-important: #6b4685;
+    --p-tone-warning: #9a6316;
+    --p-tone-caution: #b83222;
+    --p-tone-danger: #b83222;
+
+    /* Typography */
+    --p-font-sans:
+      'Archivo Variable', 'Archivo', system-ui, -apple-system,
+      BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --p-font-mono:
+      'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco,
+      Consolas, monospace;
+
+    --p-text-xs: 0.75rem;
+    --p-text-sm: 0.875rem;
+    --p-text-base: 1rem;
+    --p-text-lg: 1.125rem;
+
+    --p-leading-body: 1.7;
+    --p-leading-tight: 1.25;
+    --p-tracking-kicker: 0.06em;
+    --p-tracking-heading: -0.02em;
+
+    /* Layout geometry */
+    --p-header-h: 56px;
+    --p-sidebar-w: 260px;
+    --p-toc-w: 224px;
+    --p-prose-max: 72ch;
+
+    /* Radii & motion */
+    --p-radius-xs: 2px;
+    --p-radius-sm: 4px;
+    --p-radius-md: 6px;
+    --p-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --p-dur: 180ms;
+    --p-dur-slow: 260ms;
+  }
+
+  :root[data-theme='dark'] {
+    color-scheme: dark;
+
+    /* Deep Charcoal Ink surfaces */
+    --p-bg: #171614;
+    --p-surface: #1f1d1a;
+    --p-surface-2: #282521;
+    --p-code-bg: #0c0b0a;
+    --p-code-header: #161412;
+
+    /* Paper-on-ink typography colors */
+    --p-fg: #e6dfd1;
+    --p-fg-muted: color-mix(in oklab, #e6dfd1 62%, #171614);
+    --p-fg-subtle: color-mix(in oklab, #e6dfd1 44%, #171614);
+
+    /* Vermilion-on-ink with auto-derived dark tint for --p-user-accent */
+    --p-accent-derived-dark: color-mix(
+      in oklab,
+      var(--p-user-accent) 74%,
+      #f3eee4
+    );
+    --p-accent: var(
+      --p-user-accent-dark,
+      var(--p-accent-derived-dark, #e07a52)
+    );
+    --p-accent-fg: #171614;
+    --p-accent-soft: color-mix(in oklab, var(--p-accent) 14%, transparent);
+
+    /* Crisp 1px hairlines on ink */
+    --p-border: color-mix(in oklab, var(--p-fg) 16%, transparent);
+    --p-border-strong: color-mix(in oklab, var(--p-fg) 28%, transparent);
+
+    /* Semantic archival tones tuned for ink legibility */
+    --p-tone-note: #7ca6c4;
+    --p-tone-info: #7ca6c4;
+    --p-tone-tip: #6eb387;
+    --p-tone-important: #b089cc;
+    --p-tone-warning: #d9a44c;
+    --p-tone-caution: #e47262;
+    --p-tone-danger: #e47262;
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light']) {
+      color-scheme: dark;
+
+      --p-bg: #171614;
+      --p-surface: #1f1d1a;
+      --p-surface-2: #282521;
+      --p-code-bg: #0c0b0a;
+      --p-code-header: #161412;
+
+      --p-fg: #e6dfd1;
+      --p-fg-muted: color-mix(in oklab, #e6dfd1 62%, #171614);
+      --p-fg-subtle: color-mix(in oklab, #e6dfd1 44%, #171614);
+
+      --p-accent-derived-dark: color-mix(
+        in oklab,
+        var(--p-user-accent) 74%,
+        #f3eee4
+      );
+      --p-accent: var(
+        --p-user-accent-dark,
+        var(--p-accent-derived-dark, #e07a52)
+      );
+      --p-accent-fg: #171614;
+      --p-accent-soft: color-mix(
+        in oklab,
+        var(--p-accent) 14%,
+        transparent
+      );
+
+      --p-border: color-mix(in oklab, var(--p-fg) 16%, transparent);
+      --p-border-strong: color-mix(in oklab, var(--p-fg) 28%, transparent);
+
+      --p-tone-note: #7ca6c4;
+      --p-tone-info: #7ca6c4;
+      --p-tone-tip: #6eb387;
+      --p-tone-important: #b089cc;
+      --p-tone-warning: #d9a44c;
+      --p-tone-caution: #e47262;
+      --p-tone-danger: #e47262;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      --p-dur: 0ms;
+      --p-dur-slow: 0ms;
+    }
+  }
+}
+
+@layer prophecy.base {
+  .p-kicker {
+    font-family: var(--p-font-sans);
+    font-size: var(--p-text-xs);
+    font-weight: 600;
+    line-height: 1.3;
+    letter-spacing: var(--p-tracking-kicker);
+    text-transform: uppercase;
+    color: var(--p-fg-muted);
+  }
+
+  .p-tabular {
+    font-variant-numeric: tabular-nums;
+  }
+
+  .p-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+}

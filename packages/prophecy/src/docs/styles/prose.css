@@ -1,0 +1,422 @@
+/*
+ * Prophecy Docs Prose Stylesheet.
+ * Editorial archival typography, Shiki dual-theme CSS variables,
+ * highlighted code lines, line numbers, tables, lists, and footnotes.
+ */
+@layer prophecy.prose {
+  .p-prose {
+    color: var(--p-fg);
+    font-family: var(--p-font-sans);
+    font-size: var(--p-text-base);
+    line-height: var(--p-leading-body);
+    max-width: var(--p-prose-max);
+    overflow-wrap: break-word;
+  }
+
+  .p-prose .comark-content > :first-child,
+  .p-prose > :first-child {
+    margin-top: 0;
+  }
+
+  .p-prose .comark-content > :last-child,
+  .p-prose > :last-child {
+    margin-bottom: 0;
+  }
+
+  /* Headings */
+  .p-prose :where(h1, h2, h3, h4, h5, h6) {
+    color: var(--p-fg);
+    font-family: var(--p-font-sans);
+    font-weight: 700;
+    line-height: var(--p-leading-tight);
+    letter-spacing: var(--p-tracking-heading);
+    scroll-margin-top: calc(var(--p-header-h) + 20px);
+    text-wrap: balance;
+  }
+
+  .p-prose h1 {
+    margin: 0 0 1rem;
+    font-size: clamp(1.75rem, 1.45rem + 1vw, 2.25rem);
+    font-weight: 800;
+    line-height: 1.15;
+  }
+
+  .p-prose h2 {
+    margin: 2.5rem 0 0.875rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--p-border);
+    font-size: clamp(1.3125rem, 1.2rem + 0.45vw, 1.5rem);
+  }
+
+  .p-prose .comark-content > h2:first-child,
+  .p-prose > h2:first-child {
+    margin-top: 0;
+    padding-top: 0;
+    border-top: 0;
+  }
+
+  .p-prose h3 {
+    margin: 1.875rem 0 0.625rem;
+    font-size: 1.1875rem;
+  }
+
+  .p-prose h4 {
+    margin: 1.5rem 0 0.5rem;
+    font-size: 1.03125rem;
+  }
+
+  .p-prose h5,
+  .p-prose h6 {
+    margin: 1.25rem 0 0.375rem;
+    font-size: var(--p-text-sm);
+    letter-spacing: var(--p-tracking-kicker);
+    text-transform: uppercase;
+    color: var(--p-fg-muted);
+  }
+
+  /* Paragraphs & inline emphasis */
+  .p-prose p {
+    margin: 0 0 1.125rem;
+    text-wrap: pretty;
+  }
+
+  .p-prose strong {
+    font-weight: 650;
+    color: var(--p-fg);
+  }
+
+  .p-prose em {
+    font-style: italic;
+  }
+
+  .p-prose del {
+    color: var(--p-fg-muted);
+    text-decoration-color: var(--p-border-strong);
+  }
+
+  .p-prose mark {
+    padding: 0.05em 0.25em;
+    border-radius: var(--p-radius-xs);
+    background: var(--p-accent-soft);
+    color: var(--p-fg);
+  }
+
+  .p-prose abbr[title] {
+    text-decoration: underline dotted var(--p-fg-subtle);
+    text-underline-offset: 0.2em;
+    cursor: help;
+  }
+
+  .p-prose small {
+    font-size: 0.875em;
+    color: var(--p-fg-muted);
+  }
+
+  .p-prose sub,
+  .p-prose sup {
+    font-size: 0.75em;
+    line-height: 0;
+    position: relative;
+    vertical-align: baseline;
+  }
+
+  .p-prose sup {
+    top: -0.45em;
+  }
+
+  .p-prose sub {
+    bottom: -0.2em;
+  }
+
+  /* Links (fallback for links outside ProseA) */
+  .p-prose a:not([class]) {
+    color: var(--p-fg);
+    text-decoration: underline;
+    text-decoration-color: color-mix(
+      in oklab,
+      var(--p-accent) 45%,
+      transparent
+    );
+    text-decoration-thickness: 1px;
+    text-underline-offset: 0.22em;
+    transition:
+      color var(--p-dur) var(--p-ease),
+      text-decoration-color var(--p-dur) var(--p-ease);
+  }
+
+  .p-prose a:not([class]):hover {
+    color: var(--p-accent);
+    text-decoration-color: var(--p-accent);
+  }
+
+  /* Inline code */
+  .p-prose :not(pre) > code {
+    padding: 0.14em 0.38em;
+    border-radius: var(--p-radius-sm);
+    background: var(--p-surface);
+    box-shadow: inset 0 0 0 1px var(--p-border);
+    font-family: var(--p-font-mono);
+    font-size: 0.86em;
+    font-weight: 450;
+    line-height: 1.4;
+    word-break: break-word;
+  }
+
+  .p-prose a > code {
+    color: inherit;
+  }
+
+  .p-prose :where(h2, h3, h4) > code {
+    font-size: 0.84em;
+    font-weight: 500;
+  }
+
+  /* Lists */
+  .p-prose :where(ul, ol) {
+    margin: 0 0 1.25rem;
+    padding-left: 1.5rem;
+  }
+
+  .p-prose ul {
+    list-style-type: disc;
+  }
+
+  .p-prose ol {
+    list-style-type: decimal;
+  }
+
+  .p-prose li {
+    margin: 0.35rem 0;
+    padding-left: 0.2rem;
+  }
+
+  .p-prose li::marker {
+    color: var(--p-fg-muted);
+    font-variant-numeric: tabular-nums;
+  }
+
+  .p-prose li > :where(ul, ol) {
+    margin-top: 0.35rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .p-prose li > p {
+    margin-bottom: 0.5rem;
+  }
+
+  .p-prose li > p:last-child {
+    margin-bottom: 0;
+  }
+
+  /* Task lists */
+  .p-prose ul.contains-task-list,
+  .p-prose ul:has(> li > input[type='checkbox']) {
+    list-style: none;
+    padding-left: 0.25rem;
+  }
+
+  .p-prose li input[type='checkbox'] {
+    margin: 0 0.5rem 0 0;
+    accent-color: var(--p-accent);
+    vertical-align: middle;
+  }
+
+  /* Definition lists */
+  .p-prose dl {
+    margin: 0 0 1.25rem;
+  }
+
+  .p-prose dt {
+    margin-top: 0.875rem;
+    font-weight: 650;
+    color: var(--p-fg);
+  }
+
+  .p-prose dd {
+    margin: 0.25rem 0 0 1.25rem;
+    color: var(--p-fg-muted);
+  }
+
+  /* Horizontal rule */
+  .p-prose hr {
+    margin: 2.25rem 0;
+    border: 0;
+    border-top: 1px solid var(--p-border);
+  }
+
+  /* Media & figures */
+  .p-prose img,
+  .p-prose video,
+  .p-prose picture {
+    display: block;
+    max-width: 100%;
+    height: auto;
+  }
+
+  .p-prose img {
+    margin: 1.5rem 0;
+    border: 1px solid var(--p-border);
+    border-radius: var(--p-radius-sm);
+  }
+
+  .p-prose figure {
+    margin: 1.5rem 0;
+  }
+
+  .p-prose figure > img {
+    margin: 0;
+  }
+
+  .p-prose figcaption {
+    margin-top: 0.5rem;
+    font-size: var(--p-text-xs);
+    letter-spacing: 0.02em;
+    color: var(--p-fg-muted);
+  }
+
+  /* Raw blockquote fallback */
+  .p-prose blockquote:not([class]) {
+    margin: 1.5rem 0;
+    padding: 0.25rem 0 0.25rem 1.125rem;
+    border-left: 3px solid var(--p-border-strong);
+    color: var(--p-fg-muted);
+  }
+
+  /* Raw table fallback (ProseTable provides responsive wrapper) */
+  .p-prose table:not([class]) {
+    width: 100%;
+    margin: 1.5rem 0;
+    border-collapse: collapse;
+    font-size: var(--p-text-sm);
+    line-height: 1.55;
+    font-variant-numeric: tabular-nums;
+  }
+
+  .p-prose table:not([class]) :where(th, td) {
+    padding: 0.625rem 0.875rem;
+    border-bottom: 1px solid var(--p-border);
+    text-align: left;
+    vertical-align: top;
+  }
+
+  .p-prose table:not([class]) th {
+    font-size: var(--p-text-xs);
+    font-weight: 600;
+    letter-spacing: var(--p-tracking-kicker);
+    text-transform: uppercase;
+    color: var(--p-fg-muted);
+    border-bottom-color: var(--p-border-strong);
+  }
+
+  /* Footnotes */
+  .p-prose .footnotes,
+  .p-prose section[data-footnotes] {
+    margin-top: 2.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--p-border);
+    font-size: var(--p-text-sm);
+    color: var(--p-fg-muted);
+  }
+
+  .p-prose .footnotes ol,
+  .p-prose section[data-footnotes] ol {
+    padding-left: 1.25rem;
+  }
+
+  /* Raw pre fallback */
+  .p-prose pre:not([class]) {
+    margin: 1.5rem 0;
+    padding: 1rem 1.125rem;
+    overflow-x: auto;
+    border: 1px solid var(--p-border);
+    border-radius: var(--p-radius-md);
+    background: var(--p-code-bg);
+    font-family: var(--p-font-mono);
+    font-size: 0.875rem;
+    line-height: 1.65;
+  }
+
+  /*
+   * Shiki dual-theme CSS variables.
+   * Server-highlighted tokens emit inline `--shiki-light` and `--shiki-dark`
+   * custom properties, switching cleanly with zero client highlighter JS.
+   */
+  :where(.p-prose, .p-code) .shiki span[style*='--shiki-light'],
+  :where(.p-prose, .p-code) pre code span[style*='--shiki-light'] {
+    color: var(--shiki-light);
+    font-style: var(--shiki-light-font-style, inherit);
+    font-weight: var(--shiki-light-font-weight, inherit);
+  }
+
+  :root[data-theme='dark']
+    :where(.p-prose, .p-code)
+    .shiki
+    span[style*='--shiki-dark'],
+  :root[data-theme='dark']
+    :where(.p-prose, .p-code)
+    pre
+    code
+    span[style*='--shiki-dark'] {
+    color: var(--shiki-dark);
+    font-style: var(--shiki-dark-font-style, inherit);
+    font-weight: var(--shiki-dark-font-weight, inherit);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme='light'])
+      :where(.p-prose, .p-code)
+      .shiki
+      span[style*='--shiki-dark'],
+    :root:not([data-theme='light'])
+      :where(.p-prose, .p-code)
+      pre
+      code
+      span[style*='--shiki-dark'] {
+      color: var(--shiki-dark);
+      font-style: var(--shiki-dark-font-style, inherit);
+      font-weight: var(--shiki-dark-font-weight, inherit);
+    }
+  }
+
+  /* Code lines, highlights & optional line numbers */
+  .p-code pre code .line {
+    display: inline-block;
+    width: 100%;
+    min-height: 1.65em;
+    padding-inline: 1.125rem;
+    box-sizing: border-box;
+  }
+
+  .p-code pre code .line[data-highlighted],
+  .p-code pre code .line.highlighted {
+    background: var(--p-accent-soft);
+    box-shadow: inset 2px 0 0 var(--p-accent);
+  }
+
+  .p-code.p-code-lines pre code {
+    counter-reset: p-line;
+  }
+
+  .p-code.p-code-lines pre code .line {
+    padding-left: 0.75rem;
+  }
+
+  .p-code.p-code-lines pre code .line::before {
+    counter-increment: p-line;
+    content: counter(p-line);
+    display: inline-block;
+    width: 2.25rem;
+    margin-right: 1rem;
+    text-align: right;
+    color: var(--p-fg-subtle);
+    font-variant-numeric: tabular-nums;
+    user-select: none;
+  }
+
+  /* Focus ring inside prose & docs components */
+  .p-prose :focus-visible,
+  .p-code :focus-visible {
+    outline: 2px solid var(--p-accent);
+    outline-offset: 2px;
+  }
+}
