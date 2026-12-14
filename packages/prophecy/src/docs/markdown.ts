@@ -36,10 +36,16 @@ export interface ParseDocOptions {
   readonly locale: string
   readonly i18n: I18nSpec
   /**
-   * Collection id containing this entry, used to detect links escaping the
-   * collection root into the surrounding repository.
+   * Collection id containing this entry, used to detect links escaping a
+   * mounted collection root into the surrounding repository.
    */
   readonly collection?: string
+  /**
+   * True when `collection` is mounted from an external `source` directory;
+   * false for in-tree collections whose sibling collections live under the
+   * same content root.
+   */
+  readonly mounted?: boolean
   /**
    * Entry file path relative to the collection source or site root.
    */
@@ -48,6 +54,11 @@ export interface ParseDocOptions {
    * Repository metadata for rewriting links that escape the docs root.
    */
   readonly repo?: RepoLinkConfig
+  /**
+   * Optional predicate returning true when a resolved internal slug exists
+   * in the site.
+   */
+  readonly hasSlug?: (slug: string) => boolean
   /**
    * Heading depth range included in `toc` (1..5; default 3 covers h2..h4).
    */
@@ -191,11 +202,11 @@ function resolve_repo_url(
   return `${origin}/blob/${repo.branch}/${clean}${suffix}`
 }
 
-function resolve_md_href(
+function resolve_internal_md(
   raw_path: string,
   suffix: string,
   options: ParseDocOptions,
-): string | undefined {
+): { readonly slug: string; readonly href: string } | undefined {
   if (!raw_path.toLowerCase().endsWith('.md')) return undefined
   const dir = posix.dirname(options.key)
   const without_ext = raw_path.slice(0, -'.md'.length)
@@ -205,7 +216,10 @@ function resolve_md_href(
   if (escapes_scope(normalized)) return undefined
   const slug = slug_of(normalized)
 
-  return `${path_of(options.i18n, options.locale, slug)}${suffix}`
+  return {
+    slug,
+    href: `${path_of(options.i18n, options.locale, slug)}${suffix}`,
+  }
 }
 
 function apply_repo_link(
@@ -222,6 +236,38 @@ function apply_repo_link(
   attrs.rel ??= 'noopener noreferrer'
 }
 
+function scope_collection(options: ParseDocOptions): string | undefined {
+  return options.mounted === false ? undefined : options.collection
+}
+
+function resolve_escaped_internal(
+  path: string,
+  suffix: string,
+  options: ParseDocOptions,
+): string | undefined {
+  if (options.mounted === true || !options.hasSlug) return undefined
+  const internal = resolve_internal_md(path, suffix, options)
+
+  return internal && options.hasSlug(internal.slug)
+    ? internal.href
+    : undefined
+}
+
+function apply_escaped_link(
+  attrs: Record<string, unknown>,
+  path: string,
+  suffix: string,
+  options: ParseDocOptions,
+): void {
+  const internal = resolve_escaped_internal(path, suffix, options)
+
+  if (internal) {
+    attrs.href = internal
+    return
+  }
+  apply_repo_link(attrs, path, suffix, options)
+}
+
 function rewrite_link_element(
   el: _Element,
   options: ParseDocOptions,
@@ -231,16 +277,20 @@ function rewrite_link_element(
 
   if (!is_relative_href(href)) return
   const { path, suffix } = split_href(href)
-  const scoped = relative_to_scope(options.key, options.collection, path)
+  const scoped = relative_to_scope(
+    options.key,
+    scope_collection(options),
+    path,
+  )
 
   if (escapes_scope(scoped)) {
-    apply_repo_link(attrs, path, suffix, options)
+    apply_escaped_link(attrs, path, suffix, options)
     return
   }
 
-  const rewritten = resolve_md_href(path, suffix, options)
+  const rewritten = resolve_internal_md(path, suffix, options)
 
-  if (rewritten) attrs.href = rewritten
+  if (rewritten) attrs.href = rewritten.href
 }
 
 /**

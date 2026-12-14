@@ -443,12 +443,21 @@
   }
 
   /* Code lines, highlights & optional line numbers */
+  .p-code pre code {
+    display: block;
+    min-width: 100%;
+    width: max-content;
+  }
+
   .p-code pre code .line {
-    display: inline-block;
-    width: 100%;
+    display: block;
     min-height: 1.65em;
     padding-inline: 1.125rem;
     box-sizing: border-box;
+  }
+
+  .p-code pre code .line:empty::after {
+    content: '\200b';
   }
 
   .p-code pre code .line[data-highlighted],

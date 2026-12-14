@@ -294,6 +294,7 @@
 
   .p-toc-rail-wrap {
     flex: none;
+    align-self: stretch;
   }
 
   .p-page-head {

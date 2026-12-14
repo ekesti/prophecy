@@ -249,6 +249,70 @@ Intro paragraph here.
     ])
   })
 
+  it('resolves cross-collection internal .md links for in-tree collections while keeping mounted-source repo escapes', async () => {
+    const docsRepo = {
+      url: 'https://github.com/ekesti/prophecy',
+      branch: 'main',
+      dir: 'sites/docs',
+    }
+    const inTreeMd = `
+- [Components Reference](../reference/components.md)
+- [Home](../index.md)
+- [Root License](../../../../../LICENSE)
+`
+    const inTree = await parse_doc_markdown(inTreeMd, {
+      key: 'guides/authoring',
+      collection: 'guides',
+      mounted: false,
+      file: 'content/en/guides/authoring.md',
+      locale: 'en',
+      i18n: MULTI_I18N,
+      repo: docsRepo,
+      highlight: false,
+    })
+    const inTreeLinks = find_elements(inTree.document.nodes, 'a')
+
+    expect(inTreeLinks.map(([, attrs]) => attrs.href)).toEqual([
+      '/reference/components',
+      '/',
+      'https://github.com/ekesti/prophecy/blob/main/LICENSE',
+    ])
+    expect(inTreeLinks.map(([, attrs]) => attrs.target)).toEqual([
+      undefined,
+      undefined,
+      '_blank',
+    ])
+
+    const mountedMd = `
+- [Docs Home](../README.md)
+- [LLMs](../../llms.txt)
+- [Agents](../../AGENTS.md)
+`
+    const mounted = await parse_doc_markdown(mountedMd, {
+      key: 'docs/getting-started/quickstart',
+      collection: 'docs',
+      mounted: true,
+      file: 'getting-started/quickstart.md',
+      locale: 'en',
+      i18n: EN_ONLY,
+      repo: REPO,
+      hasSlug: () => true,
+      highlight: false,
+    })
+    const mountedLinks = find_elements(mounted.document.nodes, 'a')
+
+    expect(mountedLinks.map(([, attrs]) => attrs.href)).toEqual([
+      '/docs',
+      'https://github.com/ekesti/etch/blob/main/llms.txt',
+      'https://github.com/ekesti/etch/blob/main/AGENTS.md',
+    ])
+    expect(mountedLinks.map(([, attrs]) => attrs.target)).toEqual([
+      undefined,
+      '_blank',
+      '_blank',
+    ])
+  })
+
   it('highlights TS with dual CSS variables, filename, highlights, and lines', async () => {
     const md =
       '```ts [src/app.ts] {1,3} lines\nconst a = 1\nconst b = 2\nconst c = 3\n```\n'

@@ -44,6 +44,16 @@ function findCollection(id: string | undefined) {
   return id ? site.collections.find((item) => item.id === id) : undefined
 }
 
+function siteHasSlug(): ((slug: string) => boolean) | undefined {
+  const baseEntries = site.entries.get(site.spec.i18n.default)
+
+  return baseEntries ? (target) => baseEntries.has(target) : undefined
+}
+
+function shouldShowToc(entry: Entry, collectionToc: unknown): boolean {
+  return entry.frontmatter.toc !== false && collectionToc !== false
+}
+
 async function loadDocsPage(
   slug: string,
   entry: Entry,
@@ -51,18 +61,18 @@ async function loadDocsPage(
   locale: string,
   raw: string,
 ) {
-  const docsOptions = docsCollectionOptions(
-    findCollection(entry.collection),
-  )
-  const showToc =
-    entry.frontmatter.toc !== false && docsOptions.toc !== false
+  const collection = findCollection(entry.collection)
+  const docsOptions = docsCollectionOptions(collection)
+  const showToc = shouldShowToc(entry, docsOptions.toc)
   const parsed = await parseDocMarkdown(raw, {
     key: entry.key,
     collection: entry.collection,
+    mounted: Boolean(collection?.spec.source),
     file: entry.file,
     locale,
     i18n: site.spec.i18n,
     repo: site.spec.repo,
+    hasSlug: siteHasSlug(),
     tocDepth: tocDepthOf(docsOptions.toc),
     stripLeadingH1: true,
   })

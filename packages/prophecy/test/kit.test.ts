@@ -26,6 +26,38 @@ describe('site_paths', () => {
       '/zh-Hant/guide/install',
     ])
   })
+
+  it('includes localized root redirects for docs sites without a root index', async () => {
+    const site = await load_site(
+      await make_site({
+        'prophecy.toml': MULTI,
+        'content/docs.toml': 'preset = "docs"\n',
+        'content/en/docs/01-intro.md': '',
+      }),
+    )
+
+    expect(site_paths(site)).toEqual([
+      '/',
+      '/docs/intro',
+      '/ja',
+      '/ja/docs/intro',
+      '/zh-Hans',
+      '/zh-Hans/docs/intro',
+      '/zh-Hant',
+      '/zh-Hant/docs/intro',
+    ])
+  })
+
+  it('omits root paths for non-docs sites without a root index', async () => {
+    const site = await load_site(
+      await make_site({
+        'prophecy.toml': MINIMAL,
+        'content/en/about.md': '',
+      }),
+    )
+
+    expect(site_paths(site)).toEqual(['/about'])
+  })
 })
 
 describe('load_site', () => {

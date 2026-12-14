@@ -238,8 +238,11 @@ describe('docs preset E2E build', () => {
     expect(gettingStarted).toContain('src/app.ts')
     expect(gettingStarted).toContain('data-highlighted')
 
-    // Rewritten relative .md links
+    // Rewritten relative .md links (including cross-collection internal links)
     expect(gettingStarted).toContain('href="/api"')
+    expect(gettingStarted).not.toContain(
+      'https://github.com/ekesti/acme/blob/main/docs-site/content/en/api/index.md',
+    )
 
     // Rendered Comark MDC components with TOML block props
     expect(gettingStarted).toContain('p-callout')
@@ -332,15 +335,13 @@ First page in docs.
 
     await run_build({ dir: root })
 
-    const redirectHtml = await readFile(
-      join(root, 'dist', 'docs.html'),
-      'utf8',
-    )
-    const introHtml = await readFile(
-      join(root, 'dist', 'docs', 'intro.html'),
-      'utf8',
-    )
+    const [rootRedirectHtml, redirectHtml, introHtml] = await Promise.all([
+      readFile(join(root, 'dist', 'index.html'), 'utf8'),
+      readFile(join(root, 'dist', 'docs.html'), 'utf8'),
+      readFile(join(root, 'dist', 'docs', 'intro.html'), 'utf8'),
+    ])
 
+    expect(rootRedirectHtml).toContain('/docs/intro')
     expect(redirectHtml).toContain('/docs/intro')
     expect(introHtml).toContain('Introduction')
   }, 45_000)
@@ -456,10 +457,14 @@ Binary header details.
 
     await run_build({ dir: root })
 
-    const [indexHtml, guideHtml] = await Promise.all([
+    const [rootHtml, indexHtml, guideHtml] = await Promise.all([
+      readFile(join(root, 'dist', 'index.html'), 'utf8'),
       readFile(join(root, 'dist', 'docs.html'), 'utf8'),
       readFile(join(root, 'dist', 'docs', 'guide.html'), 'utf8'),
     ])
+
+    // Root / redirects to mounted docs collection index
+    expect(rootHtml).toContain('/docs')
 
     // GitHub-compatible cross-page anchor links + repo-escape link + GFM alert + Mermaid label
     expect(indexHtml).toContain(

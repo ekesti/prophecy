@@ -354,8 +354,9 @@
   }
 
   .p-code-pre :global(> code) {
-    display: inline-block;
+    display: block;
     min-width: 100%;
+    width: max-content;
     padding: 0;
     background: transparent;
     box-shadow: none;
