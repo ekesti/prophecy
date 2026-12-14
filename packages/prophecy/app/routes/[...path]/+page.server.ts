@@ -1,12 +1,85 @@
 import { readFile } from 'node:fs/promises'
 
-import { findEntry, getLocale, pathOf } from '@ekesti/prophecy'
-import { error } from '@sveltejs/kit'
+import {
+  buildDocsPageMeta,
+  docsCollectionOptions,
+  findEntry,
+  findFolderRedirect,
+  getLocale,
+  isDocsEntry,
+  parseDocMarkdown,
+  pathOf,
+} from '@ekesti/prophecy'
+import type { Entry, TocItem } from '@ekesti/prophecy'
+import { error, redirect } from '@sveltejs/kit'
 import { parseMarkdown } from 'comark'
 import toml from 'comark-toml'
 import { site } from 'virtual:prophecy/server'
 
 export const prerender = true
+
+function tocDepthOf(toc: boolean | { readonly depth: number }): number {
+  return typeof toc === 'object' ? toc.depth : 3
+}
+
+function basePayload(slug: string, entry: Entry, fallback: boolean) {
+  const { locales } = site.spec.i18n
+
+  return {
+    slug,
+    fallback,
+    frontmatter: entry.frontmatter,
+    languages: locales.map((tag) => ({
+      locale: tag,
+      href: pathOf(site.spec, tag, slug),
+    })),
+    alternates: locales
+      .filter((tag) => site.entries.get(tag)?.has(slug))
+      .map((tag) => ({ locale: tag, href: pathOf(site.spec, tag, slug) })),
+    canonical: fallback ? pathOf(site.spec, entry.locale, slug) : undefined,
+  }
+}
+
+function findCollection(id: string | undefined) {
+  return id ? site.collections.find((item) => item.id === id) : undefined
+}
+
+async function loadDocsPage(
+  slug: string,
+  entry: Entry,
+  fallback: boolean,
+  locale: string,
+  raw: string,
+) {
+  const docsOptions = docsCollectionOptions(
+    findCollection(entry.collection),
+  )
+  const showToc =
+    entry.frontmatter.toc !== false && docsOptions.toc !== false
+  const parsed = await parseDocMarkdown(raw, {
+    key: entry.key,
+    collection: entry.collection,
+    file: entry.file,
+    locale,
+    i18n: site.spec.i18n,
+    repo: site.spec.repo,
+    tocDepth: tocDepthOf(docsOptions.toc),
+    stripLeadingH1: true,
+  })
+  const docsMeta = buildDocsPageMeta(site, entry, locale)
+
+  return {
+    ...basePayload(slug, entry, fallback),
+    document: parsed.document,
+    title: entry.frontmatter.title ?? parsed.title,
+    description: entry.frontmatter.description ?? parsed.description,
+    isDocs: true as const,
+    toc: showToc ? parsed.toc : ([] as readonly TocItem[]),
+    showToc,
+    docsMeta,
+    docsOptions,
+  }
+}
 
 export async function load({
   params,
@@ -17,29 +90,34 @@ export async function load({
   const slug = params.path
   const found = findEntry(site, locale, slug)
 
-  if (!found) error(404, 'Not found')
+  if (!found) {
+    const target = findFolderRedirect(site, locale, slug)
+
+    if (target) redirect(307, target)
+    error(404, 'Not found')
+  }
 
   const { entry, fallback } = found
-  const { locales } = site.spec.i18n
-  const document = await parseMarkdown(
-    await readFile(entry.absolute, 'utf8'),
-    { autoClose: false, plugins: [toml()] },
-  )
+  const raw = await readFile(entry.absolute, 'utf8')
+
+  if (isDocsEntry(site, entry)) {
+    return loadDocsPage(slug, entry, fallback, locale, raw)
+  }
+
+  const document = await parseMarkdown(raw, {
+    autoClose: false,
+    plugins: [toml()],
+  })
 
   return {
-    slug,
+    ...basePayload(slug, entry, fallback),
     document,
-    fallback,
-    frontmatter: entry.frontmatter,
     title: entry.frontmatter.title,
     description: entry.frontmatter.description,
-    languages: locales.map((tag) => ({
-      locale: tag,
-      href: pathOf(site.spec, tag, slug),
-    })),
-    alternates: locales
-      .filter((tag) => site.entries.get(tag)?.has(slug))
-      .map((tag) => ({ locale: tag, href: pathOf(site.spec, tag, slug) })),
-    canonical: fallback ? pathOf(site.spec, entry.locale, slug) : undefined,
+    isDocs: false as const,
+    toc: [] as readonly TocItem[],
+    showToc: false,
+    docsMeta: undefined,
+    docsOptions: undefined,
   }
 }
