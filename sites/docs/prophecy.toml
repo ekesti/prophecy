@@ -1,0 +1,37 @@
+#:schema ../../packages/prophecy/schema/prophecy.schema.json
+prophecy = 1
+
+[site]
+id = "prophecy-docs"
+title = { en = "Prophecy Docs", zh-Hans = "Prophecy 文档" }
+description = { en = "Zero-code Comark documentation powered by Prophecy.", zh-Hans = "由 Prophecy 驱动的零代码 Comark 文档站。" }
+
+[i18n]
+default = "en"
+locales = ["en", "zh-Hans"]
+
+[[nav]]
+to = "guides"
+
+[[nav]]
+to = "reference"
+
+[[nav]]
+to = "https://github.com/ekesti/prophecy"
+label = "GitHub"
+
+[repo]
+url = "https://github.com/ekesti/prophecy"
+branch = "main"
+dir = "sites/docs"
+
+[theme]
+scheme = "auto"
+
+[[versions]]
+label = "v1.0"
+current = true
+
+[[versions]]
+label = { en = "Spec v1 Draft", zh-Hans = "规范 v1 草案" }
+url = "https://github.com/ekesti/prophecy/tree/main/packages/prophecy"

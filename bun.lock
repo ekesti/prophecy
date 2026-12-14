@@ -49,6 +49,12 @@
         "zod": "^4.6.7",
       },
     },
+    "sites/docs": {
+      "name": "@ekesti/docs",
+      "devDependencies": {
+        "@ekesti/prophecy": "workspace:*",
+      },
+    },
     "sites/ekesti": {
       "name": "@ekesti/site",
       "devDependencies": {
@@ -68,6 +74,8 @@
   },
   "packages": {
     "@comark/svelte": ["@comark/svelte@0.10.0", "", { "dependencies": { "comark": "0.10.0" }, "peerDependencies": { "svelte": "^5.57.1" } }, "sha512-JiiHILzahJqbQE0FrZD5bQ6jkAiS8DcGMOOhzQeqcxD2fLJwRLGV1HODRTBhlntv2DaFtLI5VCVyIIFPJbf3ew=="],
+
+    "@ekesti/docs": ["@ekesti/docs@workspace:sites/docs"],
 
     "@ekesti/prophecy": ["@ekesti/prophecy@workspace:packages/prophecy"],
 

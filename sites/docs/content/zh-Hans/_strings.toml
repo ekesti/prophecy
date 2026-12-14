@@ -1,0 +1,52 @@
+[doc]
+languages = "语言"
+untranslated = "此页面尚未提供当前语言版本。"
+
+[docs.search]
+button = "搜索"
+placeholder = "搜索文档…"
+empty = "输入关键词以搜索文档"
+noResults = "未找到与“{query}”相关的结果"
+shortcut = "/"
+close = "关闭搜索"
+navigate = "移动"
+select = "选择"
+
+[docs.nav]
+menu = "打开菜单"
+closeMenu = "关闭菜单"
+sidebar = "文档导航"
+breadcrumb = "当前位置"
+collections = "文档集"
+languages = "语言"
+versions = "版本"
+skipToContent = "跳至正文"
+
+[docs.toc]
+title = "本页目录"
+onThisPage = "本页目录"
+
+[docs.page]
+previous = "上一页"
+next = "下一页"
+editPage = "编辑此页"
+untranslated = "此页面尚未翻译为当前语言。"
+viewOriginal = "查看原文"
+copyCode = "复制"
+copied = "已复制"
+copyFailed = "复制失败"
+copyHeadingLink = "复制章节链接"
+
+[docs.theme]
+toggle = "切换配色方案"
+light = "浅色"
+dark = "深色"
+
+[docs.callout]
+note = "注记"
+info = "信息"
+tip = "提示"
+important = "重要"
+warning = "警告"
+caution = "注意"
+danger = "危险"

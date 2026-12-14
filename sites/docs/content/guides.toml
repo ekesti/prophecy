@@ -1,0 +1,6 @@
+#:schema ../../../packages/prophecy/schema/collection.schema.json
+preset = "docs"
+title = { en = "Guides", zh-Hans = "指南" }
+
+[order]
+"." = ["authoring", "i18n"]

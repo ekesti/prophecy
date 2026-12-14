@@ -1,0 +1,83 @@
++++
+layout = "docs"
+title = "Prophecy Docs"
+description = "Zero-code Comark documentation powered by Prophecy — archival typography, TOML block props, built-in search, and first-class i18n."
+badge = "v1"
++++
+
+# Prophecy Docs
+
+Prophecy turns a `prophecy.toml` spec and a folder of Comark Markdown files into a static documentation site with **zero application code** — no `src/`, no `vite.config.ts`, and no `tsconfig.json`.
+
+::callout
++++
+type = "tip"
+title = "Zero-code docs preset"
++++
+This entire site lives under `sites/docs/` with only `@ekesti/prophecy` in `devDependencies`. Prophecy supplies the SvelteKit shell, dual-theme Shiki highlighting, lazy per-locale search index, and all ten built-in MDC components automatically.
+::
+
+## Explore the documentation
+
+:::cards{cols=2}
+::card{title="Getting Started" href="/guides" badge="Start" description="Scaffold a zero-code documentation site from a single prophecy.toml file and run your first static build."}
+::
+::card{title="Authoring with Comark" href="/guides/authoring" description="Combine TOML frontmatter, structured TOML block props, fenced code annotations, and GFM alerts."}
+::
+::card{title="Collections & i18n" href="/guides/i18n" description="Organize multi-collection docs, configure BCP 47 locale fallback chains, and track translation coverage."}
+::
+::card{title="Spec, CLI & Components" href="/reference" description="Inspect every prophecy.toml field, CLI command flag, and all ten built-in MDC components."}
+::
+:::
+
+## Quickstart in three files
+
+Declare the site spec, mark a collection with `preset = "docs"`, and wire the `prophecy` CLI scripts in `package.json`:
+
+::code-group
+
+```toml [prophecy.toml]
+prophecy = 1
+
+[site]
+id = "my-docs"
+title = "My Docs"
+description = "Documentation powered by Prophecy."
+
+[theme]
+scheme = "auto"
+```
+
+```toml [content/guides.toml]
+preset = "docs"
+title = "Guides"
+
+[order]
+"." = ["authoring", "i18n"]
+```
+
+```json [package.json]
+{
+  "name": "@example/docs",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "prophecy dev",
+    "build": "prophecy build",
+    "preview": "prophecy preview",
+    "check": "prophecy check --strict"
+  },
+  "devDependencies": {
+    "@ekesti/prophecy": "workspace:*"
+  }
+}
+```
+
+::
+
+## Key capabilities
+
+- **Comark + TOML block props** — pass nested tables, arrays, and typed booleans directly to components with `+++` blocks instead of fragile string attributes.
+- **Build-time Shiki highlighting** — dual CSS variable themes (`vitesse-light` / `vitesse-dark`) rendered at build time so zero highlighter code ships to the browser.
+- **Per-locale lazy search** — press :kbd[/] or :kbd[⌘] :kbd[K] to search headings and body copy with per-locale chunks loaded on demand.
+- **First-class localization** — strict cross-locale file identity, customizable `_strings.toml` chrome, and graceful fallback banners for untranslated pages.

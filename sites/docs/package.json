@@ -1,0 +1,15 @@
+{
+  "name": "@ekesti/docs",
+  "private": true,
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "scripts": {
+    "dev": "prophecy dev",
+    "build": "prophecy build",
+    "preview": "prophecy preview",
+    "check": "prophecy check --strict"
+  },
+  "devDependencies": {
+    "@ekesti/prophecy": "workspace:*"
+  }
+}

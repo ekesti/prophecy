@@ -1,0 +1,6 @@
+#:schema ../../../packages/prophecy/schema/collection.schema.json
+preset = "docs"
+title = { en = "Reference", zh-Hans = "参考" }
+
+[order]
+"." = ["components"]
