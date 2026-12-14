@@ -25,6 +25,7 @@
     readonly slug: string
     readonly title?: string
     readonly description?: string
+    readonly metaDescription?: string
     readonly fallback: boolean
     readonly canonical?: string
     readonly frontmatter: Readonly<Record<string, unknown>>
@@ -50,7 +51,9 @@
       ? `${data.title} · ${data.siteTitle}`
       : data.siteTitle,
   )
-  const description = $derived(data.description ?? data.siteDescription)
+  const description = $derived(
+    data.metaDescription ?? data.description ?? data.siteDescription,
+  )
   const badge = $derived(
     typeof data.frontmatter.badge === 'string'
       ? data.frontmatter.badge

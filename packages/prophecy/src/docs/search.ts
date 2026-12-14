@@ -5,6 +5,10 @@ import type { MarkdownDocument } from 'comark'
 import toml from 'comark-toml'
 
 import {
+  github_heading_ids,
+  is_breadcrumb_paragraph,
+} from '#src/docs/markdown.ts'
+import {
   build_docs_page_meta,
   docs_collection_options,
   humanize_slug,
@@ -94,8 +98,12 @@ function append_node_to_sections(
 
 function extract_sections(nodes: readonly _Node[]): SearchSection[] {
   const sections: _MutableSection[] = [{ id: '', heading: '', parts: [] }]
+  const skip_first =
+    nodes.length > 1 && is_h1(nodes[1]) && is_breadcrumb_paragraph(nodes[0])
 
-  for (const node of nodes) append_node_to_sections(sections, node)
+  for (const node of skip_first ? nodes.slice(1) : nodes) {
+    append_node_to_sections(sections, node)
+  }
 
   return sections
     .map(finalize_section)
@@ -162,7 +170,8 @@ async function build_record(
   const raw = await readFile(entry.absolute, 'utf8')
   const doc = await parseMarkdown(raw, {
     autoClose: false,
-    plugins: [toml()],
+    headingIds: false,
+    plugins: [toml(), github_heading_ids()],
   })
   const meta = build_docs_page_meta(site, entry, locale)
 

@@ -306,6 +306,33 @@ function find_node_by_slug(
   return undefined
 }
 
+function default_docs_redirect(
+  site: Site,
+  locale: string,
+): Path | undefined {
+  const first_docs = site.collections.find(
+    ({ spec }) => spec.preset === 'docs',
+  )
+
+  return first_docs
+    ? first_clickable_href(build_docs_tree(site, locale, first_docs.id))
+    : undefined
+}
+
+function collection_folder_redirect(
+  site: Site,
+  locale: string,
+  collection_id: string,
+  clean: string,
+): Path | undefined {
+  const tree = build_docs_tree(site, locale, collection_id)
+
+  if (clean === collection_id) return first_clickable_href(tree)
+  const folder = find_node_by_slug(tree, clean)
+
+  return folder ? first_clickable_href(folder.children) : undefined
+}
+
 /**
  * When visiting a folder slug with no index page (e.g. `/docs`), returns
  * the first clickable descendant `href` to redirect to.
@@ -316,18 +343,16 @@ export function find_folder_redirect(
   slug: string,
 ): Path | undefined {
   const clean = slug.replace(/^\/+|\/+$/g, '')
+
+  if (!clean) return default_docs_redirect(site, locale)
   const [first = ''] = clean.split('/')
   const collection = site.collections.find(
     ({ id, spec }) => id === first && spec.preset === 'docs',
   )
 
-  if (!collection) return undefined
-  const tree = build_docs_tree(site, locale, collection.id)
-
-  if (clean === collection.id) return first_clickable_href(tree)
-  const folder = find_node_by_slug(tree, clean)
-
-  return folder ? first_clickable_href(folder.children) : undefined
+  return collection
+    ? collection_folder_redirect(site, locale, collection.id, clean)
+    : undefined
 }
 
 interface _FlatItem {

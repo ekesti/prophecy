@@ -53,7 +53,39 @@
       return resolvedName && resolvedLang ? resolvedLang : undefined
     },
   })
+  const MERMAID_KINDS: Readonly<Record<string, string>> = {
+    'flowchart': 'Flowchart',
+    'graph': 'Flowchart',
+    'sequencediagram': 'Sequence Diagram',
+    'statediagram': 'State Diagram',
+    'statediagram-v2': 'State Diagram',
+    'classdiagram': 'Class Diagram',
+    'erdiagram': 'ER Diagram',
+    'gantt': 'Gantt Chart',
+    'pie': 'Pie Chart',
+    'journey': 'User Journey',
+    'gitgraph': 'Git Graph',
+    'mindmap': 'Mindmap',
+    'timeline': 'Timeline',
+  }
+
+  function firstMermaidDirective(source: string): string {
+    const line = source
+      .split(/\r?\n/)
+      .map((entry) => entry.trim())
+      .find((entry) => entry.length > 0 && !entry.startsWith('%%'))
+    const [keyword = ''] = (line ?? '').split(/\s+/)
+
+    return keyword.toLowerCase()
+  }
+
+  function detectMermaidLabel(source: string | undefined): string {
+    if (!source) return 'Diagram'
+    return MERMAID_KINDS[firstMermaidDirective(source)] ?? 'Diagram'
+  }
+
   const isMermaid = $derived(resolvedLang.toLowerCase() === 'mermaid')
+  const mermaidTitle = $derived(resolvedName || detectMermaidLabel(raw))
   const showLines = $derived(toBool(lines) || toBool(showLineNumbers))
   const isGrouped = $derived(Boolean(codeGroup && registration))
   const isActive = $derived(
@@ -129,6 +161,7 @@
     <figure
       class="p-code p-mermaid"
       class:is-grouped={isGrouped}
+      class:has-header={!isGrouped}
       data-mermaid=""
       data-mermaid-source={raw ?? ''}
     >
@@ -136,11 +169,7 @@
         <figcaption class="p-code-head">
           <span class="p-code-name">
             <Icon name="diagram" size={14} />
-            {#if resolvedName}
-              <span>{resolvedName}</span>
-            {:else}
-              <span>Diagram</span>
-            {/if}
+            <span>{mermaidTitle}</span>
           </span>
           <span class="p-code-actions">
             <span class="p-code-lang">mermaid</span>
@@ -219,6 +248,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
+    margin: 0;
     min-height: 2.375rem;
     padding: 0.375rem 0.625rem 0.375rem 1rem;
     border-bottom: 1px solid var(--p-border);
@@ -347,12 +377,18 @@
   }
 
   .p-mermaid {
-    border-style: dashed;
     border-color: var(--p-border-strong);
+    background: color-mix(in oklab, var(--p-surface) 75%, var(--p-code-bg));
+  }
+
+  .p-mermaid .p-code-name :global(svg) {
+    color: var(--p-accent);
   }
 
   .p-mermaid-source {
-    color: var(--p-fg-muted);
+    color: var(--p-fg);
+    font-size: 0.8125rem;
+    line-height: 1.6;
   }
 
   .p-code-panel[hidden] {

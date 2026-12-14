@@ -78,6 +78,10 @@ const DARK_THEME = 'vitesse-dark'
 const SCHEME_PREFIX = /^[a-zA-Z][a-zA-Z0-9+.-]*:/
 const PLAIN_LANGS = new Set(['', 'text', 'txt', 'plain', 'plaintext'])
 const LINE_NUMBERS_META = /\b(?:lines|showLineNumbers)\b/
+const HEADING_TAGS = new Set(['h1', 'h2', 'h3', 'h4', 'h5', 'h6'])
+const BREADCRUMB_TAGS = new Set(['a', 'strong', 'em', 'code', 'span'])
+const BREADCRUMB_SEPARATOR = /[›»]|(?:^|\s)\/(?:\s|$)/
+const SENTENCE_PUNCTUATION = /[.!?](?:\s|$)/
 
 let highlighter_promise: Promise<Highlighter> | undefined
 const loaded_langs = new Map<string, Promise<void>>()
@@ -237,6 +241,76 @@ function rewrite_link_element(
   const rewritten = resolve_md_href(path, suffix, options)
 
   if (rewritten) attrs.href = rewritten
+}
+
+/**
+ * Converts heading text to a GitHub-compatible anchor ID (matching
+ * `github-slugger`: preserves leading digits and consecutive hyphens
+ * created by removed punctuation such as ` & ` or ` / `).
+ */
+export function github_slugify(text: string): string {
+  return text
+    .normalize('NFC')
+    .trim()
+    .toLowerCase()
+    .replace(/[^\p{L}\p{M}\p{N}\s_-]/gu, '')
+    .replace(/\s/g, '-')
+}
+
+function explicit_id([, attrs]: _Element): string | undefined {
+  const { id } = attrs
+
+  return typeof id === 'string' && id.length > 0 ? id : undefined
+}
+
+function next_unique_id(
+  base: string,
+  counts: Map<string, number>,
+  used: Set<string>,
+): string {
+  let count = counts.get(base) ?? 0
+  let id = count === 0 ? base : `${base}-${count}`
+
+  while (used.has(id)) {
+    count += 1
+    id = `${base}-${count}`
+  }
+  counts.set(base, count + 1)
+  used.add(id)
+  return id
+}
+
+function assign_github_heading_ids(nodes: readonly _Node[]): void {
+  const used = new Set<string>()
+  const counts = new Map<string, number>()
+
+  walk_elements(nodes, (el) => {
+    if (!HEADING_TAGS.has(el[0])) return
+    const existing = explicit_id(el)
+
+    if (existing) used.add(existing)
+  })
+
+  walk_elements(nodes, (el) => {
+    if (!HEADING_TAGS.has(el[0]) || explicit_id(el)) return
+    const base = github_slugify(flatten_text(el))
+
+    if (base) el[1].id = next_unique_id(base, counts, used)
+  })
+}
+
+/**
+ * Comark post-plugin that assigns GitHub-compatible heading IDs so
+ * cross-page and same-page `#anchor` links authored for GitHub match
+ * rendered heading `id` attributes and ToC entries.
+ */
+export function github_heading_ids() {
+  return defineComarkPlugin(() => ({
+    name: 'prophecy-github-heading-ids',
+    post(state) {
+      assign_github_heading_ids(state.tree.nodes)
+    },
+  }))()
 }
 
 /**
@@ -479,6 +553,61 @@ function resolve_doc_description(
   return description_after(nodes, h1_index) ?? meta_desc
 }
 
+function is_breadcrumb_child(child: _Node): boolean {
+  if (typeof child === 'string') return !SENTENCE_PUNCTUATION.test(child)
+  return is_element(child) && BREADCRUMB_TAGS.has(child[0])
+}
+
+function is_link_element(node: _Node | undefined): boolean {
+  return is_element(node) && node[0] === 'a'
+}
+
+function has_breadcrumb_separator(children: readonly _Node[]): boolean {
+  return children.some(
+    (child) =>
+      typeof child === 'string' && BREADCRUMB_SEPARATOR.test(child),
+  )
+}
+
+function is_breadcrumb_children(children: readonly _Node[]): boolean {
+  return (
+    children.length >= 2 &&
+    is_link_element(children[0]) &&
+    children.every(is_breadcrumb_child) &&
+    has_breadcrumb_separator(children)
+  )
+}
+
+/**
+ * Detects a GitHub-style manual breadcrumb paragraph immediately above an
+ * H1 (e.g. `[Docs](../README.md) › [Section](./README.md)`).
+ */
+export function is_breadcrumb_paragraph(node: _Node | undefined): boolean {
+  return (
+    is_element(node) &&
+    node[0] === 'p' &&
+    is_breadcrumb_children(node.slice(2) as _Node[])
+  )
+}
+
+function strip_leading_header(nodes: _Node[], h1_index: number): void {
+  const has_breadcrumb =
+    h1_index > 0 && is_breadcrumb_paragraph(nodes[h1_index - 1])
+
+  nodes.splice(h1_index, 1)
+  if (has_breadcrumb) nodes.splice(h1_index - 1, 1)
+}
+
+function sync_doc_meta(
+  meta: Record<string, unknown>,
+  title: string | undefined,
+  description: string | undefined,
+): void {
+  if (title !== undefined) meta.title = title
+  if (description !== undefined) meta.description = description
+  else delete meta.description
+}
+
 function extract_doc_meta(
   doc: MarkdownDocument,
   strip_leading_h1: boolean,
@@ -493,7 +622,10 @@ function extract_doc_meta(
     string_field(doc.meta.description),
   )
 
-  if (strip_leading_h1 && h1_index !== -1) doc.nodes.splice(h1_index, 1)
+  if (strip_leading_h1 && h1_index !== -1) {
+    strip_leading_header(doc.nodes, h1_index)
+  }
+  sync_doc_meta(doc.meta, title, description)
 
   return { title, description }
 }
@@ -520,6 +652,7 @@ export async function parse_doc_markdown(
       descriptionTag: 'p',
       remove: false,
     }),
+    github_heading_ids(),
     tocPlugin({ depth, searchDepth: 4 }),
     externalLinks({ target: '_blank', rel: 'noopener noreferrer' }),
     rewrite_md_links(options),
@@ -527,6 +660,7 @@ export async function parse_doc_markdown(
   ]
   const document = await parseMarkdown(source, {
     autoClose: false,
+    headingIds: false,
     plugins,
   })
   const toc_meta = document.meta.toc as
