@@ -106,7 +106,7 @@
       </a>
 
       {#if versions.length > 0}
-        <VersionSwitcher {versions} />
+        <VersionSwitcher {versions} class="p-header-version" />
       {/if}
     </div>
 
@@ -298,6 +298,7 @@
     display: flex;
     align-items: center;
     gap: 0.45rem;
+    flex: none;
     margin-left: auto;
   }
 
@@ -372,12 +373,15 @@
 
   .p-repo-link,
   .p-menu-toggle {
+    flex: none;
     width: 32px;
     padding: 0;
   }
 
   .p-menu-toggle {
     display: none;
+    width: 34px;
+    height: 34px;
   }
 
   @media (width < 1024px) {
@@ -391,6 +395,24 @@
   }
 
   @media (width < 640px) {
+    .p-header-inner {
+      gap: 0.5rem;
+      padding-inline: 0.75rem;
+    }
+
+    .p-header-start {
+      gap: 0.5rem;
+    }
+
+    .p-header-end {
+      gap: 0.375rem;
+    }
+
+    .p-header-start :global(.p-header-version),
+    .p-repo-link {
+      display: none;
+    }
+
     .p-field {
       min-width: 32px;
       width: 32px;

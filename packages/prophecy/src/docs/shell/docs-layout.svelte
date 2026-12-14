@@ -128,6 +128,8 @@
       tree={meta.tree}
       collections={meta.collections}
       nav={meta.nav}
+      versions={meta.versions}
+      {repo}
       currentSlug={slug}
       open={menuOpen}
       onClose={() => {

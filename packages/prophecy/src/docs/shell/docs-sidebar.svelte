@@ -10,16 +10,21 @@
     DocsCollectionTab,
     DocsNavLink,
     DocsNavNode,
+    DocsVersionLink,
   } from '#src/docs/nav.ts'
   import { docsStrings } from '#src/docs/strings.ts'
 
   import { isExternalHref } from './helpers.ts'
+  import type { DocsRepoConfig } from './helpers.ts'
   import SidebarTree from './sidebar-tree.svelte'
+  import VersionSwitcher from './version-switcher.svelte'
 
   interface Props {
     readonly tree: readonly DocsNavNode[]
     readonly collections: readonly DocsCollectionTab[]
     readonly nav?: readonly DocsNavLink[]
+    readonly versions?: readonly DocsVersionLink[]
+    readonly repo?: DocsRepoConfig
     readonly currentSlug: string
     readonly open: boolean
     readonly onClose: () => void
@@ -29,10 +34,24 @@
     tree,
     collections,
     nav = [],
+    versions = [],
+    repo,
     currentSlug,
     open,
     onClose,
   }: Props = $props()
+
+  function formatRepoLabel(url: string): string {
+    try {
+      const path = new URL(url).pathname.replace(/^\/+|\/+$/g, '')
+
+      return path || 'GitHub'
+    } catch {
+      return 'GitHub'
+    }
+  }
+
+  const repoLabel = $derived(repo ? formatRepoLabel(repo.url) : '')
 
   let closeBtn = $state<HTMLButtonElement | undefined>(undefined)
 
@@ -122,6 +141,37 @@
           <X size={16} strokeWidth={2} aria-hidden="true" />
         </button>
       </header>
+
+      {#if versions.length > 0 || repo}
+        <div class="p-drawer-meta">
+          {#if versions.length > 0}
+            <VersionSwitcher {versions} />
+          {/if}
+          {#if repo}
+            <a
+              href={repo.url}
+              class="p-drawer-repo"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={repo.url}
+              title={repo.url}
+            >
+              <svg
+                width="14"
+                height="14"
+                viewBox="0 0 16 16"
+                aria-hidden="true"
+              >
+                <path
+                  fill="currentColor"
+                  d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.65 7.65 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"
+                />
+              </svg>
+              <span class="p-drawer-repo-label">{repoLabel}</span>
+            </a>
+          {/if}
+        </div>
+      {/if}
 
       <div class="p-drawer-scroll">
         {#if nav.length > 0 && collections.length <= 1}
@@ -260,6 +310,54 @@
     flex: none;
   }
 
+  .p-drawer-meta {
+    display: none;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.625rem 0.875rem 0.625rem 1.125rem;
+    border-bottom: 1px solid var(--p-border);
+    flex: none;
+  }
+
+  .p-drawer-repo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.35rem;
+    min-width: 0;
+    height: 24px;
+    padding: 0 0.5rem;
+    border: 1px solid var(--p-border);
+    border-radius: var(--p-radius-sm);
+    background: var(--p-surface);
+    color: var(--p-fg-muted);
+    font-family: var(--p-font-mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    text-decoration: none;
+    transition:
+      background-color var(--p-dur) var(--p-ease),
+      border-color var(--p-dur) var(--p-ease),
+      color var(--p-dur) var(--p-ease);
+  }
+
+  .p-drawer-repo:hover,
+  .p-drawer-repo:focus-visible {
+    border-color: var(--p-border-strong);
+    background: var(--p-surface-2);
+    color: var(--p-fg);
+  }
+
+  .p-drawer-repo svg {
+    flex: none;
+  }
+
+  .p-drawer-repo-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   .p-drawer-close {
     display: inline-flex;
     align-items: center;
@@ -319,6 +417,12 @@
 
     .p-drawer-root {
       display: block;
+    }
+  }
+
+  @media (width < 640px) {
+    .p-drawer-meta {
+      display: flex;
     }
   }
 </style>

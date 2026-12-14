@@ -230,6 +230,10 @@
     font-weight: 600;
   }
 
+  .p-ft-item[data-highlighted='true'] > .p-ft-row .p-ft-comment {
+    color: color-mix(in oklab, var(--p-fg) 72%, transparent);
+  }
+
   .p-ft-item :global(.p-ft-icon) {
     color: var(--p-fg-muted);
     translate: 0 2px;
