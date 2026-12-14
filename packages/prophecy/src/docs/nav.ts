@@ -1,0 +1,639 @@
+import { posix } from 'node:path'
+
+import { build_tree } from '#src/content/tree.ts'
+import type { NavNode } from '#src/content/tree.ts'
+import { localize, path_of } from '#src/i18n.ts'
+import type { Path } from '#src/i18n.ts'
+import { find_entry } from '#src/resolve.ts'
+import type { Collection, Entry, Site } from '#src/resolve.ts'
+import { docs_collection_schema } from '#src/spec/schema.ts'
+import type { DocsCollectionOptions } from '#src/spec/schema.ts'
+
+export interface DocsNavNode {
+  readonly name: string
+  readonly slug: string
+  readonly title: string
+  readonly href?: Path
+  readonly badge?: string
+  readonly collapsed?: boolean
+  readonly fallback?: boolean
+  readonly children: readonly DocsNavNode[]
+}
+
+export interface DocsPageLink {
+  readonly title: string
+  readonly href: Path
+  readonly group?: string
+}
+
+export interface DocsBreadcrumb {
+  readonly title: string
+  readonly href?: Path
+}
+
+export interface DocsCollectionTab {
+  readonly id: string
+  readonly title: string
+  readonly href: Path
+  readonly active: boolean
+}
+
+export interface DocsNavLink {
+  readonly label: string
+  readonly href: string
+  readonly active: boolean
+}
+
+export interface DocsVersionLink {
+  readonly label: string
+  readonly url?: string
+  readonly current: boolean
+}
+
+export interface DocsPageMeta {
+  readonly collection?: string
+  readonly collections: readonly DocsCollectionTab[]
+  readonly tree: readonly DocsNavNode[]
+  readonly breadcrumbs: readonly DocsBreadcrumb[]
+  readonly prev?: DocsPageLink
+  readonly next?: DocsPageLink
+  readonly editUrl?: string
+  readonly nav: readonly DocsNavLink[]
+  readonly versions: readonly DocsVersionLink[]
+}
+
+const VIRTUAL_ROOT = '__root__'
+const DEFAULT_DOCS_OPTIONS: DocsCollectionOptions =
+  docs_collection_schema.parse({ preset: 'docs' })
+
+export function humanize_slug(name: string): string {
+  return name
+    .split(/[-_]+/)
+    .filter(Boolean)
+    .map((part) => `${part[0]?.toUpperCase() ?? ''}${part.slice(1)}`)
+    .join(' ')
+}
+
+function default_entries(site: Site): readonly Entry[] {
+  return [...(site.entries.get(site.spec.i18n.default)?.values() ?? [])]
+}
+
+/**
+ * Returns true when a site activates the docs preset through
+ * `[site].preset`, any `preset = "docs"` collection, or any entry with
+ * `layout = "docs"`.
+ */
+export function is_docs_site(site: Site): boolean {
+  if (site.spec.site.preset === 'docs') return true
+  const has_docs_collection = site.collections.some(
+    ({ spec }) => spec.preset === 'docs',
+  )
+
+  if (has_docs_collection) return true
+  return default_entries(site).some(
+    ({ frontmatter }) => frontmatter.layout === 'docs',
+  )
+}
+
+function collection_preset(
+  site: Site,
+  id: string | undefined,
+): string | undefined {
+  return id ? site.spec.collections[id]?.preset : undefined
+}
+
+/**
+ * Returns true when an individual entry should render inside the Docs
+ * layout.
+ */
+export function is_docs_entry(site: Site, entry: Entry): boolean {
+  const { layout } = entry.frontmatter
+
+  if (layout === 'docs') return true
+  if (layout !== undefined) return false
+  return (
+    collection_preset(site, entry.collection) === 'docs' ||
+    site.spec.site.preset === 'docs'
+  )
+}
+
+/**
+ * Parses docs-specific collection options with schema defaults.
+ */
+export function docs_collection_options(
+  collection: Collection | undefined,
+): DocsCollectionOptions {
+  if (!collection) return DEFAULT_DOCS_OPTIONS
+  const parsed = docs_collection_schema.safeParse(collection.spec)
+
+  return parsed.success ? parsed.data : DEFAULT_DOCS_OPTIONS
+}
+
+function string_prop(value: unknown): string | undefined {
+  return typeof value === 'string' && value.length > 0 ? value : undefined
+}
+
+function bool_prop(value: unknown): boolean | undefined {
+  return typeof value === 'boolean' ? value : undefined
+}
+
+function entry_label(entry: Entry, fallback_name: string): string {
+  const { nav_title, title } = entry.frontmatter
+
+  return nav_title ?? title ?? humanize_slug(fallback_name)
+}
+
+function node_flags(
+  entry: Entry,
+  fallback: boolean,
+): Pick<DocsNavNode, 'badge' | 'collapsed' | 'fallback'> {
+  const badge = string_prop(entry.frontmatter.badge)
+  const collapsed = bool_prop(entry.frontmatter.collapsed)
+
+  return {
+    ...(badge ? { badge } : {}),
+    ...(collapsed !== undefined ? { collapsed } : {}),
+    ...(fallback ? { fallback: true } : {}),
+  }
+}
+
+function node_meta(
+  site: Site,
+  locale: string,
+  node: NavNode,
+): Pick<
+  DocsNavNode,
+  'title' | 'href' | 'badge' | 'collapsed' | 'fallback'
+> {
+  const found = node.key ? find_entry(site, locale, node.slug) : undefined
+
+  if (!found) return { title: humanize_slug(node.name) }
+  return {
+    title: entry_label(found.entry, node.name),
+    href: path_of(site.spec, locale, node.slug),
+    ...node_flags(found.entry, found.fallback),
+  }
+}
+
+function enrich_node(
+  site: Site,
+  locale: string,
+  node: NavNode,
+): DocsNavNode {
+  return {
+    name: node.name,
+    slug: node.slug,
+    ...node_meta(site, locale, node),
+    children: node.children.map((child) =>
+      enrich_node(site, locale, child),
+    ),
+  }
+}
+
+function strip_virtual_prefix(value: string): string {
+  if (value === VIRTUAL_ROOT) return ''
+  const prefix = `${VIRTUAL_ROOT}/`
+
+  return value.startsWith(prefix) ? value.slice(prefix.length) : value
+}
+
+function unprefix_tree(node: NavNode): NavNode {
+  return {
+    name: node.name === VIRTUAL_ROOT ? '' : node.name,
+    slug: strip_virtual_prefix(node.slug),
+    key: node.key ? strip_virtual_prefix(node.key) : undefined,
+    prefix: node.prefix,
+    children: node.children.map(unprefix_tree),
+  }
+}
+
+function virtual_root_tree(site: Site): NavNode {
+  const keys = default_entries(site)
+    .filter((entry) => entry.collection === undefined)
+    .map(({ key }) => `${VIRTUAL_ROOT}/${key}`)
+
+  return unprefix_tree(build_tree(VIRTUAL_ROOT, keys))
+}
+
+function root_title(entry: Entry, fallback_title: string): string {
+  const { nav_title, title } = entry.frontmatter
+
+  return nav_title ?? title ?? fallback_title
+}
+
+function root_leaf(
+  site: Site,
+  locale: string,
+  root: NavNode,
+  fallback_title: string,
+): DocsNavNode | undefined {
+  if (!root.key) return undefined
+  const found = find_entry(site, locale, root.slug)
+
+  if (!found) return undefined
+
+  return {
+    name: root.name || 'index',
+    slug: root.slug,
+    title: root_title(found.entry, fallback_title),
+    href: path_of(site.spec, locale, root.slug),
+    ...node_flags(found.entry, found.fallback),
+    children: [],
+  }
+}
+
+function collection_title(
+  site: Site,
+  collection: Collection,
+  locale: string,
+): string {
+  if (collection.spec.title) {
+    return localize(site.spec, collection.spec.title, locale)
+  }
+  return humanize_slug(collection.id)
+}
+
+/**
+ * Builds the localized sidebar navigation tree for a docs collection (or
+ * the virtual root tree when `[site].preset = "docs"` without
+ * collections).
+ */
+export function build_docs_tree(
+  site: Site,
+  locale: string,
+  collection_id?: string,
+): readonly DocsNavNode[] {
+  const collection = collection_id
+    ? site.collections.find(({ id }) => id === collection_id)
+    : undefined
+  const raw_tree = collection ? collection.tree : virtual_root_tree(site)
+  const fallback_title = collection
+    ? collection_title(site, collection, locale)
+    : localize(site.spec, site.spec.site.title, locale)
+  const overview = root_leaf(site, locale, raw_tree, fallback_title)
+  const items = raw_tree.children.map((child) =>
+    enrich_node(site, locale, child),
+  )
+
+  return overview ? [overview, ...items] : items
+}
+
+/**
+ * Finds the first navigable `href` in DFS order within a docs nav tree.
+ */
+export function first_clickable_href(
+  nodes: readonly DocsNavNode[],
+): Path | undefined {
+  for (const node of nodes) {
+    if (node.href) return node.href
+    const nested = first_clickable_href(node.children)
+
+    if (nested) return nested
+  }
+  return undefined
+}
+
+function find_node_by_slug(
+  nodes: readonly DocsNavNode[],
+  slug: string,
+): DocsNavNode | undefined {
+  for (const node of nodes) {
+    if (node.slug === slug) return node
+    const nested = find_node_by_slug(node.children, slug)
+
+    if (nested) return nested
+  }
+  return undefined
+}
+
+/**
+ * When visiting a folder slug with no index page (e.g. `/docs`), returns
+ * the first clickable descendant `href` to redirect to.
+ */
+export function find_folder_redirect(
+  site: Site,
+  locale: string,
+  slug: string,
+): Path | undefined {
+  const clean = slug.replace(/^\/+|\/+$/g, '')
+  const [first = ''] = clean.split('/')
+  const collection = site.collections.find(
+    ({ id, spec }) => id === first && spec.preset === 'docs',
+  )
+
+  if (!collection) return undefined
+  const tree = build_docs_tree(site, locale, collection.id)
+
+  if (clean === collection.id) return first_clickable_href(tree)
+  const folder = find_node_by_slug(tree, clean)
+
+  return folder ? first_clickable_href(folder.children) : undefined
+}
+
+interface _FlatItem {
+  readonly slug: string
+  readonly title: string
+  readonly href: Path
+  readonly group?: string
+}
+
+function flatten_clickable(
+  nodes: readonly DocsNavNode[],
+  group?: string,
+): _FlatItem[] {
+  const out: _FlatItem[] = []
+
+  for (const node of nodes) {
+    if (node.href) {
+      out.push({
+        slug: node.slug,
+        title: node.title,
+        href: node.href,
+        ...(group ? { group } : {}),
+      })
+    }
+    if (node.children.length > 0) {
+      out.push(...flatten_clickable(node.children, node.title))
+    }
+  }
+
+  return out
+}
+
+function resolve_slug_link(
+  site: Site,
+  locale: string,
+  raw: string,
+): DocsPageLink | undefined {
+  const clean = raw.replace(/^\/+|\/+$/g, '')
+  const found = find_entry(site, locale, clean)
+
+  if (!found) return undefined
+  return {
+    title: entry_label(found.entry, clean.split('/').at(-1) ?? clean),
+    href: path_of(site.spec, locale, clean),
+  }
+}
+
+function flat_to_page_link(
+  item: _FlatItem | undefined,
+): DocsPageLink | undefined {
+  if (!item) return undefined
+  return {
+    title: item.title,
+    href: item.href,
+    ...(item.group ? { group: item.group } : {}),
+  }
+}
+
+function resolve_link_override(
+  site: Site,
+  locale: string,
+  raw: unknown,
+  fallback: _FlatItem | undefined,
+): DocsPageLink | undefined {
+  if (raw === false) return undefined
+  if (typeof raw === 'string') return resolve_slug_link(site, locale, raw)
+  return flat_to_page_link(fallback)
+}
+
+function neighbors_of(
+  flat: readonly _FlatItem[],
+  slug: string,
+): { readonly prev?: _FlatItem; readonly next?: _FlatItem } {
+  const index = flat.findIndex((item) => item.slug === slug)
+
+  if (index === -1) return {}
+  return { prev: flat[index - 1], next: flat[index + 1] }
+}
+
+function build_pagination(
+  site: Site,
+  entry: Entry,
+  locale: string,
+  tree: readonly DocsNavNode[],
+  enabled: boolean,
+): { readonly prev?: DocsPageLink; readonly next?: DocsPageLink } {
+  if (!enabled) return {}
+  const around = neighbors_of(flatten_clickable(tree), entry.slug)
+  const prev = resolve_link_override(
+    site,
+    locale,
+    entry.frontmatter.prev,
+    around.prev,
+  )
+  const next = resolve_link_override(
+    site,
+    locale,
+    entry.frontmatter.next,
+    around.next,
+  )
+
+  return { ...(prev ? { prev } : {}), ...(next ? { next } : {}) }
+}
+
+function find_trail(
+  nodes: readonly DocsNavNode[],
+  slug: string,
+): DocsNavNode[] | undefined {
+  for (const node of nodes) {
+    if (node.slug === slug) return [node]
+    const child_trail = find_trail(node.children, slug)
+
+    if (child_trail) return [node, ...child_trail]
+  }
+  return undefined
+}
+
+function to_breadcrumb(
+  node: DocsNavNode,
+  is_last: boolean,
+): DocsBreadcrumb {
+  return !is_last && node.href
+    ? { title: node.title, href: node.href }
+    : { title: node.title }
+}
+
+function collection_crumb(
+  site: Site,
+  collection: Collection,
+  locale: string,
+  entry_slug: string,
+): DocsBreadcrumb | undefined {
+  if (entry_slug === collection.id) return undefined
+  const title = collection_title(site, collection, locale)
+  const has_index = Boolean(collection.tree.key)
+
+  return has_index
+    ? { title, href: path_of(site.spec, locale, collection.id) }
+    : { title }
+}
+
+function build_breadcrumbs(
+  site: Site,
+  entry: Entry,
+  locale: string,
+  collection: Collection | undefined,
+  tree: readonly DocsNavNode[],
+  enabled: boolean,
+): DocsBreadcrumb[] {
+  if (!enabled) return []
+  const trail = find_trail(tree, entry.slug) ?? []
+  const crumbs = trail.map((node, index) =>
+    to_breadcrumb(node, index === trail.length - 1),
+  )
+  const root = collection
+    ? collection_crumb(site, collection, locale, entry.slug)
+    : undefined
+
+  return root ? [root, ...crumbs] : crumbs
+}
+
+function build_edit_url(
+  site: Site,
+  entry: Entry,
+  enabled: boolean,
+): string | undefined {
+  const { repo } = site.spec
+
+  if (!repo || !enabled || entry.frontmatter.edit_link === false) {
+    return undefined
+  }
+  const origin = repo.url.replace(/\/+$/, '')
+  const dir = repo.dir.replace(/^\/+|\/+$/g, '')
+  const file = entry.file.replace(/\\/g, '/').replace(/^\/+/, '')
+  const full_path = dir ? posix.join(dir, file) : file
+
+  return `${origin}/edit/${repo.branch}/${full_path}`
+}
+
+function build_collection_tabs(
+  site: Site,
+  locale: string,
+  active_id: string | undefined,
+): DocsCollectionTab[] {
+  return site.collections
+    .filter(({ spec }) => spec.preset === 'docs')
+    .map((collection) => {
+      const tree = build_docs_tree(site, locale, collection.id)
+      const href =
+        first_clickable_href(tree) ??
+        path_of(site.spec, locale, collection.id)
+
+      return {
+        id: collection.id,
+        title: collection_title(site, collection, locale),
+        href,
+        active: collection.id === active_id,
+      }
+    })
+}
+
+function is_external_url(url: string): boolean {
+  return /^https?:\/\//i.test(url)
+}
+
+function is_active_nav(to: string, slug: string): boolean {
+  const clean = to.replace(/^\/+|\/+$/g, '')
+
+  if (!clean) return slug === ''
+  return slug === clean || slug.startsWith(`${clean}/`)
+}
+
+function nav_item_label(
+  site: Site,
+  locale: string,
+  to: string,
+  label: Site['spec']['nav'][number]['label'],
+): string {
+  if (label !== undefined) return localize(site.spec, label, locale)
+  const id = to.replace(/^\/+|\/+$/g, '')
+  const target = site.collections.find((collection) => collection.id === id)
+
+  return target ? collection_title(site, target, locale) : humanize_slug(id)
+}
+
+function build_nav_links(
+  site: Site,
+  locale: string,
+  slug: string,
+  tabs: readonly DocsCollectionTab[],
+): DocsNavLink[] {
+  if (site.spec.nav.length === 0) {
+    return tabs.map(({ title, href, active }) => ({
+      label: title,
+      href,
+      active,
+    }))
+  }
+
+  return site.spec.nav.map(({ to, label }) => {
+    const external = is_external_url(to)
+
+    return {
+      label: nav_item_label(site, locale, to, label),
+      href: external ? to : path_of(site.spec, locale, to),
+      active: !external && is_active_nav(to, slug),
+    }
+  })
+}
+
+function build_versions(site: Site, locale: string): DocsVersionLink[] {
+  return site.spec.versions.map((version) => ({
+    label: localize(site.spec, version.label, locale),
+    ...(version.url ? { url: version.url } : {}),
+    current: version.current,
+  }))
+}
+
+/**
+ * Builds all localized chrome metadata (sidebar tree, collection tabs,
+ * breadcrumbs, prev/next pagination, edit link, top nav, versions) for a
+ * documentation page without mutating `Site`.
+ */
+function find_collection(
+  site: Site,
+  id: string | undefined,
+): Collection | undefined {
+  return id ? site.collections.find((item) => item.id === id) : undefined
+}
+
+export function build_docs_page_meta(
+  site: Site,
+  entry: Entry,
+  locale: string,
+): DocsPageMeta {
+  const collection = find_collection(site, entry.collection)
+  const options = docs_collection_options(collection)
+  const tree = build_docs_tree(site, locale, collection?.id)
+  const collections = build_collection_tabs(site, locale, collection?.id)
+  const breadcrumbs = build_breadcrumbs(
+    site,
+    entry,
+    locale,
+    collection,
+    tree,
+    options.breadcrumbs,
+  )
+  const pagination = build_pagination(
+    site,
+    entry,
+    locale,
+    tree,
+    options.pagination,
+  )
+  const editUrl = build_edit_url(site, entry, options.edit_link)
+  const nav = build_nav_links(site, locale, entry.slug, collections)
+  const versions = build_versions(site, locale)
+
+  return {
+    ...(collection ? { collection: collection.id } : {}),
+    collections,
+    tree,
+    breadcrumbs,
+    ...pagination,
+    ...(editUrl ? { editUrl } : {}),
+    nav,
+    versions,
+  }
+}
