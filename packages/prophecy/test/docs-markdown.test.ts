@@ -2,7 +2,7 @@ import { describe, expect, it } from 'bun:test'
 
 import type { MarkdownDocument } from 'comark'
 
-import { parse_doc_markdown } from '#src/docs/markdown.ts'
+import { github_slugify, parse_doc_markdown } from '#src/docs/markdown.ts'
 import type { I18nSpec } from '#src/i18n.ts'
 
 const EN_ONLY: I18nSpec = { default: 'en', locales: ['en'], fallback: {} }
@@ -89,28 +89,102 @@ Intro paragraph here.
     ])
   })
 
-  it('handles etch-style leading breadcrumb before H1', async () => {
-    const md = `[Etch Docs](../README.md) › [Getting Started](./README.md)
+  it('handles etch-style leading breadcrumb before H1 and strips it with H1', async () => {
+    const cases = [
+      '[Etch Docs](../README.md) › [Getting Started](./README.md)',
+      '[Etch Docs](./README.md) › AI Agent Guide',
+      '[Etch Docs](../README.md) › **Getting Started**',
+      '[Etch Docs](../README.md) › [Getting Started](./README.md) › Troubleshooting & FAQ',
+    ]
 
-# Quickstart
+    const results = await Promise.all(
+      cases.map((crumb) =>
+        parse_doc_markdown(
+          `${crumb}\n\n# Quickstart\n\nBuild your first Etch app in five minutes.\n`,
+          {
+            key: 'docs/getting-started/quickstart',
+            collection: 'docs',
+            file: 'getting-started/quickstart.md',
+            locale: 'en',
+            i18n: EN_ONLY,
+            stripLeadingH1: true,
+            highlight: false,
+          },
+        ),
+      ),
+    )
 
-Build your first Etch app in five minutes.
-`
-    const parsed = await parse_doc_markdown(md, {
-      key: 'docs/getting-started/quickstart',
-      collection: 'docs',
-      file: 'getting-started/quickstart.md',
+    for (const parsed of results) {
+      expect(parsed.title).toBe('Quickstart')
+      expect(parsed.description).toBe(
+        'Build your first Etch app in five minutes.',
+      )
+      expect(find_elements(parsed.document.nodes, 'h1')).toHaveLength(0)
+      expect(find_elements(parsed.document.nodes, 'p')).toHaveLength(1)
+    }
+
+    // Normal prose before H1 must NOT be stripped.
+    const proseBeforeH1 = `See [Guide](./guide.md) for background.\n\n# Quickstart\n\nBody text.\n`
+    const kept = await parse_doc_markdown(proseBeforeH1, {
+      key: 'docs/quickstart',
       locale: 'en',
       i18n: EN_ONLY,
       stripLeadingH1: true,
       highlight: false,
     })
 
-    expect(parsed.title).toBe('Quickstart')
-    expect(parsed.description).toBe(
-      'Build your first Etch app in five minutes.',
+    expect(find_elements(kept.document.nodes, 'p')).toHaveLength(2)
+  })
+
+  it('generates GitHub-compatible heading IDs for digits, punctuation, duplicates, and explicit overrides', async () => {
+    expect(github_slugify('6. Dev Warning Reference')).toBe(
+      '6-dev-warning-reference',
     )
-    expect(find_elements(parsed.document.nodes, 'h1')).toHaveLength(0)
+    expect(github_slugify('Agent & CI Verification: Quick Recipe')).toBe(
+      'agent--ci-verification-quick-recipe',
+    )
+    expect(
+      github_slugify('Light/Dark Theme Switching & Custom Design Tokens'),
+    ).toBe('lightdark-theme-switching--custom-design-tokens')
+    expect(
+      github_slugify(
+        'End-to-End Shipping Checklist (macOS / Windows / Linux)',
+      ),
+    ).toBe('end-to-end-shipping-checklist-macos--windows--linux')
+
+    const md = `# API Guide
+
+## 6. Dev Warning Reference
+
+## Agent & CI Verification: Quick Recipe
+
+## \`etch build\` & \`etch dev\`
+
+## Overview
+
+## Overview
+
+## Custom Heading {#custom-anchor}
+
+## インストール手順
+`
+    const parsed = await parse_doc_markdown(md, {
+      key: 'docs/api',
+      locale: 'en',
+      i18n: EN_ONLY,
+      stripLeadingH1: true,
+      highlight: false,
+    })
+
+    expect(parsed.toc.map(({ id }) => id)).toEqual([
+      '6-dev-warning-reference',
+      'agent--ci-verification-quick-recipe',
+      'etch-build--etch-dev',
+      'overview',
+      'overview-1',
+      'custom-anchor',
+      'インストール手順',
+    ])
   })
 
   it('rewrites relative .md, README.md, localized links, and escaping repo links', async () => {

@@ -129,6 +129,36 @@ describe('build_search_index and search_docs', () => {
       'body-match',
     ])
   })
+
+  it('indexes GitHub-compatible heading IDs and skips manual leading breadcrumbs', async () => {
+    const site = await load_site(
+      await make_site({
+        'prophecy.toml': MINIMAL,
+        'content/docs.toml': 'preset = "docs"\ntitle = "Docs"\n',
+        'content/en/docs/README.md': '# Docs Home\n',
+        'content/en/docs/guide.md': `[Docs](./README.md) › Manual Crumb
+
+# Troubleshooting
+
+## 6. Dev Warning Reference
+
+Inspect \`Agent & CI\` diagnostics here.
+
+## Agent & CI Verification
+
+Run headless verification checks.
+`,
+      }),
+    )
+    const records = await build_search_index(site, 'en')
+    const guide = records.find(({ slug }) => slug === 'docs/guide')
+
+    expect(guide?.sections.map(({ id }) => id)).toEqual([
+      '6-dev-warning-reference',
+      'agent--ci-verification',
+    ])
+    expect(search_docs(records, 'Manual Crumb')).toEqual([])
+  })
 })
 
 describe('virtual docs modules', () => {

@@ -392,4 +392,99 @@ export const components = {
     expect(html).toContain('Overridden Notice')
     expect(html).toContain('Rendered by a site-local component override.')
   }, 45_000)
+
+  it('builds GitHub-authored docs with no frontmatter, GitHub anchors, manual breadcrumbs, alerts, Mermaid, tables, and details', async () => {
+    const root = await make_site({
+      'prophecy.toml': `prophecy = 1
+
+[site]
+id = "gh-docs"
+title = "GitHub Docs"
+
+[repo]
+url = "https://github.com/ekesti/etch"
+branch = "main"
+dir = "docs"
+
+[build]
+out = "dist"
+`,
+      'content/docs.toml': `preset = "docs"
+title = "Documentation"
+source = "./docs-src"
+
+[order]
+"." = ["guide"]
+`,
+      'docs-src/README.md': `# Project Documentation
+
+See [Dev Warnings](./guide.md#6-dev-warning-reference), [Agent & CI](./guide.md#agent--ci-verification-quick-recipe), and [LLMs](../llms.txt).
+
+> [!TIP]
+> Start here for an overview.
+
+\`\`\`mermaid
+flowchart LR
+  A[Input] --> B[Output]
+\`\`\`
+`,
+      'docs-src/guide.md': `[Project Docs](./README.md) › Guide
+
+# Guide
+
+Opening paragraph rendered once in body and used as meta description.
+
+## 6. Dev Warning Reference
+
+| Signal | Behavior |
+| --- | --- |
+| Warn | First line<br>Second line |
+
+## Agent & CI Verification: Quick Recipe
+
+> [!WARNING]
+> Always run verification in CI.
+
+<details>
+<summary>Wire format internals</summary>
+
+Binary header details.
+
+</details>
+`,
+    })
+
+    await run_build({ dir: root })
+
+    const [indexHtml, guideHtml] = await Promise.all([
+      readFile(join(root, 'dist', 'docs.html'), 'utf8'),
+      readFile(join(root, 'dist', 'docs', 'guide.html'), 'utf8'),
+    ])
+
+    // GitHub-compatible cross-page anchor links + repo-escape link + GFM alert + Mermaid label
+    expect(indexHtml).toContain(
+      'href="/docs/guide#6-dev-warning-reference"',
+    )
+    expect(indexHtml).toContain(
+      'href="/docs/guide#agent--ci-verification-quick-recipe"',
+    )
+    expect(indexHtml).toContain(
+      'href="https://github.com/ekesti/etch/blob/main/llms.txt"',
+    )
+    expect(indexHtml).toContain('data-type="tip"')
+    expect(indexHtml).toContain('data-mermaid=""')
+    expect(indexHtml).toContain('Flowchart')
+
+    // Stripped manual breadcrumb, no duplicated .p-page-lead, preserved SEO meta description
+    expect(guideHtml).not.toContain('› Guide')
+    expect(guideHtml).not.toContain('class="p-page-lead"')
+    expect(guideHtml).toContain(
+      'Opening paragraph rendered once in body and used as meta description.',
+    )
+    expect(guideHtml).toContain('id="6-dev-warning-reference"')
+    expect(guideHtml).toContain('id="agent--ci-verification-quick-recipe"')
+    expect(guideHtml).toContain('data-type="warning"')
+    expect(guideHtml).toContain('<br>')
+    expect(guideHtml).toContain('Wire format internals')
+  }, 45_000)
 })

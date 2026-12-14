@@ -197,6 +197,7 @@ branch = "main"
     const intro = require_entry(site, 'en', 'docs/intro')
     const meta = build_docs_page_meta(site, intro, 'en')
 
+    expect(find_folder_redirect(site, 'en', '')).toBe('/docs/intro')
     expect(find_folder_redirect(site, 'en', 'docs')).toBe('/docs/intro')
     expect(meta.prev).toBeUndefined()
     expect(meta.next).toEqual({ title: 'End', href: '/docs/end' })
