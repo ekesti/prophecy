@@ -87,6 +87,7 @@ export type {
 } from '#src/strings/define.ts'
 export { load_spec as loadSpec } from '#src/spec/load.ts'
 export { slug_of as slugOf } from '#src/content/entry.ts'
+export { parse_markdown as parseMarkdown } from '#src/content/markdown.ts'
 export {
   format_diagnostic as formatDiagnostic,
   has_errors as hasErrors,

@@ -36,7 +36,7 @@ Create a site package whose only devDependency is `@ekesti/prophecy`. No `src/`,
     "check": "prophecy check --strict"
   },
   "devDependencies": {
-    "@ekesti/prophecy": "workspace:*"
+    "@ekesti/prophecy": "^0.1.0"
   }
 }
 ```

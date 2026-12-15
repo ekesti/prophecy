@@ -28,7 +28,7 @@
     },
     "packages/prophecy": {
       "name": "@ekesti/prophecy",
-      "version": "0.0.0",
+      "version": "0.1.0",
       "bin": {
         "prophecy": "./src/cli.ts",
       },

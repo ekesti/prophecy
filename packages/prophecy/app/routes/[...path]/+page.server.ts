@@ -8,12 +8,11 @@ import {
   getLocale,
   isDocsEntry,
   parseDocMarkdown,
+  parseMarkdown,
   pathOf,
 } from '@ekesti/prophecy'
 import type { Entry, TocItem } from '@ekesti/prophecy'
 import { error, redirect } from '@sveltejs/kit'
-import { parseMarkdown } from 'comark'
-import toml from 'comark-toml'
 import { site } from 'virtual:prophecy/server'
 
 export const prerender = true
@@ -115,10 +114,7 @@ export async function load({
     return loadDocsPage(slug, entry, fallback, locale, raw)
   }
 
-  const document = await parseMarkdown(raw, {
-    autoClose: false,
-    plugins: [toml()],
-  })
+  const document = await parseMarkdown(raw)
 
   return {
     ...basePayload(slug, entry, fallback),

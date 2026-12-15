@@ -73,7 +73,7 @@ title = { en = "Guides", zh-Hans = "指南" }
     "check": "prophecy check --strict"
   },
   "devDependencies": {
-    "@ekesti/prophecy": "workspace:*"
+    "@ekesti/prophecy": "^0.1.0"
   }
 }
 ```

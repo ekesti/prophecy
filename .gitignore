@@ -6,6 +6,7 @@ node_modules
 .prophecy
 /.direnv
 /sites/*/build
+/packages/prophecy/dist
 .env
 .env.*
 !.env.example

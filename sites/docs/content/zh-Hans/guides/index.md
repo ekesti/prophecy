@@ -36,7 +36,7 @@ Prophecy 基于 **Bun >= 1.4.2** 运行，并将文档编写、语法高亮与�
     "check": "prophecy check --strict"
   },
   "devDependencies": {
-    "@ekesti/prophecy": "workspace:*"
+    "@ekesti/prophecy": "^0.1.0"
   }
 }
 ```

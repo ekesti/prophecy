@@ -69,7 +69,7 @@ title = "Guides"
     "check": "prophecy check --strict"
   },
   "devDependencies": {
-    "@ekesti/prophecy": "workspace:*"
+    "@ekesti/prophecy": "^0.1.0"
   }
 }
 ```

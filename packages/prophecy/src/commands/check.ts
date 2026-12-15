@@ -1,9 +1,8 @@
 import { readFile } from 'node:fs/promises'
 
-import { parseMarkdown } from 'comark'
-import toml from 'comark-toml'
 import { cmd } from 'vertin'
 
+import { parse_markdown } from '#src/content/markdown.ts'
 import { check_data_refs, collect_site_data } from '#src/data/collect.ts'
 import { data_coverage } from '#src/data/resolve.ts'
 import { error, format_diagnostic } from '#src/diagnostics.ts'
@@ -31,11 +30,7 @@ async function parse_bodies(site: Site): Promise<Diagnostic[]> {
   ])
   const results = await Promise.allSettled(
     entries.map(async ({ absolute }) =>
-      // Authored content must fail loudly, never be healed.
-      parseMarkdown(await readFile(absolute, 'utf8'), {
-        autoClose: false,
-        plugins: [toml()],
-      }),
+      parse_markdown(await readFile(absolute, 'utf8')),
     ),
   )
 

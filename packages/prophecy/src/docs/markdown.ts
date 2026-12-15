@@ -2,7 +2,6 @@ import { posix } from 'node:path'
 
 import { defineComarkPlugin, parseMarkdown } from 'comark'
 import type { MarkdownDocument } from 'comark'
-import toml from 'comark-toml'
 import externalLinks from 'comark/plugins/external-links'
 import titleDescription from 'comark/plugins/title-description'
 import tocPlugin from 'comark/plugins/toc'
@@ -14,6 +13,7 @@ import { all } from 'limn-hl/lang'
 import { slug_of } from '#src/content/entry.ts'
 import { path_of } from '#src/i18n.ts'
 import type { I18nSpec } from '#src/i18n.ts'
+import toml from '#toml'
 
 export interface TocItem {
   readonly id: string
