@@ -406,7 +406,30 @@ Intro paragraph here.
     expect(find_elements(disabled.document.nodes, 'span')).toHaveLength(0)
   })
 
-  it('highlights WGSL, falls back on unknown langs, and skips mermaid', async () => {
+  it('supports lang prop on param-field and <lang>-type inline code classes', async () => {
+    const source =
+      '::param-field{name="NewWindow" lang="go" type="func(opts WindowOptions) (*Window, error)"}\nCreates a window.\n::\n\n`func(*ui.Ctx)`{.go-type}'
+    const parsed = await parse_doc_markdown(source, {
+      key: 'docs/go-types',
+      locale: 'en',
+      i18n: EN_ONLY,
+    })
+    const [field] = find_elements(parsed.document.nodes, 'param-field')
+    const [inline_go] = find_elements(parsed.document.nodes, 'code')
+
+    expect(syntax_tokens(field)).toContainEqual([
+      'span',
+      { class: 'p-syn-kwd' },
+      'func',
+    ])
+    expect(syntax_tokens(inline_go)).toContainEqual([
+      'span',
+      { class: 'p-syn-kwd' },
+      'func',
+    ])
+  })
+
+  it('highlights WGSL and falls back cleanly on unknown langs', async () => {
     const md = `\`\`\`wgsl
 @vertex fn main() -> @builtin(position) vec4<f32> { return vec4<f32>(0.0); }
 \`\`\`
@@ -414,18 +437,13 @@ Intro paragraph here.
 \`\`\`unknownlang
 plain text fallback
 \`\`\`
-
-\`\`\`mermaid
-graph TD
-  A --> B
-\`\`\`
 `
     const parsed = await parse_doc_markdown(md, {
       key: 'docs/code',
       locale: 'en',
       i18n: EN_ONLY,
     })
-    const [wgsl_pre, unknown_pre, mermaid_pre] = find_elements(
+    const [wgsl_pre, unknown_pre] = find_elements(
       parsed.document.nodes,
       'pre',
     )
@@ -440,11 +458,41 @@ graph TD
       language: 'unknownlang',
       raw: 'plain text fallback',
     })
-    expect(mermaid_pre?.[1]).toMatchObject({
+  })
+
+  it('renders mermaid diagrams to scoped SVGs at build time and falls back on invalid syntax', async () => {
+    const md = `\`\`\`mermaid
+graph TD
+  A --> B
+\`\`\`
+
+\`\`\`mermaid
+not-a-valid-diagram-syntax
+\`\`\`
+`
+    const parsed = await parse_doc_markdown(md, {
+      key: 'docs/diagrams',
+      locale: 'en',
+      i18n: EN_ONLY,
+    })
+    const [valid_pre, invalid_pre] = find_elements(
+      parsed.document.nodes,
+      'pre',
+    )
+    const valid_attrs = valid_pre?.[1] ?? {}
+
+    expect(valid_attrs).toMatchObject({
       language: 'mermaid',
       raw: 'graph TD\n  A --> B',
     })
-    expect(mermaid_pre?.[1].class).toBeUndefined()
+    expect(valid_attrs.class).toBeUndefined()
+    expect(valid_attrs.svg).toContain('<svg class="p-mermaid-svg"')
+    expect(valid_attrs.svg).toContain('viewBox=')
+    expect(valid_attrs.svg).toContain('--p-mmd-w:')
+    expect(valid_attrs.svg).toContain('id="p-mmd-')
+    expect(valid_attrs.svg).not.toContain('fonts.googleapis.com')
+    expect(valid_attrs.svg).not.toContain('<style>')
+    expect(invalid_pre?.[1].svg).toBeUndefined()
   })
 
   it('supports go, sh, bash, json, toml, svelte, html, css, and md languages', async () => {

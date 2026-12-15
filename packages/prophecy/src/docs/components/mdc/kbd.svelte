@@ -34,27 +34,29 @@
 
 <style>
   .p-kbd-group {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
+    display: inline;
     vertical-align: baseline;
   }
 
+  .p-kbd-group .p-kbd + .p-kbd {
+    margin-inline-start: 0.25rem;
+  }
+
   .p-kbd {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 1.45em;
+    display: inline;
     padding: 0.1em 0.42em;
     border: 1px solid var(--p-border);
     border-bottom-width: 2px;
     border-radius: var(--p-radius-xs);
     background: var(--p-code-bg);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
     color: var(--p-body);
     font-family: var(--p-font-mono);
     font-size: 0.78em;
     font-weight: 500;
     line-height: 1.35;
-    white-space: nowrap;
+    white-space: normal;
+    overflow-wrap: break-word;
   }
 </style>

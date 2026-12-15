@@ -8,6 +8,7 @@ import {
   createServer,
   mergeConfig,
   preview as vite_preview,
+  searchForWorkspaceRoot,
 } from 'vite'
 import type { InlineConfig, Plugin, UserConfig } from 'vite'
 
@@ -234,11 +235,18 @@ export async function resolve_vite_config(
     site_paths(site),
     user_config.kit as Readonly<Record<string, unknown>> | undefined,
   )
+  const prophecy_workspace = searchForWorkspaceRoot(PROPHECY_ROOT)
   const base: UserConfig = {
     root,
-    server: { fs: { allow: [root, PROPHECY_ROOT] } },
+    server: { fs: { allow: [root, PROPHECY_ROOT, prophecy_workspace] } },
     ssr: {
-      noExternal: ['@ekesti/prophecy', '@comark/svelte', '@lucide/svelte'],
+      noExternal: [
+        '@ekesti/prophecy',
+        '@comark/svelte',
+        '@lucide/svelte',
+        '@sveltejs/kit',
+        'svelte',
+      ],
     },
     plugins: [
       prophecy_engine_resolve(root),

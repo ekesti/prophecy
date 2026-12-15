@@ -14,6 +14,7 @@
   interface Props {
     readonly name: string
     readonly type?: string
+    readonly lang?: string
     readonly typeCode?: Snippet
     readonly required?: boolean | string
     readonly default?: unknown

@@ -41,6 +41,8 @@ copyCode = "复制"
 copied = "已复制"
 copyFailed = "复制失败"
 copyHeadingLink = "复制章节链接"
+viewSource = "源码"
+viewDiagram = "图表"
 
 [docs.theme]
 toggle = "切换配色方案"

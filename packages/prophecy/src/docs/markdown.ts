@@ -11,6 +11,7 @@ import type { Token } from 'limn-hl'
 import { all } from 'limn-hl/lang'
 
 import { slug_of } from '#src/content/entry.ts'
+import { render_mermaid_svg } from '#src/docs/mermaid.ts'
 import { path_of } from '#src/i18n.ts'
 import type { I18nSpec } from '#src/i18n.ts'
 import toml from '#toml'
@@ -463,6 +464,14 @@ function code_child(
   return { code: child, raw: flatten_text(child) }
 }
 
+function attach_mermaid_svg(
+  attrs: Record<string, unknown>,
+  raw: string,
+): void {
+  const svg = render_mermaid_svg(raw)
+  if (svg) attrs.svg = svg
+}
+
 function highlight_pre(pre: _Element): void {
   const found = code_child(pre)
 
@@ -476,7 +485,10 @@ function highlight_pre(pre: _Element): void {
 
   attrs.raw = raw
   if (has_line_numbers(attrs)) attrs.lines = true
-  if (lang === 'mermaid') return
+  if (lang === 'mermaid') {
+    attach_mermaid_svg(attrs, raw)
+    return
+  }
 
   const highlights = highlighted_set(attrs.highlights)
   const nodes = code_lines(raw, lang, highlights)
@@ -485,12 +497,35 @@ function highlight_pre(pre: _Element): void {
   pre[2] = ['code', { ...code[1] }, ...nodes]
 }
 
-function highlight_type(element: _Element): void {
+const TYPE_CLASS_RE = /^([a-z0-9_+-]+)-type$/i
+
+function field_type_lang(attrs: Record<string, unknown>): string {
+  return typeof attrs.lang === 'string' && attrs.lang.trim()
+    ? attrs.lang.trim().toLowerCase()
+    : 'ts'
+}
+
+function inline_type_lang(
+  attrs: Record<string, unknown>,
+): string | undefined {
+  if (typeof attrs.class !== 'string') return undefined
+  return TYPE_CLASS_RE.exec(attrs.class.trim())?.[1]?.toLowerCase()
+}
+
+function type_expression_lang([tag, attrs]: _Element): string | undefined {
+  if (tag === 'param-field' || tag === 'field') {
+    return field_type_lang(attrs)
+  }
+  if (tag === 'code') return inline_type_lang(attrs)
+  return undefined
+}
+
+function highlight_type(element: _Element, lang: string): void {
   const [tag, attrs] = element
   const raw = tag === 'code' ? flatten_text(element) : attrs.type
   if (typeof raw !== 'string' || !raw.trim()) return
 
-  const nodes = token_nodes(raw, all().tokenize(raw, 'ts'))
+  const nodes = token_nodes(raw, all().tokenize(raw, lang))
 
   if (tag === 'code') {
     element.splice(2, element.length - 2, ...nodes)
@@ -499,18 +534,17 @@ function highlight_type(element: _Element): void {
   }
 }
 
-function is_type_expression([tag, attrs]: _Element): boolean {
-  if (tag === 'param-field' || tag === 'field') return true
-  return tag === 'code' && attrs.class === 'ts-type'
-}
-
 export function syntax_highlight() {
   return defineComarkPlugin(() => ({
     name: 'prophecy-syntax-highlight',
     post(state) {
       walk_elements(state.tree.nodes, (el) => {
-        if (el[0] === 'pre') highlight_pre(el)
-        else if (is_type_expression(el)) highlight_type(el)
+        if (el[0] === 'pre') {
+          highlight_pre(el)
+        } else {
+          const lang = type_expression_lang(el)
+          if (lang) highlight_type(el, lang)
+        }
       })
     },
   }))()

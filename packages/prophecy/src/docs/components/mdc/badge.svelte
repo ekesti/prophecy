@@ -44,20 +44,21 @@
 <style>
   .p-badge {
     --p-badge-tone: var(--p-fg-muted);
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
+    display: inline;
     padding: 0.1rem 0.45rem;
     border-radius: var(--p-radius-xs);
     background: color-mix(in oklab, var(--p-badge-tone) 10%, transparent);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
     color: var(--p-badge-tone);
     font-family: var(--p-font-sans);
     font-size: var(--p-text-xs);
     font-weight: 550;
     line-height: 1.4;
     font-variant-numeric: tabular-nums;
-    vertical-align: middle;
-    white-space: nowrap;
+    vertical-align: 0.05em;
+    white-space: normal;
+    overflow-wrap: break-word;
   }
 
   .p-badge[data-variant='accent'] {

@@ -20,6 +20,7 @@
     | 'folder'
     | 'file'
     | 'diagram'
+    | 'code'
 
   interface Props {
     readonly name: IconName
@@ -96,6 +97,9 @@
     <rect x="3" y="4" width="7" height="5" rx="1" />
     <rect x="14" y="15" width="7" height="5" rx="1" />
     <path d="M10 6.5h4a2 2 0 0 1 2 2V15" />
+  {:else if name === 'code'}
+    <path d="m16 18 6-6-6-6" />
+    <path d="m8 6-6 6 6 6" />
   {/if}
 </svg>
 

@@ -17,6 +17,7 @@
     readonly filename?: string
     readonly title?: string
     readonly raw?: string
+    readonly svg?: string
     readonly highlights?: readonly number[]
     readonly lines?: boolean | string
     readonly showLineNumbers?: boolean | string
@@ -32,6 +33,7 @@
     filename,
     title,
     raw,
+    svg,
     highlights: _highlights,
     lines,
     showLineNumbers,
@@ -85,6 +87,7 @@
   }
 
   const isMermaid = $derived(resolvedLang.toLowerCase() === 'mermaid')
+  const hasMermaidSvg = $derived(isMermaid && Boolean(svg))
   const mermaidTitle = $derived(resolvedName || detectMermaidLabel(raw))
   const showLines = $derived(toBool(lines) || toBool(showLineNumbers))
   const isGrouped = $derived(Boolean(codeGroup && registration))
@@ -98,6 +101,7 @@
   )
 
   let preEl = $state<HTMLPreElement | undefined>(undefined)
+  let showMermaidSource = $state(false)
   let status = $state<'idle' | 'copied' | 'failed'>('idle')
   let resetTimer: ReturnType<typeof setTimeout> | undefined
 
@@ -109,6 +113,12 @@
   )
   const failedLabel = $derived(
     docString(['docs', 'page', 'copyFailed'], 'Copy failed'),
+  )
+  const sourceLabel = $derived(
+    docString(['docs', 'page', 'viewSource'], 'Source'),
+  )
+  const diagramLabel = $derived(
+    docString(['docs', 'page', 'viewDiagram'], 'Diagram'),
   )
 
   const buttonText = $derived(
@@ -163,7 +173,9 @@
       class="p-code p-mermaid"
       class:is-grouped={isGrouped}
       class:has-header={!isGrouped}
+      class:is-rendered={hasMermaidSvg && !showMermaidSource}
       data-mermaid=""
+      data-mermaid-rendered={hasMermaidSvg ? '' : undefined}
       data-mermaid-source={raw ?? ''}
     >
       {#if !isGrouped}
@@ -173,17 +185,46 @@
             <span>{mermaidTitle}</span>
           </span>
           <span class="p-code-actions">
-            <span class="p-code-lang">mermaid</span>
+            {#if hasMermaidSvg}
+              <button
+                type="button"
+                class="p-code-copy p-mermaid-toggle"
+                aria-pressed={showMermaidSource}
+                onclick={() => {
+                  showMermaidSource = !showMermaidSource
+                }}
+              >
+                <Icon
+                  name={showMermaidSource ? 'diagram' : 'code'}
+                  size={13}
+                />
+                <span class="p-code-copy-text"
+                  >{showMermaidSource ? diagramLabel : sourceLabel}</span
+                >
+              </button>
+            {:else}
+              <span class="p-code-lang">mermaid</span>
+            {/if}
             {@render copyButton(false)}
           </span>
         </figcaption>
       {:else}
         {@render copyButton(true)}
       {/if}
-      <pre
-        bind:this={preEl}
-        class="p-code-pre p-mermaid-source {className}"
-        {...rest}>{@render children?.()}</pre>
+      {#if hasMermaidSvg && !showMermaidSource}
+        <div class="p-mermaid-stage" aria-label={mermaidTitle}>
+          {@html svg}
+        </div>
+      {:else if hasMermaidSvg}
+        <pre bind:this={preEl} class="p-code-pre p-mermaid-source"><code
+            >{raw ?? ''}</code
+          ></pre>
+      {:else}
+        <pre
+          bind:this={preEl}
+          class="p-code-pre p-mermaid-source {className}"
+          {...rest}>{@render children?.()}</pre>
+      {/if}
     </figure>
   {:else}
     <div
@@ -374,12 +415,65 @@
   }
 
   .p-mermaid {
-    border-color: var(--p-border-strong);
-    background: color-mix(in oklab, var(--p-surface) 75%, var(--p-code-bg));
+    --p-mermaid-bg: var(--p-code-bg);
+    --p-mermaid-surface: light-dark(#fbfaf7, #262521);
+    --p-mermaid-border: var(--p-border-strong);
+    --p-mermaid-line: var(--p-fg-subtle);
+    border-color: var(--p-border);
+    background: var(--p-mermaid-bg);
   }
 
   .p-mermaid .p-code-name :global(svg) {
     color: var(--p-accent);
+  }
+
+  .p-mermaid-stage {
+    display: flex;
+    justify-content: safe center;
+    padding: 1.25rem 1rem;
+    overflow-x: auto;
+    background: var(--p-mermaid-bg);
+  }
+
+  .p-mermaid-stage :global(svg.p-mermaid-svg) {
+    --_text: var(--fg, var(--p-fg));
+    --_text-sec: var(--muted, var(--p-fg-muted));
+    --_text-muted: var(--muted, var(--p-fg-muted));
+    --_text-faint: color-mix(
+      in oklab,
+      var(--p-fg) 32%,
+      var(--p-mermaid-bg)
+    );
+    --_line: var(--line, var(--p-mermaid-line));
+    --_arrow: var(--accent, var(--p-accent));
+    --_node-fill: var(--surface, var(--p-mermaid-surface));
+    --_node-stroke: var(--border, var(--p-mermaid-border));
+    --_group-fill: color-mix(
+      in oklab,
+      var(--p-mermaid-bg) 55%,
+      var(--p-bg)
+    );
+    --_group-hdr: var(--p-code-header);
+    --_inner-stroke: var(--p-border);
+    --_key-badge: color-mix(in oklab, var(--p-fg) 8%, var(--p-mermaid-bg));
+    display: block;
+    flex: none;
+    width: clamp(
+      calc(var(--p-mmd-w, 100%) * 0.65),
+      100%,
+      var(--p-mmd-w, 100%)
+    );
+    height: auto;
+  }
+
+  .p-mermaid-stage :global(svg.p-mermaid-svg text) {
+    font-family: var(--p-font-sans);
+    letter-spacing: -0.01em;
+  }
+
+  .p-mermaid-stage :global(svg.p-mermaid-svg .mono) {
+    font-family: var(--p-font-mono);
+    letter-spacing: 0;
   }
 
   .p-mermaid-source {

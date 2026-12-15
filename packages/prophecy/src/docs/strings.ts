@@ -45,6 +45,8 @@ export const docsStrings = strings('docs', {
     copied: 'Copied',
     copyFailed: 'Copy failed',
     copyHeadingLink: 'Copy link to section',
+    viewSource: 'Source',
+    viewDiagram: 'Diagram',
   },
   theme: {
     toggle: 'Toggle color scheme',
