@@ -15,6 +15,7 @@
     writeTabGroup,
   } from '../context.ts'
   import type { TabItem } from '../context.ts'
+  import TabPanels from '../tab-panels.svelte'
 
   interface Props {
     readonly defaultValue?: string
@@ -92,9 +93,7 @@
 </script>
 
 <div class="p-code-group {className}">
-  <div class="p-code-group-panels">
-    {@render children?.()}
-  </div>
+  <TabPanels class="p-code-group-panels" active={activeValue} {children} />
   <div
     bind:this={tablistEl}
     class="p-code-group-bar"
@@ -123,81 +122,3 @@
     {/each}
   </div>
 </div>
-
-<style>
-  .p-code-group {
-    display: flex;
-    flex-direction: column;
-    margin: 1.5rem 0;
-    border: 1px solid var(--p-border);
-    border-radius: var(--p-radius-md);
-    background: var(--p-code-bg);
-    overflow: hidden;
-  }
-
-  .p-code-group-bar {
-    order: -1;
-    display: flex;
-    align-items: stretch;
-    gap: 0.125rem;
-    overflow-x: auto;
-    padding: 0 0.5rem;
-    border-bottom: 1px solid var(--p-border);
-    background: var(--p-code-header);
-  }
-
-  .p-cg-tab {
-    position: relative;
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    flex: none;
-    min-height: 2.375rem;
-    padding: 0.5rem 0.75rem;
-    border: 0;
-    background: transparent;
-    color: var(--p-fg-muted);
-    font-family: var(--p-font-mono);
-    font-size: 0.8125rem;
-    font-weight: 500;
-    white-space: nowrap;
-    cursor: pointer;
-    transition: color var(--p-dur) var(--p-ease);
-  }
-
-  .p-cg-tab::after {
-    content: '';
-    position: absolute;
-    inset: auto 0.25rem 0;
-    height: 2px;
-    background: var(--p-accent);
-    transform: scaleX(0);
-    transition: transform var(--p-dur) var(--p-ease);
-  }
-
-  .p-cg-tab:hover,
-  .p-cg-tab:focus-visible {
-    color: var(--p-fg);
-  }
-
-  .p-cg-tab.is-active {
-    color: var(--p-fg);
-    font-weight: 600;
-  }
-
-  .p-cg-tab.is-active::after {
-    transform: scaleX(1);
-  }
-
-  .p-cg-lang {
-    font-size: 0.65rem;
-    font-weight: 600;
-    letter-spacing: var(--p-tracking-kicker);
-    text-transform: uppercase;
-    color: var(--p-fg-subtle);
-  }
-
-  .p-code-group-panels {
-    min-width: 0;
-  }
-</style>

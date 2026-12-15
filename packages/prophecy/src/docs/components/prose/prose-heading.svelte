@@ -91,7 +91,7 @@
   .p-heading {
     position: relative;
     display: flex;
-    align-items: baseline;
+    align-items: center;
     gap: 0.45rem;
   }
 
@@ -104,19 +104,23 @@
     align-items: center;
     justify-content: center;
     flex: none;
-    width: 1.35rem;
-    height: 1.35rem;
-    border-radius: var(--p-radius-sm);
+    width: 1.75rem;
+    height: 1.75rem;
     color: var(--p-fg-subtle);
     font-family: var(--p-font-mono);
-    font-size: 0.85em;
+    font-size: 1rem;
     font-weight: 500;
     text-decoration: none;
     opacity: 0;
     transition:
       opacity var(--p-dur) var(--p-ease),
-      color var(--p-dur) var(--p-ease),
-      background-color var(--p-dur) var(--p-ease);
+      color var(--p-dur) var(--p-ease);
+  }
+
+  @media (hover: none) {
+    .p-heading-anchor {
+      opacity: 0.65;
+    }
   }
 
   .p-heading:hover .p-heading-anchor,
@@ -126,11 +130,7 @@
   }
 
   .p-heading-anchor:hover,
-  .p-heading-anchor:focus-visible {
-    background: var(--p-surface);
-    color: var(--p-accent);
-  }
-
+  .p-heading-anchor:focus-visible,
   .p-heading-anchor.is-copied {
     color: var(--p-accent);
   }

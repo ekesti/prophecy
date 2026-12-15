@@ -79,56 +79,54 @@
 
 <style>
   .p-theme-toggle {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 32px;
-    height: 32px;
+    display: grid;
+    place-items: center;
+    width: 36px;
+    height: 36px;
     padding: 0;
-    border: 1px solid var(--p-border);
-    border-radius: var(--p-radius-md);
-    background: var(--p-surface);
+    border: none;
+    border-radius: var(--p-radius-sm);
+    background: transparent;
     color: var(--p-fg-muted);
     cursor: pointer;
-    transition:
-      background-color var(--p-dur) var(--p-ease),
-      border-color var(--p-dur) var(--p-ease),
-      color var(--p-dur) var(--p-ease);
+    transition: color var(--p-dur) var(--p-ease);
   }
 
   .p-theme-toggle:hover,
   .p-theme-toggle:focus-visible {
-    border-color: var(--p-border-strong);
-    background: var(--p-surface-2);
-    color: var(--p-fg);
+    color: var(--p-accent);
   }
 
   .p-theme-icon {
+    grid-area: 1 / 1;
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    transition:
+      rotate var(--p-dur-slow) var(--p-ease),
+      opacity var(--p-dur) var(--p-ease);
   }
 
   /* Show moon in light mode (switch to dark) and sun in dark mode */
-  .p-theme-icon.is-sun {
-    display: none;
+  .p-theme-icon.is-sun,
+  :global(:root[data-theme='dark']) .p-theme-icon.is-moon {
+    opacity: 0;
+    rotate: -70deg;
   }
 
   :global(:root[data-theme='dark']) .p-theme-icon.is-sun {
-    display: inline-flex;
-  }
-
-  :global(:root[data-theme='dark']) .p-theme-icon.is-moon {
-    display: none;
+    opacity: 1;
+    rotate: 0deg;
   }
 
   @media (prefers-color-scheme: dark) {
     :global(:root:not([data-theme='light'])) .p-theme-icon.is-sun {
-      display: inline-flex;
+      opacity: 1;
+      rotate: 0deg;
     }
 
     :global(:root:not([data-theme='light'])) .p-theme-icon.is-moon {
-      display: none;
+      opacity: 0;
     }
   }
 </style>

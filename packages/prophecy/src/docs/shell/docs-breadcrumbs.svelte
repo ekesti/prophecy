@@ -51,7 +51,7 @@
 
 <style>
   .p-breadcrumbs {
-    margin-bottom: 0.875rem;
+    min-width: 0;
   }
 
   .p-breadcrumbs-list {
@@ -68,31 +68,25 @@
     display: inline-flex;
     align-items: center;
     gap: 0.3rem;
-    font-family: var(--p-font-sans);
-    font-size: var(--p-text-xs);
-    font-weight: 600;
-    letter-spacing: var(--p-tracking-kicker);
-    text-transform: uppercase;
-    color: var(--p-fg-muted);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    min-width: 0;
+    overflow-wrap: anywhere;
   }
 
   .p-breadcrumbs :global(.p-breadcrumbs-sep) {
-    color: var(--p-fg-subtle);
+    color: currentColor;
     flex: none;
   }
 
   .p-breadcrumbs-link {
-    color: var(--p-fg-muted);
+    color: var(--p-accent);
     text-decoration: none;
     transition: color var(--p-dur) var(--p-ease);
   }
 
   .p-breadcrumbs-link:hover,
   .p-breadcrumbs-link:focus-visible {
-    color: var(--p-accent);
-  }
-
-  .p-breadcrumbs-current {
     color: var(--p-fg);
   }
 </style>

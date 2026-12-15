@@ -3,6 +3,7 @@ prophecy = 1
 
 [site]
 id = "prophecy-docs"
+logo = { svg = "/ekesti.svg", tint = "currentColor" }
 title = { en = "Prophecy Docs", zh-Hans = "Prophecy 文档" }
 description = { en = "Zero-code Comark documentation powered by Prophecy.", zh-Hans = "由 Prophecy 驱动的零代码 Comark 文档站。" }
 

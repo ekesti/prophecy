@@ -251,7 +251,7 @@ describe('docs strings collection and browser purity', () => {
 
     expect(bundle).toBeDefined()
     for (const forbidden of [
-      'shiki',
+      'limn-hl',
       'smol-toml',
       'comark',
       'node:fs',

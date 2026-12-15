@@ -1,5 +1,6 @@
 +++
 layout = "docs"
+cover = "/outpost.webp"
 title = "Prophecy 文档"
 description = "由 Prophecy 驱动的零代码 Comark 文档站——典藏级排版、TOML 块级属性、内置搜索与原生多语言支持。"
 badge = "v1"
@@ -14,7 +15,7 @@ Prophecy 仅凭一份 `prophecy.toml` 规范与一个 Comark Markdown 内容目�
 type = "tip"
 title = "零代码文档预设"
 +++
-整个站点位于 `sites/docs/`，在 `devDependencies` 中仅声明 `@ekesti/prophecy`。Prophecy 自动提供 SvelteKit 壳层、构建期双主题 Shiki 代码高亮、按语言懒加载的全文搜索索引，以及全部十个内置 MDC 组件。
+整个站点位于 `sites/docs/`，在 `devDependencies` 中仅声明 `@ekesti/prophecy`。Prophecy 自动提供 SvelteKit 壳层、构建期双主题 Limn 代码高亮、按语言懒加载的全文搜索索引，以及全部十个内置 MDC 组件。
 ::
 
 ## 浏览文档
@@ -82,6 +83,6 @@ title = { en = "Guides", zh-Hans = "指南" }
 ## 核心特性
 
 - **Comark + TOML 块级属性** — 通过 `+++` 块直接向组件传入嵌套表、数组与布尔值，告别脆弱的字符串属性。
-- **构建期 Shiki 高亮** — 以双主题 CSS 变量（`vitesse-light` / `vitesse-dark`）在构建期完成着色，客户端零高亮器体积。
+- **构建期代码高亮** — [Limn](https://github.com/ekesti/limn) 在构建时完成分词，由 CSS 切换明暗主题，浏览器无需加载高亮器。
 - **按语言懒加载搜索** — 按下 :kbd[/] 或 :kbd[⌘] :kbd[K] 即可检索标题与正文，仅按需加载当前语言的搜索分块。
 - **原生多语言支持** — 跨语言文件身份校验、`_strings.toml` 界面文案本地化，以及未翻译页面的友好回退横幅。

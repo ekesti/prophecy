@@ -98,6 +98,32 @@ title = { en = "Guides", ja = "ガイド" }
 }
 
 describe('build_docs_page_meta', () => {
+  it('keeps the localized docs home outside collection pagination', async () => {
+    const site = await load_site(
+      await make_site({
+        ...MULTI_DOCS_FILES,
+        'content/en/index.md':
+          '+++\nlayout = "docs"\nbadge = "v1"\n+++\n# Home\n',
+        'content/ja/index.md':
+          '+++\nlayout = "docs"\nbadge = "v1"\n+++\n# ホーム\n',
+      }),
+    )
+    const home = require_entry(site, 'ja', '')
+    const api = require_entry(site, 'ja', 'api/core')
+    const meta = build_docs_page_meta(site, api, 'ja')
+
+    expect(meta.home).toEqual(
+      build_docs_page_meta(site, home, 'ja').tree[0],
+    )
+    expect(meta.home).toMatchObject({
+      href: '/ja',
+      title: 'ホーム',
+      badge: 'v1',
+    })
+    expect(meta.prev).toBeUndefined()
+    expect(meta.tree.map(({ slug }) => slug)).toEqual(['api/core'])
+  })
+
   it('builds localized collections, breadcrumbs, pagination, editUrl, and versions', async () => {
     const site = await load_site(await make_site(MULTI_DOCS_FILES))
     const install_ja = require_entry(
@@ -108,6 +134,11 @@ describe('build_docs_page_meta', () => {
     const meta = build_docs_page_meta(site, install_ja, 'ja')
 
     expect(meta.collection).toBe('guides')
+    expect(meta.home).toBeUndefined()
+    expect(meta.outlines?.api).toMatchObject([
+      { href: '/ja/api/core', fallback: true },
+    ])
+    expect(meta.outlines?.guides).toBeUndefined()
     expect(meta.collections).toEqual([
       { id: 'api', title: 'API', href: '/ja/api/core', active: false },
       { id: 'guides', title: 'ガイド', href: '/ja/guides', active: true },

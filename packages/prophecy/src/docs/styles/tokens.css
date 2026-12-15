@@ -1,160 +1,77 @@
-/*
- * Prophecy Docs Design Tokens — Ekesti archival craft palette.
- * Warm Paper light theme & Deep Charcoal Ink dark theme, driven by
- * `data-theme="light" | "dark"` on `<html>` with `prefers-color-scheme`
- * fallback when unset, plus `--p-user-accent` theme override hook.
- */
 @layer prophecy.tokens, prophecy.base, prophecy.prose, prophecy.components;
 
 @layer prophecy.tokens {
   :root {
-    color-scheme: light;
+    color-scheme: light dark;
+    --p-ink: #171614;
+    --p-paper: #e6dfd1;
+    --p-print: var(--p-user-accent, #b53b19);
+    --p-signal: var(
+      --p-user-accent-dark,
+      color-mix(in oklab, var(--p-user-accent) 74%, var(--p-paper))
+    );
+    --p-bg: light-dark(#fbfaf7, var(--p-ink));
+    --p-fg: light-dark(#22211e, #eee9df);
+    --p-body: light-dark(#413f39, #cfcac1);
+    --p-fg-muted: light-dark(#605e58, #b3aea6);
+    --p-fg-subtle: light-dark(#74716b, #a29d94);
+    --p-surface: light-dark(#f2f0eb, #22211e);
+    --p-surface-2: light-dark(#eae7df, #2e2c28);
+    --p-code-bg: light-dark(#f5f4f0, #1e1d1a);
+    --p-code-header: light-dark(#f0eee8, #24231f);
+    --p-accent: light-dark(var(--p-print), var(--p-signal, #e07a52));
+    --p-accent-fg: light-dark(#fff8ec, var(--p-ink));
+    --p-accent-soft: color-mix(in oklab, var(--p-accent) 8%, transparent);
+    --p-border: color-mix(in oklab, var(--p-fg) 11%, transparent);
+    --p-border-strong: color-mix(in oklab, var(--p-fg) 22%, transparent);
+    --p-tone-note: light-dark(#385a71, #88b4ce);
+    --p-tone-info: var(--p-tone-note);
+    --p-tone-tip: light-dark(#27644b, #78c3a0);
+    --p-tone-important: light-dark(#734377, #cba0d3);
+    --p-tone-warning: light-dark(#855014, #e4ad63);
+    --p-tone-caution: light-dark(#ac3525, #ed806d);
+    --p-tone-danger: var(--p-tone-caution);
+  }
 
-    /* Surfaces & paper tones */
-    --p-bg: #f3eee4;
-    --p-surface: #e6dfd1;
-    --p-surface-2: #dcd4c3;
-    --p-code-bg: #ebe4d6;
-    --p-code-header: #e1d9c8;
-
-    /* Ink & typography colors */
-    --p-fg: #171614;
-    --p-fg-muted: #5e594f;
-    --p-fg-subtle: #787266;
-
-    /* Vermilion accent with site override hook */
-    --p-accent: var(--p-user-accent, #c8431f);
-    --p-accent-fg: #f3eee4;
-    --p-accent-soft: color-mix(in oklab, var(--p-accent) 11%, transparent);
-
-    /* Crisp 1px hairlines */
-    --p-border: color-mix(in oklab, var(--p-fg) 14%, transparent);
-    --p-border-strong: color-mix(in oklab, var(--p-fg) 26%, transparent);
-
-    /* Semantic archival tones (callouts, badges) */
-    --p-tone-note: #385a73;
-    --p-tone-info: #385a73;
-    --p-tone-tip: #2f6b48;
-    --p-tone-important: #6b4685;
-    --p-tone-warning: #9a6316;
-    --p-tone-caution: #b83222;
-    --p-tone-danger: #b83222;
-
-    /* Typography */
-    --p-font-sans:
-      'Archivo Variable', 'Archivo', system-ui, -apple-system,
-      BlinkMacSystemFont, 'Segoe UI', sans-serif;
-    --p-font-mono:
-      'IBM Plex Mono', ui-monospace, SFMono-Regular, Menlo, Monaco,
-      Consolas, monospace;
-
+  :root {
+    --p-font-display: 'Archivo Variable', 'Archivo', system-ui, sans-serif;
+    --p-font-sans: 'Inter Variable', system-ui, sans-serif;
+    --p-font-mono: 'IBM Plex Mono', ui-monospace, monospace;
     --p-text-xs: 0.75rem;
     --p-text-sm: 0.875rem;
     --p-text-base: 1rem;
     --p-text-lg: 1.125rem;
-
-    --p-leading-body: 1.7;
-    --p-leading-tight: 1.25;
-    --p-tracking-kicker: 0.06em;
-    --p-tracking-heading: -0.02em;
-
-    /* Layout geometry */
-    --p-header-h: 56px;
-    --p-sidebar-w: 260px;
-    --p-toc-w: 224px;
-    --p-prose-max: 72ch;
-
-    /* Radii & motion */
-    --p-radius-xs: 2px;
-    --p-radius-sm: 4px;
-    --p-radius-md: 6px;
-    --p-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --p-leading-body: 1.78;
+    --p-leading-tight: 1.3;
+    --p-tracking-heading: -0.025em;
+    --p-header-h: 4.125rem;
+    --p-sidebar-w: clamp(13.5rem, 17.5vw, 15.75rem);
+    --p-toc-w: var(--p-sidebar-w);
+    --p-gutter: clamp(1.25rem, 2.4vw, 2.25rem);
+    --p-inset: clamp(2rem, 2.8vw, 2.875rem);
+    --p-prose-max: 48rem;
+    --p-radius-xs: 4px;
+    --p-radius-sm: var(--p-radius-xs);
+    --p-radius-md: 8px;
+    --p-elevation: 0 4px 10px #17161408, 0 12px 36px #17161414;
+    --p-ease: cubic-bezier(0.2, 0.9, 0.35, 1);
     --p-dur: 180ms;
-    --p-dur-slow: 260ms;
+    --p-dur-slow: 280ms;
   }
 
   :root[data-theme='dark'] {
     color-scheme: dark;
-
-    /* Deep Charcoal Ink surfaces */
-    --p-bg: #171614;
-    --p-surface: #1f1d1a;
-    --p-surface-2: #282521;
-    --p-code-bg: #0c0b0a;
-    --p-code-header: #161412;
-
-    /* Paper-on-ink typography colors */
-    --p-fg: #e6dfd1;
-    --p-fg-muted: color-mix(in oklab, #e6dfd1 62%, #171614);
-    --p-fg-subtle: color-mix(in oklab, #e6dfd1 44%, #171614);
-
-    /* Vermilion-on-ink with auto-derived dark tint for --p-user-accent */
-    --p-accent-derived-dark: color-mix(
-      in oklab,
-      var(--p-user-accent) 74%,
-      #f3eee4
-    );
-    --p-accent: var(
-      --p-user-accent-dark,
-      var(--p-accent-derived-dark, #e07a52)
-    );
-    --p-accent-fg: #171614;
-    --p-accent-soft: color-mix(in oklab, var(--p-accent) 14%, transparent);
-
-    /* Crisp 1px hairlines on ink */
-    --p-border: color-mix(in oklab, var(--p-fg) 16%, transparent);
-    --p-border-strong: color-mix(in oklab, var(--p-fg) 28%, transparent);
-
-    /* Semantic archival tones tuned for ink legibility */
-    --p-tone-note: #7ca6c4;
-    --p-tone-info: #7ca6c4;
-    --p-tone-tip: #6eb387;
-    --p-tone-important: #b089cc;
-    --p-tone-warning: #d9a44c;
-    --p-tone-caution: #e47262;
-    --p-tone-danger: #e47262;
   }
 
-  @media (prefers-color-scheme: dark) {
-    :root:not([data-theme='light']) {
-      color-scheme: dark;
+  :root[data-theme='light'] {
+    color-scheme: light;
+  }
 
-      --p-bg: #171614;
-      --p-surface: #1f1d1a;
-      --p-surface-2: #282521;
-      --p-code-bg: #0c0b0a;
-      --p-code-header: #161412;
-
-      --p-fg: #e6dfd1;
-      --p-fg-muted: color-mix(in oklab, #e6dfd1 62%, #171614);
-      --p-fg-subtle: color-mix(in oklab, #e6dfd1 44%, #171614);
-
-      --p-accent-derived-dark: color-mix(
-        in oklab,
-        var(--p-user-accent) 74%,
-        #f3eee4
-      );
-      --p-accent: var(
-        --p-user-accent-dark,
-        var(--p-accent-derived-dark, #e07a52)
-      );
-      --p-accent-fg: #171614;
-      --p-accent-soft: color-mix(
-        in oklab,
-        var(--p-accent) 14%,
-        transparent
-      );
-
-      --p-border: color-mix(in oklab, var(--p-fg) 16%, transparent);
-      --p-border-strong: color-mix(in oklab, var(--p-fg) 28%, transparent);
-
-      --p-tone-note: #7ca6c4;
-      --p-tone-info: #7ca6c4;
-      --p-tone-tip: #6eb387;
-      --p-tone-important: #b089cc;
-      --p-tone-warning: #d9a44c;
-      --p-tone-caution: #e47262;
-      --p-tone-danger: #e47262;
+  @media (width < 640px) {
+    :root {
+      --p-header-h: 3.5rem;
+      --p-gutter: clamp(1rem, 5vw, 1.375rem);
+      --p-inset: 1.25rem;
     }
   }
 
@@ -167,14 +84,92 @@
 }
 
 @layer prophecy.base {
+  .p-shell
+    :where(
+      header,
+      aside,
+      nav,
+      a,
+      button,
+      .p-prose,
+      .p-code,
+      .p-file-tree,
+      .p-ft-head,
+      .p-code-head,
+      .p-code-group,
+      .p-code-group-bar,
+      .p-badge,
+      .p-kbd,
+      code,
+      h1,
+      h2,
+      h3
+    ) {
+    transition:
+      color var(--p-dur) var(--p-ease),
+      background-color var(--p-dur) var(--p-ease),
+      border-color var(--p-dur) var(--p-ease);
+  }
+
+  .p-shell .p-tree-link::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto 0 -1px;
+    width: 2px;
+    background: currentColor;
+    opacity: 0;
+    transform: scaleY(0.35);
+    transition:
+      transform var(--p-dur-slow) var(--p-ease),
+      opacity var(--p-dur) var(--p-ease);
+  }
+
+  .p-shell .p-tree-link.is-active::before {
+    opacity: 1;
+    transform: scaleY(1);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .p-shell .p-tab-panel:not([hidden]),
+    .p-shell .p-code-panel:not([hidden]) pre {
+      animation: p-panel-in var(--p-dur) var(--p-ease);
+    }
+
+    @keyframes p-panel-in {
+      from {
+        opacity: 0;
+        translate: 0 3px;
+      }
+    }
+
+    @supports (interpolate-size: allow-keywords) {
+      .p-shell details::details-content {
+        interpolate-size: allow-keywords;
+        overflow: clip;
+        block-size: 0;
+        opacity: 0;
+        transition:
+          block-size var(--p-dur-slow) var(--p-ease),
+          opacity var(--p-dur) var(--p-ease),
+          content-visibility var(--p-dur-slow) allow-discrete;
+      }
+
+      .p-shell details[open]::details-content {
+        block-size: auto;
+        opacity: 1;
+      }
+    }
+  }
+
+  .p-shell ::selection {
+    color: var(--p-accent-fg);
+    background: var(--p-accent);
+  }
+
   .p-kicker {
-    font-family: var(--p-font-sans);
-    font-size: var(--p-text-xs);
-    font-weight: 600;
-    line-height: 1.3;
-    letter-spacing: var(--p-tracking-kicker);
-    text-transform: uppercase;
-    color: var(--p-fg-muted);
+    font: 600 0.8125rem / 1.5 var(--p-font-sans);
+    letter-spacing: -0.01em;
+    color: var(--p-fg);
   }
 
   .p-tabular {

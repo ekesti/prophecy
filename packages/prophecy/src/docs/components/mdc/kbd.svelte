@@ -46,11 +46,11 @@
     justify-content: center;
     min-width: 1.45em;
     padding: 0.1em 0.42em;
-    border: 1px solid var(--p-border-strong);
-    border-radius: var(--p-radius-sm);
-    background: var(--p-surface);
-    box-shadow: inset 0 -1px 0 var(--p-border-strong);
-    color: var(--p-fg);
+    border: 1px solid var(--p-border);
+    border-bottom-width: 2px;
+    border-radius: var(--p-radius-xs);
+    background: var(--p-code-bg);
+    color: var(--p-body);
     font-family: var(--p-font-mono);
     font-size: 0.78em;
     font-weight: 500;

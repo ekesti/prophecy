@@ -5,7 +5,9 @@
 -->
 <script lang="ts">
   import ChevronRight from '@lucide/svelte/icons/chevron-right'
+  import { prefersReducedMotion } from 'svelte/motion'
   import { SvelteMap } from 'svelte/reactivity'
+  import { slide } from 'svelte/transition'
 
   import type { DocsNavNode } from '#src/docs/nav.ts'
   import { docsStrings } from '#src/docs/strings.ts'
@@ -83,7 +85,6 @@
         <button
           type="button"
           class="p-tree-group"
-          class:is-root-group={depth === 0}
           aria-expanded={expanded}
           onclick={() => toggleGroup(node)}
         >
@@ -123,12 +124,18 @@
       {/if}
 
       {#if expanded}
-        <SidebarTree
-          nodes={node.children}
-          {currentSlug}
-          depth={depth + 1}
-          {onNavigate}
-        />
+        <div
+          transition:slide={{
+            duration: prefersReducedMotion.current ? 0 : 180,
+          }}
+        >
+          <SidebarTree
+            nodes={node.children}
+            {currentSlug}
+            depth={depth + 1}
+            {onNavigate}
+          />
+        </div>
       {/if}
     </li>
   {/each}
@@ -147,7 +154,6 @@
   .p-tree.is-nested {
     margin-top: 2px;
     margin-left: 0.65rem;
-    padding-left: 0.65rem;
     border-left: 1px solid var(--p-border);
   }
 
@@ -174,9 +180,8 @@
     align-items: center;
     gap: 0.45rem;
     width: 100%;
-    padding: 0.375rem 0.625rem;
+    padding: 0.475rem 0.25rem 0.475rem 1rem;
     border: 0;
-    border-radius: var(--p-radius-sm);
     background: transparent;
     color: var(--p-fg-muted);
     font-family: var(--p-font-sans);
@@ -185,9 +190,7 @@
     line-height: 1.4;
     text-align: left;
     text-decoration: none;
-    transition:
-      background-color var(--p-dur) var(--p-ease),
-      color var(--p-dur) var(--p-ease);
+    transition: color var(--p-dur) var(--p-ease);
   }
 
   .p-tree-group {
@@ -196,56 +199,27 @@
     color: var(--p-fg);
   }
 
-  .p-tree-group.is-root-group {
-    padding-top: 0.5rem;
-    padding-bottom: 0.35rem;
-    font-size: var(--p-text-xs);
-    font-weight: 700;
-    letter-spacing: var(--p-tracking-kicker);
-    text-transform: uppercase;
-    color: var(--p-fg-muted);
-  }
-
   .p-tree-link:hover,
   .p-tree-link:focus-visible,
   .p-tree-group:hover,
   .p-tree-group:focus-visible {
-    background: var(--p-surface);
     color: var(--p-fg);
   }
 
   .p-tree-link.is-active {
-    background: var(--p-accent-soft);
     color: var(--p-accent);
-    font-weight: 650;
-    box-shadow: inset 2px 0 0 var(--p-accent);
   }
 
   .p-tree-label {
     flex: 1;
     min-width: 0;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    overflow-wrap: anywhere;
   }
 
   .p-tree-badge {
     flex: none;
-    padding: 0.08rem 0.38rem;
-    border: 1px solid var(--p-border);
-    border-radius: var(--p-radius-xs);
-    background: var(--p-surface);
-    color: var(--p-fg-muted);
-    font-family: var(--p-font-mono);
-    font-size: 0.65rem;
-    font-weight: 500;
-    line-height: 1.3;
-    letter-spacing: 0.02em;
-    text-transform: uppercase;
-  }
-
-  .p-tree-link.is-active .p-tree-badge {
-    border-color: color-mix(in oklab, var(--p-accent) 40%, transparent);
-    color: var(--p-accent);
+    color: var(--p-fg-subtle);
+    font-size: var(--p-text-xs);
   }
 
   .p-tree-fallback {
@@ -270,24 +244,28 @@
     background: transparent;
     color: var(--p-fg-subtle);
     cursor: pointer;
-    transition:
-      background-color var(--p-dur) var(--p-ease),
-      color var(--p-dur) var(--p-ease);
+    transition: color var(--p-dur) var(--p-ease);
   }
 
   .p-tree-toggle:hover,
   .p-tree-toggle:focus-visible {
-    background: var(--p-surface);
-    color: var(--p-fg);
+    color: var(--p-accent);
   }
 
   .p-tree :global(.p-tree-caret) {
     flex: none;
-    color: var(--p-fg-subtle);
     transition: rotate var(--p-dur) var(--p-ease);
   }
 
   .p-tree :global(.p-tree-caret.is-open) {
     rotate: 90deg;
+  }
+
+  @media (width < 1024px) {
+    .p-tree-link,
+    .p-tree-group,
+    .p-tree-toggle {
+      min-height: 44px;
+    }
   }
 </style>

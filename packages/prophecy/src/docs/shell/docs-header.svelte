@@ -1,6 +1,6 @@
 <!--
   @component
-  Sticky 56px Ekesti-derived docs masthead with brand mark, version pill,
+  Sticky Ekesti-derived docs masthead with brand mark, version pill,
   top-level nav, tactile `.p-key.p-field` search trigger with `/` chip,
   locale switcher, color scheme toggle, repo icon, and mobile drawer toggle.
 -->
@@ -56,6 +56,7 @@
   }: Props = $props()
 
   const logo = $derived(resolveLogoSources(siteLogo))
+  const links = $derived(nav.filter((item) => item.href !== repo?.url))
   const menuLabel = $derived(
     menuOpen ? docsStrings.nav.closeMenu() : docsStrings.nav.menu(),
   )
@@ -79,27 +80,24 @@
       </button>
 
       <a href={homeHref} class="p-brand">
-        {#if logo}
+        {#if siteLogo && typeof siteLogo === 'object' && 'svg' in siteLogo}
+          <span
+            class="p-brand-mark"
+            style:mask-image={`url("${siteLogo.svg}")`}
+            style:background-color={siteLogo.tint === 'accent'
+              ? 'var(--p-accent)'
+              : siteLogo.tint}
+            aria-hidden="true"
+          ></span>
+        {:else if logo}
+          <img
+            src={logo.light}
+            alt=""
+            class="p-brand-logo"
+            class:paired={logo.dark}
+          />
           {#if logo.dark}
-            <img
-              src={logo.light}
-              alt=""
-              class="p-brand-logo is-light"
-              aria-hidden="true"
-            />
-            <img
-              src={logo.dark}
-              alt=""
-              class="p-brand-logo is-dark"
-              aria-hidden="true"
-            />
-          {:else}
-            <img
-              src={logo.light}
-              alt=""
-              class="p-brand-logo"
-              aria-hidden="true"
-            />
+            <img src={logo.dark} alt="" class="p-brand-logo dark" />
           {/if}
         {/if}
         <span class="p-brand-title">{siteTitle}</span>
@@ -110,9 +108,9 @@
       {/if}
     </div>
 
-    {#if nav.length > 0}
+    {#if links.length > 0}
       <nav class="p-topnav" aria-label={docsStrings.nav.collections()}>
-        {#each nav as item (`${item.href}-${item.label}`)}
+        {#each links as item (`${item.href}-${item.label}`)}
           {@const external = isExternalHref(item.href)}
           <a
             href={item.href}
@@ -192,62 +190,66 @@
   .p-header-inner {
     display: flex;
     align-items: center;
-    gap: 1.25rem;
+    gap: clamp(1rem, 3vw, 3rem);
     height: 100%;
-    max-width: 92rem;
+    max-width: 94rem;
     margin-inline: auto;
-    padding-inline: 1rem;
+    padding-inline: var(--p-gutter);
   }
 
   .p-header-start {
     display: flex;
     align-items: center;
-    gap: 0.625rem;
+    gap: 0.75rem;
     min-width: 0;
+    flex: 0 1 auto;
   }
 
   .p-brand {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.625rem;
     min-width: 0;
     color: var(--p-fg);
     text-decoration: none;
+    transition: color var(--p-dur) var(--p-ease);
   }
 
+  .p-brand-mark,
   .p-brand-logo {
-    height: 22px;
+    height: 21px;
+    max-width: 5rem;
+    object-fit: contain;
     width: auto;
     flex: none;
   }
 
-  .p-brand-logo.is-dark {
+  .p-brand-mark {
+    aspect-ratio: 1.55;
+    mask-position: center;
+    mask-size: contain;
+    mask-repeat: no-repeat;
+    transition: background-color var(--p-dur) var(--p-ease);
+  }
+
+  .p-brand:hover {
+    color: var(--p-accent);
+  }
+
+  .p-brand-logo.dark,
+  :global(:root[data-theme='dark']) .p-brand-logo.paired {
     display: none;
   }
 
-  :global(:root[data-theme='dark']) .p-brand-logo.is-light {
-    display: none;
-  }
-
-  :global(:root[data-theme='dark']) .p-brand-logo.is-dark {
+  :global(:root[data-theme='dark']) .p-brand-logo.dark {
     display: block;
   }
 
-  @media (prefers-color-scheme: dark) {
-    :global(:root:not([data-theme='light'])) .p-brand-logo.is-light {
-      display: none;
-    }
-
-    :global(:root:not([data-theme='light'])) .p-brand-logo.is-dark {
-      display: block;
-    }
-  }
-
   .p-brand-title {
-    font-family: var(--p-font-sans);
-    font-size: 0.96875rem;
-    font-weight: 800;
-    letter-spacing: -0.02em;
+    font-family: var(--p-font-display);
+    font-size: 1.125rem;
+    font-weight: 680;
+    letter-spacing: -0.028em;
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -256,8 +258,10 @@
   .p-topnav {
     display: flex;
     align-items: center;
-    gap: 0.25rem;
+    gap: 1.5rem;
     height: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
   }
 
   .p-topnav-link {
@@ -265,10 +269,10 @@
     display: inline-flex;
     align-items: center;
     height: 100%;
-    padding: 0 0.65rem;
+    padding: 0 0.125rem;
     color: var(--p-fg-muted);
     font-size: var(--p-text-sm);
-    font-weight: 550;
+    font-weight: 500;
     text-decoration: none;
     white-space: nowrap;
     transition: color var(--p-dur) var(--p-ease);
@@ -281,23 +285,28 @@
 
   .p-topnav-link.is-active {
     color: var(--p-fg);
-    font-weight: 650;
   }
 
-  .p-topnav-link.is-active::after {
+  .p-topnav-link::after {
     content: '';
     position: absolute;
-    right: 0.65rem;
-    bottom: -1px;
-    left: 0.65rem;
+    right: 0;
+    bottom: 0;
+    left: 0;
     height: 2px;
     background: var(--p-accent);
+    transform: scaleX(0);
+    transition: transform var(--p-dur-slow) var(--p-ease);
+  }
+
+  .p-topnav-link:is(.is-active, :hover, :focus-visible)::after {
+    transform: scaleX(1);
   }
 
   .p-header-end {
     display: flex;
     align-items: center;
-    gap: 0.45rem;
+    gap: 0.25rem;
     flex: none;
     margin-left: auto;
   }
@@ -308,11 +317,11 @@
     align-items: center;
     justify-content: center;
     gap: 0.5rem;
-    height: 32px;
+    height: 36px;
     padding-inline: 0.65rem;
-    border: 1px solid var(--p-border);
-    border-radius: var(--p-radius-md);
-    background: var(--p-surface);
+    border: 1px solid transparent;
+    border-radius: var(--p-radius-sm);
+    background: transparent;
     color: var(--p-fg-muted);
     font-family: var(--p-font-sans);
     font-size: 0.8125rem;
@@ -327,15 +336,21 @@
 
   .p-key:hover,
   .p-key:focus-visible {
-    border-color: var(--p-border-strong);
-    background: var(--p-fg);
-    color: var(--p-bg);
+    color: var(--p-accent);
   }
 
   .p-field {
     justify-content: space-between;
-    min-width: 176px;
-    padding-right: 5px;
+    min-width: clamp(12rem, 18vw, 17rem);
+    padding-right: 0.4375rem;
+    margin-right: 0.5rem;
+    border-color: var(--p-border);
+    background: var(--p-code-bg);
+  }
+
+  .p-field:is(:hover, :focus-visible) {
+    border-color: var(--p-border-strong);
+    color: var(--p-fg);
   }
 
   .p-search-find {
@@ -351,9 +366,9 @@
     height: 22px;
     padding-inline: 4px;
     border: 1px solid var(--p-border);
-    border-radius: var(--p-radius-sm);
+    border-radius: var(--p-radius-xs);
     background: var(--p-bg);
-    color: var(--p-fg);
+    color: var(--p-fg-muted);
     font-family: var(--p-font-mono);
     font-size: 0.72rem;
     font-weight: 500;
@@ -366,15 +381,14 @@
 
   .p-key:hover .p-search-kbd,
   .p-key:focus-visible .p-search-kbd {
-    border-color: transparent;
-    background: var(--p-bg);
+    border-color: var(--p-border-strong);
     color: var(--p-fg);
   }
 
   .p-repo-link,
   .p-menu-toggle {
     flex: none;
-    width: 32px;
+    width: 36px;
     padding: 0;
   }
 
@@ -395,6 +409,15 @@
   }
 
   @media (width < 640px) {
+    .p-brand-mark,
+    .p-brand-logo {
+      height: 1.125rem;
+    }
+
+    .p-brand-title {
+      font-size: 1rem;
+    }
+
     .p-header-inner {
       gap: 0.5rem;
       padding-inline: 0.75rem;
@@ -405,23 +428,51 @@
     }
 
     .p-header-end {
-      gap: 0.375rem;
+      gap: 0.125rem;
     }
 
     .p-header-start :global(.p-header-version),
     .p-repo-link {
       display: none;
     }
+  }
 
+  @media (width < 768px) {
     .p-field {
-      min-width: 32px;
-      width: 32px;
+      min-width: 36px;
+      width: 36px;
       padding: 0;
       justify-content: center;
+      margin: 0;
+      border: none;
+      background: transparent;
     }
 
     .p-search-text,
     .p-search-kbd {
+      display: none;
+    }
+  }
+
+  @media (width < 460px) {
+    .p-header-end :global(.p-dropdown-code) {
+      display: none;
+    }
+  }
+
+  @media (width < 370px) {
+    .p-header-end :global(.p-dropdown-caret) {
+      display: none;
+    }
+
+    .p-brand-title {
+      font-size: 0.9375rem;
+    }
+  }
+
+  @media (width < 350px) {
+    .p-brand-mark,
+    .p-brand-logo {
       display: none;
     }
   }

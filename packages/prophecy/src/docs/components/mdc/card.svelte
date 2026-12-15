@@ -1,7 +1,6 @@
 <!--
   @component
-  Archival hairline card with subtle 6px corner register ticks that brighten
-  in vermilion accent on hover or focus. Renders as `<a>` when `href` is set.
+  Renders as `<a>` when `href` is set.
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte'
@@ -44,7 +43,7 @@
 </script>
 
 {#snippet cardInner()}
-  {#if title || badge || href}
+  {#if badge || href || title}
     <header class="p-card-head">
       {#if title}
         <span class="p-card-title">{title}</span>
@@ -56,7 +55,7 @@
         {#if href}
           <Icon
             name={isExternal ? 'external' : 'arrow-right'}
-            size={14}
+            size={15}
             class="p-card-arrow"
           />
         {/if}
@@ -94,10 +93,10 @@
     display: flex;
     flex-direction: column;
     gap: 0.5rem;
-    padding: 1.0625rem 1.125rem;
+    min-width: 0;
+    padding: 1rem;
     border: 1px solid var(--p-border);
-    border-radius: var(--p-radius-sm);
-    background: var(--p-surface);
+    border-radius: var(--p-radius-md);
     color: var(--p-fg);
     text-decoration: none;
     transition:
@@ -105,59 +104,25 @@
       background-color var(--p-dur) var(--p-ease);
   }
 
-  /* Subtle 6px corner register ticks */
-  .p-card::before,
-  .p-card::after {
-    content: '';
-    position: absolute;
-    width: 6px;
-    height: 6px;
-    pointer-events: none;
-    border-color: var(--p-border-strong);
-    border-style: solid;
-    border-width: 0;
-    transition: border-color var(--p-dur) var(--p-ease);
-  }
-
-  .p-card::before {
-    top: -1px;
-    left: -1px;
-    border-top-width: 1px;
-    border-left-width: 1px;
-  }
-
-  .p-card::after {
-    right: -1px;
-    bottom: -1px;
-    border-right-width: 1px;
-    border-bottom-width: 1px;
-  }
-
   .p-card.is-link:hover,
   .p-card.is-link:focus-visible {
     border-color: var(--p-border-strong);
-    background: var(--p-surface-2);
-  }
-
-  .p-card.is-link:hover::before,
-  .p-card.is-link:hover::after,
-  .p-card.is-link:focus-visible::before,
-  .p-card.is-link:focus-visible::after {
-    border-color: var(--p-accent);
+    background: var(--p-code-bg);
   }
 
   .p-card-head {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    flex-wrap: wrap;
     gap: 0.5rem;
   }
 
   .p-card-title {
     font-family: var(--p-font-sans);
-    font-size: 0.96875rem;
-    font-weight: 700;
-    line-height: 1.3;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.4;
     letter-spacing: -0.01em;
     color: var(--p-fg);
   }
@@ -165,7 +130,7 @@
   .p-card-meta {
     display: inline-flex;
     align-items: center;
-    gap: 0.45rem;
+    gap: 0.375rem;
     flex: none;
   }
 
@@ -196,5 +161,9 @@
 
   .p-card-body :global(> :last-child) {
     margin-bottom: 0;
+  }
+
+  .p-card-body:empty {
+    display: none;
   }
 </style>

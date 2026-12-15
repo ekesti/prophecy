@@ -1,8 +1,3 @@
-<!--
-  @component
-  Previous / Next documentation pagination cards with hairline borders and
-  6px corner register ticks matching Ekesti archival craft.
--->
 <script lang="ts">
   import ArrowLeft from '@lucide/svelte/icons/arrow-left'
   import ArrowRight from '@lucide/svelte/icons/arrow-right'
@@ -73,60 +68,12 @@
   }
 
   .p-page-card {
-    position: relative;
     display: flex;
     flex-direction: column;
     gap: 0.3rem;
-    padding: 0.9375rem 1.0625rem;
-    border: 1px solid var(--p-border);
-    border-radius: var(--p-radius-sm);
-    background: var(--p-surface);
+    padding-block: 0.625rem;
     color: var(--p-fg);
     text-decoration: none;
-    transition:
-      border-color var(--p-dur) var(--p-ease),
-      background-color var(--p-dur) var(--p-ease);
-  }
-
-  /* 6px archival corner register ticks */
-  .p-page-card::before,
-  .p-page-card::after {
-    content: '';
-    position: absolute;
-    width: 6px;
-    height: 6px;
-    pointer-events: none;
-    border-color: var(--p-border-strong);
-    border-style: solid;
-    border-width: 0;
-    transition: border-color var(--p-dur) var(--p-ease);
-  }
-
-  .p-page-card::before {
-    top: -1px;
-    left: -1px;
-    border-top-width: 1px;
-    border-left-width: 1px;
-  }
-
-  .p-page-card::after {
-    right: -1px;
-    bottom: -1px;
-    border-right-width: 1px;
-    border-bottom-width: 1px;
-  }
-
-  .p-page-card:hover,
-  .p-page-card:focus-visible {
-    border-color: var(--p-border-strong);
-    background: var(--p-surface-2);
-  }
-
-  .p-page-card:hover::before,
-  .p-page-card:hover::after,
-  .p-page-card:focus-visible::before,
-  .p-page-card:focus-visible::after {
-    border-color: var(--p-accent);
   }
 
   .p-page-card.is-next {
@@ -139,10 +86,8 @@
     align-items: center;
     gap: 0.35rem;
     font-family: var(--p-font-sans);
-    font-size: 0.6875rem;
-    font-weight: 600;
-    letter-spacing: var(--p-tracking-kicker);
-    text-transform: uppercase;
+    font-size: 0.8125rem;
+    font-weight: 500;
     color: var(--p-fg-muted);
   }
 
@@ -170,11 +115,13 @@
   }
 
   .p-page-card-title {
-    font-size: 0.9375rem;
-    font-weight: 700;
-    line-height: 1.3;
+    font-size: 1rem;
+    font-weight: 550;
+    overflow-wrap: anywhere;
+    line-height: 1.4;
     letter-spacing: -0.01em;
     color: var(--p-fg);
+    transition: color var(--p-dur) var(--p-ease);
   }
 
   .p-page-card:hover .p-page-card-title,

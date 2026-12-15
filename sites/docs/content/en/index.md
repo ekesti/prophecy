@@ -1,7 +1,8 @@
 +++
 layout = "docs"
+cover = "/outpost.webp"
 title = "Prophecy Docs"
-description = "Zero-code Comark documentation powered by Prophecy — archival typography, TOML block props, built-in search, and first-class i18n."
+description = "Build a documentation site with Comark, TOML, built-in search, and support for multiple languages."
 badge = "v1"
 +++
 
@@ -14,7 +15,7 @@ Prophecy turns a `prophecy.toml` spec and a folder of Comark Markdown files into
 type = "tip"
 title = "Zero-code docs preset"
 +++
-This entire site lives under `sites/docs/` with only `@ekesti/prophecy` in `devDependencies`. Prophecy supplies the SvelteKit shell, dual-theme Shiki highlighting, lazy per-locale search index, and all ten built-in MDC components automatically.
+This entire site lives under `sites/docs/` with only `@ekesti/prophecy` in `devDependencies`. Prophecy supplies the SvelteKit shell, dual-theme Limn highlighting, lazy per-locale search index, and all ten built-in MDC components automatically.
 ::
 
 ## Explore the documentation
@@ -78,6 +79,6 @@ title = "Guides"
 ## Key capabilities
 
 - **Comark + TOML block props** — pass nested tables, arrays, and typed booleans directly to components with `+++` blocks instead of fragile string attributes.
-- **Build-time Shiki highlighting** — dual CSS variable themes (`vitesse-light` / `vitesse-dark`) rendered at build time so zero highlighter code ships to the browser.
+- **Build-time highlighting** — [Limn](https://github.com/ekesti/limn) tokenizes code at build time. CSS handles light and dark themes without shipping a highlighter to the browser.
 - **Per-locale lazy search** — press :kbd[/] or :kbd[⌘] :kbd[K] to search headings and body copy with per-locale chunks loaded on demand.
 - **First-class localization** — strict cross-locale file identity, customizable `_strings.toml` chrome, and graceful fallback banners for untranslated pages.

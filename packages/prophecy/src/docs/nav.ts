@@ -52,7 +52,9 @@ export interface DocsVersionLink {
 
 export interface DocsPageMeta {
   readonly collection?: string
+  readonly home?: DocsNavNode
   readonly collections: readonly DocsCollectionTab[]
+  readonly outlines?: Readonly<Record<string, readonly DocsNavNode[]>>
   readonly tree: readonly DocsNavNode[]
   readonly breadcrumbs: readonly DocsBreadcrumb[]
   readonly prev?: DocsPageLink
@@ -224,19 +226,19 @@ function root_title(entry: Entry, fallback_title: string): string {
 function root_leaf(
   site: Site,
   locale: string,
-  root: NavNode,
+  slug: string,
   fallback_title: string,
 ): DocsNavNode | undefined {
-  if (!root.key) return undefined
-  const found = find_entry(site, locale, root.slug)
+  const found = find_entry(site, locale, slug)
 
   if (!found) return undefined
+  if (!slug && !is_docs_entry(site, found.entry)) return undefined
 
   return {
-    name: root.name || 'index',
-    slug: root.slug,
+    name: slug || 'index',
+    slug,
     title: root_title(found.entry, fallback_title),
-    href: path_of(site.spec, locale, root.slug),
+    href: path_of(site.spec, locale, slug),
     ...node_flags(found.entry, found.fallback),
     children: [],
   }
@@ -263,14 +265,14 @@ export function build_docs_tree(
   locale: string,
   collection_id?: string,
 ): readonly DocsNavNode[] {
-  const collection = collection_id
-    ? site.collections.find(({ id }) => id === collection_id)
-    : undefined
+  const collection = find_collection(site, collection_id)
   const raw_tree = collection ? collection.tree : virtual_root_tree(site)
   const fallback_title = collection
     ? collection_title(site, collection, locale)
     : localize(site.spec, site.spec.site.title, locale)
-  const overview = root_leaf(site, locale, raw_tree, fallback_title)
+  const overview = raw_tree.key
+    ? root_leaf(site, locale, raw_tree.slug, fallback_title)
+    : undefined
   const items = raw_tree.children.map((child) =>
     enrich_node(site, locale, child),
   )
@@ -536,22 +538,39 @@ function build_collection_tabs(
   site: Site,
   locale: string,
   active_id: string | undefined,
-): DocsCollectionTab[] {
-  return site.collections
+  active_tree: readonly DocsNavNode[],
+): Pick<DocsPageMeta, 'collections' | 'outlines' | 'home'> {
+  const title = localize(site.spec, site.spec.site.title, locale)
+  const home = active_id ? root_leaf(site, locale, '', title) : undefined
+  const outlines: Record<string, readonly DocsNavNode[]> = {}
+  const collections = site.collections
     .filter(({ spec }) => spec.preset === 'docs')
     .map((collection) => {
-      const tree = build_docs_tree(site, locale, collection.id)
+      const active = collection.id === active_id
+      const tree = active
+        ? active_tree
+        : build_docs_tree(site, locale, collection.id)
       const href =
         first_clickable_href(tree) ??
         path_of(site.spec, locale, collection.id)
+
+      if (!active && fits_outline(tree)) {
+        outlines[collection.id] = tree
+      }
 
       return {
         id: collection.id,
         title: collection_title(site, collection, locale),
         href,
-        active: collection.id === active_id,
+        active,
       }
     })
+
+  return { collections, outlines, ...(home ? { home } : {}) }
+}
+
+function fits_outline(tree: readonly DocsNavNode[]): boolean {
+  return tree.length <= 6 && tree.every((node) => !node.children.length)
 }
 
 function is_external_url(url: string): boolean {
@@ -631,7 +650,7 @@ export function build_docs_page_meta(
   const collection = find_collection(site, entry.collection)
   const options = docs_collection_options(collection)
   const tree = build_docs_tree(site, locale, collection?.id)
-  const collections = build_collection_tabs(site, locale, collection?.id)
+  const sidebar = build_collection_tabs(site, locale, collection?.id, tree)
   const breadcrumbs = build_breadcrumbs(
     site,
     entry,
@@ -648,12 +667,12 @@ export function build_docs_page_meta(
     options.pagination,
   )
   const editUrl = build_edit_url(site, entry, options.edit_link)
-  const nav = build_nav_links(site, locale, entry.slug, collections)
+  const nav = build_nav_links(site, locale, entry.slug, sidebar.collections)
   const versions = build_versions(site, locale)
 
   return {
     ...(collection ? { collection: collection.id } : {}),
-    collections,
+    ...sidebar,
     tree,
     breadcrumbs,
     ...pagination,

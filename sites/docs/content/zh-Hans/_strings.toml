@@ -26,6 +26,11 @@ skipToContent = "跳至正文"
 title = "本页目录"
 onThisPage = "本页目录"
 
+[docs.field]
+required = "必填"
+deprecated = "已弃用"
+defaultValue = "默认值"
+
 [docs.page]
 previous = "上一页"
 next = "下一页"

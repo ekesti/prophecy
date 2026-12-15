@@ -48,21 +48,13 @@
     align-items: center;
     gap: 0.25rem;
     padding: 0.1rem 0.45rem;
-    border: 1px solid
-      color-mix(in oklab, var(--p-badge-tone) 32%, transparent);
     border-radius: var(--p-radius-xs);
-    background: color-mix(
-      in oklab,
-      var(--p-badge-tone) 10%,
-      var(--p-surface)
-    );
+    background: color-mix(in oklab, var(--p-badge-tone) 10%, transparent);
     color: var(--p-badge-tone);
     font-family: var(--p-font-sans);
-    font-size: 0.6875rem;
-    font-weight: 650;
+    font-size: var(--p-text-xs);
+    font-weight: 550;
     line-height: 1.4;
-    letter-spacing: var(--p-tracking-kicker);
-    text-transform: uppercase;
     font-variant-numeric: tabular-nums;
     vertical-align: middle;
     white-space: nowrap;

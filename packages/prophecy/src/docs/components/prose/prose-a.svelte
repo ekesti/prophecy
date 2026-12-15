@@ -49,7 +49,8 @@
 
 <style>
   .p-link {
-    color: var(--p-fg);
+    color: var(--p-accent);
+    font-weight: 500;
     text-decoration: underline;
     text-decoration-color: color-mix(
       in oklab,

@@ -6,14 +6,17 @@
 <script lang="ts">
   import type { Snippet } from 'svelte'
 
+  import { docsStrings } from '#src/docs/strings.ts'
+
   import { toBool } from '../context.ts'
   import Badge from './badge.svelte'
 
   interface Props {
     readonly name: string
     readonly type?: string
+    readonly typeCode?: Snippet
     readonly required?: boolean | string
-    readonly default?: string
+    readonly default?: unknown
     readonly deprecated?: boolean | string
     readonly class?: string
     readonly children?: Snippet
@@ -22,6 +25,7 @@
   let {
     name,
     type,
+    typeCode,
     required,
     default: defaultValue,
     deprecated,
@@ -31,6 +35,11 @@
 
   const isRequired = $derived(toBool(required, false))
   const isDeprecated = $derived(toBool(deprecated, false))
+  const literal = $derived(
+    typeof defaultValue === 'string'
+      ? defaultValue.trim()
+      : JSON.stringify(defaultValue),
+  )
 </script>
 
 <section
@@ -40,54 +49,61 @@
 >
   <header class="p-param-head">
     <code class="p-param-name">{name}</code>
-    {#if type}
-      <code class="p-param-type">{type}</code>
-    {/if}
     {#if isRequired}
-      <Badge variant="accent" label="required" />
+      <Badge variant="accent" label={docsStrings.field.required()} />
     {/if}
     {#if isDeprecated}
-      <Badge variant="warning" label="deprecated" />
-    {/if}
-    {#if defaultValue !== undefined}
-      <span class="p-param-default">
-        <span class="p-param-eq" aria-hidden="true">=</span>
-        <code>{defaultValue}</code>
-      </span>
+      <Badge variant="warning" label={docsStrings.field.deprecated()} />
     {/if}
   </header>
-  {#if children}
-    <div class="p-param-body">
-      {@render children()}
+  {#if type || literal}
+    <div class="p-param-signature">
+      {#if type}
+        <code class="p-param-type"
+          >{#if typeCode}{@render typeCode()}{:else}{type}{/if}</code
+        >
+      {/if}
+      {#if literal}
+        <span class="p-param-default">
+          <span class:p-sr-only={type}
+            >{docsStrings.field.defaultValue()}</span
+          >
+          {#if type}<span aria-hidden="true">=</span>{/if}
+          <code>{literal}</code>
+        </span>
+      {/if}
     </div>
+  {/if}
+  {#if children}
+    <div class="p-param-body">{@render children()}</div>
   {/if}
 </section>
 
 <style>
   .p-param {
     margin: 0;
-    padding: 0.9375rem 0;
+    padding: 1.125rem 0;
     border-top: 1px solid var(--p-border);
   }
 
-  .p-param:last-of-type {
+  .p-param:not(:has(+ .p-param)) {
     border-bottom: 1px solid var(--p-border);
   }
 
-  .p-param-head {
+  .p-param-head,
+  .p-param-signature {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.45rem 0.55rem;
+    gap: 0.375rem 0.55rem;
   }
 
   .p-param-name {
     padding: 0;
     background: transparent;
-    box-shadow: none;
-    font-family: var(--p-font-mono);
-    font-size: 0.9375rem;
-    font-weight: 650;
+    font-size: 1rem;
+    font-weight: 500;
+    line-height: 1.4;
     color: var(--p-fg);
   }
 
@@ -96,33 +112,27 @@
     color: var(--p-fg-muted);
   }
 
-  .p-param-type {
-    padding: 0.08rem 0.4rem;
-    border: 1px solid var(--p-border);
-    border-radius: var(--p-radius-xs);
-    background: var(--p-surface);
-    box-shadow: none;
-    font-family: var(--p-font-mono);
-    font-size: var(--p-text-xs);
+  .p-param-signature {
+    margin-top: 0.5rem;
+    align-items: baseline;
+    font-size: 0.84375rem;
+    line-height: 1.55;
     color: var(--p-fg-muted);
+  }
+
+  .p-param-signature code {
+    padding: 0.05rem 0.3rem;
+    font-size: inherit;
+    line-height: inherit;
+    color: inherit;
+    white-space: pre-wrap;
   }
 
   .p-param-default {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
-    font-family: var(--p-font-mono);
-    font-size: var(--p-text-xs);
-    color: var(--p-fg-subtle);
-  }
-
-  .p-param-default code {
-    padding: 0.06rem 0.35rem;
-    border-radius: var(--p-radius-xs);
-    background: var(--p-surface);
-    box-shadow: inset 0 0 0 1px var(--p-border);
-    font-size: inherit;
-    color: var(--p-fg-muted);
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    min-width: 0;
   }
 
   .p-param-body {

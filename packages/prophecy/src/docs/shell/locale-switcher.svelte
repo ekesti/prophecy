@@ -11,6 +11,7 @@
 
   import { localeDisplayName } from './helpers.ts'
   import type { DocsLocaleLink } from './helpers.ts'
+  import { reveal } from './motion.ts'
 
   interface Props {
     readonly locale: string
@@ -69,6 +70,7 @@
     {#if open}
       <ul
         class="p-dropdown-menu"
+        transition:reveal={'menu'}
         role="menu"
         aria-label={docsStrings.nav.languages()}
       >
@@ -77,6 +79,7 @@
           <li role="none">
             <a
               href={item.href}
+              data-sveltekit-reload
               hreflang={item.locale}
               role="menuitem"
               class="p-dropdown-item"
@@ -110,29 +113,24 @@
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
-    height: 32px;
+    height: 36px;
     padding: 0 0.55rem;
-    border: 1px solid var(--p-border);
-    border-radius: var(--p-radius-md);
-    background: var(--p-surface);
+    border: 0;
+    border-radius: var(--p-radius-sm);
+    background: transparent;
     color: var(--p-fg-muted);
     font-family: var(--p-font-sans);
     font-size: var(--p-text-xs);
     font-weight: 600;
     letter-spacing: 0.04em;
     cursor: pointer;
-    transition:
-      background-color var(--p-dur) var(--p-ease),
-      border-color var(--p-dur) var(--p-ease),
-      color var(--p-dur) var(--p-ease);
+    transition: color var(--p-dur) var(--p-ease);
   }
 
   .p-dropdown-trigger:hover,
   .p-dropdown-trigger:focus-visible,
   .p-dropdown-trigger[aria-expanded='true'] {
-    border-color: var(--p-border-strong);
-    background: var(--p-surface-2);
-    color: var(--p-fg);
+    color: var(--p-accent);
   }
 
   .p-dropdown-code {
@@ -157,10 +155,10 @@
     margin: 0;
     padding: 0.3rem;
     list-style: none;
-    border: 1px solid var(--p-border-strong);
+    border: 1px solid var(--p-border);
     border-radius: var(--p-radius-md);
     background: var(--p-bg);
-    box-shadow: 0 10px 28px color-mix(in oklab, #000 18%, transparent);
+    box-shadow: var(--p-elevation);
   }
 
   .p-dropdown-item {
@@ -168,7 +166,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
-    padding: 0.45rem 0.6rem;
+    padding: 0.625rem 0.75rem;
     border-radius: var(--p-radius-sm);
     color: var(--p-fg-muted);
     font-size: var(--p-text-sm);

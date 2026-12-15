@@ -21,16 +21,12 @@
 <style>
   .p-accordion {
     margin: 1.5rem 0;
-    border: 1px solid var(--p-border);
-    border-radius: var(--p-radius-sm);
-    background: var(--p-bg);
-    overflow: hidden;
+    border-block: 1px solid var(--p-border);
   }
 
   .p-accordion :global(.p-accordion-item) {
     margin: 0;
     border: 0;
-    border-radius: 0;
   }
 
   .p-accordion :global(.p-accordion-item + .p-accordion-item) {

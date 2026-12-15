@@ -7,8 +7,9 @@ import externalLinks from 'comark/plugins/external-links'
 import titleDescription from 'comark/plugins/title-description'
 import tocPlugin from 'comark/plugins/toc'
 import type { TocLink } from 'comark/plugins/toc'
-import { bundledLanguages, createHighlighter } from 'shiki'
-import type { BundledLanguage, Highlighter, ThemedToken } from 'shiki'
+import { kindName, splitLines, TokenKind } from 'limn-hl'
+import type { Token } from 'limn-hl'
+import { all } from 'limn-hl/lang'
 
 import { slug_of } from '#src/content/entry.ts'
 import { path_of } from '#src/i18n.ts'
@@ -69,7 +70,7 @@ export interface ParseDocOptions {
    */
   readonly stripLeadingH1?: boolean
   /**
-   * Enable build-time Shiki syntax highlighting (default true).
+   * Enable build-time syntax highlighting (default true).
    */
   readonly highlight?: boolean
 }
@@ -84,8 +85,6 @@ export interface ParsedDoc {
 type _Node = MarkdownDocument['nodes'][number]
 type _Element = [string, Record<string, unknown>, ..._Node[]]
 
-const LIGHT_THEME = 'vitesse-light'
-const DARK_THEME = 'vitesse-dark'
 const SCHEME_PREFIX = /^[a-zA-Z][a-zA-Z0-9+.-]*:/
 const PLAIN_LANGS = new Set(['', 'text', 'txt', 'plain', 'plaintext'])
 const LINE_NUMBERS_META = /\b(?:lines|showLineNumbers)\b/
@@ -93,9 +92,6 @@ const HEADING_TAGS = new Set(['h1', 'h2', 'h3', 'h4', 'h5', 'h6'])
 const BREADCRUMB_TAGS = new Set(['a', 'strong', 'em', 'code', 'span'])
 const BREADCRUMB_SEPARATOR = /[›»]|(?:^|\s)\/(?:\s|$)/
 const SENTENCE_PUNCTUATION = /[.!?](?:\s|$)/
-
-let highlighter_promise: Promise<Highlighter> | undefined
-const loaded_langs = new Map<string, Promise<void>>()
 
 function is_element(node: _Node | undefined): node is _Element {
   return (
@@ -124,6 +120,30 @@ function walk_elements(
     if (!is_element(node)) continue
     visit(node)
     walk_elements(node.slice(2) as _Node[], visit)
+  }
+}
+
+function children_of(
+  element: _Element | undefined,
+  tag: string,
+): _Element[] {
+  if (!element) return []
+  return (element.slice(2) as _Node[]).filter(
+    (child): child is _Element => is_element(child) && child[0] === tag,
+  )
+}
+
+function label_table(table: _Element): void {
+  const [head] = children_of(table, 'thead')
+  const [body] = children_of(table, 'tbody')
+  const [header] = children_of(head, 'tr')
+  const labels = children_of(header, 'th').map(node_text)
+  if (labels.length < 3 || labels.includes(undefined)) return
+
+  for (const row of children_of(body, 'tr')) {
+    children_of(row, 'td').forEach((cell, index) => {
+      cell[1]['data-column'] = labels[index]
+    })
   }
 }
 
@@ -378,34 +398,6 @@ export function rewrite_md_links(options: ParseDocOptions) {
   }))()
 }
 
-function get_highlighter(): Promise<Highlighter> {
-  highlighter_promise ??= createHighlighter({
-    themes: [LIGHT_THEME, DARK_THEME],
-    langs: [],
-  })
-  return highlighter_promise
-}
-
-function is_bundled_lang(lang: string): lang is BundledLanguage {
-  return Object.hasOwn(bundledLanguages, lang)
-}
-
-async function ensure_language(
-  highlighter: Highlighter,
-  lang: string,
-): Promise<BundledLanguage | undefined> {
-  if (!is_bundled_lang(lang)) return undefined
-
-  let pending = loaded_langs.get(lang)
-
-  if (!pending) {
-    pending = highlighter.loadLanguage(lang).then(() => undefined)
-    loaded_langs.set(lang, pending)
-  }
-  await pending
-  return lang
-}
-
 function merge_class(existing: unknown, extra: string): string {
   if (typeof existing !== 'string' || !existing.trim()) return extra
   const parts = existing.split(/\s+/)
@@ -413,19 +405,13 @@ function merge_class(existing: unknown, extra: string): string {
   return parts.includes(extra) ? existing : `${existing} ${extra}`
 }
 
-function format_token_style(token: ThemedToken): string {
-  const style = token.htmlStyle
+function token_nodes(raw: string, tokens: readonly Token[]): _Node[] {
+  return tokens.map(({ start, end, kind }): _Node => {
+    const text = raw.slice(start, end)
 
-  if (!style) return ''
-  return Object.entries(style)
-    .map(([key, value]) => `${key}:${value}`)
-    .join(';')
-}
-
-function token_to_node(token: ThemedToken): _Node {
-  const style = format_token_style(token)
-
-  return style ? ['span', { style }, token.content] : token.content
+    if (kind === TokenKind.Plain) return text
+    return ['span', { class: `p-syn-${kindName(kind)}` }, text]
+  })
 }
 
 function line_attrs(
@@ -444,27 +430,20 @@ function highlighted_set(value: unknown): Set<number> {
   )
 }
 
-function plain_lines(
+function code_lines(
   raw: string,
+  lang: string,
   highlights: ReadonlySet<number>,
 ): _Element[] {
-  return raw
-    .split('\n')
-    .map((line, index): _Element => [
-      'span',
-      line_attrs(index + 1, highlights),
-      line,
-    ])
-}
+  const lines =
+    PLAIN_LANGS.has(lang) || !raw
+      ? raw.split('\n')
+      : splitLines(raw, all().tokenize(raw, lang))
 
-function token_lines(
-  lines: readonly (readonly ThemedToken[])[],
-  highlights: ReadonlySet<number>,
-): _Element[] {
   return lines.map((line, index): _Element => [
     'span',
     line_attrs(index + 1, highlights),
-    ...line.map(token_to_node),
+    ...(typeof line === 'string' ? [line] : token_nodes(raw, line)),
   ])
 }
 
@@ -484,7 +463,7 @@ function code_child(
   return { code: child, raw: flatten_text(child) }
 }
 
-async function highlight_pre(pre: _Element): Promise<void> {
+function highlight_pre(pre: _Element): void {
   const found = code_child(pre)
 
   if (!found) return
@@ -500,46 +479,39 @@ async function highlight_pre(pre: _Element): Promise<void> {
   if (lang === 'mermaid') return
 
   const highlights = highlighted_set(attrs.highlights)
-  const nodes = await build_code_lines(raw, lang, highlights)
+  const nodes = code_lines(raw, lang, highlights)
 
-  attrs.class = merge_class(attrs.class, 'shiki')
+  attrs.class = merge_class(attrs.class, 'p-highlight')
   pre[2] = ['code', { ...code[1] }, ...nodes]
 }
 
-async function build_code_lines(
-  raw: string,
-  lang: string,
-  highlights: ReadonlySet<number>,
-): Promise<_Element[]> {
-  if (PLAIN_LANGS.has(lang)) return plain_lines(raw, highlights)
+function highlight_type(element: _Element): void {
+  const [tag, attrs] = element
+  const raw = tag === 'code' ? flatten_text(element) : attrs.type
+  if (typeof raw !== 'string' || !raw.trim()) return
 
-  const highlighter = await get_highlighter()
-  const loaded = await ensure_language(highlighter, lang)
+  const nodes = token_nodes(raw, all().tokenize(raw, 'ts'))
 
-  if (!loaded) return plain_lines(raw, highlights)
-  const { tokens } = highlighter.codeToTokens(raw, {
-    lang: loaded,
-    themes: { light: LIGHT_THEME, dark: DARK_THEME },
-    defaultColor: false,
-  })
-
-  return token_lines(tokens, highlights)
+  if (tag === 'code') {
+    element.splice(2, element.length - 2, ...nodes)
+  } else {
+    element.push(['template', { name: 'typeCode' }, ...nodes])
+  }
 }
 
-/**
- * Server/build-only Comark post-plugin that highlights fenced code blocks
- * with Shiki using dual CSS variables (`--shiki-light` / `--shiki-dark`).
- */
-export function shiki_highlight() {
-  return defineComarkPlugin(() => ({
-    name: 'prophecy-shiki-highlight',
-    async post(state) {
-      const pres: _Element[] = []
+function is_type_expression([tag, attrs]: _Element): boolean {
+  if (tag === 'param-field' || tag === 'field') return true
+  return tag === 'code' && attrs.class === 'ts-type'
+}
 
+export function syntax_highlight() {
+  return defineComarkPlugin(() => ({
+    name: 'prophecy-syntax-highlight',
+    post(state) {
       walk_elements(state.tree.nodes, (el) => {
-        if (el[0] === 'pre') pres.push(el)
+        if (el[0] === 'pre') highlight_pre(el)
+        else if (is_type_expression(el)) highlight_type(el)
       })
-      await Promise.all(pres.map(highlight_pre))
     },
   }))()
 }
@@ -688,7 +660,7 @@ function clamp_toc_depth(depth: number | undefined): number {
 /**
  * Parses a documentation Markdown file with TOML frontmatter/block props,
  * ToC extraction, external link attributes, relative `.md`/repo link
- * rewriting, and build-time dual-theme Shiki highlighting.
+ * rewriting, and build-time dual-theme syntax highlighting.
  */
 export async function parse_doc_markdown(
   source: string,
@@ -706,12 +678,15 @@ export async function parse_doc_markdown(
     tocPlugin({ depth, searchDepth: 4 }),
     externalLinks({ target: '_blank', rel: 'noopener noreferrer' }),
     rewrite_md_links(options),
-    ...(options.highlight === false ? [] : [shiki_highlight()]),
+    ...(options.highlight === false ? [] : [syntax_highlight()]),
   ]
   const document = await parseMarkdown(source, {
     autoClose: false,
     headingIds: false,
     plugins,
+  })
+  walk_elements(document.nodes, (element) => {
+    if (element[0] === 'table') label_table(element)
   })
   const toc_meta = document.meta.toc as
     | { readonly links?: TocLink[] }

@@ -1,4 +1,5 @@
 +++
+cover = "/relay.webp"
 title = "Built-in Components"
 nav_title = "Components"
 description = "Live reference of all ten built-in Comark MDC components bundled with the Prophecy docs preset."
@@ -11,7 +12,7 @@ Prophecy ships ten built-in Comark MDC components (plus prose overrides for `pre
 
 ## 1. Callout (`::callout` / `::alert`)
 
-Renders an archival admonition block with a 3px accent rule and corner register ticks. Supports `note`, `info`, `tip`, `important`, `warning`, `caution`, and `danger`.
+Highlights a note with an icon and a tinted background. Supports `note`, `info`, `tip`, `important`, `warning`, `caution`, and `danger`.
 
 ::callout
 +++
@@ -90,7 +91,7 @@ Run `prophecy build` to emit prerendered HTML and per-locale search chunks.
 
 ## 5. Cards (`:::cards` + `::card`)
 
-Responsive 2- or 3-column card grid. Cards with `href` render as interactive links with animated arrows and accent corner ticks; cards without `href` render as static `<article>` panels.
+Responsive 2- or 3-column grid. Cards with `href` render as interactive links with animated arrows; cards without `href` render as static `<article>` panels.
 
 :::cards{cols=3}
 ::card{title="Getting Started" href="/guides" badge="Guide" description="Create your first zero-code Prophecy docs site."}
@@ -139,7 +140,7 @@ children = [
 
 ## 8. Badge (`:badge` / `::badge`)
 
-Archival status pill with tabular numerals. Supports `default`, `accent`, `note`, `info`, `tip`, `important`, `warning`, `caution`, and `danger` variants.
+Inline status label with tabular numerals. Supports `default`, `accent`, `note`, `info`, `tip`, `important`, `warning`, `caution`, and `danger` variants.
 
 Inline examples: :badge[Default]{variant="default"} :badge[Accent]{variant="accent"} :badge[Note]{variant="note"} :badge[Tip]{variant="tip"} :badge[Important]{variant="important"} :badge[Warning]{variant="warning"} :badge[Danger]{variant="danger"}.
 

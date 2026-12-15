@@ -62,6 +62,7 @@ out = "dist"
 const GETTING_STARTED_MD = `+++
 title = "Getting Started"
 description = "Install and configure Acme in minutes."
+cover = "/guide.svg"
 badge = "New"
 +++
 
@@ -125,6 +126,7 @@ entries = ["prophecy.toml", { name = "content/", children = ["guides.toml", "api
 
 const ZERO_CODE_DOCS_FILES: Readonly<Record<string, string>> = {
   'prophecy.toml': DOCS_PROPHECY_TOML,
+  'static/guide.svg': '<svg xmlns="http://www.w3.org/2000/svg"/>',
   'content/guides.toml': `preset = "docs"
 title = { en = "Guides", ja = "ガイド" }
 
@@ -161,6 +163,26 @@ description = "Configure Prophecy TOML options."
 ## Basic Options
 
 Customize theme and locales.
+
+::param-field{name="title" type="string"}
+Site title.
+::
+
+::param-field
++++
+name = "nav"
+default = "[]"
++++
+Navigation links.
+::
+
+::field{name="count" default="0"}
+Count.
+::
+
+::field{name="enabled" default="false"}
+Enabled.
+::
 `,
   'content/ja/guides/getting-started.md': `+++
 title = "はじめに"
@@ -187,7 +209,7 @@ Use \`createClient()\` to get started.
 }
 
 describe('docs preset E2E build', () => {
-  it('builds a zero-code multi-collection Comark docs site with Shiki, MDC, i18n fallback, and lazy search chunks', async () => {
+  it('builds a zero-code multi-collection Comark docs site with Limn, MDC, i18n fallback, and lazy search chunks', async () => {
     const root = await make_site(ZERO_CODE_DOCS_FILES)
 
     await run_build({ dir: root })
@@ -207,6 +229,8 @@ describe('docs preset E2E build', () => {
 
     // README.md folder index renders at /guides
     expect(guidesIndex).toContain('Guides Overview')
+    expect(guidesIndex).not.toContain('class="p-print')
+    expect(gettingStarted).toContain('href="/guide.svg"')
     expect(guidesIndex).toContain('href="/guides/getting-started"')
 
     // Theme anti-FOUC script, accent token, versions, and locale switcher
@@ -232,9 +256,9 @@ describe('docs preset E2E build', () => {
     expect(gettingStarted).toContain('href="#example-code"')
     expect(gettingStarted).toContain('href="#project-layout"')
 
-    // Shiki dual-theme highlighted tokens + filename header + highlighted line
-    expect(gettingStarted).toContain('--shiki-light')
-    expect(gettingStarted).toContain('--shiki-dark')
+    expect(gettingStarted).toContain('p-syn-kwd')
+    expect(gettingStarted).toContain('p-syn-func')
+    expect(jaFallback).toContain('p-syn-type')
     expect(gettingStarted).toContain('src/app.ts')
     expect(gettingStarted).toContain('data-highlighted')
 
@@ -267,6 +291,10 @@ describe('docs preset E2E build', () => {
     // Untranslated ja page shows localized fallback notice + canonical to en
     expect(jaFallback).toContain('<html lang="ja">')
     expect(jaFallback).toContain('p-fallback-banner')
+    expect(jaFallback.match(/class="p-param-default /g)).toHaveLength(3)
+    for (const literal of ['[]', '0', 'false']) {
+      expect(jaFallback).toContain(`>${literal}</code>`)
+    }
     expect(jaFallback).toContain(
       'このページはまだ日本語に翻訳されていません。',
     )
@@ -298,7 +326,7 @@ describe('docs preset E2E build', () => {
       .map(({ content }) => content)
       .join('\n')
 
-    expect(allClientSource).not.toContain('shiki')
+    expect(allClientSource).not.toContain('limn-hl')
     expect(allClientSource).not.toContain('smol-toml')
     expect(allClientSource).not.toContain('node:fs')
     expect(allClientSource).not.toContain('parseMarkdown')

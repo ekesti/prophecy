@@ -16,12 +16,15 @@
 
   import { isExternalHref } from './helpers.ts'
   import type { DocsRepoConfig } from './helpers.ts'
+  import { reveal } from './motion.ts'
   import SidebarTree from './sidebar-tree.svelte'
   import VersionSwitcher from './version-switcher.svelte'
 
   interface Props {
+    readonly home?: DocsNavNode
     readonly tree: readonly DocsNavNode[]
     readonly collections: readonly DocsCollectionTab[]
+    readonly outlines?: Readonly<Record<string, readonly DocsNavNode[]>>
     readonly nav?: readonly DocsNavLink[]
     readonly versions?: readonly DocsVersionLink[]
     readonly repo?: DocsRepoConfig
@@ -31,8 +34,10 @@
   }
 
   let {
+    home,
     tree,
     collections,
+    outlines,
     nav = [],
     versions = [],
     repo,
@@ -52,6 +57,22 @@
   }
 
   const repoLabel = $derived(repo ? formatRepoLabel(repo.url) : '')
+  const grouped = $derived(
+    Boolean(home) || collections.length > 1 || !collections[0]?.active,
+  )
+  const roots = $derived.by(() => {
+    if (home) return [home]
+    if (grouped && collections.some((item) => item.active)) return []
+    return tree
+  })
+  const extra = $derived(
+    nav.filter(
+      (link) =>
+        link.href !== repo?.url &&
+        !roots.some((item) => item.href === link.href) &&
+        !collections.some((item) => item.href === link.href),
+    ),
+  )
 
   let closeBtn = $state<HTMLButtonElement | undefined>(undefined)
 
@@ -77,17 +98,20 @@
 <svelte:window onkeydown={handleWindowKeydown} />
 
 {#snippet sidebarContent(onNavigate?: () => void)}
-  {#if collections.length > 1}
+  {#if roots.length}
+    <div class="p-root-tree">
+      <SidebarTree nodes={roots} {currentSlug} {onNavigate} />
+    </div>
+  {/if}
+  {#if grouped && collections.length}
     <div
       class="p-collections"
       role="navigation"
       aria-label={docsStrings.nav.collections()}
     >
-      <span class="p-collections-label p-kicker">
-        {docsStrings.nav.collections()}
-      </span>
       <ul class="p-collections-list">
         {#each collections as item (item.id)}
+          {@const pages = item.active ? tree : outlines?.[item.id]}
           <li>
             <a
               href={item.href}
@@ -98,13 +122,14 @@
             >
               {item.title}
             </a>
+            {#if pages?.length}
+              <SidebarTree nodes={pages} {currentSlug} {onNavigate} />
+            {/if}
           </li>
         {/each}
       </ul>
     </div>
   {/if}
-
-  <SidebarTree nodes={tree} {currentSlug} {onNavigate} />
 {/snippet}
 
 <!-- Desktop / tablet sticky sidebar -->
@@ -120,11 +145,13 @@
     <button
       type="button"
       class="p-drawer-backdrop"
+      transition:reveal={'scrim'}
       aria-label={docsStrings.nav.closeMenu()}
       onclick={onClose}
     ></button>
     <div
       class="p-drawer"
+      transition:reveal={'drawer'}
       role="dialog"
       aria-modal="true"
       aria-label={docsStrings.nav.sidebar()}
@@ -174,9 +201,9 @@
       {/if}
 
       <div class="p-drawer-scroll">
-        {#if nav.length > 0 && collections.length <= 1}
+        {#if extra.length > 0}
           <ul class="p-drawer-nav">
-            {#each nav as link (`${link.href}-${link.label}`)}
+            {#each extra as link (`${link.href}-${link.label}`)}
               {@const external = isExternalHref(link.href)}
               <li>
                 <a
@@ -207,29 +234,25 @@
     height: calc(100dvh - var(--p-header-h));
     width: var(--p-sidebar-w);
     flex: none;
-    border-right: 1px solid var(--p-border);
-    background: var(--p-bg);
   }
 
   .p-sidebar-scroll {
     height: 100%;
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding: 1.25rem 0.875rem 2.5rem;
+    padding: var(--p-inset) 0.5rem 2.5rem var(--p-gutter);
     scrollbar-width: thin;
     scrollbar-color: var(--p-border-strong) transparent;
   }
 
-  .p-collections {
-    margin-bottom: 1.125rem;
-    padding-bottom: 1rem;
-    border-bottom: 1px solid var(--p-border);
+  .p-root-tree {
+    margin-bottom: 1.25rem;
+    border-left: 1px solid var(--p-border);
   }
 
-  .p-collections-label {
-    display: block;
-    margin-bottom: 0.45rem;
-    padding-inline: 0.5rem;
+  .p-collections-list :global(li > .p-tree:not(.is-nested)) {
+    margin-block: 0.625rem 1.375rem;
+    border-left: 1px solid var(--p-border);
   }
 
   .p-collections-list {
@@ -242,32 +265,24 @@
   }
 
   .p-collection-tab {
-    display: flex;
-    align-items: center;
-    padding: 0.4rem 0.625rem;
-    border: 1px solid transparent;
-    border-radius: var(--p-radius-sm);
-    color: var(--p-fg-muted);
+    display: block;
+    color: var(--p-fg);
     font-size: var(--p-text-sm);
-    font-weight: 550;
+    line-height: 1.5;
+    font-weight: 620;
+    overflow-wrap: anywhere;
     text-decoration: none;
-    transition:
-      background-color var(--p-dur) var(--p-ease),
-      border-color var(--p-dur) var(--p-ease),
-      color var(--p-dur) var(--p-ease);
+    transition: color var(--p-dur) var(--p-ease);
   }
 
   .p-collection-tab:hover,
-  .p-collection-tab:focus-visible {
-    background: var(--p-surface);
-    color: var(--p-fg);
+  .p-collection-tab:focus-visible,
+  .p-collection-tab.is-active:only-child {
+    color: var(--p-accent);
   }
 
-  .p-collection-tab.is-active {
-    border-color: var(--p-border);
-    background: var(--p-surface);
-    color: var(--p-accent);
-    font-weight: 700;
+  .p-collection-tab:only-child {
+    margin-bottom: 1rem;
   }
 
   /* Mobile drawer */
@@ -294,7 +309,7 @@
     left: 0;
     display: flex;
     flex-direction: column;
-    width: min(300px, 86vw);
+    width: min(336px, 90vw);
     border-right: 1px solid var(--p-border-strong);
     background: var(--p-bg);
     color: var(--p-fg);
@@ -325,27 +340,19 @@
     align-items: center;
     gap: 0.35rem;
     min-width: 0;
-    height: 24px;
-    padding: 0 0.5rem;
-    border: 1px solid var(--p-border);
-    border-radius: var(--p-radius-sm);
-    background: var(--p-surface);
+    height: 2rem;
+    padding-inline: 0.4375rem;
     color: var(--p-fg-muted);
     font-family: var(--p-font-mono);
     font-size: 0.72rem;
     font-weight: 500;
     text-decoration: none;
-    transition:
-      background-color var(--p-dur) var(--p-ease),
-      border-color var(--p-dur) var(--p-ease),
-      color var(--p-dur) var(--p-ease);
+    transition: color var(--p-dur) var(--p-ease);
   }
 
   .p-drawer-repo:hover,
   .p-drawer-repo:focus-visible {
-    border-color: var(--p-border-strong);
-    background: var(--p-surface-2);
-    color: var(--p-fg);
+    color: var(--p-accent);
   }
 
   .p-drawer-repo svg {
@@ -362,19 +369,18 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    width: 32px;
-    height: 32px;
+    width: 40px;
+    height: 40px;
     padding: 0;
-    border: 1px solid var(--p-border);
-    border-radius: var(--p-radius-md);
-    background: var(--p-surface);
+    border: 0;
+    background: transparent;
     color: var(--p-fg-muted);
     cursor: pointer;
+    transition: color var(--p-dur) var(--p-ease);
   }
 
   .p-drawer-close:hover,
   .p-drawer-close:focus-visible {
-    border-color: var(--p-border-strong);
     color: var(--p-fg);
   }
 
@@ -382,7 +388,7 @@
     flex: 1;
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding: 1rem 0.875rem 2.5rem;
+    padding: 1.5rem 1.125rem 2.5rem;
   }
 
   .p-drawer-nav {
@@ -397,16 +403,14 @@
 
   .p-drawer-nav-link {
     display: block;
-    padding: 0.4rem 0.625rem;
-    border-radius: var(--p-radius-sm);
+    padding: 0.625rem 0;
     color: var(--p-fg-muted);
     font-size: var(--p-text-sm);
     font-weight: 600;
     text-decoration: none;
   }
 
-  .p-drawer-nav-link.is-active {
-    background: var(--p-accent-soft);
+  .p-drawer-nav-link:is(.is-active, :hover, :focus-visible) {
     color: var(--p-accent);
   }
 
@@ -417,6 +421,10 @@
 
     .p-drawer-root {
       display: block;
+    }
+
+    .p-collection-tab {
+      padding-block: 0.5rem;
     }
   }
 

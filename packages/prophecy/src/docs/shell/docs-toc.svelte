@@ -1,8 +1,8 @@
 <!--
   @component
   Table of Contents with `IntersectionObserver` scroll-spy.
-  Supports `variant="rail"` (desktop `>= 1280px` sticky right column) and
-  `variant="inline"` (tablet/mobile `< 1280px` collapsible disclosure bar).
+  Supports `variant="rail"` (desktop sticky right column) and
+  `variant="inline"` (tablet/mobile collapsible disclosure bar).
 -->
 <script lang="ts">
   import ChevronRight from '@lucide/svelte/icons/chevron-right'
@@ -38,97 +38,89 @@
   const flat = $derived(flattenToc(items))
   let activeId = $state<string>('')
   let detailsEl = $state<HTMLDetailsElement | undefined>(undefined)
+  let listEl = $state<HTMLUListElement>()
 
   const currentHeading = $derived(
     flat.find((item) => item.id === activeId)?.text,
   )
 
-  function pickTopmostVisible(
-    entries: readonly FlatTocItem[],
-    visible: ReadonlySet<string>,
-  ): string | undefined {
-    return entries.find((item) => visible.has(item.id))?.id
-  }
-
-  function isPassedHeading(id: string): boolean {
-    const el = document.getElementById(id)
-
-    return el !== null && el.getBoundingClientRect().top <= 104
-  }
-
-  function pickScrolledHeading(entries: readonly FlatTocItem[]): string {
-    let best = entries[0]?.id ?? ''
-
-    for (const item of entries) {
-      if (isPassedHeading(item.id)) best = item.id
-    }
-
-    return best
-  }
-
-  function updateVisibility(
-    observerEntries: readonly IntersectionObserverEntry[],
-    visible: Set<string>,
-  ): void {
-    for (const entry of observerEntries) {
-      if (entry.isIntersecting) visible.add(entry.target.id)
-      else visible.delete(entry.target.id)
-    }
-  }
-
-  function findHeadingElements(
-    entries: readonly FlatTocItem[],
-  ): HTMLElement[] {
-    return entries
+  $effect(() => {
+    const targets = flat
       .map((item) => document.getElementById(item.id))
       .filter((el): el is HTMLElement => el !== null)
-  }
-
-  function observeHeadings(
-    entries: readonly FlatTocItem[],
-    targets: readonly HTMLElement[],
-  ): () => void {
-    const visible = new Set<string>()
-    const observer = new IntersectionObserver(
-      (obsEntries) => {
-        updateVisibility(obsEntries, visible)
-        activeId =
-          pickTopmostVisible(entries, visible) ??
-          pickScrolledHeading(entries)
-      },
-      { rootMargin: '-72px 0px -68% 0px', threshold: [0, 1] },
-    )
-
+    const [first] = targets
+    if (!first) return
+    const boundary = parseFloat(getComputedStyle(first).scrollMarginTop) + 2
+    const sync = () => {
+      const bottom = document.documentElement.scrollHeight - innerHeight
+      const heading =
+        bottom > 0 && scrollY >= bottom - 1
+          ? targets.at(-1)
+          : targets.findLast(
+              (el) => el.getBoundingClientRect().top <= boundary,
+            )
+      activeId = (heading ?? first).id
+    }
+    const observer = new IntersectionObserver(sync, {
+      rootMargin: `-${boundary}px 0px 0px`,
+      threshold: [0, 1],
+    })
     for (const target of targets) observer.observe(target)
+    document.addEventListener('scrollend', sync)
     return () => {
       observer.disconnect()
+      document.removeEventListener('scrollend', sync)
     }
-  }
-
-  function startScrollSpy(
-    entries: readonly FlatTocItem[],
-  ): (() => void) | undefined {
-    if (typeof IntersectionObserver === 'undefined') return undefined
-    const targets = findHeadingElements(entries)
-
-    return targets.length > 0
-      ? observeHeadings(entries, targets)
-      : undefined
-  }
-
-  $effect(() => {
-    const entries = flat
-
-    if (entries.length === 0 || typeof document === 'undefined') return
-    activeId = entries[0]?.id ?? ''
-    return startScrollSpy(entries)
   })
 
-  function handleInlineClick(id: string): void {
+  $effect(() => {
+    const list = listEl
+    const row =
+      list?.children[flat.findIndex((item) => item.id === activeId)]
+    if (!list || !row) return
+
+    const align = () => {
+      const { top, height } = row.getBoundingClientRect()
+      if (!height) return
+      const offset = top - list.getBoundingClientRect().top
+      list.style.setProperty('--marker-top', `${offset}px`)
+      list.style.setProperty('--marker-height', `${height}px`)
+    }
+
+    align()
+    const observer = new ResizeObserver(align)
+    observer.observe(list)
+    observer.observe(row)
+    return () => observer.disconnect()
+  })
+
+  function select(id: string): void {
     activeId = id
     if (detailsEl) detailsEl.open = false
   }
 </script>
+
+{#snippet links()}
+  <ul class="p-toc-list" bind:this={listEl}>
+    {#each flat as item (item.id)}
+      {@const isActive = item.id === activeId}
+      <li
+        class="p-toc-item"
+        data-depth={Math.min(4, Math.max(2, item.depth))}
+      >
+        <a
+          href="#{item.id}"
+          class="p-toc-link"
+          class:is-active={isActive}
+          aria-current={isActive ? 'location' : undefined}
+          onclick={() => select(item.id)}
+        >
+          {item.text}
+        </a>
+      </li>
+    {/each}
+  </ul>
+{/snippet}
 
 {#if flat.length > 0}
   {#if variant === 'inline'}
@@ -148,25 +140,7 @@
         {/if}
       </summary>
       <nav class="p-toc-inline-nav" aria-label={docsStrings.toc.title()}>
-        <ul class="p-toc-list">
-          {#each flat as item (item.id)}
-            {@const isActive = item.id === activeId}
-            <li
-              class="p-toc-item"
-              data-depth={Math.min(4, Math.max(2, item.depth))}
-            >
-              <a
-                href="#{item.id}"
-                class="p-toc-link"
-                class:is-active={isActive}
-                aria-current={isActive ? 'location' : undefined}
-                onclick={() => handleInlineClick(item.id)}
-              >
-                {item.text}
-              </a>
-            </li>
-          {/each}
-        </ul>
+        {@render links()}
       </nav>
     </details>
   {:else}
@@ -177,27 +151,7 @@
       <div class="p-toc-rail-inner">
         <h2 class="p-toc-heading p-kicker">{docsStrings.toc.title()}</h2>
         <nav aria-label={docsStrings.toc.title()}>
-          <ul class="p-toc-list">
-            {#each flat as item (item.id)}
-              {@const isActive = item.id === activeId}
-              <li
-                class="p-toc-item"
-                data-depth={Math.min(4, Math.max(2, item.depth))}
-              >
-                <a
-                  href="#{item.id}"
-                  class="p-toc-link"
-                  class:is-active={isActive}
-                  aria-current={isActive ? 'location' : undefined}
-                  onclick={() => {
-                    activeId = item.id
-                  }}
-                >
-                  {item.text}
-                </a>
-              </li>
-            {/each}
-          </ul>
+          {@render links()}
         </nav>
       </div>
     </aside>
@@ -217,21 +171,35 @@
     height: 100%;
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding: 1.5rem 1rem 2.5rem 0.5rem;
+    padding: var(--p-inset) var(--p-gutter) 2.5rem 0;
     scrollbar-width: thin;
     scrollbar-color: var(--p-border-strong) transparent;
   }
 
   .p-toc-heading {
-    margin: 0 0 0.75rem;
-    padding-left: 0.75rem;
+    margin: 0 0 0.625rem;
+    font-size: var(--p-text-sm);
   }
 
   .p-toc-list {
+    position: relative;
     margin: 0;
     padding: 0;
     list-style: none;
     border-left: 1px solid var(--p-border);
+  }
+
+  .p-toc-list::before {
+    content: '';
+    position: absolute;
+    inset: 0 auto auto -1px;
+    width: 2px;
+    height: var(--marker-height, 0px);
+    transform: translateY(var(--marker-top, 0px));
+    background: var(--p-accent);
+    transition:
+      transform var(--p-dur-slow) var(--p-ease),
+      height var(--p-dur-slow) var(--p-ease);
   }
 
   .p-toc-item {
@@ -239,18 +207,15 @@
   }
 
   .p-toc-link {
-    position: relative;
     display: block;
-    margin-left: -1px;
-    padding: 0.28rem 0 0.28rem 0.75rem;
-    border-left: 2px solid transparent;
+    padding: 0.45rem 0 0.45rem 0.875rem;
+    overflow-wrap: anywhere;
     color: var(--p-fg-muted);
-    font-size: 0.8125rem;
-    line-height: 1.4;
+    font-size: 0.84375rem;
+    font-weight: 450;
+    line-height: 1.5;
     text-decoration: none;
-    transition:
-      color var(--p-dur) var(--p-ease),
-      border-color var(--p-dur) var(--p-ease);
+    transition: color var(--p-dur) var(--p-ease);
   }
 
   .p-toc-item[data-depth='3'] .p-toc-link {
@@ -268,17 +233,12 @@
   }
 
   .p-toc-link.is-active {
-    border-left-color: var(--p-accent);
     color: var(--p-accent);
-    font-weight: 600;
   }
 
-  /* Compact inline disclosure (< 1280px) */
   .p-toc-inline {
-    margin-bottom: 1.5rem;
-    border: 1px solid var(--p-border);
-    border-radius: var(--p-radius-sm);
-    background: var(--p-surface);
+    margin-bottom: 1rem;
+    border-bottom: 1px solid var(--p-border-strong);
   }
 
   .p-toc-inline-summary {
@@ -286,7 +246,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
-    padding: 0.625rem 0.875rem;
+    padding: 0.375rem 0 0.875rem;
     cursor: pointer;
     list-style: none;
     user-select: none;
@@ -304,7 +264,7 @@
   }
 
   .p-toc-inline :global(.p-toc-inline-caret) {
-    color: var(--p-fg-muted);
+    color: var(--p-accent);
     transition: rotate var(--p-dur) var(--p-ease);
   }
 

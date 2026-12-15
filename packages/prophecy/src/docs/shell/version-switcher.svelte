@@ -11,6 +11,7 @@
   import { docsStrings } from '#src/docs/strings.ts'
 
   import { isExternalHref } from './helpers.ts'
+  import { reveal } from './motion.ts'
 
   interface Props {
     readonly versions: readonly DocsVersionLink[]
@@ -76,6 +77,7 @@
       {#if open}
         <ul
           class="p-version-menu"
+          transition:reveal={'menu'}
           role="menu"
           aria-label={docsStrings.nav.versions()}
         >
@@ -132,21 +134,18 @@
     display: inline-flex;
     align-items: center;
     gap: 0.3rem;
-    height: 24px;
-    padding: 0 0.5rem;
-    border: 1px solid var(--p-border);
+    height: 28px;
+    padding: 0 0.4375rem;
+    border: none;
     border-radius: var(--p-radius-sm);
-    background: var(--p-surface);
+    background: transparent;
     color: var(--p-fg-muted);
     font-family: var(--p-font-mono);
     font-size: 0.72rem;
     font-weight: 500;
     line-height: 1;
     cursor: pointer;
-    transition:
-      background-color var(--p-dur) var(--p-ease),
-      border-color var(--p-dur) var(--p-ease),
-      color var(--p-dur) var(--p-ease);
+    transition: color var(--p-dur) var(--p-ease);
   }
 
   .p-version-pill.is-static {
@@ -156,9 +155,7 @@
   button.p-version-pill:hover,
   button.p-version-pill:focus-visible,
   button.p-version-pill[aria-expanded='true'] {
-    border-color: var(--p-border-strong);
-    background: var(--p-surface-2);
-    color: var(--p-fg);
+    color: var(--p-accent);
   }
 
   .p-version-pill :global(.p-version-caret) {
@@ -178,10 +175,10 @@
     margin: 0;
     padding: 0.3rem;
     list-style: none;
-    border: 1px solid var(--p-border-strong);
+    border: 1px solid var(--p-border);
     border-radius: var(--p-radius-md);
     background: var(--p-bg);
-    box-shadow: 0 10px 28px color-mix(in oklab, #000 18%, transparent);
+    box-shadow: var(--p-elevation);
   }
 
   .p-version-item {
@@ -189,7 +186,7 @@
     align-items: center;
     justify-content: space-between;
     gap: 0.75rem;
-    padding: 0.4rem 0.55rem;
+    padding: 0.625rem 0.75rem;
     border-radius: var(--p-radius-sm);
     color: var(--p-fg-muted);
     font-family: var(--p-font-mono);

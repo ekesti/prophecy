@@ -1,4 +1,5 @@
 +++
+cover = "/vault.webp"
 title = "Authoring with Comark"
 nav_title = "Authoring"
 description = "Showcase of Comark Markdown, structured TOML block props, fenced code annotations, GFM alerts, and built-in MDC components."
@@ -7,7 +8,7 @@ badge = "Comark"
 
 # Authoring with Comark
 
-Prophecy parses every Markdown document with [Comark](https://comark.dev/) and `comark-toml`. Authors get TOML frontmatter (`+++`), typed TOML block props on any component, dual-theme Shiki highlighting, and GitHub-flavored Markdown tables and alerts.
+Prophecy parses every Markdown document with [Comark](https://comark.dev/) and `comark-toml`. Authors get TOML frontmatter (`+++`), typed TOML block props on any component, dual-theme Limn highlighting, and GitHub-flavored Markdown tables and alerts.
 
 ## TOML block props and file trees
 
@@ -49,7 +50,7 @@ children = [
 
 ## Fenced code annotations
 
-Fenced code blocks support a `[filename]` header, `{1,4-6}` line highlighting, and `lines` for CSS-counter line numbers — all highlighted at build time into dual `--shiki-light` / `--shiki-dark` tokens.
+Fenced code blocks support a `[filename]` header, `{1,4-6}` line highlighting, and `lines` for line numbers. [Limn](https://github.com/ekesti/limn) tokenizes the code at build time. To highlight an inline TypeScript type, append `{.ts-type}` to its closing backtick: `Record<string, boolean>`{.ts-type}.
 
 ```toml [prophecy.toml] {1,4-6} lines
 prophecy = 1
@@ -135,7 +136,7 @@ Yes. Even though a zero-code site needs no `src/` folder, adding `src/components
 ::
 :::
 
-Inline status pills support all archival tones: :badge[Comark 0.10]{variant="accent"} :badge[Zero JS]{variant="tip"} :badge[Dual Theme]{variant="info"} :badge[Strict Mode]{variant="warning"}.
+Use inline badges for short status labels: :badge[Comark 0.10]{variant="accent"} :badge[Zero JS]{variant="tip"} :badge[Dual Theme]{variant="info"} :badge[Strict Mode]{variant="warning"}.
 
 Block-level badges also accept TOML block props:
 
@@ -162,7 +163,7 @@ Standard GFM alert blockquotes automatically upgrade into Prophecy's `Callout` c
 | -------------------------- | -------------------------------- | ------------------------------------------- |
 | TOML frontmatter           | `+++ ... +++`                    | Validated by `frontmatter_schema`           |
 | TOML block props           | `::name` + `+++ ... +++`         | Preserves arrays, tables, booleans, numbers |
-| Code filename & highlights | ` ```toml [file] {1,4-6} lines ` | Dual-theme Shiki tokens + copy button       |
+| Code filename & highlights | ` ```toml [file] {1,4-6} lines ` | Dual-theme Limn tokens + copy button        |
 | GFM alerts                 | `> [!TIP]` / `> [!WARNING]`      | Rendered via `ProseBlockquote` → `Callout`  |
 | Relative `.md` links       | `[i18n](./i18n.md)`              | Rewritten to locale-prefixed Prophecy URLs  |
 

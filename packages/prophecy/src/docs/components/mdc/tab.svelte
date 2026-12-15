@@ -61,7 +61,7 @@
 
 <style>
   .p-tab-panel {
-    padding: 1rem 1.125rem;
+    padding-top: 1rem;
   }
 
   .p-tab-panel[hidden] {

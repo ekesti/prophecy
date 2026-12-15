@@ -172,24 +172,24 @@
     margin: 1.5rem 0;
     border: 1px solid var(--p-border);
     border-radius: var(--p-radius-md);
-    background: var(--p-surface);
+    background: var(--p-code-bg);
     overflow: hidden;
   }
 
   .p-ft-head {
-    padding: 0.45rem 0.875rem;
+    margin: 0;
+    padding: 0.75rem 1.125rem;
     border-bottom: 1px solid var(--p-border);
     background: var(--p-code-header);
     font-family: var(--p-font-mono);
-    font-size: var(--p-text-xs);
-    font-weight: 600;
-    letter-spacing: var(--p-tracking-kicker);
-    text-transform: uppercase;
-    color: var(--p-fg-muted);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--p-body);
   }
 
   .p-ft-body {
-    padding: 0.75rem 0.875rem;
+    padding: 0.75rem 1.125rem;
+    overflow-x: auto;
     font-family: var(--p-font-mono);
     font-size: 0.84375rem;
     line-height: 1.6;
@@ -213,39 +213,30 @@
   }
 
   .p-ft-row {
-    display: flex;
+    display: grid;
+    grid-template-columns: 0.875rem max-content minmax(0, 1fr);
     align-items: baseline;
-    gap: 0.45rem;
-    padding: 0.125rem 0.375rem;
-    border-radius: var(--p-radius-xs);
-  }
-
-  .p-ft-item[data-highlighted='true'] > .p-ft-row {
-    background: var(--p-accent-soft);
-    box-shadow: inset 2px 0 0 var(--p-accent);
+    gap: 0 0.55rem;
+    padding-block: 0.25rem;
   }
 
   .p-ft-item[data-highlighted='true'] > .p-ft-row .p-ft-name {
     color: var(--p-accent);
-    font-weight: 600;
-  }
-
-  .p-ft-item[data-highlighted='true'] > .p-ft-row .p-ft-comment {
-    color: color-mix(in oklab, var(--p-fg) 72%, transparent);
+    font-weight: 500;
   }
 
   .p-ft-item :global(.p-ft-icon) {
+    flex: none;
     color: var(--p-fg-muted);
     translate: 0 2px;
   }
 
-  .p-ft-item.is-dir > .p-ft-row :global(.p-ft-icon) {
+  .p-ft-item[data-highlighted='true'] > .p-ft-row :global(.p-ft-icon) {
     color: var(--p-accent);
   }
 
   .p-ft-item.is-dir > .p-ft-row .p-ft-name {
-    font-weight: 600;
-    color: var(--p-fg);
+    font-weight: 500;
   }
 
   .p-ft-name {
@@ -254,8 +245,23 @@
 
   .p-ft-comment {
     margin-left: 0.35rem;
-    font-size: 0.8em;
-    color: var(--p-fg-subtle);
+    font-size: var(--p-text-xs);
+    color: var(--p-fg-muted);
+  }
+
+  @container article (width < 34rem) {
+    .p-ft-row {
+      grid-template-columns: 0.875rem 1fr;
+    }
+
+    .p-ft-name {
+      white-space: nowrap;
+    }
+
+    .p-ft-comment {
+      grid-column: 2;
+      margin: 0;
+    }
   }
 
   /* Nested Markdown list slot styling */
@@ -275,15 +281,12 @@
   .p-ft-slot :global(li) {
     margin: 0.125rem 0;
     padding: 0.125rem 0.375rem;
-    border-radius: var(--p-radius-xs);
     color: var(--p-fg);
   }
 
   .p-ft-slot :global(li[data-highlighted='true']) {
-    background: var(--p-accent-soft);
-    box-shadow: inset 2px 0 0 var(--p-accent);
     color: var(--p-accent);
-    font-weight: 600;
+    font-weight: 500;
   }
 
   .p-ft-slot :global(li > p) {

@@ -27,13 +27,13 @@
     list-style: none;
   }
 
-  .p-steps::before {
+  .p-steps :global(> .p-step:not(:last-child))::before {
     content: '';
     position: absolute;
-    top: 0.9rem;
-    bottom: 0.9rem;
-    left: 0.875rem;
+    top: 1.875rem;
+    bottom: 0;
+    left: 1rem;
     width: 1px;
-    background: var(--p-border-strong);
+    background: var(--p-border);
   }
 </style>

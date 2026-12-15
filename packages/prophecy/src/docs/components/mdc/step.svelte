@@ -32,7 +32,7 @@
     counter-increment: p-step;
     position: relative;
     margin: 0;
-    padding: 0 0 1.5rem 2.625rem;
+    padding: 0 0 1.875rem 2.875rem;
   }
 
   .p-step:last-child {
@@ -41,34 +41,19 @@
 
   .p-step-node {
     position: absolute;
-    top: 0.05rem;
+    top: -0.125rem;
     left: 0;
     display: grid;
     place-items: center;
-    width: 1.75rem;
-    height: 1.75rem;
-    border: 1px solid var(--p-border-strong);
-    border-radius: 50%;
-    background: var(--p-bg);
-    color: var(--p-fg-muted);
-    font-family: var(--p-font-mono);
-    font-size: var(--p-text-xs);
-    font-weight: 600;
+    width: 2rem;
+    height: 2rem;
+    color: var(--p-accent);
+    font: 500 0.8125rem / 1 var(--p-font-mono);
     font-variant-numeric: tabular-nums;
-    transition:
-      border-color var(--p-dur) var(--p-ease),
-      background-color var(--p-dur) var(--p-ease),
-      color var(--p-dur) var(--p-ease);
   }
 
   .p-step-node::before {
-    content: counter(p-step);
-  }
-
-  .p-step:hover .p-step-node {
-    border-color: var(--p-accent);
-    background: var(--p-accent);
-    color: var(--p-accent-fg);
+    content: counter(p-step, decimal-leading-zero);
   }
 
   .p-step-content {
@@ -79,9 +64,9 @@
     margin-bottom: 0.375rem;
     padding-top: 0.125rem;
     font-family: var(--p-font-sans);
-    font-size: 1.03125rem;
-    font-weight: 700;
-    line-height: 1.35;
+    font-size: 1.0625rem;
+    font-weight: 600;
+    line-height: 1.3;
     letter-spacing: -0.01em;
     color: var(--p-fg);
   }

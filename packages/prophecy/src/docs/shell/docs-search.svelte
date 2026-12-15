@@ -16,6 +16,7 @@
   import { docsStrings } from '#src/docs/strings.ts'
 
   import { isEditableTarget, sliceSnippetSegments } from './helpers.ts'
+  import { reveal } from './motion.ts'
 
   type SearchLoader = (locale: string) => Promise<readonly SearchRecord[]>
 
@@ -188,12 +189,14 @@
     <button
       type="button"
       class="p-search-scrim"
+      transition:reveal={'scrim'}
       aria-label={docsStrings.search.close()}
       onclick={close}
     ></button>
 
     <div
       class="p-search-dialog"
+      transition:reveal={'search'}
       role="dialog"
       aria-modal="true"
       aria-label={docsStrings.search.button()}
@@ -350,7 +353,7 @@
     inset: 0;
     border: 0;
     padding: 0;
-    background: color-mix(in oklab, #000 52%, transparent);
+    background: color-mix(in oklab, var(--p-ink) 40%, transparent);
     cursor: default;
   }
 
@@ -360,12 +363,12 @@
     display: flex;
     flex-direction: column;
     width: min(620px, 100%);
-    max-height: min(72vh, 540px);
+    max-height: min(76dvh, 580px);
     border: 1px solid var(--p-border-strong);
+    box-shadow: var(--p-elevation);
     border-radius: var(--p-radius-md);
     background: var(--p-bg);
     color: var(--p-fg);
-    box-shadow: 0 20px 56px color-mix(in oklab, #000 28%, transparent);
     overflow: hidden;
   }
 
@@ -373,14 +376,14 @@
     display: flex;
     align-items: center;
     gap: 0.625rem;
-    padding: 0.75rem 0.875rem;
+    padding: 1rem;
     border-bottom: 1px solid var(--p-border);
     background: var(--p-surface);
   }
 
   .p-search-bar :global(.p-search-icon) {
     flex: none;
-    color: var(--p-fg-muted);
+    color: var(--p-accent);
   }
 
   .p-search-input {
@@ -390,8 +393,13 @@
     background: transparent;
     color: var(--p-fg);
     font-family: var(--p-font-sans);
-    font-size: var(--p-text-base);
+    font-size: 1.125rem;
+    font-weight: 480;
     line-height: 1.4;
+    outline: none;
+  }
+
+  .p-search-bar .p-search-input:focus-visible {
     outline: none;
   }
 
@@ -484,9 +492,7 @@
   }
 
   .p-search-hit.is-selected {
-    border-color: var(--p-border);
     background: var(--p-surface);
-    box-shadow: inset 2px 0 0 var(--p-accent);
   }
 
   .p-search-link {
@@ -495,16 +501,14 @@
     gap: 0.2rem;
     flex: 1;
     min-width: 0;
-    padding: 0.625rem 0.75rem;
+    padding: 0.875rem 1rem;
     color: var(--p-fg);
     text-decoration: none;
   }
 
   .p-search-crumbs {
-    font-size: 0.6875rem;
-    font-weight: 600;
-    letter-spacing: var(--p-tracking-kicker);
-    text-transform: uppercase;
+    font-size: var(--p-text-xs);
+    font-weight: 500;
     color: var(--p-fg-subtle);
     overflow: hidden;
     text-overflow: ellipsis;
@@ -519,9 +523,10 @@
   }
 
   .p-search-title {
-    font-size: 0.9375rem;
-    font-weight: 700;
+    font-size: 1rem;
+    font-weight: 580;
     color: var(--p-fg);
+    transition: color var(--p-dur) var(--p-ease);
   }
 
   .p-search-hit.is-selected .p-search-title {
@@ -578,5 +583,15 @@
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
+  }
+
+  @media (width < 640px) {
+    .p-search-backdrop {
+      padding: 0.75rem;
+    }
+
+    .p-search-foot {
+      display: none;
+    }
   }
 </style>

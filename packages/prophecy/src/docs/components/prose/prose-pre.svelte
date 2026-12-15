@@ -1,7 +1,7 @@
 <!--
   @component
   Comark `pre` override: archival code well with filename/language title bar,
-  one-click copy button, Shiki dual-theme lines, optional line numbers,
+  one-click copy button, dual-theme lines, optional line numbers,
   CodeGroup integration, and clean Mermaid diagram container support.
 -->
 <script lang="ts">
@@ -149,6 +149,7 @@
     class:is-copied={status === 'copied'}
     class:is-failed={status === 'failed'}
     aria-label={buttonText}
+    title={buttonText}
     onclick={() => void copyCode()}
   >
     <Icon name={status === 'copied' ? 'check' : 'copy'} size={13} />
@@ -194,9 +195,11 @@
     >
       {#if hasHeader}
         <div class="p-code-head">
-          <span class="p-code-name">{resolvedName}</span>
+          <span class="p-code-name">
+            {resolvedName || resolvedLang}
+          </span>
           <span class="p-code-actions">
-            {#if resolvedLang}
+            {#if resolvedName && resolvedLang}
               <span class="p-code-lang">{resolvedLang}</span>
             {/if}
             {@render copyButton(false)}
@@ -238,6 +241,7 @@
   }
 
   .p-code.is-grouped {
+    position: static;
     margin: 0;
     border: 0;
     border-radius: 0;
@@ -249,10 +253,11 @@
     justify-content: space-between;
     gap: 0.75rem;
     margin: 0;
-    min-height: 2.375rem;
-    padding: 0.375rem 0.625rem 0.375rem 1rem;
+    min-height: 2.75rem;
+    padding: 0.375rem 0.625rem 0.375rem 1.125rem;
     border-bottom: 1px solid var(--p-border);
     background: var(--p-code-header);
+    color: var(--p-body);
   }
 
   .p-code-name {
@@ -266,7 +271,7 @@
     font-family: var(--p-font-mono);
     font-size: 0.8125rem;
     font-weight: 500;
-    color: var(--p-fg);
+    color: inherit;
   }
 
   .p-code-actions {
@@ -279,10 +284,7 @@
 
   .p-code-lang {
     font-family: var(--p-font-mono);
-    font-size: 0.6875rem;
-    font-weight: 600;
-    letter-spacing: var(--p-tracking-kicker);
-    text-transform: uppercase;
+    font-size: var(--p-text-xs);
     color: var(--p-fg-muted);
   }
 
@@ -290,40 +292,32 @@
     display: inline-flex;
     align-items: center;
     gap: 0.35rem;
-    height: 1.625rem;
+    height: 1.875rem;
     padding: 0 0.5rem;
-    border: 1px solid var(--p-border);
+    border: 0;
     border-radius: var(--p-radius-sm);
-    background: var(--p-surface);
+    background: transparent;
     color: var(--p-fg-muted);
     font-family: var(--p-font-sans);
-    font-size: 0.6875rem;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    font-size: var(--p-text-xs);
+    font-weight: 500;
     cursor: pointer;
     transition:
       background-color var(--p-dur) var(--p-ease),
-      border-color var(--p-dur) var(--p-ease),
-      color var(--p-dur) var(--p-ease),
-      opacity var(--p-dur) var(--p-ease);
+      color var(--p-dur) var(--p-ease);
   }
 
   .p-code-copy:hover,
   .p-code-copy:focus-visible {
-    border-color: var(--p-border-strong);
     background: var(--p-surface-2);
     color: var(--p-fg);
   }
 
   .p-code-copy.is-copied {
-    border-color: var(--p-accent);
-    background: var(--p-accent);
-    color: var(--p-accent-fg);
+    color: var(--p-tone-tip);
   }
 
   .p-code-copy.is-failed {
-    border-color: var(--p-tone-danger);
     color: var(--p-tone-danger);
   }
 
@@ -332,23 +326,25 @@
     top: 0.5rem;
     right: 0.5rem;
     z-index: 2;
-    opacity: 0.72;
   }
 
-  .p-code:hover .p-code-copy.is-floating,
-  .p-code-copy.is-floating:focus-visible,
-  .p-code-copy.is-floating.is-copied {
-    opacity: 1;
+  .is-grouped .p-code-copy.is-floating {
+    top: 0.4375rem;
+  }
+
+  .p-code-copy.is-floating:not(.is-failed) .p-code-copy-text {
+    display: none;
   }
 
   .p-code-pre {
     margin: 0;
-    padding: 0.9375rem 0;
+    padding: 1.125rem 0;
     overflow-x: auto;
     background: transparent;
     color: var(--p-fg);
     font-family: var(--p-font-mono);
     font-size: 0.875rem;
+    letter-spacing: 0;
     line-height: 1.65;
     tab-size: 2;
   }
@@ -365,7 +361,7 @@
     line-height: inherit;
   }
 
-  .p-code-pre:not(:has(.line)) :global(> code) {
+  .p-code-pre:not(:has(:global(.line))) :global(> code) {
     padding-inline: 1.125rem;
   }
 
@@ -373,8 +369,8 @@
     padding-inline: 1.125rem;
   }
 
-  .p-code:not(.has-header) .p-code-pre {
-    padding-right: 4.5rem;
+  .p-code:not(.has-header, .is-grouped) .p-code-pre {
+    margin-right: 2.875rem;
   }
 
   .p-mermaid {
@@ -394,5 +390,16 @@
 
   .p-code-panel[hidden] {
     display: none;
+  }
+
+  @container article (width < 36rem) {
+    .p-code-lang,
+    .p-code-copy:not(.is-copied, .is-failed) .p-code-copy-text {
+      display: none;
+    }
+
+    .p-code-pre {
+      font-size: 0.8125rem;
+    }
   }
 </style>

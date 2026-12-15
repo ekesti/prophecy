@@ -1,4 +1,5 @@
 +++
+cover = "/vault.webp"
 title = "Getting Started"
 nav_title = "Getting Started"
 description = "Create, validate, and build a zero-code Comark documentation site with Prophecy in minutes."

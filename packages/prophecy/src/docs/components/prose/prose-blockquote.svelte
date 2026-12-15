@@ -41,10 +41,9 @@
 <style>
   .p-blockquote {
     margin: 1.5rem 0;
-    padding: 0.25rem 0 0.25rem 1.25rem;
-    border-left: 3px solid var(--p-border-strong);
+    padding-left: 1.125rem;
+    border-left: 2px solid var(--p-border-strong);
     color: var(--p-fg-muted);
-    font-style: italic;
   }
 
   .p-blockquote :global(> :first-child) {

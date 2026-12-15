@@ -45,25 +45,23 @@
 <style>
   .p-accordion-item {
     margin: 1rem 0;
-    border: 1px solid var(--p-border);
-    border-radius: var(--p-radius-sm);
-    background: var(--p-bg);
+    border-block: 1px solid var(--p-border);
   }
 
   .p-accordion-trigger {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    padding: 0.75rem 1rem;
+    gap: 0.75rem;
+    padding: 1rem 0;
     list-style: none;
     cursor: pointer;
     user-select: none;
     font-family: var(--p-font-sans);
-    font-size: 0.9375rem;
-    font-weight: 600;
+    font-size: 1rem;
+    font-weight: 550;
     line-height: 1.4;
     color: var(--p-fg);
-    transition: background-color var(--p-dur) var(--p-ease);
+    transition: color var(--p-dur) var(--p-ease);
   }
 
   .p-accordion-trigger::-webkit-details-marker {
@@ -71,10 +69,13 @@
   }
 
   .p-accordion-trigger:hover {
-    background: var(--p-surface);
+    color: var(--p-accent);
   }
 
   .p-accordion-item :global(.p-accordion-chevron) {
+    flex: none;
+    order: 1;
+    margin-left: auto;
     color: var(--p-fg-muted);
     transition:
       rotate var(--p-dur) var(--p-ease),
@@ -93,7 +94,7 @@
   }
 
   .p-accordion-body {
-    padding: 0 1rem 0.9375rem 2.45rem;
+    padding: 0 0 1.125rem;
     font-size: 0.9375rem;
     line-height: 1.65;
     color: var(--p-fg-muted);

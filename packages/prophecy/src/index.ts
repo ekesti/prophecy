@@ -95,7 +95,7 @@ export {
 export {
   parse_doc_markdown as parseDocMarkdown,
   rewrite_md_links as rewriteMdLinks,
-  shiki_highlight as shikiHighlight,
+  syntax_highlight as syntaxHighlight,
 } from '#src/docs/markdown.ts'
 export type {
   ParseDocOptions,

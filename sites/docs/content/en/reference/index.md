@@ -1,13 +1,14 @@
 +++
+cover = "/relay.webp"
 title = "Spec & CLI Reference"
 nav_title = "Spec & CLI"
-description = "Complete configuration reference for prophecy.toml, docs collections, frontmatter keys, and the prophecy CLI."
+description = "Site settings, collection options, frontmatter keys, and CLI flags."
 badge = "Reference"
 +++
 
 # Spec & CLI Reference
 
-Prophecy validates `prophecy.toml` and every `content/<id>.toml` collection file against strict Zod schemas before any build starts.
+Prophecy validates `prophecy.toml` and each `content/<id>.toml` before building. Run `prophecy check` to validate without building.
 
 ## Site spec (`prophecy.toml`)
 
@@ -17,7 +18,7 @@ name = "prophecy"
 type = "1"
 required = true
 +++
-Spec format version. Must be `1` for this release of `@ekesti/prophecy`.
+Spec format version. This release accepts only `1`.
 ::
 
 ::param-field
@@ -26,7 +27,7 @@ name = "site.id"
 type = "string"
 required = true
 +++
-Lowercase identifier (`a-z`, `0-9`, and inner hyphens) uniquely identifying the site within a workspace.
+Unique site ID. Use `a–z`, `0–9`, and hyphens between segments.
 ::
 
 ::param-field
@@ -35,7 +36,7 @@ name = "site.title"
 type = "string | Record<locale, string>"
 required = true
 +++
-Site title rendered in the docs header and `<title>` tags. Accepts either a plain string or a localized table keyed by BCP 47 locale.
+Title for the header and browser tab. Use a string or a table keyed by BCP 47 locale.
 ::
 
 ::param-field
@@ -43,7 +44,7 @@ Site title rendered in the docs header and `<title>` tags. Accepts either a plai
 name = "site.description"
 type = "string | Record<locale, string>"
 +++
-Default `<meta name="description">` fallback when a page omits its own description.
+Meta description for pages without their own description.
 ::
 
 ::param-field
@@ -51,7 +52,7 @@ Default `<meta name="description">` fallback when a page omits its own descripti
 name = "site.preset"
 type = "string"
 +++
-Site-wide preset (such as `"docs"`). Can be omitted when individual collections set `preset = "docs"` or entries set `layout = "docs"`.
+Default preset for all pages. To opt in selectively, set `preset = "docs"` on a collection or `layout = "docs"` on a page instead.
 ::
 
 ::param-field
@@ -60,7 +61,7 @@ name = "i18n"
 type = "{ default?: string, locales?: string[], fallback?: Record<string, string> }"
 default = '{ default = "en", locales = ["en"] }'
 +++
-Canonical BCP 47 locale list, default locale (served unprefixed), and optional fallback hops.
+Supported locales, default locale, and fallback chains. The default locale has no URL prefix.
 ::
 
 ::param-field
@@ -69,7 +70,7 @@ name = "nav"
 type = "Array<{ to: string, label?: Localized }>"
 default = "[]"
 +++
-Top header navigation links. Internal links targeting a collection inherit its localized title automatically when `label` is omitted.
+Header links. Omit `label` to use a collection’s localized title.
 ::
 
 ::param-field
@@ -77,7 +78,7 @@ Top header navigation links. Internal links targeting a collection inherit its l
 name = "repo"
 type = "{ url: string, branch?: string, dir?: string }"
 +++
-Source repository metadata powering "Edit this page" links and rewriting relative links that escape a collection root into repository blob URLs.
+Repository for edit links and relative paths outside the collection. The branch defaults to `main`.
 ::
 
 ::param-field
@@ -86,7 +87,7 @@ name = "theme"
 type = "{ accent?: string, scheme?: 'auto' | 'light' | 'dark' }"
 default = '{ scheme = "auto" }'
 +++
-Color scheme and optional `--p-user-accent` CSS accent override injected before first paint to prevent theme flash.
+Color scheme and optional accent color, applied before first paint.
 ::
 
 ::param-field
@@ -95,7 +96,7 @@ name = "versions"
 type = "Array<{ label: Localized, url?: string, current?: boolean }>"
 default = "[]"
 +++
-Version badge and dropdown entries displayed in the docs header. At most one entry may set `current = true`.
+Header version menu. Only one entry can set `current = true`.
 ::
 
 ::param-field
@@ -104,47 +105,48 @@ name = "build"
 type = "{ adapter?: 'static' | 'vercel' | 'node' | 'auto', out?: string }"
 default = '{ adapter = "static", out = "build" }'
 +++
-SvelteKit adapter selection and static output directory relative to the site root.
+SvelteKit adapter and output directory relative to the site root.
 ::
 
 ## Docs collection options (`content/<id>.toml`)
 
-| Field         | Type                         | Default         | Description                                                         |
-| ------------- | ---------------------------- | --------------- | ------------------------------------------------------------------- |
-| `preset`      | `"docs"`                     | —               | Enables the documentation preset for entries in this collection     |
-| `title`       | `Localized`                  | Humanized ID    | Localized collection label shown in tabs, nav, and breadcrumbs      |
-| `source`      | `string`                     | —               | Optional external content mount relative to the site root           |
-| `order`       | `Record<string, string[]>`   | `{}`            | Explicit entry ordering per folder (`"."` for collection root)      |
-| `toc`         | `boolean \| { depth: 1..5 }` | `{ depth = 3 }` | Controls right-rail and inline table of contents depth (`h2`..`h4`) |
-| `edit_link`   | `boolean`                    | `true`          | Shows the "Edit this page" link when `[repo]` is configured         |
-| `pagination`  | `boolean`                    | `true`          | Renders previous/next page links in DFS tree order                  |
-| `breadcrumbs` | `boolean`                    | `true`          | Renders hierarchical breadcrumb links above the page title          |
-| `search`      | `boolean`                    | `true`          | Includes the collection in the lazy per-locale search index         |
+| Field         | Type                                   | Default         | Description                                                                        |
+| ------------- | -------------------------------------- | --------------- | ---------------------------------------------------------------------------------- |
+| `preset`      | `"docs"`{.ts-type}                     | —               | Use the documentation layout.                                                      |
+| `title`       | `Localized`{.ts-type}                  | Humanized ID    | Label in navigation and breadcrumbs.                                               |
+| `source`      | `string`{.ts-type}                     | —               | Content path relative to the site root.                                            |
+| `order`       | `Record<string, string[]>`{.ts-type}   | —               | Entry order per folder. Use `"."` for the root.                                    |
+| `toc`         | `boolean \| { depth: 1..5 }`{.ts-type} | `{ depth = 3 }` | Show the contents list or limit its depth. The default includes `h2` through `h4`. |
+| `edit_link`   | `boolean`{.ts-type}                    | `true`          | Show edit links when `[repo]` is set.                                              |
+| `pagination`  | `boolean`{.ts-type}                    | `true`          | Link adjacent pages in depth-first order.                                          |
+| `breadcrumbs` | `boolean`{.ts-type}                    | `true`          | Show the path above the page title.                                                |
+| `search`      | `boolean`{.ts-type}                    | `true`          | Index this collection for each locale.                                             |
 
 ## Entry frontmatter keys
 
-| Key             | Type              | Description                                                           |
-| --------------- | ----------------- | --------------------------------------------------------------------- |
-| `title`         | `string`          | Page heading and `<title>` override (falls back to leading `# H1`)    |
-| `description`   | `string`          | Subtitle lead and meta description (falls back to intro paragraph)    |
-| `nav_title`     | `string`          | Shorter label used in sidebar navigation and prev/next links          |
-| `badge`         | `string`          | Short archival pill displayed next to the page title and sidebar item |
-| `layout`        | `"docs"`          | Opts a standalone page outside a docs collection into `DocsLayout`    |
-| `draft`         | `boolean`         | Excludes the page from production builds when `true`                  |
-| `prev` / `next` | `string \| false` | Overrides or hides individual prev/next pagination links              |
-| `edit_link`     | `boolean`         | Set `false` to hide the edit link on a specific page                  |
+| Key             | Type                        | Description                                                                 |
+| --------------- | --------------------------- | --------------------------------------------------------------------------- |
+| `title`         | `string`{.ts-type}          | Page heading and `<title>` override (falls back to leading `# H1`)          |
+| `description`   | `string`{.ts-type}          | Subtitle lead and meta description (falls back to intro paragraph)          |
+| `nav_title`     | `string`{.ts-type}          | Shorter label used in sidebar navigation and prev/next links                |
+| `badge`         | `string`{.ts-type}          | Short sidebar label, also shown above the title when there is no breadcrumb |
+| `cover`         | `string`{.ts-type}          | Decorative title image, e.g. `"/outpost.webp"` from `static/`               |
+| `layout`        | `"docs"`{.ts-type}          | Opts a standalone page outside a docs collection into `DocsLayout`          |
+| `draft`         | `boolean`{.ts-type}         | Excludes the page from production builds when `true`                        |
+| `prev` / `next` | `string \| false`{.ts-type} | Overrides or hides individual prev/next pagination links                    |
+| `edit_link`     | `boolean`{.ts-type}         | Set `false` to hide the edit link on a specific page                        |
 
 ## CLI commands and flags
 
 Every command accepts an optional positional `[dir]` (default `"."`) and `-c, --config <path>` (default `"prophecy.toml"`).
 
-| Command                  | Flags                                         | Purpose                                                                 |
-| ------------------------ | --------------------------------------------- | ----------------------------------------------------------------------- |
-| `prophecy dev [dir]`     | `-p, --port` (`4179`), `--host`, `-o, --open` | Serve the site locally with live reload                                 |
-| `prophecy build [dir]`   | `--out <dir>`                                 | Validate and build static or adapter output                             |
-| `prophecy preview [dir]` | `-p, --port` (`4179`), `--host`, `-o, --open` | Serve the built output locally                                          |
-| `prophecy sync [dir]`    | `-c, --config`                                | Sync the generated SvelteKit shell and virtual type definitions         |
-| `prophecy check [dir]`   | `--coverage`, `--strict`, `--drafts`          | Validate spec, order, identity, strings, data refs, and Markdown bodies |
+| Command            | Flags                                         | Purpose                                                                     |
+| ------------------ | --------------------------------------------- | --------------------------------------------------------------------------- |
+| `prophecy dev`     | `-p, --port` (`4179`), `--host`, `-o, --open` | Serve the site locally with live reload.                                    |
+| `prophecy build`   | `--out <dir>`                                 | Validate and build static or adapter output.                                |
+| `prophecy preview` | `-p, --port` (`4179`), `--host`, `-o, --open` | Serve the built output locally.                                             |
+| `prophecy sync`    | `-c, --config`                                | Sync the generated SvelteKit shell and virtual type definitions.            |
+| `prophecy check`   | `--coverage`, `--strict`, `--drafts`          | Validate the spec, order, identity, strings, data references, and Markdown. |
 
 ```bash
 # Validate everything strictly and print per-locale translation coverage

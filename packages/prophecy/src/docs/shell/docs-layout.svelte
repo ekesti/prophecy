@@ -5,6 +5,7 @@
 -->
 <script lang="ts">
   import '@fontsource-variable/archivo/standard.css'
+  import '@fontsource-variable/inter'
   import '@fontsource/ibm-plex-mono/400.css'
   import '@fontsource/ibm-plex-mono/500.css'
   import '#src/docs/styles/tokens.css'
@@ -31,6 +32,7 @@
     DocsRepoConfig,
     DocsThemeConfig,
   } from './helpers.ts'
+  import { reveal } from './motion.ts'
 
   interface Props {
     readonly siteTitle: string
@@ -40,6 +42,7 @@
     readonly slug: string
     readonly title?: string
     readonly description?: string
+    readonly cover?: string
     readonly badge?: string
     readonly fallback?: boolean
     readonly canonical?: string
@@ -64,6 +67,7 @@
     slug,
     title,
     description,
+    cover,
     badge,
     fallback = false,
     canonical,
@@ -83,8 +87,8 @@
 
   const themeHeadHtml = $derived(buildThemeInitHead(theme))
   const hasToc = $derived(showToc && toc.length > 0)
-  const resolvedHome = $derived(
-    meta.collections.find((item) => item.active)?.href ?? homeHref,
+  const showTrail = $derived(
+    meta.breadcrumbs.length > 1 || meta.breadcrumbs[0]?.title !== title,
   )
 
   $effect(() => {
@@ -106,7 +110,7 @@
   <DocsHeader
     {siteTitle}
     {siteLogo}
-    homeHref={resolvedHome}
+    {homeHref}
     {locale}
     nav={meta.nav}
     versions={meta.versions}
@@ -125,8 +129,10 @@
 
   <div class="p-shell-body">
     <DocsSidebar
+      home={meta.home}
       tree={meta.tree}
       collections={meta.collections}
+      outlines={meta.outlines}
       nav={meta.nav}
       versions={meta.versions}
       {repo}
@@ -138,71 +144,103 @@
     />
 
     <main id="p-main-content" class="p-main" tabindex="-1">
-      <article class="p-article">
-        {#if hasToc}
-          <div class="p-toc-inline-wrap">
-            <DocsToc items={toc} variant="inline" />
-          </div>
-        {/if}
+      {#key slug}
+        <article class="p-article" in:reveal={'page'}>
+          {#if hasToc}
+            <div class="p-toc-inline-wrap">
+              <DocsToc items={toc} variant="inline" />
+            </div>
+          {/if}
 
-        <DocsBreadcrumbs items={meta.breadcrumbs} />
-
-        {#if title || description}
-          <header class="p-page-head">
-            {#if title}
+          {#if title || description}
+            <header class="p-page-head" class:illustrated={cover}>
               <div class="p-page-title-row">
-                <h1 class="p-page-title">{title}</h1>
-                {#if badge}
-                  <span class="p-page-badge">{badge}</span>
+                {#if (showTrail && meta.breadcrumbs.length) || badge}
+                  <div class="p-register">
+                    {#if showTrail && meta.breadcrumbs.length}
+                      <DocsBreadcrumbs items={meta.breadcrumbs} />
+                    {:else if badge}
+                      <span class="p-page-badge">{badge}</span>
+                    {/if}
+                  </div>
+                {/if}
+                {#if title}
+                  <h1 class="p-page-title">{title}</h1>
+                {/if}
+                {#if description}
+                  <p class="p-page-lead">{description}</p>
                 {/if}
               </div>
-            {/if}
-            {#if description}
-              <p class="p-page-lead">{description}</p>
-            {/if}
-          </header>
-        {/if}
-
-        {#if fallback}
-          <aside class="p-fallback-banner" role="note">
-            <span>{docsStrings.page.untranslated()}</span>
-            {#if canonical}
-              <a href={canonical} class="p-fallback-link">
-                {docsStrings.page.viewOriginal()}
-              </a>
-            {/if}
-          </aside>
-        {/if}
-
-        <div class="p-prose">
-          {@render children?.()}
-        </div>
-
-        {#if meta.editUrl || meta.prev || meta.next}
-          <footer class="p-page-foot">
-            {#if meta.editUrl}
-              <div class="p-page-actions">
-                <a
-                  href={meta.editUrl}
-                  class="p-edit-link"
-                  target="_blank"
-                  rel="noopener noreferrer"
+              {#if cover}
+                <svg
+                  class="p-print"
+                  viewBox="0 0 168 120"
+                  aria-hidden="true"
                 >
-                  <Pencil size={13} strokeWidth={2} aria-hidden="true" />
-                  <span>{docsStrings.page.editPage()}</span>
-                  <ExternalLink
-                    size={12}
-                    strokeWidth={2}
-                    aria-hidden="true"
+                  <clipPath id="p-print-window">
+                    <path
+                      d="M48 0H160Q168 0 168 8V112Q168 120 160 120H48Q44 120 41 116L3 66Q-1 60 3 54L41 4Q44 0 48 0Z"
+                    />
+                  </clipPath>
+                  <image
+                    href={cover}
+                    width="168"
+                    height="120"
+                    preserveAspectRatio="xMidYMid slice"
+                    clip-path="url(#p-print-window)"
                   />
-                </a>
-              </div>
-            {/if}
+                </svg>
+              {/if}
+            </header>
+          {:else}
+            <DocsBreadcrumbs items={meta.breadcrumbs} />
+          {/if}
 
-            <DocsPagination prev={meta.prev} next={meta.next} />
-          </footer>
-        {/if}
-      </article>
+          {#if fallback}
+            <aside class="p-fallback-banner" role="note">
+              <span>{docsStrings.page.untranslated()}</span>
+              {#if canonical}
+                <a
+                  href={canonical}
+                  class="p-fallback-link"
+                  data-sveltekit-reload
+                >
+                  {docsStrings.page.viewOriginal()}
+                </a>
+              {/if}
+            </aside>
+          {/if}
+
+          <div class="p-prose">
+            {@render children?.()}
+          </div>
+
+          {#if meta.editUrl || meta.prev || meta.next}
+            <footer class="p-page-foot">
+              {#if meta.editUrl}
+                <div class="p-page-actions">
+                  <a
+                    href={meta.editUrl}
+                    class="p-edit-link"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <Pencil size={13} strokeWidth={2} aria-hidden="true" />
+                    <span>{docsStrings.page.editPage()}</span>
+                    <ExternalLink
+                      size={12}
+                      strokeWidth={2}
+                      aria-hidden="true"
+                    />
+                  </a>
+                </div>
+              {/if}
+
+              <DocsPagination prev={meta.prev} next={meta.next} />
+            </footer>
+          {/if}
+        </article>
+      {/key}
     </main>
 
     {#if hasToc}
@@ -242,9 +280,49 @@
   }
 
   .p-shell {
+    isolation: isolate;
     min-height: 100dvh;
-    background: var(--p-bg);
+    background-color: var(--p-bg);
     color: var(--p-fg);
+    transition:
+      background-color var(--p-dur) var(--p-ease),
+      color var(--p-dur) var(--p-ease);
+  }
+
+  @media screen and (width >= 1024px) {
+    .p-shell::before {
+      content: '';
+      position: fixed;
+      inset: var(--p-header-h) 0 0;
+      z-index: -1;
+      pointer-events: none;
+      --dot: color-mix(in oklab, var(--p-fg) 12%, transparent);
+      --mark: color-mix(in oklab, var(--p-fg) 9%, transparent);
+      --rail: max(var(--p-sidebar-w), calc(50% - 26rem));
+      background-image:
+        radial-gradient(ellipse 4px 1px, var(--mark) 50%, transparent 100%),
+        radial-gradient(ellipse 1px 4px, var(--mark) 50%, transparent 100%),
+        radial-gradient(circle, var(--dot) 0.75px, transparent 1.15px);
+      background-size:
+        162px 162px,
+        162px 162px,
+        18px 18px;
+      mask-image: linear-gradient(to right, black, transparent var(--rail));
+    }
+  }
+
+  @media screen and (width >= 1180px) {
+    .p-shell:has(.p-toc-rail-wrap)::before {
+      mask-image: linear-gradient(
+        to right,
+        black 0%,
+        #0008 calc(var(--rail) * 0.65),
+        transparent calc(var(--rail) + 2rem),
+        transparent calc(100% - var(--rail) - 2rem),
+        #0008 calc(100% - var(--rail) * 0.65),
+        black 100%
+      );
+    }
   }
 
   .p-shell :global(:focus-visible) {
@@ -274,18 +352,19 @@
   .p-shell-body {
     display: flex;
     align-items: flex-start;
-    max-width: 92rem;
+    max-width: 94rem;
     margin-inline: auto;
   }
 
   .p-main {
     flex: 1;
     min-width: 0;
-    padding: 2rem clamp(1.25rem, 3vw, 3rem) 4.5rem;
+    padding: var(--p-inset) clamp(1.5rem, 3vw, 3rem) 5rem;
   }
 
   .p-article {
     width: 100%;
+    container: article / inline-size;
     max-width: var(--p-prose-max);
     margin-inline: auto;
   }
@@ -300,50 +379,101 @@
   }
 
   .p-page-head {
-    margin-bottom: 1.75rem;
+    margin-bottom: 1.375rem;
     padding-bottom: 1.375rem;
     border-bottom: 1px solid var(--p-border);
   }
 
-  .p-page-title-row {
+  .illustrated {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 24%;
+    align-items: center;
+    column-gap: 2rem;
+  }
+
+  .p-print {
+    width: 100%;
+    display: block;
+  }
+
+  .p-register {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.65rem;
+    gap: 0.5rem;
+    margin-bottom: 0.875rem;
+    color: var(--p-fg-subtle);
   }
 
   .p-page-title {
     margin: 0;
-    font-family: var(--p-font-sans);
-    font-size: clamp(1.75rem, 1.45rem + 1vw, 2.25rem);
-    font-weight: 800;
-    line-height: 1.15;
-    letter-spacing: var(--p-tracking-heading);
-    color: var(--p-fg);
+    font-family: var(--p-font-display);
+    font-size: clamp(1.875rem, 5.65cqi, 2.5rem);
+    font-stretch: 98%;
+    font-weight: 655;
+    line-height: 1.14;
+    letter-spacing: -0.038em;
+    overflow-wrap: anywhere;
     text-wrap: balance;
+  }
+
+  .p-page-title:lang(zh),
+  .p-page-title:lang(ja) {
+    line-height: 1.08;
   }
 
   .p-page-badge {
     display: inline-flex;
     align-items: center;
-    padding: 0.18rem 0.5rem;
-    border: 1px solid color-mix(in oklab, var(--p-accent) 45%, transparent);
-    border-radius: var(--p-radius-sm);
-    background: var(--p-accent-soft);
     color: var(--p-accent);
-    font-family: var(--p-font-mono);
-    font-size: 0.72rem;
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    font-size: 0.8125rem;
+    font-weight: 550;
   }
 
   .p-page-lead {
     margin: 0.75rem 0 0;
     font-size: 1.0625rem;
-    line-height: 1.55;
+    line-height: 1.6;
+    letter-spacing: -0.012em;
     color: var(--p-fg-muted);
     text-wrap: pretty;
+    overflow-wrap: anywhere;
+  }
+
+  @container article (width < 36rem) {
+    .illustrated {
+      grid-template-columns: minmax(0, 1fr) 23%;
+      gap: 0.625rem 0.75rem;
+    }
+
+    .illustrated .p-page-title-row {
+      display: contents;
+    }
+
+    .p-print {
+      grid-area: 1 / 2 / 3;
+    }
+
+    .illustrated .p-register {
+      margin: 0;
+      align-self: end;
+    }
+
+    .illustrated .p-page-title {
+      font-size: clamp(1.625rem, 8cqi, 2.125rem);
+      align-self: start;
+    }
+
+    .illustrated .p-page-title:first-child {
+      grid-row: 1 / 3;
+      align-self: center;
+    }
+
+    .illustrated .p-page-lead {
+      grid-column: 1 / -1;
+      margin: 0.25rem 0 0;
+      font-size: 1rem;
+    }
   }
 
   .p-fallback-banner {
@@ -354,10 +484,8 @@
     gap: 0.75rem;
     margin-bottom: 1.5rem;
     padding: 0.6875rem 0.9375rem;
-    border: 1px solid var(--p-border);
-    border-left: 3px solid var(--p-tone-warning);
-    border-radius: 0 var(--p-radius-sm) var(--p-radius-sm) 0;
-    background: var(--p-surface);
+    border-radius: var(--p-radius-md);
+    background: color-mix(in oklab, var(--p-tone-warning) 7%, transparent);
     font-size: var(--p-text-sm);
     color: var(--p-fg-muted);
   }
@@ -398,7 +526,7 @@
     color: var(--p-accent);
   }
 
-  @media (width < 1280px) {
+  @media (width < 1180px) {
     .p-toc-rail-wrap {
       display: none;
     }
@@ -410,7 +538,7 @@
 
   @media (width < 1024px) {
     .p-main {
-      padding-top: 1.5rem;
+      padding: var(--p-inset) var(--p-gutter) 3rem;
     }
   }
 </style>

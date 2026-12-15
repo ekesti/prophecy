@@ -24,11 +24,11 @@
   .p-cards {
     display: grid;
     grid-template-columns: repeat(var(--p-cards-cols, 2), minmax(0, 1fr));
-    gap: 0.875rem;
+    gap: 0.75rem;
     margin: 1.5rem 0;
   }
 
-  @media (width < 40rem) {
+  @container article (width < 39rem) {
     .p-cards {
       grid-template-columns: 1fr;
     }

@@ -1,4 +1,5 @@
 +++
+cover = "/vault.webp"
 title = "快速开始"
 nav_title = "快速开始"
 description = "在几分钟内创建、校验并构建一个零代码的 Prophecy Comark 文档站。"

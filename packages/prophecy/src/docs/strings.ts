@@ -30,6 +30,11 @@ export const docsStrings = strings('docs', {
     title: 'On this page',
     onThisPage: 'On this page',
   },
+  field: {
+    required: 'Required',
+    deprecated: 'Deprecated',
+    defaultValue: 'Default',
+  },
   page: {
     previous: 'Previous',
     next: 'Next',

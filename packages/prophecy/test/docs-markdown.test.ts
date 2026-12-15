@@ -31,17 +31,27 @@ function find_elements(nodes: readonly _Node[], tag: string): _El[] {
   return out
 }
 
-function has_shiki_vars(node: _El): boolean {
-  return find_elements([node], 'span').some(([, attrs]) => {
-    const style = typeof attrs.style === 'string' ? attrs.style : ''
-
-    return (
-      style.includes('--shiki-light:') && style.includes('--shiki-dark:')
-    )
-  })
+function syntax_tokens(node: _El): _El[] {
+  return find_elements([node], 'span').filter(([, attrs]) =>
+    String(attrs.class).startsWith('p-syn-'),
+  )
 }
 
 describe('parse_doc_markdown', () => {
+  it('labels wide tables with the authored column names for small screens', async () => {
+    const parsed = await parse_doc_markdown(
+      '| Key | `Type` | 説明 |\n|---|---|---|\n| title | string | Name |',
+      { key: 'docs/api', locale: 'en', i18n: EN_ONLY, highlight: false },
+    )
+    const cells = find_elements(parsed.document.nodes, 'td')
+
+    expect(cells.map(([, props]) => props['data-column'])).toEqual([
+      'Key',
+      'Type',
+      '説明',
+    ])
+  })
+
   it('extracts nested ToC (h2..h4) and strips leading H1 when requested', async () => {
     const md = `+++
 title = "Frontmatter Title"
@@ -313,7 +323,7 @@ Intro paragraph here.
     ])
   })
 
-  it('highlights TS with dual CSS variables, filename, highlights, and lines', async () => {
+  it('highlights TS with token classes, filename, highlights, and lines', async () => {
     const md =
       '```ts [src/app.ts] {1,3} lines\nconst a = 1\nconst b = 2\nconst c = 3\n```\n'
     const parsed = await parse_doc_markdown(md, {
@@ -331,7 +341,7 @@ Intro paragraph here.
       language: 'ts',
       lines: true,
       raw: 'const a = 1\nconst b = 2\nconst c = 3',
-      class: 'shiki',
+      class: 'p-highlight',
     })
 
     const ts_code = ts_pre[2] as _El
@@ -341,7 +351,59 @@ Intro paragraph here.
     expect(ts_lines[0]?.[1]['data-highlighted']).toBe('')
     expect(ts_lines[1]?.[1]['data-highlighted']).toBeUndefined()
     expect(ts_lines[2]?.[1]['data-highlighted']).toBe('')
-    expect(has_shiki_vars(ts_code)).toBe(true)
+    expect(syntax_tokens(ts_code)).toContainEqual([
+      'span',
+      { class: 'p-syn-kwd' },
+      'const',
+    ])
+  })
+
+  it('preserves multiline tokens, empty lines and Unicode text', async () => {
+    const raw = '/* 文档 🌱\n\nnotes */\nconst title = "<p>"'
+    const parsed = await parse_doc_markdown(`\`\`\`ts\n${raw}\n\`\`\``, {
+      key: 'docs/code',
+      locale: 'en',
+      i18n: EN_ONLY,
+    })
+    const [pre] = find_elements(parsed.document.nodes, 'pre')
+    const code = pre[2] as _El
+    const lines = code.slice(2) as _El[]
+
+    expect(pre[1].raw).toBe(raw)
+    expect(lines).toHaveLength(4)
+    expect(lines[1].slice(2)).toEqual([])
+    expect(
+      syntax_tokens(code)
+        .filter(([, attrs]) => attrs.class === 'p-syn-cmnt')
+        .map((token) => token[2]),
+    ).toEqual(['/* 文档 🌱', 'notes */'])
+  })
+
+  it('highlights field types and opted-in inline types only', async () => {
+    const source =
+      '::field{name="config" type="Array<{ enabled?: boolean }>"}\nExample.\n::\n\n`number`{.ts-type} and `number`'
+    const options = { key: 'docs/types', locale: 'en', i18n: EN_ONLY }
+    const parsed = await parse_doc_markdown(source, options)
+    const [field] = find_elements(parsed.document.nodes, 'field')
+    const [typed, plain] = find_elements(parsed.document.nodes, 'code')
+
+    expect(syntax_tokens(field)).toContainEqual([
+      'span',
+      { class: 'p-syn-type' },
+      'boolean',
+    ])
+    expect(syntax_tokens(typed)).toContainEqual([
+      'span',
+      { class: 'p-syn-type' },
+      'number',
+    ])
+    expect(syntax_tokens(plain)).toHaveLength(0)
+    const disabled = await parse_doc_markdown(source, {
+      ...options,
+      highlight: false,
+    })
+
+    expect(find_elements(disabled.document.nodes, 'span')).toHaveLength(0)
   })
 
   it('highlights WGSL, falls back on unknown langs, and skips mermaid', async () => {
@@ -368,7 +430,12 @@ graph TD
       'pre',
     )
 
-    expect(wgsl_pre && has_shiki_vars(wgsl_pre[2] as _El)).toBe(true)
+    expect(syntax_tokens(wgsl_pre)).toContainEqual([
+      'span',
+      { class: 'p-syn-kwd' },
+      'fn',
+    ])
+    expect(syntax_tokens(unknown_pre)).toHaveLength(0)
     expect(unknown_pre?.[1]).toMatchObject({
       language: 'unknownlang',
       raw: 'plain text fallback',
@@ -404,7 +471,8 @@ graph TD
 
     expect(pres).toHaveLength(langs.length)
     for (const pre of pres) {
-      expect(pre[1].class).toBe('shiki')
+      expect(pre[1].class).toBe('p-highlight')
+      expect(syntax_tokens(pre).length).toBeGreaterThan(0)
       expect(typeof pre[1].raw).toBe('string')
     }
   })
