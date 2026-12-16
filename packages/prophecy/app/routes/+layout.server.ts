@@ -40,6 +40,7 @@ export const load = () => {
       ? localize(site.spec, site.spec.site.description, locale)
       : undefined,
     siteLogo: site.spec.site.logo,
+    siteSecondaryLogo: site.spec.site.secondary_logo,
     theme: site.spec.theme,
     repo: site.spec.repo,
     locales: site.spec.i18n.locales,

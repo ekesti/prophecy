@@ -10,6 +10,8 @@
   import type { TocItem } from '#src/docs/markdown.ts'
   import { docsStrings } from '#src/docs/strings.ts'
 
+  import { scrollReveal } from './helpers.ts'
+
   interface Props {
     readonly items: readonly TocItem[]
     readonly variant?: 'rail' | 'inline'
@@ -148,7 +150,7 @@
       class="p-toc-rail {className}"
       aria-label={docsStrings.toc.title()}
     >
-      <div class="p-toc-rail-inner">
+      <div class="p-toc-rail-inner" use:scrollReveal>
         <h2 class="p-toc-heading p-kicker">{docsStrings.toc.title()}</h2>
         <nav aria-label={docsStrings.toc.title()}>
           {@render links()}
@@ -169,11 +171,43 @@
 
   .p-toc-rail-inner {
     height: 100%;
+    margin-right: max(0.375rem, calc(var(--p-gutter) - 1rem));
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding: var(--p-inset) var(--p-gutter) 2.5rem 0;
+    padding: var(--p-inset) 1.25rem 2.5rem 0.625rem;
     scrollbar-width: thin;
-    scrollbar-color: var(--p-border-strong) transparent;
+    scrollbar-color: transparent transparent;
+  }
+
+  .p-toc-rail-inner:global([data-scrolling='true']) {
+    scrollbar-color: color-mix(in oklab, var(--p-fg) 22%, transparent)
+      transparent;
+  }
+
+  .p-toc-rail-inner::-webkit-scrollbar {
+    width: 5px;
+    background: transparent;
+  }
+
+  .p-toc-rail-inner::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .p-toc-rail-inner::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: transparent;
+  }
+
+  .p-toc-rail-inner:global(
+      [data-scrolling='true']
+    )::-webkit-scrollbar-thumb {
+    background: color-mix(in oklab, var(--p-fg) 22%, transparent);
+  }
+
+  .p-toc-rail-inner:global(
+      [data-scrolling='true']
+    )::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in oklab, var(--p-fg) 38%, transparent);
   }
 
   .p-toc-heading {

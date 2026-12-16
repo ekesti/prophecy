@@ -10,6 +10,7 @@
 
   import { docString, getCodeGroupContext, toBool } from '../context.ts'
   import Icon from '../icon.svelte'
+  import TabPanels from '../tab-panels.svelte'
 
   interface Props {
     readonly language?: string
@@ -120,6 +121,9 @@
   const diagramLabel = $derived(
     docString(['docs', 'page', 'viewDiagram'], 'Diagram'),
   )
+  const toggleLabel = $derived(
+    showMermaidSource ? diagramLabel : sourceLabel,
+  )
 
   const buttonText = $derived(
     status === 'copied'
@@ -178,7 +182,7 @@
       data-mermaid-rendered={hasMermaidSvg ? '' : undefined}
       data-mermaid-source={raw ?? ''}
     >
-      {#if !isGrouped}
+      {#if !isGrouped || hasMermaidSvg}
         <figcaption class="p-code-head">
           <span class="p-code-name">
             <Icon name="diagram" size={14} />
@@ -189,7 +193,8 @@
               <button
                 type="button"
                 class="p-code-copy p-mermaid-toggle"
-                aria-pressed={showMermaidSource}
+                title={toggleLabel}
+                aria-label={toggleLabel}
                 onclick={() => {
                   showMermaidSource = !showMermaidSource
                 }}
@@ -198,27 +203,33 @@
                   name={showMermaidSource ? 'diagram' : 'code'}
                   size={13}
                 />
-                <span class="p-code-copy-text"
-                  >{showMermaidSource ? diagramLabel : sourceLabel}</span
-                >
+                <span>{toggleLabel}</span>
               </button>
             {:else}
               <span class="p-code-lang">mermaid</span>
             {/if}
-            {@render copyButton(false)}
+            {@render copyButton(isGrouped)}
           </span>
         </figcaption>
       {:else}
         {@render copyButton(true)}
       {/if}
-      {#if hasMermaidSvg && !showMermaidSource}
-        <div class="p-mermaid-stage" aria-label={mermaidTitle}>
-          {@html svg}
-        </div>
-      {:else if hasMermaidSvg}
-        <pre bind:this={preEl} class="p-code-pre p-mermaid-source"><code
-            >{raw ?? ''}</code
-          ></pre>
+      {#if hasMermaidSvg}
+        <TabPanels class="p-mermaid-panels" active={toggleLabel}>
+          {#if showMermaidSource}
+            <pre bind:this={preEl} class="p-code-pre p-mermaid-source"><code
+                >{raw ?? ''}</code
+              ></pre>
+          {:else}
+            <div
+              class="p-mermaid-stage"
+              role="img"
+              aria-label={mermaidTitle}
+            >
+              {@html svg}
+            </div>
+          {/if}
+        </TabPanels>
       {:else}
         <pre
           bind:this={preEl}
@@ -302,9 +313,7 @@
   }
 
   .p-code-name {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
+    display: block;
     min-width: 0;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -424,15 +433,37 @@
   }
 
   .p-mermaid .p-code-name :global(svg) {
+    margin-right: 0.45rem;
+    vertical-align: -0.15em;
     color: var(--p-accent);
+  }
+
+  .p-mermaid .p-code-name {
+    font-family: var(--p-font-sans);
+    font-weight: 550;
+  }
+
+  .p-mermaid-toggle {
+    color: var(--p-body);
+    background: var(--p-code-bg);
+    box-shadow: inset 0 0 0 1px var(--p-border);
+  }
+
+  .p-mermaid :global(.p-mermaid-panels) {
+    overflow: clip;
   }
 
   .p-mermaid-stage {
     display: flex;
     justify-content: safe center;
-    padding: 1.25rem 1rem;
+    padding-block: 0.5rem;
     overflow-x: auto;
-    background: var(--p-mermaid-bg);
+    background: radial-gradient(
+        circle,
+        color-mix(in oklab, var(--p-fg) 9%, transparent) 0.75px,
+        transparent 1px
+      )
+      center / 18px 18px;
   }
 
   .p-mermaid-stage :global(svg.p-mermaid-svg) {
@@ -459,7 +490,7 @@
     display: block;
     flex: none;
     width: clamp(
-      calc(var(--p-mmd-w, 100%) * 0.65),
+      calc(var(--p-mmd-w, 100%) * 0.9),
       100%,
       var(--p-mmd-w, 100%)
     );
@@ -469,6 +500,11 @@
   .p-mermaid-stage :global(svg.p-mermaid-svg text) {
     font-family: var(--p-font-sans);
     letter-spacing: -0.01em;
+  }
+
+  .p-mermaid-stage :global(.node[data-shape='rectangle'] > rect) {
+    rx: var(--p-radius-xs);
+    ry: var(--p-radius-xs);
   }
 
   .p-mermaid-stage :global(svg.p-mermaid-svg .mono) {
@@ -487,8 +523,23 @@
   }
 
   @container article (width < 36rem) {
+    .p-code-head {
+      gap: 0.375rem;
+      padding-inline: 0.875rem 0.375rem;
+    }
+
+    .p-code-actions {
+      gap: 0.25rem;
+    }
+
+    .p-code-copy {
+      min-width: 2.125rem;
+      height: 2.125rem;
+      justify-content: center;
+    }
+
     .p-code-lang,
-    .p-code-copy:not(.is-copied, .is-failed) .p-code-copy-text {
+    .p-code-copy:not(.is-failed) .p-code-copy-text {
       display: none;
     }
 

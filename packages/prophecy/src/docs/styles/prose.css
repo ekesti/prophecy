@@ -479,6 +479,113 @@
     line-height: 1.65;
   }
 
+  /* Transparent horizontal scrollbars for in-prose scrollable components */
+  .p-prose
+    :where(
+      .p-code-pre,
+      .p-mermaid-stage,
+      .p-table-wrap,
+      .p-ft-body,
+      .p-tabs-bar,
+      .p-code-group-bar,
+      pre
+    ) {
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+  }
+
+  .p-prose
+    :where(
+      .p-code-pre,
+      .p-mermaid-stage,
+      .p-table-wrap,
+      .p-ft-body,
+      .p-tabs-bar,
+      .p-code-group-bar,
+      pre
+    ):is(:hover, :focus-within) {
+    scrollbar-color: color-mix(in oklab, var(--p-fg) 18%, transparent)
+      transparent;
+  }
+
+  .p-prose
+    :where(
+      .p-code-pre,
+      .p-mermaid-stage,
+      .p-table-wrap,
+      .p-ft-body,
+      .p-tabs-bar,
+      .p-code-group-bar,
+      pre
+    )::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+    background: transparent;
+  }
+
+  .p-prose
+    :where(
+      .p-code-pre,
+      .p-mermaid-stage,
+      .p-table-wrap,
+      .p-ft-body,
+      .p-tabs-bar,
+      .p-code-group-bar,
+      pre
+    )::-webkit-scrollbar-track,
+  .p-prose
+    :where(
+      .p-code-pre,
+      .p-mermaid-stage,
+      .p-table-wrap,
+      .p-ft-body,
+      .p-tabs-bar,
+      .p-code-group-bar,
+      pre
+    )::-webkit-scrollbar-corner {
+    background: transparent;
+  }
+
+  .p-prose
+    :where(
+      .p-code-pre,
+      .p-mermaid-stage,
+      .p-table-wrap,
+      .p-ft-body,
+      .p-tabs-bar,
+      .p-code-group-bar,
+      pre
+    )::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: transparent;
+  }
+
+  .p-prose
+    :where(
+      .p-code-pre,
+      .p-mermaid-stage,
+      .p-table-wrap,
+      .p-ft-body,
+      .p-tabs-bar,
+      .p-code-group-bar,
+      pre
+    ):is(:hover, :focus-within)::-webkit-scrollbar-thumb {
+    background: color-mix(in oklab, var(--p-fg) 18%, transparent);
+  }
+
+  .p-prose
+    :where(
+      .p-code-pre,
+      .p-mermaid-stage,
+      .p-table-wrap,
+      .p-ft-body,
+      .p-tabs-bar,
+      .p-code-group-bar,
+      pre
+    )::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in oklab, var(--p-fg) 32%, transparent);
+  }
+
   .p-syn-kwd,
   .p-syn-del,
   .p-syn-err {

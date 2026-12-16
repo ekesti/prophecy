@@ -11,7 +11,8 @@ const MERMAID_RENDER_OPTIONS = {
   surface: 'var(--p-mermaid-surface)',
   border: 'var(--p-mermaid-border)',
   font: 'Inter Variable',
-  padding: 28,
+  padding: 18,
+  layerSpacing: 36,
   transparent: true,
 } as const
 

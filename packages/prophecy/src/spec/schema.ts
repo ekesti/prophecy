@@ -77,7 +77,8 @@ export const spec_schema = z.strictObject({
     description: localized.optional(),
     preset: z.string().min(1).optional(),
     icon: icon.optional(),
-    logo: icon.optional(),
+    logo: z.union([z.literal(false), icon]).optional(),
+    secondary_logo: icon.optional(),
   }),
   i18n: z
     .strictObject({
@@ -141,6 +142,7 @@ export const frontmatter_schema = z.looseObject({
 
 export type Localized = z.output<typeof localized>
 export type Icon = z.output<typeof icon>
+export type SiteLogo = Icon | false
 export type CollectionSpec = z.output<typeof collection_schema>
 export type DocsCollectionOptions = z.output<typeof docs_collection_schema>
 export type RawSpec = z.output<typeof spec_schema>

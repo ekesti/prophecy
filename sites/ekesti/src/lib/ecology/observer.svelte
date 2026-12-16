@@ -92,25 +92,19 @@
 
 <style>
   .terminal {
-    --row-h: calc(4.6 * var(--u));
+    --row-h: calc(5 * var(--u));
     width: 100%;
     height: calc(3 * var(--row-h));
     overflow: hidden;
     font:
-      500 calc(2.4 * var(--u)) / 1.45 ui-monospace,
+      500 calc(2.8 * var(--u)) / 1.45 ui-monospace,
       'SFMono-Regular',
       Menlo,
       Consolas,
       monospace;
     letter-spacing: 0.015em;
     font-variant-numeric: tabular-nums;
-    mask-image: linear-gradient(
-      to bottom,
-      transparent 0%,
-      rgb(0 0 0 / 0.22) 18%,
-      rgb(0 0 0 / 0.68) 52%,
-      #000 78%
-    );
+    mask-image: linear-gradient(#0006, #000 82%);
   }
 
   .track {

@@ -14,7 +14,7 @@
   } from '#src/docs/nav.ts'
   import { docsStrings } from '#src/docs/strings.ts'
 
-  import { isExternalHref } from './helpers.ts'
+  import { isExternalHref, scrollReveal } from './helpers.ts'
   import type { DocsRepoConfig } from './helpers.ts'
   import { reveal } from './motion.ts'
   import SidebarTree from './sidebar-tree.svelte'
@@ -134,7 +134,7 @@
 
 <!-- Desktop / tablet sticky sidebar -->
 <aside class="p-sidebar" aria-label={docsStrings.nav.sidebar()}>
-  <div class="p-sidebar-scroll">
+  <div class="p-sidebar-scroll" use:scrollReveal>
     {@render sidebarContent(undefined)}
   </div>
 </aside>
@@ -238,11 +238,43 @@
 
   .p-sidebar-scroll {
     height: 100%;
+    margin-right: 0.375rem;
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding: var(--p-inset) 0.5rem 2.5rem var(--p-gutter);
+    padding: var(--p-inset) 1.375rem 2.5rem var(--p-gutter);
     scrollbar-width: thin;
-    scrollbar-color: var(--p-border-strong) transparent;
+    scrollbar-color: transparent transparent;
+  }
+
+  .p-sidebar-scroll:global([data-scrolling='true']) {
+    scrollbar-color: color-mix(in oklab, var(--p-fg) 22%, transparent)
+      transparent;
+  }
+
+  .p-sidebar-scroll::-webkit-scrollbar {
+    width: 5px;
+    background: transparent;
+  }
+
+  .p-sidebar-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .p-sidebar-scroll::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: transparent;
+  }
+
+  .p-sidebar-scroll:global(
+      [data-scrolling='true']
+    )::-webkit-scrollbar-thumb {
+    background: color-mix(in oklab, var(--p-fg) 22%, transparent);
+  }
+
+  .p-sidebar-scroll:global(
+      [data-scrolling='true']
+    )::-webkit-scrollbar-thumb:hover {
+    background: color-mix(in oklab, var(--p-fg) 38%, transparent);
   }
 
   .p-root-tree {

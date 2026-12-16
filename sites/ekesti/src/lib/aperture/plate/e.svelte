@@ -140,9 +140,29 @@
     }
   }
 
-  @media (height < 580px) and (min-aspect-ratio: 1) and (max-aspect-ratio: 2) {
-    :global(.site:not([data-back])) .arm {
-      left: calc(52 * var(--u));
+  @container aperture (aspect-ratio < 5/2) {
+    .upright {
+      opacity: clamp(0, 4 - 5 * var(--gate-progress, 1), 1);
+    }
+  }
+
+  @container aperture (aspect-ratio < 17/10) and (aspect-ratio > 1/2) {
+    .arm {
+      opacity: clamp(0, 4 - 5 * var(--gate-progress, 1), 1);
+    }
+  }
+
+  @container aperture (17/10 <= aspect-ratio < 21/10) {
+    .arm {
+      transform-origin: left center;
+      translate: calc(
+        max(0px, -1 * var(--ox) - 51 * var(--u)) * var(--gate-progress, 1)
+      );
+      scale: calc(1 - 0.34 * var(--gate-progress, 1));
+    }
+
+    .term-wrap {
+      font-size: calc(3.6 * var(--u));
     }
   }
 

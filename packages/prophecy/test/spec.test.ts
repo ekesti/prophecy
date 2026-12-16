@@ -240,4 +240,17 @@ describe('nav and versions', () => {
       'Only one version can be current',
     ])
   })
+
+  it('supports disabling site.logo and setting site.secondary_logo', async () => {
+    const { spec, diagnostics } = await load({
+      'prophecy.toml': `${MINIMAL}logo = false\nsecondary_logo = { svg = "/mark.svg", tint = "currentColor" }\n`,
+    })
+
+    expect(diagnostics).toEqual([])
+    expect(spec?.site.logo).toBe(false)
+    expect(spec?.site.secondary_logo).toEqual({
+      svg: '/mark.svg',
+      tint: 'currentColor',
+    })
+  })
 })

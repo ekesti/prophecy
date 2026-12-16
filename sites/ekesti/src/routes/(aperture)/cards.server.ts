@@ -5,7 +5,7 @@ import type { LinkRow, ResolvedChannels, ResolvedPortal } from './canvas.ts'
 
 export const pair = z.tuple([z.string(), z.string()])
 export const photo_id = z.enum(['forest', 'dusk'])
-export const motif_id = z.enum(['blueprint', 'folio'])
+export const motif_id = z.enum(['lead', 'blueprint', 'folio'])
 
 export const photo_schema = z.object({
   photo: photo_id,

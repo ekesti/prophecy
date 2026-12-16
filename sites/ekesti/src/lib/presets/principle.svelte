@@ -27,21 +27,22 @@
 <style>
   .principle {
     display: grid;
-    grid-template: auto 1fr / auto 1fr;
-    column-gap: 4cqw;
-    padding-top: var(--pad);
+    grid-template-rows: auto auto 1fr;
+    gap: 0.7em;
+    padding: var(--pad);
+    background: color-mix(in oklab, var(--ink) 86%, transparent);
     border-top: 2px solid var(--on-ink);
   }
 
   .ordinal {
-    grid-row: span 2;
-    font: 900 min(30cqh, 24cqw) / 0.8 var(--grotesk);
+    font: 900 min(22cqh, 34cqw) / 0.85 var(--grotesk);
     font-stretch: 62%;
     color: var(--accent);
   }
 
   .statement {
-    font: 700 min(12cqh, 8cqw) / 1.15 var(--grotesk);
+    font: 700 min(10cqh, 12cqw) / 1.15 var(--grotesk);
+    text-wrap: balance;
     letter-spacing: -0.01em;
   }
 
@@ -61,14 +62,14 @@
     color: var(--on-ink-2);
   }
 
-  @container (width < 6rem) {
-    .principle {
-      display: flex;
+  @container (width < 8rem) or (height < 11rem) {
+    .statement {
+      font-size: min(14cqw, 14cqh);
+      font-stretch: 75%;
     }
 
-    .statement {
-      font-size: 13cqw;
-      font-stretch: 65%;
+    .gloss {
+      display: none;
     }
   }
 </style>

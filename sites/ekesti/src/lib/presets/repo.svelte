@@ -103,6 +103,7 @@
 
   .text {
     color: var(--on-ink-2);
+    text-wrap: pretty;
   }
 
   .foot {
@@ -117,6 +118,26 @@
   @container (width < 8rem) {
     .foot span:last-child {
       display: none;
+    }
+  }
+
+  @container piece (height < 9.5rem) or (width < 10rem) {
+    .text {
+      display: none;
+    }
+
+    .name {
+      font-size: min(24cqh, 18cqw);
+    }
+  }
+
+  @container piece (height < 6rem) {
+    .foot {
+      display: none;
+    }
+
+    .repo {
+      justify-content: center;
     }
   }
 

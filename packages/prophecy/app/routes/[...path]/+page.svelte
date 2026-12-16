@@ -1,6 +1,6 @@
 <script lang="ts">
   import { MarkdownDocument } from '@comark/svelte'
-  import type { Icon } from '@ekesti/prophecy'
+  import type { Icon, SiteLogo } from '@ekesti/prophecy'
   import { DocsLayout, docsComponents } from '@ekesti/prophecy/docs'
   import type {
     DocsCollectionOptions,
@@ -19,7 +19,8 @@
     readonly homeHref?: string
     readonly siteTitle: string
     readonly siteDescription?: string
-    readonly siteLogo?: Icon
+    readonly siteLogo?: SiteLogo
+    readonly siteSecondaryLogo?: Icon
     readonly theme?: DocsThemeConfig
     readonly repo?: DocsRepoConfig
     readonly slug: string
@@ -84,6 +85,7 @@
   <DocsLayout
     siteTitle={data.siteTitle}
     siteLogo={data.siteLogo}
+    siteSecondaryLogo={data.siteSecondaryLogo}
     homeHref={data.homeHref}
     locale={data.locale}
     slug={data.slug}

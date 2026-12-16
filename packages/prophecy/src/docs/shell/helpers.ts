@@ -219,3 +219,42 @@ export function resolveLogoSources(
 export function isExternalHref(href: string): boolean {
   return /^https?:\/\//i.test(href)
 }
+
+interface ScrollRevealNode {
+  readonly dataset: Record<string, string | undefined>
+  addEventListener(
+    type: string,
+    listener: () => void,
+    options?: { readonly passive?: boolean },
+  ): void
+  removeEventListener(type: string, listener: () => void): void
+}
+
+/**
+ * Svelte action that sets `data-scrolling="true"` while an element is
+ * actively scrolling, then clears it after a short idle delay so rail
+ * scrollbars stay hidden until needed.
+ */
+export function scrollReveal(
+  node: ScrollRevealNode,
+  idleMs = 900,
+): { destroy(): void } {
+  let timer: ReturnType<typeof setTimeout> | undefined
+
+  const onScroll = (): void => {
+    node.dataset.scrolling = 'true'
+    clearTimeout(timer)
+    timer = setTimeout(() => {
+      delete node.dataset.scrolling
+    }, idleMs)
+  }
+
+  node.addEventListener('scroll', onScroll, { passive: true })
+
+  return {
+    destroy(): void {
+      clearTimeout(timer)
+      node.removeEventListener('scroll', onScroll)
+    },
+  }
+}

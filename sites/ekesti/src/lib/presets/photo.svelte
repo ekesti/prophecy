@@ -102,9 +102,10 @@
     padding: 0.15em 0.45em;
     background: var(--ink);
     color: var(--on-ink);
+    white-space: nowrap;
   }
 
-  @container (width < 6rem) {
+  @container (width < 8rem) {
     .caption {
       display: none;
     }

@@ -151,5 +151,6 @@ export type {
   Frontmatter,
   Icon,
   Localized,
+  SiteLogo,
   Spec,
 } from '#src/spec/schema.ts'

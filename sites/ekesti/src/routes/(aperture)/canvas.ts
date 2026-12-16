@@ -13,7 +13,7 @@ export interface ResolvedPortal {
   readonly note: string
   readonly href: string
   readonly accent: string
-  readonly motif: 'blueprint' | 'folio'
+  readonly motif: 'lead' | 'blueprint' | 'folio'
 }
 
 export interface ResolvedChannels {

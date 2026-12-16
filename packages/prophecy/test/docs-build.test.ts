@@ -509,6 +509,8 @@ Binary header details.
     expect(indexHtml).toContain('data-mermaid-rendered=""')
     expect(indexHtml).toContain('class="p-mermaid-svg"')
     expect(indexHtml).toContain('Flowchart')
+    expect(indexHtml).toContain('p-brand-default')
+    expect(indexHtml).toContain('p-page-scrollbar')
 
     // Stripped manual breadcrumb, no duplicated .p-page-lead, preserved SEO meta description
     expect(guideHtml).not.toContain('› Guide')

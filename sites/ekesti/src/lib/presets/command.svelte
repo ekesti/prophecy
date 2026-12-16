@@ -103,6 +103,7 @@
   }
 
   .well {
+    flex: none;
     display: flex;
     align-items: center;
     gap: 0.4em;
@@ -115,12 +116,10 @@
   code {
     flex: 1;
     min-width: 0;
-    overflow: hidden;
     font:
-      500 0.95em / 1.3 ui-monospace,
+      500 clamp(0.6875rem, 4.2cqw, 0.8125rem) / 1.45 ui-monospace,
       monospace;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
   }
 
   code::before {
@@ -152,17 +151,34 @@
     color: var(--ink);
   }
 
-  @container (height < 6rem) or (width < 8rem) {
+  @container (height < 9rem) or (width < 8rem) {
     .prompt {
       display: none;
     }
   }
 
-  @container piece (height < 6rem) and (width >= 12rem) {
+  @container piece (height < 6rem) {
+    .command {
+      justify-content: center;
+      padding: 4px;
+    }
+
+    .command .small {
+      position: absolute;
+      clip-path: inset(50%);
+    }
+  }
+
+  @container piece (height < 6rem) and (width >= 23rem) {
     .command {
       flex-direction: row;
       align-items: center;
-      padding-block: 4px;
+      padding-inline: var(--pad);
+    }
+
+    .command .small {
+      position: static;
+      clip-path: none;
     }
 
     .well {

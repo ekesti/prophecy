@@ -81,7 +81,7 @@
   }
 
   .what :global(.what-note) {
-    font: 500 max(0.5625rem, 2.53 * var(--u)) / 1.2 var(--grotesk);
+    font: 500 calc(3.45 * var(--u)) / 1.2 var(--grotesk);
     color: var(--ink-3);
   }
 
@@ -114,16 +114,17 @@
     flex-direction: column;
     justify-content: space-between;
     padding-block: calc(2.5 * var(--u)) calc(3 * var(--u));
-    border-top: calc(1.2 * var(--u)) solid var(--ink);
+    border-top: calc(0.75 * var(--u)) solid var(--ink);
   }
 
   .entry :global(.entry-state) {
-    font: 500 max(0.5625rem, 2.53 * var(--u)) / 1.2 var(--grotesk);
+    font: 550 calc(3.45 * var(--u)) / 1.2 var(--grotesk);
+    font-variant-numeric: tabular-nums;
     color: var(--ink-3);
   }
 
   .entry :global(.entry-name) {
-    font: 900 calc(8.5 * var(--u)) / 0.85 var(--grotesk);
+    font: 900 calc(10.5 * var(--u)) / 0.9 var(--grotesk);
     font-stretch: 62%;
     letter-spacing: 0.01em;
     text-transform: uppercase;
@@ -193,7 +194,11 @@
 
     :global(.site[data-back]) .entry :global(.entry-name),
     :global(.site[data-back]) .what :global(.what-label) {
-      font-size: calc(14 * var(--u));
+      font-size: calc(13 * var(--u));
+    }
+
+    :global(.site[data-back]) .what :global(.what-label) {
+      font-size: calc(11.5 * var(--u));
     }
   }
 </style>

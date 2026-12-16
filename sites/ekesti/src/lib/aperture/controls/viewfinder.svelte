@@ -197,7 +197,7 @@
   }
 
   @media (hover: hover) {
-    button:hover .caption {
+    button[aria-pressed='false']:hover .caption {
       opacity: 1;
     }
   }

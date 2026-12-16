@@ -18,7 +18,7 @@
   import type { DocsPageMeta } from '#src/docs/nav.ts'
   import type { SearchRecord } from '#src/docs/search-client.ts'
   import { docsStrings } from '#src/docs/strings.ts'
-  import type { Icon } from '#src/spec/schema.ts'
+  import type { Icon, SiteLogo } from '#src/spec/schema.ts'
 
   import DocsBreadcrumbs from './docs-breadcrumbs.svelte'
   import DocsHeader from './docs-header.svelte'
@@ -33,10 +33,13 @@
     DocsThemeConfig,
   } from './helpers.ts'
   import { reveal } from './motion.ts'
+  import PageScrollbar from './page-scrollbar.svelte'
 
   interface Props {
     readonly siteTitle: string
-    readonly siteLogo?: Icon
+    readonly siteLogo?: SiteLogo
+    readonly siteSecondaryLogo?: Icon
+    readonly secondaryLogo?: Snippet
     readonly homeHref?: string
     readonly locale: string
     readonly slug: string
@@ -62,6 +65,8 @@
   let {
     siteTitle,
     siteLogo,
+    siteSecondaryLogo,
+    secondaryLogo,
     homeHref = '/',
     locale,
     slug,
@@ -110,6 +115,8 @@
   <DocsHeader
     {siteTitle}
     {siteLogo}
+    {siteSecondaryLogo}
+    {secondaryLogo}
     {homeHref}
     {locale}
     nav={meta.nav}
@@ -257,6 +264,8 @@
       loadIndex={loadSearchIndex}
     />
   {/if}
+
+  <PageScrollbar />
 </div>
 
 <style>
@@ -266,6 +275,16 @@
     font-family: var(--p-font-sans);
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+  }
+
+  @media (pointer: fine) and (forced-colors: none) {
+    :global(html) {
+      scrollbar-width: none;
+    }
+
+    :global(html::-webkit-scrollbar) {
+      display: none;
+    }
   }
 
   :global(body) {

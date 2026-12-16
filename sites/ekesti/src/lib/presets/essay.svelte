@@ -77,6 +77,7 @@
 
   .standfirst {
     max-width: 36ch;
+    text-wrap: pretty;
     color: color-mix(in oklab, var(--ink) 72%, var(--paper));
   }
 
@@ -109,6 +110,27 @@
 
   .essay .read {
     color: var(--ink);
+  }
+
+  @container piece (height < 10.5rem) or (width < 10rem) {
+    .standfirst {
+      display: none;
+    }
+
+    .title {
+      font-size: min(19cqh, 14cqw);
+      text-wrap: balance;
+    }
+  }
+
+  @container piece (height < 6rem) {
+    .essay {
+      justify-content: center;
+    }
+
+    .foot {
+      display: none;
+    }
   }
 
   @container (width < 6rem) {

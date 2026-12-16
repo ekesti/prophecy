@@ -64,6 +64,17 @@ description = "Zero-code Comark documentation powered by Prophecy."
 scheme = "auto"
 ```
 
+## Mermaid diagrams
+
+Use a `mermaid` fence to render a diagram at build time. Select **Source** to inspect the input. If the renderer cannot parse the diagram, readers see the original code instead.
+
+```mermaid
+flowchart TD
+  A[Markdown] --> B[Comark]
+  B --> C[Page]
+  B --> D[Search index]
+```
+
 ## Synchronized tabs and code groups
 
 Use `:::tabs` with a shared `group` name to synchronize tab selections across the page and persist the reader's choice in `localStorage`.

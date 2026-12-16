@@ -63,6 +63,8 @@
 <style>
   .index {
     padding: var(--pad);
+    background: color-mix(in oklab, var(--ink) 86%, transparent);
+    border-block: 1px solid var(--line);
   }
 
   ol {
@@ -107,15 +109,15 @@
     transition: transform var(--turn);
   }
 
-  li:not(.placeholder):hover::before {
+  li:not(.placeholder):is(:hover, :focus-within)::before {
     transform: scaleX(1);
   }
 
-  li:not(.placeholder):hover {
+  li:not(.placeholder):is(:hover, :focus-within) {
     color: var(--ink);
   }
 
-  li:not(.placeholder):hover .small {
+  li:not(.placeholder):is(:hover, :focus-within) .small {
     color: inherit;
   }
 
@@ -144,13 +146,13 @@
     translate: 12% -12%;
   }
 
-  @container (height < 9.5rem) and (height >= 6.25rem) and (width >= 14rem) {
-    ol {
+  @container piece (6.25rem <= height < 9.5rem) and (width >= 16rem) {
+    ol:has(li:nth-child(4)) {
       grid-template-columns: repeat(2, 1fr);
       column-gap: 0.5rem;
     }
 
-    li:nth-last-child(2) {
+    ol:has(li:nth-child(4)) li:nth-last-child(2) {
       border-bottom: 0;
     }
   }
@@ -158,6 +160,7 @@
   @container piece (height < 6.25rem) and (width >= 12rem) {
     .index {
       padding: 0;
+      border: 0;
       background: var(--panel);
       box-shadow: inset 0 0 0 1px var(--line);
     }

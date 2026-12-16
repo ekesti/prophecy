@@ -7,6 +7,8 @@
 <script lang="ts">
   import ArrowUpRight from '@lucide/svelte/icons/arrow-up-right'
 
+  import { LEAD } from '#lib/brand/mark.ts'
+
   import './presets.css'
 
   interface Props {
@@ -15,7 +17,7 @@
     note: string
     href: string
     accent?: string
-    motif?: 'blueprint' | 'folio'
+    motif?: 'lead' | 'blueprint' | 'folio'
   }
 
   let {
@@ -39,7 +41,18 @@
     preserveAspectRatio="xMaxYMin slice"
     aria-hidden="true"
   >
-    {#if motif === 'blueprint'}
+    {#if motif === 'lead'}
+      <g class="art">
+        <path class="hair" d="M90 22H240M90 86H240M116 0V124" />
+        <path class="hair dash" d="M98 54H240M195 0V116" />
+        <path
+          class="wire"
+          d={LEAD}
+          transform="translate(116 22) scale(.4)"
+        />
+        <path class="dot" d="M200 54 210 42V66Z" />
+      </g>
+    {:else if motif === 'blueprint'}
       <g class="art">
         <!-- Oversized cropped drafting circles & precision crosshairs -->
         <circle class="hair" cx="182" cy="54" r="66" />
@@ -121,7 +134,7 @@
     transition:
       transform var(--turn),
       opacity var(--turn);
-    opacity: 0.72;
+    opacity: 0.86;
   }
 
   .motif .hair {
@@ -204,7 +217,7 @@
 
   @container (height < 8.5rem) {
     .art {
-      opacity: 0.42;
+      opacity: 0.6;
     }
 
     .name {

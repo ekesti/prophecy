@@ -130,7 +130,7 @@
     screen's centre.
   */
   .margins {
-    --s: min(32cqh / 160, 94cqw / 640);
+    --s: min(32cqh / 160, 94vw / 640);
     --edge: calc(8 * var(--s));
     position: absolute;
     inset: 0;
@@ -238,6 +238,8 @@
     position: absolute;
     top: 50cqh;
     right: calc(50cqw + 280 * var(--s) + var(--edge));
+    width: calc(50cqw - 288 * var(--s) - var(--margin));
+    container: readout / inline-size;
     display: flex;
     flex-direction: column;
     align-items: flex-end;
@@ -284,9 +286,15 @@
   }
 
   /* Where the corners are too small to hold the type, they stay empty. */
-  @media (max-width: 1080px) {
-    .current {
+  @container readout (width < 8rem) {
+    .current :global(.note) {
       display: none;
+    }
+  }
+
+  @container readout (width < 6rem) {
+    .current :global(.current-name) {
+      font-size: 21cqw;
     }
   }
 
@@ -302,6 +310,7 @@
     }
 
     .current {
+      container-type: normal;
       display: flex;
       right: auto;
       left: 0;

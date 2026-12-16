@@ -65,6 +65,7 @@
     width: 100%;
     height: 100%;
     background: center / cover no-repeat;
+    opacity: 0.68;
     pointer-events: none;
   }
 </style>

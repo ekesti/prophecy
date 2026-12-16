@@ -2,7 +2,7 @@
 code = "01"
 name = "Prophecy"
 text = "Site group framework for structured docs, data and localization."
-version = "0.0"
+version = "v0.1.0"
 meta = "AGPL-3.0"
 
 [cards.secondary]

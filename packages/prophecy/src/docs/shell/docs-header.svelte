@@ -8,10 +8,11 @@
   import Menu from '@lucide/svelte/icons/menu'
   import Search from '@lucide/svelte/icons/search'
   import X from '@lucide/svelte/icons/x'
+  import type { Snippet } from 'svelte'
 
   import type { DocsNavLink, DocsVersionLink } from '#src/docs/nav.ts'
   import { docsStrings } from '#src/docs/strings.ts'
-  import type { Icon } from '#src/spec/schema.ts'
+  import type { Icon, SiteLogo } from '#src/spec/schema.ts'
 
   import { isExternalHref, resolveLogoSources } from './helpers.ts'
   import type {
@@ -25,7 +26,9 @@
 
   interface Props {
     readonly siteTitle: string
-    readonly siteLogo?: Icon
+    readonly siteLogo?: SiteLogo
+    readonly siteSecondaryLogo?: Icon
+    readonly secondaryLogo?: Snippet
     readonly homeHref: string
     readonly locale: string
     readonly nav: readonly DocsNavLink[]
@@ -42,6 +45,8 @@
   let {
     siteTitle,
     siteLogo,
+    siteSecondaryLogo,
+    secondaryLogo,
     homeHref,
     locale,
     nav,
@@ -55,12 +60,46 @@
     onOpenSearch,
   }: Props = $props()
 
-  const logo = $derived(resolveLogoSources(siteLogo))
+  const customPrimaryLogo = $derived(
+    siteLogo === false ? undefined : siteLogo,
+  )
+  const logo = $derived(resolveLogoSources(customPrimaryLogo))
+  const secondaryResolved = $derived(resolveLogoSources(siteSecondaryLogo))
+  const hasPrimaryLogo = $derived(siteLogo !== false)
+  const hasSecondaryLogo = $derived(
+    Boolean(secondaryLogo || siteSecondaryLogo),
+  )
   const links = $derived(nav.filter((item) => item.href !== repo?.url))
   const menuLabel = $derived(
     menuOpen ? docsStrings.nav.closeMenu() : docsStrings.nav.menu(),
   )
 </script>
+
+{#snippet renderLogoMark(
+  spec: Icon,
+  resolved: { readonly light: string; readonly dark?: string } | undefined,
+)}
+  {#if typeof spec === 'object' && 'svg' in spec}
+    <span
+      class="p-brand-mark"
+      style:mask-image={`url("${spec.svg}")`}
+      style:background-color={spec.tint === 'accent'
+        ? 'var(--p-accent)'
+        : spec.tint}
+      aria-hidden="true"
+    ></span>
+  {:else if resolved}
+    <img
+      src={resolved.light}
+      alt=""
+      class="p-brand-logo"
+      class:paired={resolved.dark}
+    />
+    {#if resolved.dark}
+      <img src={resolved.dark} alt="" class="p-brand-logo dark" />
+    {/if}
+  {/if}
+{/snippet}
 
 <header class="p-header">
   <div class="p-header-inner">
@@ -80,25 +119,30 @@
       </button>
 
       <a href={homeHref} class="p-brand">
-        {#if siteLogo && typeof siteLogo === 'object' && 'svg' in siteLogo}
-          <span
-            class="p-brand-mark"
-            style:mask-image={`url("${siteLogo.svg}")`}
-            style:background-color={siteLogo.tint === 'accent'
-              ? 'var(--p-accent)'
-              : siteLogo.tint}
+        {#if customPrimaryLogo}
+          {@render renderLogoMark(customPrimaryLogo, logo)}
+        {:else if siteLogo !== false}
+          <svg
+            class="p-brand-mark p-brand-default"
+            viewBox="0 0 248 160"
             aria-hidden="true"
-          ></span>
-        {:else if logo}
-          <img
-            src={logo.light}
-            alt=""
-            class="p-brand-logo"
-            class:paired={logo.dark}
-          />
-          {#if logo.dark}
-            <img src={logo.dark} alt="" class="p-brand-logo dark" />
-          {/if}
+          >
+            <path
+              fill="currentColor"
+              fill-rule="evenodd"
+              d="M22 0H238Q254 0 244 15L197 75Q193 80 197 85L244 145Q254 160 238 160H10Q0 160 0 150V26Q0 22 3 18L14 4Q17 0 22 0ZM26 12H118Q124 12 124 18V39Q124 45 118 45H53Q50 45 50 48V62Q50 65 53 65H114Q120 65 120 71V89Q120 95 114 95H53Q50 95 50 98V112Q50 115 53 115H118Q124 115 124 121V142Q124 148 118 148H18Q12 148 12 142V28Q12 25 15 22L21 14Q23 12 26 12Z"
+            />
+          </svg>
+        {/if}
+        {#if hasPrimaryLogo && hasSecondaryLogo}
+          <span class="p-brand-sep" aria-hidden="true"></span>
+        {/if}
+        {#if secondaryLogo}
+          <span class="p-brand-secondary">{@render secondaryLogo()}</span>
+        {:else if siteSecondaryLogo}
+          <span class="p-brand-secondary">
+            {@render renderLogoMark(siteSecondaryLogo, secondaryResolved)}
+          </span>
         {/if}
         <span class="p-brand-title">{siteTitle}</span>
       </a>
@@ -230,6 +274,26 @@
     mask-size: contain;
     mask-repeat: no-repeat;
     transition: background-color var(--p-dur) var(--p-ease);
+  }
+
+  .p-brand-default {
+    display: block;
+    color: inherit;
+    transition: color var(--p-dur) var(--p-ease);
+  }
+
+  .p-brand-sep {
+    display: inline-block;
+    flex: none;
+    width: 1px;
+    height: 15px;
+    background: var(--p-border-strong);
+  }
+
+  .p-brand-secondary {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
   }
 
   .p-brand:hover {
@@ -470,10 +534,22 @@
     }
   }
 
+  @media (width < 400px) {
+    .p-brand {
+      gap: 0.375rem;
+    }
+
+    .p-brand-sep,
+    .p-brand-sep + .p-brand-secondary {
+      display: none;
+    }
+  }
+
   @media (width < 350px) {
     .p-brand-mark,
     .p-brand-logo {
-      display: none;
+      height: 1rem;
+      max-width: 1.625rem;
     }
   }
 </style>

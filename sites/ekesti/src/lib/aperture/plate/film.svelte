@@ -83,7 +83,7 @@
         {/if}
       {/if}
       <span class="edge code" aria-hidden="true">▸ {item.number}</span>
-      <span class="edge stock" aria-hidden="true">PRINT02</span>
+      <span class="edge stock" aria-hidden="true">PRINT{item.number}</span>
       <span class="visually-hidden">{item.number} {item.name}</span>
     </a>
   {/each}
