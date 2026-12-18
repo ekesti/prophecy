@@ -140,7 +140,7 @@
       width: var(--label);
       margin-left: calc(-1 * var(--label));
       padding-right: 0.5rem;
-      font: 500 0.8125rem / 1.375rem var(--p-font-sans);
+      font: 500 0.8125rem / 1.55 var(--p-font-sans);
       color: var(--p-fg-muted);
     }
 

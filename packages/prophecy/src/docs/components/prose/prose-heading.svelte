@@ -8,6 +8,8 @@
   import { onDestroy } from 'svelte'
   import type { Snippet } from 'svelte'
 
+  import { createClipboard } from '#src/ui/index.ts'
+
   import { docString } from '../context.ts'
   import Icon from '../icon.svelte'
 
@@ -28,7 +30,13 @@
   }: Props = $props()
 
   let copied = $state(false)
-  let resetTimer: ReturnType<typeof setTimeout> | undefined
+
+  const clipboard = createClipboard({
+    resetMs: 1600,
+    onChange: (next) => {
+      copied = next
+    },
+  })
 
   const tag = $derived(`h${level}` as 'h2' | 'h3' | 'h4')
   const anchorLabel = $derived(
@@ -40,7 +48,7 @@
         ),
   )
 
-  onDestroy(() => clearTimeout(resetTimer))
+  onDestroy(() => clipboard.destroy())
 
   async function copyAnchor(event: MouseEvent): Promise<void> {
     if (!id) return
@@ -50,16 +58,7 @@
     url.hash = id
     window.history.replaceState(null, '', `#${id}`)
 
-    try {
-      await navigator.clipboard.writeText(url.toString())
-      copied = true
-      clearTimeout(resetTimer)
-      resetTimer = setTimeout(() => {
-        copied = false
-      }, 1600)
-    } catch {
-      copied = false
-    }
+    await clipboard.copy(url.toString())
   }
 </script>
 
@@ -91,7 +90,7 @@
   .p-heading {
     position: relative;
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 0.45rem;
   }
 
@@ -105,7 +104,7 @@
     justify-content: center;
     flex: none;
     width: 1.75rem;
-    height: 1.75rem;
+    height: 1.3em;
     color: var(--p-fg-subtle);
     font-family: var(--p-font-mono);
     font-size: 1rem;

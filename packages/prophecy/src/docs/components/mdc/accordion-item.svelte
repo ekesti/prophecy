@@ -50,7 +50,7 @@
 
   .p-accordion-trigger {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     gap: 0.75rem;
     padding: 1rem 0;
     list-style: none;
@@ -75,6 +75,7 @@
   .p-accordion-item :global(.p-accordion-chevron) {
     flex: none;
     order: 1;
+    margin-top: 0.25rem;
     margin-left: auto;
     color: var(--p-fg-muted);
     transition:

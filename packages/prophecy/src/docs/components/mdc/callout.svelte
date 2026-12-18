@@ -37,8 +37,14 @@
     --p-callout-tone: var(--p-tone-note);
     margin: 1.5rem 0;
     padding: 1rem 1.125rem;
+    border: 1px solid
+      color-mix(in oklab, var(--p-callout-tone) 13%, transparent);
     border-radius: var(--p-radius-md);
-    background: color-mix(in oklab, var(--p-callout-tone) 7%, transparent);
+    background: color-mix(
+      in oklab,
+      var(--p-callout-tone) 5%,
+      var(--p-surface)
+    );
   }
 
   .p-callout[data-type='tip'] {

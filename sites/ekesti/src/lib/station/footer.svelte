@@ -1,5 +1,6 @@
 <script lang="ts">
   import { strings } from '@ekesti/prophecy/runtime'
+  import { FooterShell } from '@ekesti/prophecy/ui'
 
   import Glyphs from './glyphs.svelte'
 
@@ -12,47 +13,51 @@
   The colophon, collapsed to its base row: the second black slab, mirroring
   the masthead.
 -->
-<footer class="foot">
-  <div class="slab">
-    <span class="label owner">{t.copyright()}</span>
+<FooterShell class="foot slab">
+  {#snippet start()}
+    <span class="p-label owner">{t.copyright()}</span>
+  {/snippet}
+  {#snippet end()}
     <Glyphs text="end of transmission ekesti" class="foot-glyphs" />
-  </div>
-</footer>
+  {/snippet}
+</FooterShell>
 
 <style>
-  .foot {
+  :global(footer.p-footer.foot) {
     width: var(--sheet);
     margin: 0 auto;
+    color: var(--on-ink-2);
+    --p-footer-fg: inherit;
   }
 
-  .slab {
-    display: grid;
-    grid-template-columns: auto 1fr;
-    gap: 24px;
-    align-items: center;
-    height: 56px;
-    padding: 0 12px;
-    border-radius: var(--radius-small) var(--radius-small) 0 0;
-    background: var(--slab, var(--ink));
-    color: var(--on-ink-2);
+  :global(.band footer.p-footer.foot) {
+    --p-footer-bg: transparent;
   }
 
   .owner {
     font-weight: 700;
   }
 
-  .slab :global(.foot-glyphs) {
-    justify-self: end;
+  :global(footer.p-footer.foot .foot-glyphs) {
+    display: block;
     height: 6px;
     opacity: 0.5;
   }
 
+  @media (width < 680px), (height < 580px) {
+    :global(footer.p-footer.foot) {
+      --p-footer-h: var(--band);
+      --p-footer-pad-x: 0px;
+    }
+  }
+
   @media (width < 45rem) {
-    .slab {
+    :global(footer.p-footer.foot .p-footer-slab) {
       grid-template-columns: 1fr;
     }
 
-    .slab :global(.foot-glyphs) {
+    :global(footer.p-footer.foot .p-footer-end),
+    :global(footer.p-footer.foot .foot-glyphs) {
       display: none;
     }
   }

@@ -275,6 +275,7 @@ export async function resolve_vite_config(
         '@ekesti/prophecy',
         '@ekesti/prophecy/docs',
         '@ekesti/prophecy/runtime',
+        '@ekesti/prophecy/ui',
         '@ekesti/prophecy/vite',
       ],
     },

@@ -185,6 +185,9 @@
     font-size: 0.8125rem;
     font-weight: 500;
     color: var(--p-body);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .p-ft-body {
@@ -241,6 +244,7 @@
 
   .p-ft-name {
     color: var(--p-fg);
+    white-space: nowrap;
   }
 
   .p-ft-comment {
@@ -252,10 +256,6 @@
   @container article (width < 34rem) {
     .p-ft-row {
       grid-template-columns: 0.875rem 1fr;
-    }
-
-    .p-ft-name {
-      white-space: nowrap;
     }
 
     .p-ft-comment {

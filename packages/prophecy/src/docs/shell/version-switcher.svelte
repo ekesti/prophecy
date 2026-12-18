@@ -4,14 +4,13 @@
 -->
 <script lang="ts">
   import Check from '@lucide/svelte/icons/check'
-  import ChevronDown from '@lucide/svelte/icons/chevron-down'
   import ExternalLink from '@lucide/svelte/icons/external-link'
 
   import type { DocsVersionLink } from '#src/docs/nav.ts'
   import { docsStrings } from '#src/docs/strings.ts'
+  import { Dropdown } from '#src/ui/index.ts'
 
   import { isExternalHref } from './helpers.ts'
-  import { reveal } from './motion.ts'
 
   interface Props {
     readonly versions: readonly DocsVersionLink[]
@@ -20,35 +19,10 @@
 
   let { versions, class: className = '' }: Props = $props()
 
-  let open = $state(false)
-  let rootEl = $state<HTMLDivElement | undefined>(undefined)
-
   const active = $derived(
     versions.find((item) => item.current) ?? versions[0],
   )
-
-  function toggle(): void {
-    open = !open
-  }
-
-  function close(): void {
-    open = false
-  }
-
-  function handleWindowClick(event: MouseEvent): void {
-    if (!open || !rootEl) return
-    if (!rootEl.contains(event.target as Node | null)) open = false
-  }
-
-  function handleWindowKeydown(event: KeyboardEvent): void {
-    if (open && event.key === 'Escape') open = false
-  }
 </script>
-
-<svelte:window
-  onclick={handleWindowClick}
-  onkeydown={handleWindowKeydown}
-/>
 
 {#if active}
   {#if versions.length === 1}
@@ -56,145 +30,126 @@
       {active.label}
     </span>
   {:else}
-    <div class="p-version {className}" bind:this={rootEl}>
-      <button
-        type="button"
-        class="p-version-pill"
-        aria-label="{docsStrings.nav.versions()}: {active.label}"
-        aria-expanded={open}
-        aria-haspopup="menu"
-        onclick={toggle}
-      >
+    <Dropdown
+      label={`${docsStrings.nav.versions()}: ${active.label}`}
+      menuLabel={docsStrings.nav.versions()}
+      align="start"
+      chevronSize={12}
+      class={className}
+      triggerClass="p-key p-version-pill"
+      menuClass="p-version-menu"
+    >
+      {#snippet trigger()}
         <span>{active.label}</span>
-        <ChevronDown
-          size={12}
-          strokeWidth={2.1}
-          class="p-version-caret {open ? 'is-open' : ''}"
-          aria-hidden="true"
-        />
-      </button>
+      {/snippet}
 
-      {#if open}
-        <ul
-          class="p-version-menu"
-          transition:reveal={'menu'}
-          role="menu"
-          aria-label={docsStrings.nav.versions()}
-        >
-          {#each versions as item (item.label)}
-            {@const external = Boolean(
-              item.url && isExternalHref(item.url),
-            )}
-            <li role="none">
-              {#if item.url && !item.current}
-                <a
-                  href={item.url}
-                  target={external ? '_blank' : undefined}
-                  rel={external ? 'noopener noreferrer' : undefined}
-                  role="menuitem"
-                  class="p-version-item"
-                  onclick={close}
-                >
-                  <span>{item.label}</span>
+      {#snippet menu({ close })}
+        {#each versions as item (item.label)}
+          {@const external = Boolean(item.url && isExternalHref(item.url))}
+          <li role="none">
+            {#if item.url && !item.current}
+              <a
+                href={item.url}
+                target={external ? '_blank' : undefined}
+                rel={external ? 'noopener noreferrer' : undefined}
+                role="menuitem"
+                class="p-version-item"
+                onclick={close}
+              >
+                <span class="p-version-label">{item.label}</span>
+                <span class="p-version-icon" aria-hidden="true">
                   {#if external}
-                    <ExternalLink
-                      size={12}
-                      strokeWidth={2}
-                      aria-hidden="true"
-                    />
-                  {/if}
-                </a>
-              {:else}
-                <span
-                  role="menuitem"
-                  class="p-version-item"
-                  class:is-current={item.current}
-                  aria-current={item.current ? 'true' : undefined}
-                >
-                  <span>{item.label}</span>
-                  {#if item.current}
-                    <Check size={13} strokeWidth={2.2} aria-hidden="true" />
+                    <ExternalLink size={12} strokeWidth={2} />
                   {/if}
                 </span>
-              {/if}
-            </li>
-          {/each}
-        </ul>
-      {/if}
-    </div>
+              </a>
+            {:else}
+              <span
+                role="menuitem"
+                class="p-version-item"
+                class:is-current={item.current}
+                aria-current={item.current ? 'true' : undefined}
+              >
+                <span class="p-version-label">{item.label}</span>
+                <span class="p-version-icon" aria-hidden="true">
+                  {#if item.current}
+                    <Check size={13} strokeWidth={2.2} />
+                  {/if}
+                </span>
+              </span>
+            {/if}
+          </li>
+        {/each}
+      {/snippet}
+    </Dropdown>
   {/if}
 {/if}
 
 <style>
-  .p-version {
-    position: relative;
-  }
-
-  .p-version-pill {
+  :global(.p-version-pill),
+  .p-version-pill.is-static {
     display: inline-flex;
     align-items: center;
+    flex: none;
     gap: 0.3rem;
-    height: 28px;
-    padding: 0 0.4375rem;
-    border: none;
-    border-radius: var(--p-radius-sm);
-    background: transparent;
-    color: var(--p-fg-muted);
-    font-family: var(--p-font-mono);
-    font-size: 0.72rem;
-    font-weight: 500;
+    height: var(--p-key-h);
+    padding-inline: 0.5625rem;
+    border-radius: var(--p-key-radius);
+    font-family: inherit;
+    font-size: 0.78125rem;
+    font-weight: 550;
     line-height: 1;
-    cursor: pointer;
-    transition: color var(--p-dur) var(--p-ease);
+    white-space: nowrap;
   }
 
   .p-version-pill.is-static {
+    background: var(--p-key-bg);
+    box-shadow: inset 0 0 0 1px var(--p-key-ring);
+    color: var(--p-key-fg);
     cursor: default;
   }
 
-  button.p-version-pill:hover,
-  button.p-version-pill:focus-visible,
-  button.p-version-pill[aria-expanded='true'] {
-    color: var(--p-accent);
-  }
-
-  .p-version-pill :global(.p-version-caret) {
-    transition: rotate var(--p-dur) var(--p-ease);
-  }
-
-  .p-version-pill :global(.p-version-caret.is-open) {
-    rotate: 180deg;
-  }
-
-  .p-version-menu {
-    position: absolute;
-    top: calc(100% + 6px);
-    left: 0;
-    z-index: 60;
-    min-width: 9rem;
-    margin: 0;
-    padding: 0.3rem;
-    list-style: none;
-    border: 1px solid var(--p-border);
-    border-radius: var(--p-radius-md);
+  :global(.p-version-menu) {
+    width: max-content;
+    min-width: max(100%, 10rem);
+    max-width: min(22rem, calc(100vw - 1.5rem));
+    padding: 0.375rem;
+    font-family: var(--p-font-sans);
     background: var(--p-bg);
+    color: var(--p-fg);
+    border: 1px solid var(--p-border-strong);
     box-shadow: var(--p-elevation);
+    --p-focus-ring: var(--p-accent);
   }
 
   .p-version-item {
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 1rem;
     align-items: center;
-    justify-content: space-between;
     gap: 0.75rem;
-    padding: 0.625rem 0.75rem;
+    padding: 0.5625rem 0.75rem;
     border-radius: var(--p-radius-sm);
     color: var(--p-fg-muted);
     font-family: var(--p-font-mono);
     font-size: 0.78rem;
+    line-height: 1.35;
     text-decoration: none;
+    white-space: nowrap;
     transition:
       background-color var(--p-dur) var(--p-ease),
       color var(--p-dur) var(--p-ease);
+  }
+
+  .p-version-label {
+    white-space: nowrap;
+  }
+
+  .p-version-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1rem;
+    height: 1rem;
   }
 
   a.p-version-item:hover,

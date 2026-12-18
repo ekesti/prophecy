@@ -100,12 +100,14 @@
   }
 
   .p-param-name {
+    min-width: 0;
     padding: 0;
     background: transparent;
     font-size: 1rem;
     font-weight: 500;
     line-height: 1.4;
     color: var(--p-fg);
+    overflow-wrap: anywhere;
   }
 
   .p-param.is-deprecated .p-param-name {

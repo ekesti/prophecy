@@ -63,7 +63,7 @@
 
 <button
   type="button"
-  class="p-theme-toggle {className}"
+  class="p-key p-key-icon p-theme-toggle {className}"
   aria-label={toggleLabel}
   title={toggleLabel}
   aria-pressed={current === 'dark'}
@@ -78,23 +78,26 @@
 </button>
 
 <style>
-  .p-theme-toggle {
+  .p-theme-toggle,
+  .p-theme-toggle[aria-pressed='true'] {
     display: grid;
     place-items: center;
-    width: 36px;
-    height: 36px;
-    padding: 0;
-    border: none;
-    border-radius: var(--p-radius-sm);
-    background: transparent;
-    color: var(--p-fg-muted);
-    cursor: pointer;
-    transition: color var(--p-dur) var(--p-ease);
+    background: var(--p-key-bg);
+    box-shadow: inset 0 0 0 1px var(--p-key-ring);
+    color: var(--p-key-fg);
   }
 
-  .p-theme-toggle:hover,
+  @media (hover: hover) {
+    .p-theme-toggle:hover {
+      background: var(--p-key-active-bg);
+      box-shadow: inset 0 0 0 1px var(--p-key-active-ring);
+      color: var(--p-key-active-fg);
+    }
+  }
+
   .p-theme-toggle:focus-visible {
-    color: var(--p-accent);
+    outline: 2px solid var(--p-focus-ring);
+    outline-offset: 2px;
   }
 
   .p-theme-icon {

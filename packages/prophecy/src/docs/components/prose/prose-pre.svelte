@@ -8,6 +8,8 @@
   import { onDestroy } from 'svelte'
   import type { Snippet } from 'svelte'
 
+  import { createClipboard } from '#src/ui/index.ts'
+
   import { docString, getCodeGroupContext, toBool } from '../context.ts'
   import Icon from '../icon.svelte'
   import TabPanels from '../tab-panels.svelte'
@@ -103,8 +105,24 @@
 
   let preEl = $state<HTMLPreElement | undefined>(undefined)
   let showMermaidSource = $state(false)
-  let status = $state<'idle' | 'copied' | 'failed'>('idle')
-  let resetTimer: ReturnType<typeof setTimeout> | undefined
+  let copied = $state(false)
+  let failed = $state(false)
+  let failTimer: ReturnType<typeof setTimeout> | undefined
+
+  const clipboard = createClipboard({
+    resetMs: 1800,
+    onChange: (next) => {
+      copied = next
+      if (next) {
+        failed = false
+        clearTimeout(failTimer)
+      }
+    },
+  })
+
+  const status = $derived<'idle' | 'copied' | 'failed'>(
+    copied ? 'copied' : failed ? 'failed' : 'idle',
+  )
 
   const copyLabel = $derived(
     docString(['docs', 'page', 'copyCode'], 'Copy'),
@@ -134,24 +152,22 @@
   )
 
   onDestroy(() => {
-    clearTimeout(resetTimer)
+    clearTimeout(failTimer)
+    clipboard.destroy()
     if (codeGroup && registration) codeGroup.unregister(registration.id)
   })
 
   async function copyCode(): Promise<void> {
     const source = raw ?? preEl?.textContent ?? ''
+    const ok = await clipboard.copy(source)
 
-    try {
-      await navigator.clipboard.writeText(source)
-      status = 'copied'
-    } catch {
-      status = 'failed'
+    if (!ok) {
+      failed = true
+      clearTimeout(failTimer)
+      failTimer = setTimeout(() => {
+        failed = false
+      }, 1800)
     }
-
-    clearTimeout(resetTimer)
-    resetTimer = setTimeout(() => {
-      status = 'idle'
-    }, 1800)
   }
 </script>
 
@@ -333,14 +349,17 @@
   }
 
   .p-code-lang {
+    flex: none;
     font-family: var(--p-font-mono);
     font-size: var(--p-text-xs);
     color: var(--p-fg-muted);
+    white-space: nowrap;
   }
 
   .p-code-copy {
     display: inline-flex;
     align-items: center;
+    flex: none;
     gap: 0.35rem;
     height: 1.875rem;
     padding: 0 0.5rem;
@@ -351,6 +370,7 @@
     font-family: var(--p-font-sans);
     font-size: var(--p-text-xs);
     font-weight: 500;
+    white-space: nowrap;
     cursor: pointer;
     transition:
       background-color var(--p-dur) var(--p-ease),
@@ -424,10 +444,6 @@
   }
 
   .p-mermaid {
-    --p-mermaid-bg: var(--p-code-bg);
-    --p-mermaid-surface: light-dark(#fbfaf7, #262521);
-    --p-mermaid-border: var(--p-border-strong);
-    --p-mermaid-line: var(--p-fg-subtle);
     border-color: var(--p-border);
     background: var(--p-mermaid-bg);
   }
@@ -472,7 +488,7 @@
     --_text-muted: var(--muted, var(--p-fg-muted));
     --_text-faint: color-mix(
       in oklab,
-      var(--p-fg) 32%,
+      var(--p-fg) 65%,
       var(--p-mermaid-bg)
     );
     --_line: var(--line, var(--p-mermaid-line));
@@ -481,8 +497,8 @@
     --_node-stroke: var(--border, var(--p-mermaid-border));
     --_group-fill: color-mix(
       in oklab,
-      var(--p-mermaid-bg) 55%,
-      var(--p-bg)
+      var(--p-mermaid-surface) 45%,
+      var(--p-mermaid-bg)
     );
     --_group-hdr: var(--p-code-header);
     --_inner-stroke: var(--p-border);

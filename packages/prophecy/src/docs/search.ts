@@ -26,6 +26,26 @@ type _Node = MarkdownDocument['nodes'][number]
 type _Element = [string, Record<string, unknown>, ..._Node[]]
 
 const SECTION_HEADINGS = new Set(['h2', 'h3', 'h4'])
+const INLINE_TAGS = new Set([
+  'a',
+  'abbr',
+  'b',
+  'code',
+  'del',
+  'em',
+  'i',
+  'kbd',
+  'mark',
+  'q',
+  's',
+  'small',
+  'span',
+  'strong',
+  'sub',
+  'sup',
+  'u',
+  'var',
+])
 
 function is_element(node: _Node | undefined): node is _Element {
   return (
@@ -37,13 +57,43 @@ function is_element(node: _Node | undefined): node is _Element {
   )
 }
 
+function is_inline_node(node: _Node): boolean {
+  if (typeof node === 'string') return true
+  return is_element(node) && INLINE_TAGS.has(node[0])
+}
+
+function needs_gap(
+  out: string,
+  prev_inline: boolean,
+  inline: boolean,
+): boolean {
+  if (!out) return false
+  return !(prev_inline && inline)
+}
+
+function join_children(children: readonly _Node[]): string {
+  let out = ''
+  let prev_inline = false
+
+  for (const child of children) {
+    const text = plain_text(child)
+
+    if (!text) continue
+    const inline = is_inline_node(child)
+
+    if (needs_gap(out, prev_inline, inline)) out += ' '
+    out += text
+    prev_inline = inline
+  }
+
+  return out
+}
+
 function plain_text(node: _Node): string {
   if (typeof node === 'string') return node
   if (!is_element(node) || node[0] === 'pre') return ''
-  return node
-    .slice(2)
-    .map((child) => plain_text(child as _Node))
-    .join(' ')
+  if (node[0] === 'br') return ' '
+  return join_children(node.slice(2) as _Node[])
 }
 
 function collapse_ws(text: string): string {

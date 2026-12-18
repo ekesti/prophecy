@@ -213,13 +213,20 @@
   .p-tree-label {
     flex: 1;
     min-width: 0;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
+  }
+
+  .p-tree-static {
+    overflow-wrap: break-word;
   }
 
   .p-tree-badge {
     flex: none;
     color: var(--p-fg-subtle);
     font-size: var(--p-text-xs);
+    font-variant-numeric: tabular-nums;
+    line-height: 1.2;
+    white-space: nowrap;
   }
 
   .p-tree-fallback {

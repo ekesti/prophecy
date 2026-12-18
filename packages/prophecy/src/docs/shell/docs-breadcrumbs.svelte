@@ -70,8 +70,9 @@
     gap: 0.3rem;
     font-size: 0.8125rem;
     font-weight: 500;
+    line-height: 1.4;
     min-width: 0;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
 
   .p-breadcrumbs :global(.p-breadcrumbs-sep) {

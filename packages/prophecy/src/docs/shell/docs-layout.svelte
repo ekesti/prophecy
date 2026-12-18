@@ -8,6 +8,7 @@
   import '@fontsource-variable/inter'
   import '@fontsource/ibm-plex-mono/400.css'
   import '@fontsource/ibm-plex-mono/500.css'
+  import '#src/ui/chrome.css'
   import '#src/docs/styles/tokens.css'
   import '#src/docs/styles/prose.css'
   import ExternalLink from '@lucide/svelte/icons/external-link'
@@ -86,6 +87,9 @@
     loadSearchIndex,
     children,
   }: Props = $props()
+
+  const uid = $props.id()
+  const printWindowId = `${uid}-print-window`
 
   let menuOpen = $state(false)
   let searchOpen = $state(false)
@@ -184,7 +188,7 @@
                   viewBox="0 0 168 120"
                   aria-hidden="true"
                 >
-                  <clipPath id="p-print-window">
+                  <clipPath id={printWindowId}>
                     <path
                       d="M48 0H160Q168 0 168 8V112Q168 120 160 120H48Q44 120 41 116L3 66Q-1 60 3 54L41 4Q44 0 48 0Z"
                     />
@@ -194,13 +198,15 @@
                     width="168"
                     height="120"
                     preserveAspectRatio="xMidYMid slice"
-                    clip-path="url(#p-print-window)"
+                    clip-path={`url(#${printWindowId})`}
                   />
                 </svg>
               {/if}
             </header>
-          {:else}
-            <DocsBreadcrumbs items={meta.breadcrumbs} />
+          {:else if meta.breadcrumbs.length}
+            <div class="p-register">
+              <DocsBreadcrumbs items={meta.breadcrumbs} />
+            </div>
           {/if}
 
           {#if fallback}
@@ -315,8 +321,8 @@
       inset: var(--p-header-h) 0 0;
       z-index: -1;
       pointer-events: none;
-      --dot: color-mix(in oklab, var(--p-fg) 12%, transparent);
-      --mark: color-mix(in oklab, var(--p-fg) 9%, transparent);
+      --dot: color-mix(in oklab, var(--p-fg) 6.5%, transparent);
+      --mark: color-mix(in oklab, var(--p-fg) 5%, transparent);
       --rail: max(var(--p-sidebar-w), calc(50% - 26rem));
       background-image:
         radial-gradient(ellipse 4px 1px, var(--mark) 50%, transparent 100%),
@@ -345,7 +351,7 @@
   }
 
   .p-shell :global(:focus-visible) {
-    outline: 2px solid var(--p-accent);
+    outline: 2px solid var(--p-focus-ring);
     outline-offset: 2px;
   }
 
@@ -419,7 +425,8 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.375rem 0.625rem;
+    min-width: 0;
     margin-bottom: 0.875rem;
     color: var(--p-fg-subtle);
   }
@@ -432,13 +439,13 @@
     font-weight: 655;
     line-height: 1.14;
     letter-spacing: -0.038em;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
     text-wrap: balance;
   }
 
   .p-page-title:lang(zh),
   .p-page-title:lang(ja) {
-    line-height: 1.08;
+    line-height: 1.28;
   }
 
   .p-page-badge {
@@ -447,6 +454,8 @@
     color: var(--p-accent);
     font-size: 0.8125rem;
     font-weight: 550;
+    line-height: 1.3;
+    white-space: nowrap;
   }
 
   .p-page-lead {
@@ -456,7 +465,7 @@
     letter-spacing: -0.012em;
     color: var(--p-fg-muted);
     text-wrap: pretty;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
   }
 
   @container article (width < 36rem) {
@@ -514,6 +523,7 @@
     font-weight: 600;
     text-decoration: underline;
     text-underline-offset: 0.2em;
+    white-space: nowrap;
   }
 
   .p-page-foot {
@@ -537,7 +547,12 @@
     font-weight: 600;
     letter-spacing: 0.03em;
     text-decoration: none;
+    white-space: nowrap;
     transition: color var(--p-dur) var(--p-ease);
+  }
+
+  .p-edit-link :global(svg) {
+    flex: none;
   }
 
   .p-edit-link:hover,

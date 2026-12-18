@@ -13,6 +13,7 @@
     DocsVersionLink,
   } from '#src/docs/nav.ts'
   import { docsStrings } from '#src/docs/strings.ts'
+  import { GithubIcon } from '#src/ui/index.ts'
 
   import { isExternalHref, scrollReveal } from './helpers.ts'
   import type { DocsRepoConfig } from './helpers.ts'
@@ -56,7 +57,29 @@
     }
   }
 
+  const REPO_HOSTS: Readonly<Record<string, string>> = {
+    'github.com': 'GitHub',
+    'gitlab.com': 'GitLab',
+    'codeberg.org': 'Codeberg',
+  }
+
+  function formatRepoAccessibleLabel(url: string): string {
+    try {
+      const parsed = new URL(url)
+      const host = REPO_HOSTS[parsed.hostname.toLowerCase()]
+      const path = parsed.pathname.replace(/^\/+|\/+$/g, '')
+
+      if (host) return path ? `${host}: ${path}` : host
+      return path ? `${parsed.hostname}/${path}` : 'Repository'
+    } catch {
+      return 'Repository'
+    }
+  }
+
   const repoLabel = $derived(repo ? formatRepoLabel(repo.url) : '')
+  const repoAriaLabel = $derived(
+    repo ? formatRepoAccessibleLabel(repo.url) : '',
+  )
   const grouped = $derived(
     Boolean(home) || collections.length > 1 || !collections[0]?.active,
   )
@@ -134,7 +157,7 @@
 
 <!-- Desktop / tablet sticky sidebar -->
 <aside class="p-sidebar" aria-label={docsStrings.nav.sidebar()}>
-  <div class="p-sidebar-scroll" use:scrollReveal>
+  <div class="p-sidebar-scroll p-thin-scroll" use:scrollReveal>
     {@render sidebarContent(undefined)}
   </div>
 </aside>
@@ -161,7 +184,7 @@
         <button
           bind:this={closeBtn}
           type="button"
-          class="p-drawer-close"
+          class="p-key p-key-icon p-drawer-close"
           aria-label={docsStrings.nav.closeMenu()}
           onclick={onClose}
         >
@@ -177,30 +200,20 @@
           {#if repo}
             <a
               href={repo.url}
-              class="p-drawer-repo"
+              class="p-key p-drawer-repo"
               target="_blank"
               rel="noopener noreferrer"
-              aria-label={repo.url}
-              title={repo.url}
+              aria-label={repoAriaLabel}
+              title={repoAriaLabel}
             >
-              <svg
-                width="14"
-                height="14"
-                viewBox="0 0 16 16"
-                aria-hidden="true"
-              >
-                <path
-                  fill="currentColor"
-                  d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.65 7.65 0 0 1 2-.27c.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0 0 16 8c0-4.42-3.58-8-8-8Z"
-                />
-              </svg>
+              <GithubIcon size={14} />
               <span class="p-drawer-repo-label">{repoLabel}</span>
             </a>
           {/if}
         </div>
       {/if}
 
-      <div class="p-drawer-scroll">
+      <div class="p-drawer-scroll p-thin-scroll">
         {#if extra.length > 0}
           <ul class="p-drawer-nav">
             {#each extra as link (`${link.href}-${link.label}`)}
@@ -242,39 +255,6 @@
     overflow-y: auto;
     overscroll-behavior: contain;
     padding: var(--p-inset) 1.375rem 2.5rem var(--p-gutter);
-    scrollbar-width: thin;
-    scrollbar-color: transparent transparent;
-  }
-
-  .p-sidebar-scroll:global([data-scrolling='true']) {
-    scrollbar-color: color-mix(in oklab, var(--p-fg) 22%, transparent)
-      transparent;
-  }
-
-  .p-sidebar-scroll::-webkit-scrollbar {
-    width: 5px;
-    background: transparent;
-  }
-
-  .p-sidebar-scroll::-webkit-scrollbar-track {
-    background: transparent;
-  }
-
-  .p-sidebar-scroll::-webkit-scrollbar-thumb {
-    border-radius: 999px;
-    background: transparent;
-  }
-
-  .p-sidebar-scroll:global(
-      [data-scrolling='true']
-    )::-webkit-scrollbar-thumb {
-    background: color-mix(in oklab, var(--p-fg) 22%, transparent);
-  }
-
-  .p-sidebar-scroll:global(
-      [data-scrolling='true']
-    )::-webkit-scrollbar-thumb:hover {
-    background: color-mix(in oklab, var(--p-fg) 38%, transparent);
   }
 
   .p-root-tree {
@@ -298,11 +278,12 @@
 
   .p-collection-tab {
     display: block;
+    padding-block: 0.125rem;
     color: var(--p-fg);
     font-size: var(--p-text-sm);
     line-height: 1.5;
     font-weight: 620;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
     text-decoration: none;
     transition: color var(--p-dur) var(--p-ease);
   }
@@ -328,22 +309,33 @@
   .p-drawer-backdrop {
     position: fixed;
     inset: 0;
+    z-index: 0;
     border: 0;
     padding: 0;
-    background: color-mix(in oklab, #000 48%, transparent);
+    background: color-mix(in oklab, var(--p-ink) 52%, transparent);
     cursor: default;
   }
 
   .p-drawer {
+    --p-key-bg: var(--p-surface);
+    --p-key-fg: var(--p-fg-muted);
+    --p-key-ring: var(--p-border-strong);
+    --p-key-active-bg: var(--p-fg);
+    --p-key-active-fg: var(--p-bg);
+    --p-key-active-ring: transparent;
+    --p-focus-ring: var(--p-accent);
     position: fixed;
     top: 0;
     bottom: 0;
     left: 0;
+    z-index: 1;
+    isolation: isolate;
     display: flex;
     flex-direction: column;
     width: min(336px, 90vw);
     border-right: 1px solid var(--p-border-strong);
-    background: var(--p-bg);
+    box-shadow: var(--p-elevation);
+    background-color: var(--p-bg);
     color: var(--p-fg);
   }
 
@@ -351,14 +343,23 @@
     display: flex;
     align-items: center;
     justify-content: space-between;
+    gap: 0.75rem;
     height: var(--p-header-h);
     padding: 0 0.875rem 0 1.125rem;
     border-bottom: 1px solid var(--p-border);
     flex: none;
   }
 
+  .p-drawer-head .p-kicker {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   .p-drawer-meta {
     display: none;
+    flex-wrap: wrap;
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem;
@@ -368,26 +369,18 @@
   }
 
   .p-drawer-repo {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
+    flex: 0 1 auto;
     min-width: 0;
-    height: 2rem;
-    padding-inline: 0.4375rem;
-    color: var(--p-fg-muted);
+    max-width: 100%;
+    overflow: hidden;
+    gap: 0.375rem;
+    padding-inline: 0.5625rem;
     font-family: var(--p-font-mono);
     font-size: 0.72rem;
     font-weight: 500;
-    text-decoration: none;
-    transition: color var(--p-dur) var(--p-ease);
   }
 
-  .p-drawer-repo:hover,
-  .p-drawer-repo:focus-visible {
-    color: var(--p-accent);
-  }
-
-  .p-drawer-repo svg {
+  .p-drawer-repo :global(svg) {
     flex: none;
   }
 
@@ -395,25 +388,6 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
-  }
-
-  .p-drawer-close {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 40px;
-    height: 40px;
-    padding: 0;
-    border: 0;
-    background: transparent;
-    color: var(--p-fg-muted);
-    cursor: pointer;
-    transition: color var(--p-dur) var(--p-ease);
-  }
-
-  .p-drawer-close:hover,
-  .p-drawer-close:focus-visible {
-    color: var(--p-fg);
   }
 
   .p-drawer-scroll {
@@ -439,6 +413,7 @@
     color: var(--p-fg-muted);
     font-size: var(--p-text-sm);
     font-weight: 600;
+    overflow-wrap: break-word;
     text-decoration: none;
   }
 

@@ -159,6 +159,31 @@ Run headless verification checks.
     ])
     expect(search_docs(records, 'Manual Crumb')).toEqual([])
   })
+
+  it('preserves inline spacing around code, emphasis, links, and punctuation', async () => {
+    const site = await load_site(
+      await make_site({
+        'prophecy.toml': MINIMAL,
+        'content/docs.toml': 'preset = "docs"\ntitle = "Docs"\n',
+        'content/en/docs/inline.md': `# Inline Spacing
+
+Parses Markdown with **Comark** and \`comark\`-toml.
+
+Overrides for (\`pre\`, \`blockquote\`, \`h2\`–\`h4\`, and [\`a\`](https://example.com)).
+
+- First item
+- Second item
+`,
+      }),
+    )
+    const records = await build_search_index(site, 'en')
+    const [page] = records
+    const text = page?.sections[0]?.text
+
+    expect(text).toContain('Parses Markdown with Comark and comark-toml.')
+    expect(text).toContain('Overrides for (pre, blockquote, h2–h4, and a).')
+    expect(text).toContain('First item Second item')
+  })
 })
 
 describe('virtual docs modules', () => {

@@ -4,14 +4,13 @@
 -->
 <script lang="ts">
   import Check from '@lucide/svelte/icons/check'
-  import ChevronDown from '@lucide/svelte/icons/chevron-down'
   import Globe from '@lucide/svelte/icons/globe'
 
   import { docsStrings } from '#src/docs/strings.ts'
+  import { Dropdown } from '#src/ui/index.ts'
 
   import { localeDisplayName } from './helpers.ts'
   import type { DocsLocaleLink } from './helpers.ts'
-  import { reveal } from './motion.ts'
 
   interface Props {
     readonly locale: string
@@ -20,160 +19,106 @@
   }
 
   let { locale, languages, class: className = '' }: Props = $props()
-
-  let open = $state(false)
-  let rootEl = $state<HTMLDivElement | undefined>(undefined)
-
-  function toggle(): void {
-    open = !open
-  }
-
-  function close(): void {
-    open = false
-  }
-
-  function handleWindowClick(event: MouseEvent): void {
-    if (!open || !rootEl) return
-    if (!rootEl.contains(event.target as Node | null)) open = false
-  }
-
-  function handleWindowKeydown(event: KeyboardEvent): void {
-    if (open && event.key === 'Escape') open = false
-  }
 </script>
 
-<svelte:window
-  onclick={handleWindowClick}
-  onkeydown={handleWindowKeydown}
-/>
-
 {#if languages.length > 1}
-  <div class="p-dropdown {className}" bind:this={rootEl}>
-    <button
-      type="button"
-      class="p-dropdown-trigger"
-      aria-label={docsStrings.nav.languages()}
-      aria-expanded={open}
-      aria-haspopup="menu"
-      onclick={toggle}
-    >
+  <Dropdown
+    label={docsStrings.nav.languages()}
+    menuLabel={docsStrings.nav.languages()}
+    align="end"
+    chevronSize={13}
+    class={className}
+    triggerClass="p-key p-locale-trigger"
+    menuClass="p-locale-menu"
+  >
+    {#snippet trigger()}
       <Globe size={14} strokeWidth={1.9} aria-hidden="true" />
       <span class="p-dropdown-code">{locale.toUpperCase()}</span>
-      <ChevronDown
-        size={13}
-        strokeWidth={2}
-        class="p-dropdown-caret {open ? 'is-open' : ''}"
-        aria-hidden="true"
-      />
-    </button>
+    {/snippet}
 
-    {#if open}
-      <ul
-        class="p-dropdown-menu"
-        transition:reveal={'menu'}
-        role="menu"
-        aria-label={docsStrings.nav.languages()}
-      >
-        {#each languages as item (item.locale)}
-          {@const active = item.locale === locale}
-          <li role="none">
-            <a
-              href={item.href}
-              data-sveltekit-reload
-              hreflang={item.locale}
-              role="menuitem"
-              class="p-dropdown-item"
-              class:is-active={active}
-              aria-current={active ? 'page' : undefined}
-              onclick={close}
-            >
-              <span class="p-dropdown-item-name">
-                {localeDisplayName(item.locale)}
-              </span>
-              <span class="p-dropdown-item-meta">
-                <span class="p-dropdown-tag">{item.locale}</span>
-                {#if active}
-                  <Check size={13} strokeWidth={2.2} aria-hidden="true" />
-                {/if}
-              </span>
-            </a>
-          </li>
-        {/each}
-      </ul>
-    {/if}
-  </div>
+    {#snippet menu({ close })}
+      {#each languages as item (item.locale)}
+        {@const active = item.locale === locale}
+        <li role="none">
+          <a
+            href={item.href}
+            data-sveltekit-reload
+            hreflang={item.locale}
+            role="menuitem"
+            class="p-dropdown-item"
+            class:is-active={active}
+            aria-current={active ? 'page' : undefined}
+            onclick={close}
+          >
+            <span class="p-dropdown-item-name">
+              {localeDisplayName(item.locale)}
+            </span>
+            <span class="p-dropdown-tag">{item.locale}</span>
+            <span class="p-dropdown-check" aria-hidden="true">
+              {#if active}
+                <Check size={13} strokeWidth={2.2} />
+              {/if}
+            </span>
+          </a>
+        </li>
+      {/each}
+    {/snippet}
+  </Dropdown>
 {/if}
 
 <style>
-  .p-dropdown {
-    position: relative;
-  }
-
-  .p-dropdown-trigger {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-    height: 36px;
-    padding: 0 0.55rem;
-    border: 0;
-    border-radius: var(--p-radius-sm);
-    background: transparent;
-    color: var(--p-fg-muted);
-    font-family: var(--p-font-sans);
-    font-size: var(--p-text-xs);
-    font-weight: 600;
-    letter-spacing: 0.04em;
-    cursor: pointer;
-    transition: color var(--p-dur) var(--p-ease);
-  }
-
-  .p-dropdown-trigger:hover,
-  .p-dropdown-trigger:focus-visible,
-  .p-dropdown-trigger[aria-expanded='true'] {
-    color: var(--p-accent);
+  :global(.p-locale-trigger) {
+    flex: none;
+    height: var(--p-key-h);
+    padding-inline: 0.625rem;
+    gap: 0.375rem;
+    font-family: inherit;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    letter-spacing: 0.02em;
+    white-space: nowrap;
   }
 
   .p-dropdown-code {
-    font-family: var(--p-font-mono);
-    font-size: 0.72rem;
+    font-family: inherit;
+    font-size: 0.78125rem;
+    font-weight: 550;
+    line-height: 1;
+    white-space: nowrap;
   }
 
-  .p-dropdown-trigger :global(.p-dropdown-caret) {
-    transition: rotate var(--p-dur) var(--p-ease);
-  }
-
-  .p-dropdown-trigger :global(.p-dropdown-caret.is-open) {
-    rotate: 180deg;
-  }
-
-  .p-dropdown-menu {
-    position: absolute;
-    top: calc(100% + 6px);
-    right: 0;
-    z-index: 60;
-    min-width: 11.5rem;
-    margin: 0;
-    padding: 0.3rem;
-    list-style: none;
-    border: 1px solid var(--p-border);
-    border-radius: var(--p-radius-md);
+  :global(.p-locale-menu) {
+    width: max-content;
+    min-width: max(100%, 12rem);
+    max-width: min(22rem, calc(100vw - 1.5rem));
+    padding: 0.375rem;
+    font-family: var(--p-font-sans);
     background: var(--p-bg);
+    color: var(--p-fg);
+    border: 1px solid var(--p-border-strong);
     box-shadow: var(--p-elevation);
+    --p-focus-ring: var(--p-accent);
   }
 
   .p-dropdown-item {
-    display: flex;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto 1rem;
     align-items: center;
-    justify-content: space-between;
     gap: 0.75rem;
-    padding: 0.625rem 0.75rem;
+    padding: 0.5625rem 0.75rem;
     border-radius: var(--p-radius-sm);
     color: var(--p-fg-muted);
     font-size: var(--p-text-sm);
+    line-height: 1.35;
     text-decoration: none;
+    white-space: nowrap;
     transition:
       background-color var(--p-dur) var(--p-ease),
       color var(--p-dur) var(--p-ease);
+  }
+
+  .p-dropdown-item-name {
+    white-space: nowrap;
   }
 
   .p-dropdown-item:hover,
@@ -188,16 +133,21 @@
     font-weight: 600;
   }
 
-  .p-dropdown-item-meta {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.35rem;
-  }
-
   .p-dropdown-tag {
+    justify-self: end;
     font-family: var(--p-font-mono);
     font-size: 0.6875rem;
+    letter-spacing: 0.03em;
     text-transform: uppercase;
-    opacity: 0.75;
+    white-space: nowrap;
+    opacity: 0.8;
+  }
+
+  .p-dropdown-check {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1rem;
+    height: 1rem;
   }
 </style>

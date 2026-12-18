@@ -150,7 +150,7 @@
       class="p-toc-rail {className}"
       aria-label={docsStrings.toc.title()}
     >
-      <div class="p-toc-rail-inner" use:scrollReveal>
+      <div class="p-toc-rail-inner p-thin-scroll" use:scrollReveal>
         <h2 class="p-toc-heading p-kicker">{docsStrings.toc.title()}</h2>
         <nav aria-label={docsStrings.toc.title()}>
           {@render links()}
@@ -175,39 +175,6 @@
     overflow-y: auto;
     overscroll-behavior: contain;
     padding: var(--p-inset) 1.25rem 2.5rem 0.625rem;
-    scrollbar-width: thin;
-    scrollbar-color: transparent transparent;
-  }
-
-  .p-toc-rail-inner:global([data-scrolling='true']) {
-    scrollbar-color: color-mix(in oklab, var(--p-fg) 22%, transparent)
-      transparent;
-  }
-
-  .p-toc-rail-inner::-webkit-scrollbar {
-    width: 5px;
-    background: transparent;
-  }
-
-  .p-toc-rail-inner::-webkit-scrollbar-track {
-    background: transparent;
-  }
-
-  .p-toc-rail-inner::-webkit-scrollbar-thumb {
-    border-radius: 999px;
-    background: transparent;
-  }
-
-  .p-toc-rail-inner:global(
-      [data-scrolling='true']
-    )::-webkit-scrollbar-thumb {
-    background: color-mix(in oklab, var(--p-fg) 22%, transparent);
-  }
-
-  .p-toc-rail-inner:global(
-      [data-scrolling='true']
-    )::-webkit-scrollbar-thumb:hover {
-    background: color-mix(in oklab, var(--p-fg) 38%, transparent);
   }
 
   .p-toc-heading {
@@ -295,6 +262,7 @@
     align-items: center;
     gap: 0.45rem;
     flex: none;
+    white-space: nowrap;
   }
 
   .p-toc-inline :global(.p-toc-inline-caret) {
@@ -307,9 +275,12 @@
   }
 
   .p-toc-inline-current {
+    flex: 0 1 auto;
     min-width: 0;
+    max-width: 58%;
     overflow: hidden;
     text-overflow: ellipsis;
+    text-align: right;
     white-space: nowrap;
     font-size: var(--p-text-xs);
     color: var(--p-fg-muted);

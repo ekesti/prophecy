@@ -1,0 +1,266 @@
+/*
+ * Generic chrome, tactile key, slab, and scrollbar primitives shared across
+ * Prophecy presets and consuming sites. Every color, radius, height, and
+ * spacing value is driven by `--p-*` custom properties with safe defaults.
+ */
+@layer prophecy.ui {
+  :root {
+    --p-respond: cubic-bezier(0.2, 0.9, 0.3, 1);
+    --p-settle: cubic-bezier(0.2, 0.9, 0.35, 1);
+
+    --p-bar-h: 56px;
+    --p-bar-pad-x: 12px;
+    --p-bar-gap: 28px;
+    --p-bar-radius: 8px;
+    --p-bar-bg: var(--p-surface, #171614);
+    --p-bar-fg: var(--p-fg, #e6dfd1);
+    --p-bar-border: 0;
+
+    --p-footer-h: 56px;
+    --p-footer-pad-x: 12px;
+    --p-footer-gap: 24px;
+    --p-footer-radius: 8px;
+    --p-footer-bg: var(--p-surface, #171614);
+    --p-footer-fg: var(
+      --p-fg-muted,
+      color-mix(in oklab, #e6dfd1 62%, #171614)
+    );
+    --p-footer-border: 0;
+
+    --p-key-h: 2rem;
+    --p-key-pad-x: 12px;
+    --p-key-gap: 10px;
+    --p-key-field-gap: 40px;
+    --p-key-radius: 6px;
+    --p-key-bg: color-mix(
+      in oklab,
+      var(--p-fg, #e6dfd1) 10%,
+      var(--p-bar-bg, transparent)
+    );
+    --p-key-fg: var(--p-fg-muted, #b3aea6);
+    --p-key-ring: color-mix(
+      in oklab,
+      var(--p-fg, #e6dfd1) 20%,
+      transparent
+    );
+    --p-key-active-bg: var(--p-fg, #e6dfd1);
+    --p-key-active-fg: var(--p-bg, #171614);
+    --p-key-active-ring: var(--p-key-active-bg);
+    --p-key-dur: 240ms;
+
+    --p-kbd-size: 22px;
+    --p-kbd-radius: 4px;
+    --p-kbd-bg: var(--p-key-active-bg);
+    --p-kbd-fg: var(--p-key-active-fg);
+    --p-kbd-ring: transparent;
+    --p-kbd-font: var(--p-font-mono, ui-monospace, monospace);
+
+    --p-focus-ring: var(--p-accent, #e07a52);
+
+    --p-menu-bg: var(--p-bg, var(--p-surface, #171614));
+    --p-menu-fg: var(--p-fg, #e6dfd1);
+    --p-menu-border: var(
+      --p-border-strong,
+      color-mix(in oklab, var(--p-fg, #e6dfd1) 22%, transparent)
+    );
+    --p-menu-shadow: var(
+      --p-elevation,
+      0 4px 12px #1716141f,
+      0 16px 40px #17161438
+    );
+
+    --p-scroll-width: 5px;
+    --p-scroll-thumb: color-mix(
+      in oklab,
+      var(--p-fg, #e6dfd1) 22%,
+      transparent
+    );
+    --p-scroll-thumb-hover: color-mix(
+      in oklab,
+      var(--p-fg, #e6dfd1) 38%,
+      transparent
+    );
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :root {
+      --p-key-dur: 0ms;
+    }
+  }
+
+  .p-label {
+    font-family: var(--p-font-sans, inherit);
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.3;
+  }
+
+  .p-sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    border: 0;
+  }
+
+  .p-bar-slab {
+    display: flex;
+    align-items: center;
+    box-sizing: border-box;
+    gap: var(--p-bar-gap);
+    min-width: 0;
+    height: var(--p-bar-h);
+    padding-inline: var(--p-bar-pad-x);
+    border: var(--p-bar-border);
+    border-radius: 0 0 var(--p-bar-radius) var(--p-bar-radius);
+    background: var(--p-bar-bg);
+    color: var(--p-bar-fg);
+  }
+
+  .p-footer-slab {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    box-sizing: border-box;
+    gap: var(--p-footer-gap);
+    min-width: 0;
+    height: var(--p-footer-h);
+    padding-inline: var(--p-footer-pad-x);
+    border: var(--p-footer-border);
+    border-radius: var(--p-footer-radius) var(--p-footer-radius) 0 0;
+    background: var(--p-footer-bg);
+    color: var(--p-footer-fg);
+  }
+
+  .p-key {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    box-sizing: border-box;
+    gap: var(--p-key-gap);
+    height: var(--p-key-h);
+    padding-inline: var(--p-key-pad-x);
+    border: 0;
+    border-radius: var(--p-key-radius);
+    background: var(--p-key-bg);
+    box-shadow: inset 0 0 0 1px var(--p-key-ring);
+    color: var(--p-key-fg);
+    font: inherit;
+    white-space: nowrap;
+    text-decoration: none;
+    cursor: pointer;
+    transition:
+      background-color var(--p-key-dur) var(--p-settle),
+      box-shadow var(--p-key-dur) var(--p-settle),
+      color var(--p-key-dur) var(--p-settle);
+  }
+
+  .p-key:hover,
+  .p-key[aria-expanded='true'],
+  .p-key[aria-pressed='true'] {
+    background: var(--p-key-active-bg);
+    box-shadow: inset 0 0 0 1px var(--p-key-active-ring);
+    color: var(--p-key-active-fg);
+  }
+
+  .p-key:focus-visible {
+    outline: 2px solid var(--p-focus-ring);
+    outline-offset: 2px;
+  }
+
+  .p-key-icon {
+    flex: none;
+    width: var(--p-key-h);
+    height: var(--p-key-h);
+    padding: 0;
+  }
+
+  .p-key-field {
+    justify-content: space-between;
+    gap: var(--p-key-field-gap);
+    padding-inline: var(--p-key-pad-x);
+    padding-right: 5px;
+  }
+
+  .p-kbd {
+    display: inline-grid;
+    place-items: center;
+    flex: none;
+    box-sizing: border-box;
+    min-width: var(--p-kbd-size);
+    height: var(--p-kbd-size);
+    padding-inline: 0.35em;
+    border: 0;
+    border-radius: var(--p-kbd-radius);
+    background: var(--p-kbd-bg);
+    box-shadow: inset 0 0 0 1px var(--p-kbd-ring);
+    color: var(--p-kbd-fg);
+    font-family: var(--p-kbd-font);
+    font-size: 0.75rem;
+    font-weight: 500;
+    line-height: 1;
+    white-space: nowrap;
+    transition:
+      background-color var(--p-key-dur) var(--p-settle),
+      box-shadow var(--p-key-dur) var(--p-settle),
+      color var(--p-key-dur) var(--p-settle);
+  }
+
+  .p-key .p-kbd {
+    font: inherit;
+    font-weight: 500;
+    line-height: 1;
+  }
+
+  .p-key-field .p-kbd {
+    min-width: var(--p-kbd-size);
+    padding-inline: 0.25em;
+  }
+
+  .p-key:hover .p-kbd,
+  .p-key[aria-expanded='true'] .p-kbd,
+  .p-key[aria-pressed='true'] .p-kbd {
+    background: var(--p-key-active-fg);
+    color: var(--p-key-active-bg);
+  }
+
+  .p-thin-scroll {
+    scrollbar-width: thin;
+    scrollbar-color: transparent transparent;
+  }
+
+  .p-thin-scroll:hover,
+  .p-thin-scroll[data-scrolling='true'] {
+    scrollbar-color: var(--p-scroll-thumb) transparent;
+  }
+
+  .p-thin-scroll::-webkit-scrollbar {
+    width: var(--p-scroll-width);
+    height: var(--p-scroll-width);
+    background: transparent;
+  }
+
+  .p-thin-scroll::-webkit-scrollbar-track {
+    background: transparent;
+  }
+
+  .p-thin-scroll::-webkit-scrollbar-thumb {
+    border-radius: 999px;
+    background: transparent;
+  }
+
+  .p-thin-scroll:hover::-webkit-scrollbar-thumb,
+  .p-thin-scroll[data-scrolling='true']::-webkit-scrollbar-thumb {
+    background: var(--p-scroll-thumb);
+  }
+
+  .p-thin-scroll:hover::-webkit-scrollbar-thumb:hover,
+  .p-thin-scroll[data-scrolling='true']::-webkit-scrollbar-thumb:hover {
+    background: var(--p-scroll-thumb-hover);
+  }
+}

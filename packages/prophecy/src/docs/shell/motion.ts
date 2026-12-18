@@ -15,5 +15,13 @@ export function reveal(
   kind: keyof typeof moves,
 ) {
   if (prefersReducedMotion.current) return { duration: 0 }
+  if (kind === 'drawer') {
+    return {
+      duration: moves.drawer.duration,
+      easing: cubicOut,
+      css: (t: number) =>
+        `transform: translate3d(${(1 - t) * -100}%, 0, 0)`,
+    }
+  }
   return fly(node, { ...moves[kind], easing: cubicOut })
 }

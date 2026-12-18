@@ -71,6 +71,8 @@
     display: flex;
     flex-direction: column;
     gap: 0.3rem;
+    min-width: 0;
+    height: 100%;
     padding-block: 0.625rem;
     color: var(--p-fg);
     text-decoration: none;
@@ -88,10 +90,12 @@
     font-family: var(--p-font-sans);
     font-size: 0.8125rem;
     font-weight: 500;
+    white-space: nowrap;
     color: var(--p-fg-muted);
   }
 
   .p-page-card :global(.p-page-arrow) {
+    flex: none;
     transition:
       translate var(--p-dur) var(--p-ease),
       color var(--p-dur) var(--p-ease);
@@ -111,13 +115,14 @@
 
   .p-page-card-group {
     font-size: var(--p-text-xs);
+    overflow-wrap: break-word;
     color: var(--p-fg-subtle);
   }
 
   .p-page-card-title {
     font-size: 1rem;
     font-weight: 550;
-    overflow-wrap: anywhere;
+    overflow-wrap: break-word;
     line-height: 1.4;
     letter-spacing: -0.01em;
     color: var(--p-fg);
@@ -132,6 +137,12 @@
   @media (width < 640px) {
     .p-pagination {
       grid-template-columns: minmax(0, 1fr);
+      gap: 0.25rem;
+    }
+
+    .p-page-card + .p-page-card {
+      padding-top: 0.875rem;
+      border-top: 1px solid var(--p-border);
     }
 
     .p-page-spacer {

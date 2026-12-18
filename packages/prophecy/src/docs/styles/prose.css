@@ -143,9 +143,10 @@
 
   /* Inline code */
   .p-prose :where(:not(pre)) > code {
-    padding: 0.08em 0.25em;
+    padding: 0.08em 0.28em;
     border-radius: var(--p-radius-xs);
-    background: color-mix(in oklab, var(--p-fg) 5%, transparent);
+    background: var(--p-surface);
+    box-shadow: inset 0 0 0 1px var(--p-border);
     -webkit-box-decoration-break: clone;
     box-decoration-break: clone;
     color: var(--p-fg);
@@ -167,6 +168,7 @@
     text-transform: none;
     vertical-align: 0.08em;
     background: none;
+    box-shadow: none;
     padding: 0;
     color: var(--p-fg-muted);
     word-break: normal;
@@ -358,6 +360,7 @@
     font-weight: 600;
     color: var(--p-fg-muted);
     border-bottom-color: var(--p-border-strong);
+    white-space: nowrap;
   }
 
   /* Footnotes */
@@ -429,6 +432,7 @@
     background: transparent;
     color: var(--p-fg-muted);
     font: 540 var(--p-text-sm) / 1.4 var(--p-font-sans);
+    white-space: nowrap;
     cursor: pointer;
     transition: color var(--p-dur) var(--p-ease);
   }
@@ -439,9 +443,11 @@
 
   .p-tab-badge,
   .p-cg-lang {
+    flex: none;
     font-size: var(--p-text-xs);
     font-weight: 400;
     color: var(--p-fg-subtle);
+    white-space: nowrap;
   }
 
   :is(.p-cg-tab, .p-tab-btn)::after {
@@ -589,39 +595,43 @@
   .p-syn-kwd,
   .p-syn-del,
   .p-syn-err {
-    color: light-dark(#9a5255, #dc8789);
+    color: light-dark(#8f3f44, #dc8789);
   }
 
   .p-syn-type,
   .p-syn-num,
   .p-syn-section,
   :is(.p-param-type, .ts-type) .p-syn-var {
-    color: light-dark(#875b30, #bd9976);
+    color: light-dark(#7c4e24, #bd9976);
   }
 
   .p-syn-func {
-    color: light-dark(#676283, #a19ec2);
+    color: light-dark(#554e75, #a19ec2);
   }
 
   .p-syn-str,
   .p-syn-esc {
-    color: light-dark(#61672f, #a0a77b);
+    color: light-dark(#4f5722, #a0a77b);
   }
 
   .p-syn-const,
   .p-syn-ins {
-    color: light-dark(#346d5a, #7dad96);
+    color: light-dark(#255c4a, #7dad96);
   }
 
   .p-syn-prop,
   .p-syn-var {
-    color: light-dark(#535248, #c1bfb3);
+    color: light-dark(#47453c, #c1bfb3);
   }
 
   .p-syn-oper,
-  .p-syn-punct,
+  .p-syn-punct {
+    color: light-dark(#4f4c45, #aba9a2);
+  }
+
   .p-syn-cmnt {
-    color: light-dark(#6a6963, #97958e);
+    color: light-dark(#5e5b53, #97958e);
+    font-style: italic;
   }
 
   /* Code lines, highlights & optional line numbers */

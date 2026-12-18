@@ -43,20 +43,22 @@
   }
 
   .p-kbd {
-    display: inline;
-    padding: 0.1em 0.42em;
-    border: 1px solid var(--p-border);
-    border-bottom-width: 2px;
+    display: inline-block;
+    flex: none;
+    min-width: 1.55em;
+    max-width: 100%;
+    padding: 0.1em 0.4em;
+    border: 1px solid var(--p-keycap-border);
     border-radius: var(--p-radius-xs);
-    background: var(--p-code-bg);
-    -webkit-box-decoration-break: clone;
-    box-decoration-break: clone;
-    color: var(--p-body);
+    background: var(--p-keycap-bg);
+    box-shadow: 0 1px 0 var(--p-keycap-border);
+    color: var(--p-keycap-fg);
     font-family: var(--p-font-mono);
     font-size: 0.78em;
     font-weight: 500;
-    line-height: 1.35;
-    white-space: normal;
-    overflow-wrap: break-word;
+    line-height: 1.3;
+    text-align: center;
+    vertical-align: 0.05em;
+    white-space: nowrap;
   }
 </style>

@@ -14,6 +14,7 @@
   import { search_docs as searchDocs } from '#src/docs/search-client.ts'
   import type { SearchRecord } from '#src/docs/search-client.ts'
   import { docsStrings } from '#src/docs/strings.ts'
+  import { KbdChip } from '#src/ui/index.ts'
 
   import { isEditableTarget, sliceSnippetSegments } from './helpers.ts'
   import { reveal } from './motion.ts'
@@ -238,11 +239,11 @@
           aria-label={docsStrings.search.close()}
           onclick={close}
         >
-          <kbd>ESC</kbd>
+          <KbdChip value="ESC" />
         </button>
       </div>
 
-      <div class="p-search-body">
+      <div class="p-search-body p-thin-scroll">
         {#if loading && records.length === 0}
           <p class="p-search-state">{docsStrings.search.placeholder()}</p>
         {:else if !trimmed}
@@ -287,9 +288,12 @@
                         <Hash
                           size={12}
                           strokeWidth={2}
+                          class="p-search-heading-icon"
                           aria-hidden="true"
                         />
-                        <span>{hit.heading}</span>
+                        <span class="p-search-heading-text"
+                          >{hit.heading}</span
+                        >
                       </span>
                     {/if}
                   </span>
@@ -321,15 +325,16 @@
 
       <footer class="p-search-foot">
         <span class="p-search-hint">
-          <kbd>↑</kbd><kbd>↓</kbd>
+          <KbdChip value="↑" />
+          <KbdChip value="↓" />
           <span>{docsStrings.search.navigate()}</span>
         </span>
         <span class="p-search-hint">
-          <kbd>↵</kbd>
+          <KbdChip value="↵" />
           <span>{docsStrings.search.select()}</span>
         </span>
         <span class="p-search-hint">
-          <kbd>ESC</kbd>
+          <KbdChip value="ESC" />
           <span>{docsStrings.search.close()}</span>
         </span>
       </footer>
@@ -353,11 +358,16 @@
     inset: 0;
     border: 0;
     padding: 0;
-    background: color-mix(in oklab, var(--p-ink) 40%, transparent);
+    background: color-mix(in oklab, var(--p-ink) 50%, transparent);
     cursor: default;
   }
 
   .p-search-dialog {
+    --p-key-active-bg: var(--p-fg);
+    --p-key-active-fg: var(--p-bg);
+    --p-kbd-bg: var(--p-keycap-bg);
+    --p-kbd-fg: var(--p-fg-muted);
+    --p-kbd-ring: var(--p-border-strong);
     position: relative;
     z-index: 1;
     display: flex;
@@ -415,6 +425,7 @@
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    flex: none;
     width: 24px;
     height: 24px;
     padding: 0;
@@ -431,36 +442,28 @@
   }
 
   .p-search-esc {
+    display: inline-flex;
+    flex: none;
     padding: 0;
     border: 0;
+    border-radius: var(--p-kbd-radius);
     background: transparent;
     cursor: pointer;
   }
 
-  .p-search-dialog kbd {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 1.375rem;
-    height: 1.375rem;
-    padding: 0 0.35rem;
-    border: 1px solid var(--p-border-strong);
-    border-radius: var(--p-radius-sm);
-    background: var(--p-bg);
-    color: var(--p-fg-muted);
-    font-family: var(--p-font-mono);
-    font-size: 0.6875rem;
-    font-weight: 500;
-    line-height: 1;
+  .p-search-esc:hover :global(.p-kbd),
+  .p-search-esc:focus-visible :global(.p-kbd) {
+    --p-kbd-bg: var(--p-key-active-bg);
+    --p-kbd-fg: var(--p-key-active-fg);
+    --p-kbd-ring: var(--p-key-active-bg);
   }
 
   .p-search-body {
     flex: 1;
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding: 0.5rem;
-    scrollbar-width: thin;
-    scrollbar-color: var(--p-border-strong) transparent;
+    padding: 0.5rem 0.5rem 1rem;
+    scroll-padding-block: 0.5rem 1rem;
   }
 
   .p-search-state {
@@ -492,7 +495,13 @@
   }
 
   .p-search-hit.is-selected {
-    background: var(--p-surface);
+    background: var(--p-surface-2);
+    border-color: color-mix(
+      in oklab,
+      var(--p-accent) 28%,
+      var(--p-border-strong)
+    );
+    box-shadow: inset 2px 0 0 var(--p-accent);
   }
 
   .p-search-link {
@@ -501,6 +510,7 @@
     gap: 0.2rem;
     flex: 1;
     min-width: 0;
+    overflow: hidden;
     padding: 0.875rem 1rem;
     color: var(--p-fg);
     text-decoration: none;
@@ -518,33 +528,50 @@
   .p-search-title-row {
     display: flex;
     flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.45rem;
+    align-items: center;
+    gap: 0.25rem 0.5rem;
+    min-width: 0;
   }
 
   .p-search-title {
     font-size: 1rem;
     font-weight: 580;
+    line-height: 1.35;
+    overflow-wrap: break-word;
     color: var(--p-fg);
     transition: color var(--p-dur) var(--p-ease);
   }
 
   .p-search-hit.is-selected .p-search-title {
-    color: var(--p-accent);
+    color: var(--p-fg);
   }
 
   .p-search-heading {
     display: inline-flex;
     align-items: center;
     gap: 0.2rem;
+    min-width: 0;
+    max-width: 100%;
     font-size: var(--p-text-xs);
     font-weight: 500;
     color: var(--p-fg-muted);
   }
 
+  .p-search-heading :global(.p-search-heading-icon) {
+    flex: none;
+  }
+
+  .p-search-heading-text {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
   .p-search-snippet {
     font-size: 0.8125rem;
     line-height: 1.45;
+    overflow-wrap: break-word;
     color: var(--p-fg-muted);
     overflow: hidden;
     display: -webkit-box;
@@ -556,7 +583,7 @@
   .p-search-snippet mark {
     padding: 0.04em 0.18em;
     border-radius: var(--p-radius-xs);
-    background: var(--p-accent-soft);
+    background: color-mix(in oklab, var(--p-accent) 12%, var(--p-bg));
     color: var(--p-accent);
     font-weight: 600;
   }
@@ -568,11 +595,13 @@
   }
 
   .p-search-foot {
+    position: relative;
+    z-index: 1;
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 1rem;
-    padding: 0.55rem 0.875rem;
+    gap: 0.75rem 1rem;
+    padding: 0.625rem 1rem;
     border-top: 1px solid var(--p-border);
     background: var(--p-surface);
     font-size: var(--p-text-xs);
@@ -582,7 +611,9 @@
   .p-search-hint {
     display: inline-flex;
     align-items: center;
+    flex: none;
     gap: 0.35rem;
+    white-space: nowrap;
   }
 
   @media (width < 640px) {

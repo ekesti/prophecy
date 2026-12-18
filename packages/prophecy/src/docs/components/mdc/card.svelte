@@ -112,13 +112,13 @@
 
   .p-card-head {
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 0.5rem;
+    gap: 0.75rem;
   }
 
   .p-card-title {
+    min-width: 0;
     font-family: var(--p-font-sans);
     font-size: 1rem;
     font-weight: 600;
@@ -132,6 +132,8 @@
     align-items: center;
     gap: 0.375rem;
     flex: none;
+    margin-top: 0.1em;
+    white-space: nowrap;
   }
 
   .p-card :global(.p-card-arrow) {
