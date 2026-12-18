@@ -207,4 +207,10 @@
       display: none;
     }
   }
+
+  @container piece (height < 6.25rem) and (width < 23rem) {
+    ol:has(li:nth-child(4):not(.placeholder)) .arrow {
+      display: none;
+    }
+  }
 </style>

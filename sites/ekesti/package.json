@@ -14,6 +14,9 @@
     "check": "prophecy sync && svelte-check --tsconfig ./tsconfig.json",
     "test": "bun test"
   },
+  "dependencies": {
+    "@napi-rs/canvas": "^1.2.1"
+  },
   "devDependencies": {
     "@ekesti/prophecy": "workspace:*",
     "@fontsource-variable/archivo": "^5.3.1",

@@ -23,7 +23,7 @@ accent = "#f09a5e"
 motif = "folio"
 
 [cards.channels]
-order = ["github", "source", "email", "soon"]
+order = ["github", "source", "email", "postcard"]
 
 [cards.channels.items.github]
 href = "https://github.com/ekesti"
@@ -34,4 +34,5 @@ href = "https://github.com/ekesti/prophecy"
 [cards.channels.items.email]
 href = "mailto:hello@ekesti.org"
 
-[cards.channels.items.soon]
+[cards.channels.items.postcard]
+href = "/postcard"

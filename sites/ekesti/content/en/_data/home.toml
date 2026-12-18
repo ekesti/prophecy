@@ -112,5 +112,5 @@ label = "Source"
 [cards.channels.items.email]
 label = "Email"
 
-[cards.channels.items.soon]
-label = "Coming soon"
+[cards.channels.items.postcard]
+label = "Postcard"
