@@ -1,5 +1,11 @@
 import { access, realpath, writeFile } from 'node:fs/promises'
-import { join, relative, resolve as resolve_path } from 'node:path'
+import {
+  basename,
+  dirname,
+  join,
+  relative,
+  resolve as resolve_path,
+} from 'node:path'
 import { pathToFileURL } from 'node:url'
 
 import { sveltekit } from '@sveltejs/kit/vite'
@@ -210,6 +216,22 @@ async function with_cwd<T>(dir: string, fn: () => Promise<T>): Promise<T> {
  * generated `.prophecy/vite.config.mjs` so SvelteKit's forked postbuild
  * workers resolve the exact same kit config).
  */
+function nearest_node_modules(start: string): string | undefined {
+  let dir = start
+
+  while (true) {
+    if (basename(dir) === 'node_modules') {
+      return dir
+    }
+    const parent = dirname(dir)
+
+    if (parent === dir) {
+      return undefined
+    }
+    dir = parent
+  }
+}
+
 export async function resolve_vite_config(
   options: BuildOptions,
 ): Promise<UserConfig> {
@@ -236,9 +258,26 @@ export async function resolve_vite_config(
     user_config.kit as Readonly<Record<string, unknown>> | undefined,
   )
   const prophecy_workspace = searchForWorkspaceRoot(PROPHECY_ROOT)
+  const prophecy_node_modules = nearest_node_modules(PROPHECY_ROOT)
+  const allow = [
+    ...new Set([
+      root,
+      PROPHECY_ROOT,
+      prophecy_workspace,
+      ...(prophecy_node_modules ? [prophecy_node_modules] : []),
+    ]),
+  ]
   const base: UserConfig = {
     root,
-    server: { fs: { allow: [root, PROPHECY_ROOT, prophecy_workspace] } },
+    server: { fs: { allow } },
+    optimizeDeps: {
+      exclude: [
+        '@ekesti/prophecy',
+        '@ekesti/prophecy/docs',
+        '@ekesti/prophecy/runtime',
+        '@ekesti/prophecy/vite',
+      ],
+    },
     ssr: {
       noExternal: [
         '@ekesti/prophecy',
