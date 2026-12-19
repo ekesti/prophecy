@@ -487,6 +487,14 @@
     font-family: var(--p-font-mono);
     font-size: 0.875rem;
     line-height: 1.65;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+
+  @container article (width < 36rem) {
+    .p-prose pre:not([class]) {
+      font-size: 0.8125rem;
+    }
   }
 
   /* Transparent horizontal scrollbars for in-prose scrollable components */

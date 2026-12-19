@@ -312,6 +312,8 @@
     background: var(--p-field);
     color: var(--p-fg);
     font-family: var(--p-font-sans);
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
   }

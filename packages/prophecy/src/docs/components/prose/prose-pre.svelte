@@ -417,6 +417,8 @@
     letter-spacing: 0;
     line-height: 1.65;
     tab-size: 2;
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
   }
 
   .p-code-pre :global(> code) {
