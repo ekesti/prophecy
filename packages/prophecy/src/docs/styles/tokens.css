@@ -281,18 +281,19 @@
     }
 
     @supports (interpolate-size: allow-keywords) {
-      .p-shell details::details-content {
+      .p-shell details:not(.p-accordion-item)::details-content {
         interpolate-size: allow-keywords;
         overflow: clip;
+        min-block-size: 0;
         block-size: 0;
         opacity: 0;
         transition:
           block-size var(--p-dur-slow) var(--p-ease),
-          opacity var(--p-dur) var(--p-ease),
+          opacity var(--p-dur-slow) var(--p-ease),
           content-visibility var(--p-dur-slow) allow-discrete;
       }
 
-      .p-shell details[open]::details-content {
+      .p-shell details:not(.p-accordion-item)[open]::details-content {
         block-size: auto;
         opacity: 1;
       }

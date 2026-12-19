@@ -220,7 +220,10 @@ function unprefix_tree(node: NavNode): NavNode {
 
 function virtual_root_tree(site: Site): NavNode {
   const keys = default_entries(site)
-    .filter((entry) => entry.collection === undefined)
+    .filter(
+      (entry) =>
+        entry.collection === undefined && is_docs_entry(site, entry),
+    )
     .map(({ key }) => `${VIRTUAL_ROOT}/${key}`)
 
   return unprefix_tree(build_tree(VIRTUAL_ROOT, keys))

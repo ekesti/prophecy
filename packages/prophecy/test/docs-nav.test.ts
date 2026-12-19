@@ -51,7 +51,7 @@ describe('docs activation', () => {
       build_docs_page_meta(root_docs, home, 'en').tree.map(
         ({ slug }) => slug,
       ),
-    ).toEqual(['', 'custom'])
+    ).toEqual([''])
   })
 })
 

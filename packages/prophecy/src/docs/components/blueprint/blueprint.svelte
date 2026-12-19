@@ -262,14 +262,15 @@
       </mask>
       <marker
         id="{id}-arrow"
-        viewBox="0 0 10 10"
-        refX="9"
-        refY="5"
-        markerWidth="7"
-        markerHeight="7"
+        viewBox="0 0 9 9"
+        refX="8"
+        refY="4.5"
+        markerWidth="9"
+        markerHeight="9"
+        markerUnits="userSpaceOnUse"
         orient="auto-start-reverse"
       >
-        <path d="M 0 1 L 9 5 L 0 9" class="bp-arrow" />
+        <path d="M 1 1.5 L 8 4.5 L 1 7.5" class="bp-arrow" />
       </marker>
     </defs>
 
@@ -611,9 +612,12 @@
   }
 
   .bp-arrow {
+    vector-effect: none;
     fill: none;
     stroke: var(--bp-line);
     stroke-width: 1.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
   .bp-mark :is(circle, path) {
