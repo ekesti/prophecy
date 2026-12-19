@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'bun:test'
-import { readFile, rename, rm, writeFile } from 'node:fs/promises'
+import { readFile, realpath, rename, rm, writeFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
-import { run_build } from '#src/engine/run.ts'
+import { resolve_vite_config, run_build } from '#src/engine/run.ts'
 import {
   prepare_workspace,
   sync_workspace_file,
@@ -101,5 +101,19 @@ describe('prophecy engine', () => {
     await sync_workspace_file(root, 'app.html')
 
     expect(await readFile(app_html, 'utf8')).toContain('%prophecy.lang%')
+  })
+
+  it('keeps Vite cache inside .prophecy instead of leaking .vite at site root', async () => {
+    const root = await make_site({
+      'prophecy.toml': `prophecy = 1\n\n[site]\nid = "cache"\ntitle = "Cache"\n`,
+      'content/en/index.md': '+++\ntitle = "Home"\n+++\n\nHello.\n',
+    })
+
+    await prepare_workspace(root)
+    const config = await resolve_vite_config({ dir: root })
+
+    expect(config.cacheDir).toBe(
+      join(await realpath(root), '.prophecy', 'vite'),
+    )
   })
 })

@@ -359,6 +359,7 @@ export async function resolve_vite_config(
   ]
   const base: UserConfig = {
     root,
+    cacheDir: join(root, '.prophecy', 'vite'),
     resolve: {
       dedupe: [
         'svelte',
