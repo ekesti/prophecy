@@ -80,36 +80,37 @@
     (page.data.docsOptions as { readonly search?: boolean } | undefined)
       ?.search ?? true,
   )
-  const docsMeta = $derived(page.data.docsMeta as DocsPageMeta | undefined)
+  const docsMeta = $derived(
+    page.data.docsMeta as Partial<DocsPageMeta> | undefined,
+  )
+  const docsPages = $derived(docsMeta?.pages ?? [])
+  const docsCollections = $derived(docsMeta?.collections ?? [])
+  const docsTree = $derived(docsMeta?.tree ?? [])
   const currentSlug = $derived(
     typeof page.data.slug === 'string' ? page.data.slug : '',
   )
-  const docsGrouped = $derived(
-    Boolean(
-      docsMeta &&
-      (docsMeta.home ||
-        docsMeta.pages.length > 0 ||
-        docsMeta.collections.length > 1 ||
-        !docsMeta.collections[0]?.active),
-    ),
+  const docsHasTop = $derived(
+    Boolean(docsMeta?.home) || docsPages.length > 0,
   )
-  function topDocsNodes(meta: DocsPageMeta): readonly DocsNavNode[] {
-    return meta.home ? [meta.home, ...meta.pages] : meta.pages
-  }
+  const docsGrouped = $derived(
+    Boolean(docsMeta) &&
+      (docsHasTop ||
+        docsCollections.length > 1 ||
+        !docsCollections[0]?.active),
+  )
+  const docsHasActiveCollection = $derived(
+    docsGrouped && docsCollections.some((item) => item.active),
+  )
 
-  function resolveDocsRoots(
-    meta: DocsPageMeta | undefined,
-    grouped: boolean,
-  ): readonly DocsNavNode[] {
-    if (!meta) return []
-    const top = topDocsNodes(meta)
+  function resolveDocsRoots(): readonly DocsNavNode[] {
+    if (!docsMeta) return []
+    const top = docsMeta.home ? [docsMeta.home, ...docsPages] : docsPages
 
     if (top.length > 0) return top
-    if (grouped && meta.collections.some((item) => item.active)) return []
-    return meta.tree
+    return docsHasActiveCollection ? [] : docsTree
   }
 
-  const docsRoots = $derived(resolveDocsRoots(docsMeta, docsGrouped))
+  const docsRoots = $derived(resolveDocsRoots())
   const repoAriaLabel = $derived(
     chrome.repo
       ? repoLabel(chrome.repo.url, docsStrings.footer.repository())
@@ -247,11 +248,11 @@
                   />
                 </div>
               {/if}
-              {#if docsGrouped && docsMeta.collections.length > 0}
+              {#if docsGrouped && docsCollections.length > 0}
                 <ul class="p-shell-menu-collections">
-                  {#each docsMeta.collections as item (item.id)}
+                  {#each docsCollections as item (item.id)}
                     {@const items = item.active
-                      ? docsMeta.tree
+                      ? docsTree
                       : docsMeta.outlines?.[item.id]}
                     <li>
                       <a
