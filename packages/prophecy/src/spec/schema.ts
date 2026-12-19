@@ -77,6 +77,8 @@ export const spec_schema = z.strictObject({
     description: localized.optional(),
     preset: z.string().min(1).optional(),
     icon: icon.optional(),
+    image: z.string().optional(),
+    twitter: z.string().optional(),
     logo: z.union([z.literal(false), icon]).optional(),
     secondary_logo: icon.optional(),
   }),
@@ -126,6 +128,17 @@ export const spec_schema = z.strictObject({
       }),
     )
     .default([]),
+  seo: z
+    .strictObject({
+      sitemap: z.boolean().default(true),
+      robots: z.boolean().default(true),
+      llms: z.boolean().default(true),
+      markdown: z.boolean().default(true),
+      json_ld: z.boolean().default(true),
+      noindex_fallback: z.boolean().default(true),
+      rss: z.boolean().default(false),
+    })
+    .prefault({}),
 })
 
 /**
@@ -137,7 +150,11 @@ export const frontmatter_schema = z.looseObject({
   nav_title: z.string().optional(),
   layout: z.string().optional(),
   draft: z.boolean().default(false),
+  noindex: z.boolean().default(false),
   date: z.date().optional(),
+  updated: z.date().optional(),
+  image: z.string().optional(),
+  author: z.string().optional(),
 })
 
 export type Localized = z.output<typeof localized>
@@ -146,6 +163,7 @@ export type SiteLogo = Icon | false
 export type CollectionSpec = z.output<typeof collection_schema>
 export type DocsCollectionOptions = z.output<typeof docs_collection_schema>
 export type RawSpec = z.output<typeof spec_schema>
+export type SeoSpec = RawSpec['seo']
 export type Frontmatter = z.output<typeof frontmatter_schema>
 
 /**

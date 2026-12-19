@@ -38,7 +38,36 @@ export {
   load_site as loadSite,
   resolve_site as resolveSite,
 } from '#src/resolve.ts'
-export { site_paths as sitePaths } from '#src/paths.ts'
+export {
+  discovery_paths as discoveryPaths,
+  site_paths as sitePaths,
+} from '#src/paths.ts'
+export {
+  absolute_url as absoluteUrl,
+  build_page_seo as buildPageSeo,
+  entry_markdown_path as entryMarkdownPath,
+  normalize_og_locale as normalizeOgLocale,
+  resolve_icons as resolveIcons,
+  serialize_json_ld as serializeJsonLd,
+} from '#src/seo.ts'
+export type {
+  BuildPageSeoOptions,
+  PageSeo,
+  SeoAlternate,
+  SeoArticle,
+  SeoBreadcrumb,
+  SeoIcon,
+  SeoOpenGraph,
+  SeoTwitter,
+} from '#src/seo.ts'
+export {
+  render_entry_markdown as renderEntryMarkdown,
+  render_llms_full_txt as renderLlmsFullTxt,
+  render_llms_txt as renderLlmsTxt,
+  render_robots_txt as renderRobotsTxt,
+  render_rss_feed as renderRssFeed,
+  render_sitemap_xml as renderSitemapXml,
+} from '#src/seo-routes.ts'
 export {
   delocalize_path as delocalizePath,
   locale_chain as localeChain,
@@ -151,6 +180,7 @@ export type {
   Frontmatter,
   Icon,
   Localized,
+  SeoSpec,
   SiteLogo,
   Spec,
 } from '#src/spec/schema.ts'

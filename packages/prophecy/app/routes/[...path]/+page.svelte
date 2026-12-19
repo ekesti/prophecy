@@ -1,6 +1,6 @@
 <script lang="ts">
   import { MarkdownDocument } from '@comark/svelte'
-  import type { Icon, SiteLogo } from '@ekesti/prophecy'
+  import type { Icon, PageSeo, SiteLogo } from '@ekesti/prophecy'
   import { DocsLayout, docsComponents } from '@ekesti/prophecy/docs'
   import type {
     DocsCollectionOptions,
@@ -11,6 +11,7 @@
     TocItem,
   } from '@ekesti/prophecy/docs'
   import { strings } from '@ekesti/prophecy/runtime'
+  import { SeoHead } from '@ekesti/prophecy/ui'
   import { components as siteComponents } from 'virtual:prophecy/components'
   import { loadSearchIndex } from 'virtual:prophecy/search'
 
@@ -27,6 +28,7 @@
     readonly title?: string
     readonly description?: string
     readonly metaDescription?: string
+    readonly seo: PageSeo
     readonly fallback: boolean
     readonly canonical?: string
     readonly frontmatter: Readonly<Record<string, unknown>>
@@ -47,14 +49,6 @@
 
   let { data }: { readonly data: DocData } = $props()
 
-  const title = $derived(
-    data.title && data.title !== data.siteTitle
-      ? `${data.title} · ${data.siteTitle}`
-      : data.siteTitle,
-  )
-  const description = $derived(
-    data.metaDescription ?? data.description ?? data.siteDescription,
-  )
   const badge = $derived(
     typeof data.frontmatter.badge === 'string'
       ? data.frontmatter.badge
@@ -66,20 +60,7 @@
   })
 </script>
 
-<svelte:head>
-  <title>{title}</title>
-  {#if description}
-    <meta name="description" content={description} />
-  {/if}
-  {#if data.canonical}
-    <link rel="canonical" href={data.canonical} />
-  {/if}
-  {#if data.alternates.length > 1}
-    {#each data.alternates as { locale, href } (locale)}
-      <link rel="alternate" hreflang={locale} {href} />
-    {/each}
-  {/if}
-</svelte:head>
+<SeoHead {...data.seo} icons={undefined} />
 
 {#if data.isDocs && data.docsMeta}
   <DocsLayout
@@ -109,23 +90,25 @@
     <MarkdownDocument value={data.document} components={mergedComponents} />
   </DocsLayout>
 {:else}
-  {#if data.languages.length > 1}
-    <nav aria-label={t.languages()}>
-      {#each data.languages as { locale, href } (locale)}
-        <a
-          {href}
-          hreflang={locale}
-          aria-current={locale === data.locale ? 'page' : undefined}
-        >
-          {locale}
-        </a>
-      {/each}
-    </nav>
-  {/if}
+  <main>
+    {#if data.languages.length > 1}
+      <nav aria-label={t.languages()}>
+        {#each data.languages as { locale, href } (locale)}
+          <a
+            {href}
+            hreflang={locale}
+            aria-current={locale === data.locale ? 'page' : undefined}
+          >
+            {locale}
+          </a>
+        {/each}
+      </nav>
+    {/if}
 
-  {#if data.fallback}
-    <p>{t.untranslated()}</p>
-  {/if}
+    {#if data.fallback}
+      <p>{t.untranslated()}</p>
+    {/if}
 
-  <MarkdownDocument value={data.document} />
+    <MarkdownDocument value={data.document} />
+  </main>
 {/if}

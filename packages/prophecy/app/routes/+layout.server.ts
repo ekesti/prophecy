@@ -4,6 +4,7 @@ import {
   isDocsSite,
   localize,
   pathOf,
+  resolveIcons,
 } from '@ekesti/prophecy'
 import type { Site } from '@ekesti/prophecy'
 import { site } from 'virtual:prophecy/server'
@@ -41,6 +42,7 @@ export const load = () => {
       : undefined,
     siteLogo: site.spec.site.logo,
     siteSecondaryLogo: site.spec.site.secondary_logo,
+    icons: resolveIcons(site.spec.site.icon),
     theme: site.spec.theme,
     repo: site.spec.repo,
     locales: site.spec.i18n.locales,

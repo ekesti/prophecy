@@ -79,7 +79,7 @@
   let body: HTMLDivElement
   let lens: HTMLDivElement
   let hole: HTMLDivElement
-  let reel: HTMLDivElement
+  let reel: HTMLElement
   let veil: HTMLDivElement
   let around: ReturnType<typeof Around>
   let header: HTMLDivElement
@@ -490,9 +490,9 @@
       onchoose={(target) => void choose(target)}
     />
     <div class="frame" bind:this={hole}>
-      <div class="reel" bind:this={reel} inert={!at_gate}>
+      <main class="reel" bind:this={reel} inert={!at_gate}>
         {@render children()}
-      </div>
+      </main>
       <!--
         In the index the page in the hole is the film's frame in the gate,
         over its own hollow cel: choosing it closes the index on it.

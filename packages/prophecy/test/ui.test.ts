@@ -4,6 +4,7 @@ import { join } from 'node:path'
 
 import { createClipboard, writeClipboard } from '#src/ui/clipboard.ts'
 import type { ClipboardHost } from '#src/ui/clipboard.ts'
+import { escapeJsonLd, jsonLdScriptTag } from '#src/ui/seo-head.ts'
 
 const UI_DIR = join(import.meta.dir, '../src/ui')
 
@@ -96,5 +97,34 @@ describe('ui chrome.css contract', () => {
     expect(css).toContain('.p-label')
     expect(css).toContain('.p-sr-only')
     expect(css).toContain('.p-thin-scroll')
+  })
+})
+
+describe('ui seo-head helpers', () => {
+  test('escapeJsonLd escapes script-breaking and line-separator characters', () => {
+    const out = escapeJsonLd({
+      headline: '</script><img src=x onerror=1>&\u2028\u2029',
+    })
+
+    expect(out).not.toContain('</script>')
+    expect(out).not.toContain('<')
+    expect(out).not.toContain('>')
+    expect(out).not.toContain('&')
+    expect(out).toContain('\\u003c/script\\u003e')
+    expect(out).toContain('\\u0026')
+    expect(out).toContain('\\u2028')
+    expect(out).toContain('\\u2029')
+  })
+
+  test('jsonLdScriptTag wraps payloads and omits empty input', () => {
+    expect(jsonLdScriptTag(undefined)).toBe('')
+    const tag = jsonLdScriptTag({
+      '@context': 'https://schema.org',
+      'name': 'Prophecy',
+    })
+
+    expect(tag).toBe(
+      '<script type="application/ld+json">{"@context":"https://schema.org","name":"Prophecy"}</script>',
+    )
   })
 })

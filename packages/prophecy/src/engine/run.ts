@@ -27,7 +27,7 @@ import {
   sync_workspace_file,
   workspace_files,
 } from '#src/engine/workspace.ts'
-import { site_paths } from '#src/paths.ts'
+import { discovery_paths, site_paths } from '#src/paths.ts'
 import { load_site } from '#src/resolve.ts'
 import { prophecy } from '#src/vite.ts'
 
@@ -232,6 +232,38 @@ function nearest_node_modules(start: string): string | undefined {
   }
 }
 
+async function has_route(
+  root: string,
+  route_file: string,
+): Promise<boolean> {
+  return (
+    (await exists(join(root, 'src', 'routes', route_file))) ||
+    (await exists(join(PROPHECY_ROOT, 'app', 'routes', route_file)))
+  )
+}
+
+function discovery_route_file(path: string): string {
+  if (path.endsWith('.md')) return '[...path].md/+server.ts'
+  return `${path.slice(1)}/+server.ts`
+}
+
+async function available_discovery_paths(
+  root: string,
+  paths: readonly string[],
+): Promise<string[]> {
+  const unique_files = [...new Set(paths.map(discovery_route_file))]
+  const checks = await Promise.all(
+    unique_files.map(
+      async (file) => [file, await has_route(root, file)] as const,
+    ),
+  )
+  const present = new Set(
+    checks.filter(([, ok]) => ok).map(([file]) => file),
+  )
+
+  return paths.filter((path) => present.has(discovery_route_file(path)))
+}
+
 export async function resolve_vite_config(
   options: BuildOptions,
 ): Promise<UserConfig> {
@@ -251,10 +283,14 @@ export async function resolve_vite_config(
     out,
     user_config.adapter,
   )
+  const prerender_paths = [
+    ...site_paths(site),
+    ...(await available_discovery_paths(root, discovery_paths(site))),
+  ]
   const kit_options = build_kit_config(
     adapter,
     files,
-    site_paths(site),
+    prerender_paths,
     user_config.kit as Readonly<Record<string, unknown>> | undefined,
   )
   const prophecy_workspace = searchForWorkspaceRoot(PROPHECY_ROOT)

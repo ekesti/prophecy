@@ -92,6 +92,12 @@
             }
           ]
         },
+        "image": {
+          "type": "string"
+        },
+        "twitter": {
+          "type": "string"
+        },
         "logo": {
           "anyOf": [
             {
@@ -397,6 +403,41 @@
         ],
         "additionalProperties": false
       }
+    },
+    "seo": {
+      "default": {},
+      "type": "object",
+      "properties": {
+        "sitemap": {
+          "default": true,
+          "type": "boolean"
+        },
+        "robots": {
+          "default": true,
+          "type": "boolean"
+        },
+        "llms": {
+          "default": true,
+          "type": "boolean"
+        },
+        "markdown": {
+          "default": true,
+          "type": "boolean"
+        },
+        "json_ld": {
+          "default": true,
+          "type": "boolean"
+        },
+        "noindex_fallback": {
+          "default": true,
+          "type": "boolean"
+        },
+        "rss": {
+          "default": false,
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false
     }
   },
   "required": [

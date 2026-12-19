@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises'
 
 import {
   buildDocsPageMeta,
+  buildPageSeo,
   docsCollectionOptions,
   findEntry,
   findFolderRedirect,
@@ -11,7 +12,7 @@ import {
   parseMarkdown,
   pathOf,
 } from '@ekesti/prophecy'
-import type { Entry, TocItem } from '@ekesti/prophecy'
+import type { Entry, SeoBreadcrumb, TocItem } from '@ekesti/prophecy'
 import { error, redirect } from '@sveltejs/kit'
 import { site } from 'virtual:prophecy/server'
 
@@ -53,6 +54,33 @@ function shouldShowToc(entry: Entry, collectionToc: unknown): boolean {
   return entry.frontmatter.toc !== false && collectionToc !== false
 }
 
+function imageOf(entry: Entry): string | undefined {
+  const { image, cover } = entry.frontmatter
+
+  if (typeof image === 'string') return image
+  return typeof cover === 'string' ? cover : undefined
+}
+
+function pageSeo(
+  entry: Entry,
+  locale: string,
+  fallback: boolean,
+  title: string | undefined,
+  description: string | undefined,
+  isDocs: boolean,
+  breadcrumbs?: readonly SeoBreadcrumb[],
+) {
+  return buildPageSeo(site, entry, {
+    locale,
+    fallback,
+    title,
+    description,
+    image: imageOf(entry),
+    breadcrumbs,
+    isDocs,
+  })
+}
+
 async function loadDocsPage(
   slug: string,
   entry: Entry,
@@ -76,13 +104,26 @@ async function loadDocsPage(
     stripLeadingH1: true,
   })
   const docsMeta = buildDocsPageMeta(site, entry, locale)
+  const title = entry.frontmatter.title ?? parsed.title
+  const metaDescription =
+    entry.frontmatter.description ?? parsed.description
+  const seo = pageSeo(
+    entry,
+    locale,
+    fallback,
+    title,
+    metaDescription,
+    true,
+    docsMeta.breadcrumbs,
+  )
 
   return {
     ...basePayload(slug, entry, fallback),
     document: parsed.document,
-    title: entry.frontmatter.title ?? parsed.title,
+    title,
     description: entry.frontmatter.description,
-    metaDescription: entry.frontmatter.description ?? parsed.description,
+    metaDescription,
+    seo,
     isDocs: true as const,
     toc: showToc ? parsed.toc : ([] as readonly TocItem[]),
     showToc,
@@ -115,6 +156,14 @@ export async function load({
   }
 
   const document = await parseMarkdown(raw)
+  const seo = pageSeo(
+    entry,
+    locale,
+    fallback,
+    entry.frontmatter.title,
+    entry.frontmatter.description,
+    false,
+  )
 
   return {
     ...basePayload(slug, entry, fallback),
@@ -122,6 +171,7 @@ export async function load({
     title: entry.frontmatter.title,
     description: entry.frontmatter.description,
     metaDescription: entry.frontmatter.description,
+    seo,
     isDocs: false as const,
     toc: [] as readonly TocItem[],
     showToc: false,

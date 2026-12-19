@@ -1,6 +1,8 @@
 <script lang="ts">
   import '@fontsource-variable/archivo/standard.css'
   import './studio.css'
+  import { page } from '$app/state'
+  import { SeoHead } from '@ekesti/prophecy/ui'
   import Check from '@lucide/svelte/icons/check'
   import ChevronDown from '@lucide/svelte/icons/chevron-down'
   import Download from '@lucide/svelte/icons/download'
@@ -44,6 +46,10 @@
   let design = $state<Design>(untrack(() => ({ ...data.design })))
   const format = $derived(formats[design.format])
   const scene = $derived(scenes[design.scene])
+  const canonical = $derived(new URL('/postcard', page.url.origin).href)
+  const ogTitle = $derived(data.design.title.replaceAll('\n', ' '))
+  const ogImageAlt = $derived(`${ogTitle} — ${data.design.caption}`)
+  const ogSize = $derived(formats[data.design.format])
   const plates = $state<Partial<Record<Scene, Plate>>>({})
   const current = $derived(plates[design.scene])
   let metrics = $state.raw<Metrics>()
@@ -162,28 +168,32 @@
   })
 </script>
 
-<svelte:head>
-  <title>Postcard Studio · Ekesti Labs</title>
-  <meta
-    name="description"
-    content="Compose and export illustrated Ekesti Labs postcards, social previews and banners."
-  />
-  <meta
-    property="og:title"
-    content={data.design.title.replaceAll('\n', ' ')}
-  />
-  <meta property="og:description" content={data.design.caption} />
-  <meta property="og:image" content={data.image} />
-  <meta
-    property="og:image:width"
-    content={String(formats[data.design.format].width)}
-  />
-  <meta
-    property="og:image:height"
-    content={String(formats[data.design.format].height)}
-  />
-  <meta name="twitter:card" content="summary_large_image" />
-</svelte:head>
+<SeoHead
+  title="Postcard Studio · Ekesti Labs"
+  description="Compose and export illustrated Ekesti Labs postcards, social previews and banners."
+  {canonical}
+  generator="Prophecy"
+  themeColor="#171614"
+  colorScheme="dark"
+  openGraph={{
+    type: 'website',
+    title: ogTitle,
+    description: data.design.caption,
+    url: canonical,
+    siteName: 'Ekesti Labs',
+    image: data.image,
+    imageWidth: ogSize.width,
+    imageHeight: ogSize.height,
+    imageAlt: ogImageAlt,
+  }}
+  twitter={{
+    card: 'summary_large_image',
+    title: ogTitle,
+    description: data.design.caption,
+    image: data.image,
+    imageAlt: ogImageAlt,
+  }}
+/>
 
 <svelte:window onkeydown={shortcut} />
 

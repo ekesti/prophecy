@@ -4,6 +4,12 @@ prophecy = 1
 [site]
 id = "ekesti"
 title = "Ekesti"
+description = "An independent group exploring software, craft, and open systems."
+icon = "/favicon.svg"
+
+[seo]
+markdown = false
+rss = false
 
 [build]
 adapter = "vercel"
