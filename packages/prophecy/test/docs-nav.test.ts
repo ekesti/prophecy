@@ -124,6 +124,23 @@ describe('build_docs_page_meta', () => {
     expect(meta.tree.map(({ slug }) => slug)).toEqual(['api/core'])
   })
 
+  it('lists root docs pages beside collections when the index is a landing', async () => {
+    const site = await load_site(
+      await make_site({
+        ...MULTI_DOCS_FILES,
+        'content/en/index.md': '+++\nlayout = "landing"\n+++\n# Home\n',
+        'content/en/overview.md': '+++\nlayout = "docs"\n+++\n# Overview\n',
+      }),
+    )
+    const faq = require_entry(site, 'en', 'guides/faq')
+    const meta = build_docs_page_meta(site, faq, 'en')
+
+    expect(meta.home).toBeUndefined()
+    expect(meta.pages?.map(({ slug, href }) => [slug, href])).toEqual([
+      ['overview', '/overview'],
+    ])
+  })
+
   it('builds localized collections, breadcrumbs, pagination, editUrl, and versions', async () => {
     const site = await load_site(await make_site(MULTI_DOCS_FILES))
     const install_ja = require_entry(
@@ -143,10 +160,7 @@ describe('build_docs_page_meta', () => {
       { id: 'api', title: 'API', href: '/ja/api/core', active: false },
       { id: 'guides', title: 'ガイド', href: '/ja/guides', active: true },
     ])
-    expect(meta.nav).toEqual([
-      { label: 'API', href: '/ja/api/core', active: false },
-      { label: 'ガイド', href: '/ja/guides', active: true },
-    ])
+    expect('nav' in meta).toBe(false)
     expect(meta.breadcrumbs).toEqual([
       { title: 'ガイド', href: '/ja/guides' },
       { title: 'Start Here', href: '/ja/guides/getting-started' },

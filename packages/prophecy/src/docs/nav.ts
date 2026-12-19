@@ -38,10 +38,9 @@ export interface DocsCollectionTab {
   readonly active: boolean
 }
 
-export interface DocsNavLink {
+export interface NavSection {
   readonly label: string
   readonly href: string
-  readonly active: boolean
 }
 
 export interface DocsVersionLink {
@@ -53,6 +52,10 @@ export interface DocsVersionLink {
 export interface DocsPageMeta {
   readonly collection?: string
   readonly home?: DocsNavNode
+  /**
+   * Docs pages outside every collection, listed while inside one.
+   */
+  readonly pages?: readonly DocsNavNode[]
   readonly collections: readonly DocsCollectionTab[]
   readonly outlines?: Readonly<Record<string, readonly DocsNavNode[]>>
   readonly tree: readonly DocsNavNode[]
@@ -60,7 +63,6 @@ export interface DocsPageMeta {
   readonly prev?: DocsPageLink
   readonly next?: DocsPageLink
   readonly editUrl?: string
-  readonly nav: readonly DocsNavLink[]
   readonly versions: readonly DocsVersionLink[]
 }
 
@@ -102,6 +104,13 @@ function collection_preset(
   id: string | undefined,
 ): string | undefined {
   return id ? site.spec.collections[id]?.preset : undefined
+}
+
+/**
+ * Returns true when an individual entry uses the full-width Landing layout.
+ */
+export function is_landing_entry(entry: Entry): boolean {
+  return entry.frontmatter.layout === 'landing'
 }
 
 /**
@@ -244,7 +253,10 @@ function root_leaf(
   }
 }
 
-function collection_title(
+/**
+ * A collection's localized title, or its humanized id.
+ */
+export function collection_title(
   site: Site,
   collection: Collection,
   locale: string,
@@ -539,9 +551,10 @@ function build_collection_tabs(
   locale: string,
   active_id: string | undefined,
   active_tree: readonly DocsNavNode[],
-): Pick<DocsPageMeta, 'collections' | 'outlines' | 'home'> {
+): Pick<DocsPageMeta, 'collections' | 'outlines' | 'home' | 'pages'> {
   const title = localize(site.spec, site.spec.site.title, locale)
   const home = active_id ? root_leaf(site, locale, '', title) : undefined
+  const pages = active_id ? root_pages(site, locale) : []
   const outlines: Record<string, readonly DocsNavNode[]> = {}
   const collections = site.collections
     .filter(({ spec }) => spec.preset === 'docs')
@@ -566,56 +579,36 @@ function build_collection_tabs(
       }
     })
 
-  return { collections, outlines, ...(home ? { home } : {}) }
+  return {
+    collections,
+    outlines,
+    ...(home ? { home } : {}),
+    ...(pages.length > 0 ? { pages } : {}),
+  }
 }
 
-function is_external_url(url: string): boolean {
-  return /^https?:\/\//i.test(url)
+/**
+ * The docs pages that sit at the content root, outside every collection (an
+ * overview, an agent guide), without the root index.
+ */
+function root_pages(site: Site, locale: string): DocsNavNode[] {
+  return build_docs_tree(site, locale).filter(
+    (node) =>
+      node.slug !== '' &&
+      node.href !== undefined &&
+      node.children.length === 0 &&
+      is_root_docs_page(site, locale, node.slug),
+  )
 }
 
-function is_active_nav(to: string, slug: string): boolean {
-  const clean = to.replace(/^\/+|\/+$/g, '')
-
-  if (!clean) return slug === ''
-  return slug === clean || slug.startsWith(`${clean}/`)
-}
-
-function nav_item_label(
-  site: Site,
-  locale: string,
-  to: string,
-  label: Site['spec']['nav'][number]['label'],
-): string {
-  if (label !== undefined) return localize(site.spec, label, locale)
-  const id = to.replace(/^\/+|\/+$/g, '')
-  const target = site.collections.find((collection) => collection.id === id)
-
-  return target ? collection_title(site, target, locale) : humanize_slug(id)
-}
-
-function build_nav_links(
+function is_root_docs_page(
   site: Site,
   locale: string,
   slug: string,
-  tabs: readonly DocsCollectionTab[],
-): DocsNavLink[] {
-  if (site.spec.nav.length === 0) {
-    return tabs.map(({ title, href, active }) => ({
-      label: title,
-      href,
-      active,
-    }))
-  }
+): boolean {
+  const found = find_entry(site, locale, slug)
 
-  return site.spec.nav.map(({ to, label }) => {
-    const external = is_external_url(to)
-
-    return {
-      label: nav_item_label(site, locale, to, label),
-      href: external ? to : path_of(site.spec, locale, to),
-      active: !external && is_active_nav(to, slug),
-    }
-  })
+  return found !== undefined && is_docs_entry(site, found.entry)
 }
 
 function build_versions(site: Site, locale: string): DocsVersionLink[] {
@@ -627,9 +620,9 @@ function build_versions(site: Site, locale: string): DocsVersionLink[] {
 }
 
 /**
- * Builds all localized chrome metadata (sidebar tree, collection tabs,
- * breadcrumbs, prev/next pagination, edit link, top nav, versions) for a
- * documentation page without mutating `Site`.
+ * Builds all localized docs-section chrome metadata (sidebar tree,
+ * collection outlines, breadcrumbs, prev/next pagination, edit link,
+ * versions) for a documentation page without mutating `Site`.
  */
 function find_collection(
   site: Site,
@@ -663,7 +656,6 @@ export function build_docs_page_meta(
     options.pagination,
   )
   const editUrl = build_edit_url(site, entry, options.edit_link)
-  const nav = build_nav_links(site, locale, entry.slug, sidebar.collections)
   const versions = build_versions(site, locale)
 
   return {
@@ -673,7 +665,6 @@ export function build_docs_page_meta(
     breadcrumbs,
     ...pagination,
     ...(editUrl ? { editUrl } : {}),
-    nav,
     versions,
   }
 }

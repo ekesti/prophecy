@@ -34,9 +34,6 @@
       },
       "dependencies": {
         "@comark/svelte": "^0.10.0",
-        "@fontsource-variable/archivo": "^5.3.1",
-        "@fontsource-variable/inter": "^5.3.0",
-        "@fontsource/ibm-plex-mono": "^5.3.2",
         "@lucide/svelte": "^1.90.0",
         "@sveltejs/kit": "^3.5.2",
         "@sveltejs/vite-plugin-svelte": "^7.3.3",
@@ -87,10 +84,6 @@
     "@ekesti/site": ["@ekesti/site@workspace:sites/ekesti"],
 
     "@fontsource-variable/archivo": ["@fontsource-variable/archivo@5.3.1", "", {}, "sha512-kslyKExv7f1/M2puYDcNKh7cqWIBkkjKguP4cX2luuXuAW4Ogzz9DFvm6g8p92sozdTBUaxum0KNyrLvZt+DYg=="],
-
-    "@fontsource-variable/inter": ["@fontsource-variable/inter@5.3.2", "", {}, "sha512-uCZvVMkXSHx/ZIfx4ahVFFH1iyI+Lm2utPI5X12NXXfoAjWBm50tC6N9clm5vBrAl0Fm0sa5Vrnr1qYGcEs67A=="],
-
-    "@fontsource/ibm-plex-mono": ["@fontsource/ibm-plex-mono@5.3.2", "", {}, "sha512-FTiS2Eikv25AeMo5qslJhEAV4VWzREQE37VzgXCd3ekccNCGaegEhJdj+rPTvAIxNbshImF1GzOcLFQR9d6T/w=="],
 
     "@isaacs/fs-minipass": ["@isaacs/fs-minipass@4.0.1", "", { "dependencies": { "minipass": "^7.0.4" } }, "sha512-wgm9Ehl2jpeqP3zw/7mo3kRHFp5MEDhqAdwy1fTGkHAwnkGOVsgpvQhL8B5n1qlb01jV3n/bI0ZfZp5lWA1k4w=="],
 

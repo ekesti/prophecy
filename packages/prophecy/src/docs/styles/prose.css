@@ -592,46 +592,49 @@
     background: color-mix(in oklab, var(--p-fg) 32%, transparent);
   }
 
+  /* Cosmofi's syntax colours: daybreak in light, starfield in dark. */
   .p-syn-kwd,
   .p-syn-del,
   .p-syn-err {
-    color: light-dark(#8f3f44, #dc8789);
+    color: var(--p-syn-keyword);
   }
 
   .p-syn-type,
-  .p-syn-num,
   .p-syn-section,
   :is(.p-param-type, .ts-type) .p-syn-var {
-    color: light-dark(#7c4e24, #bd9976);
+    color: var(--p-syn-type);
+  }
+
+  .p-syn-num {
+    color: var(--p-syn-number);
   }
 
   .p-syn-func {
-    color: light-dark(#554e75, #a19ec2);
+    color: var(--p-syn-function);
   }
 
   .p-syn-str,
   .p-syn-esc {
-    color: light-dark(#4f5722, #a0a77b);
+    color: var(--p-syn-string);
   }
 
   .p-syn-const,
   .p-syn-ins {
-    color: light-dark(#255c4a, #7dad96);
+    color: var(--p-syn-constant);
   }
 
   .p-syn-prop,
   .p-syn-var {
-    color: light-dark(#47453c, #c1bfb3);
+    color: var(--p-syn-variable);
   }
 
   .p-syn-oper,
   .p-syn-punct {
-    color: light-dark(#4f4c45, #aba9a2);
+    color: var(--p-syn-punctuation);
   }
 
   .p-syn-cmnt {
-    color: light-dark(#5e5b53, #97958e);
-    font-style: italic;
+    color: var(--p-syn-comment);
   }
 
   /* Code lines, highlights & optional line numbers */

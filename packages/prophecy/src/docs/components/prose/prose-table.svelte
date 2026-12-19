@@ -1,7 +1,7 @@
 <!--
   @component
   Comark `table` override: responsive horizontal scroll wrapper with crisp
-  archival hairlines and clean multi-line (`<br>`) cell alignment.
+  hairlines and clean multi-line (`<br>`) cell alignment.
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte'

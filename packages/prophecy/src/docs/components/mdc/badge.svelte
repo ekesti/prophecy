@@ -1,6 +1,6 @@
 <!--
   @component
-  Inline archival status or metadata pill with tabular numerals.
+  Inline status or metadata pill with tabular numerals.
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte'

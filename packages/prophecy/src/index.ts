@@ -142,17 +142,22 @@ export {
   humanize_slug as humanizeSlug,
   is_docs_entry as isDocsEntry,
   is_docs_site as isDocsSite,
+  is_landing_entry as isLandingEntry,
 } from '#src/docs/nav.ts'
 export type {
   DocsBreadcrumb,
   DocsCollectionTab,
-  DocsNavLink,
   DocsNavNode,
   DocsPageLink,
   DocsPageMeta,
   DocsVersionLink,
+  NavSection,
 } from '#src/docs/nav.ts'
 export { build_search_index as buildSearchIndex } from '#src/docs/search.ts'
+export {
+  build_site_footer as buildSiteFooter,
+  build_site_nav as buildSiteNav,
+} from '#src/docs/site.ts'
 export { search_docs as searchDocs } from '#src/docs/search-client.ts'
 export type {
   SearchHit,

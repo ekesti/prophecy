@@ -1,3 +1,9 @@
+import Blueprint from './blueprint/blueprint.svelte'
+import Shot from './blueprint/shot.svelte'
+import Chapter from './landing/chapter.svelte'
+import Directory from './landing/directory.svelte'
+import Feature from './landing/feature.svelte'
+import Hero from './landing/hero.svelte'
 import AccordionItem from './mdc/accordion-item.svelte'
 import Accordion from './mdc/accordion.svelte'
 import Badge from './mdc/badge.svelte'
@@ -49,24 +55,37 @@ export const docsComponents = {
   Accordion,
   AccordionItem,
   FileTree,
+  Hero,
   Badge,
   Kbd,
   ParamField,
   Field: ParamField,
+
+  // Landing sections and drawn figures
+  Chapter,
+  Directory,
+  Feature,
+  Blueprint,
+  Shot,
 } as const
 
 export type DocsComponents = typeof docsComponents
 
 export {
   Accordion,
+  Blueprint,
   AccordionItem,
   Badge,
   Callout,
   Callout as Alert,
   Card,
   Cards,
+  Chapter,
   CodeGroup,
+  Directory,
+  Feature,
   FileTree,
+  Hero,
   Kbd,
   ParamField,
   ParamField as Field,
@@ -78,6 +97,7 @@ export {
   ProseHeading,
   ProsePre,
   ProseTable,
+  Shot,
   Step,
   Steps,
   Tab,

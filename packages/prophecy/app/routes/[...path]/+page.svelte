@@ -1,28 +1,24 @@
 <script lang="ts">
   import { MarkdownDocument } from '@comark/svelte'
-  import type { Icon, PageSeo, SiteLogo } from '@ekesti/prophecy'
-  import { DocsLayout, docsComponents } from '@ekesti/prophecy/docs'
+  import type { NavSection, PageSeo } from '@ekesti/prophecy'
+  import {
+    DocsLayout,
+    docsComponents,
+    LandingLayout,
+  } from '@ekesti/prophecy/docs'
   import type {
-    DocsCollectionOptions,
     DocsLocaleLink,
     DocsPageMeta,
     DocsRepoConfig,
-    DocsThemeConfig,
     TocItem,
   } from '@ekesti/prophecy/docs'
   import { strings } from '@ekesti/prophecy/runtime'
   import { SeoHead } from '@ekesti/prophecy/ui'
   import { components as siteComponents } from 'virtual:prophecy/components'
-  import { loadSearchIndex } from 'virtual:prophecy/search'
 
   interface DocData {
     readonly locale: string
-    readonly homeHref?: string
-    readonly siteTitle: string
-    readonly siteDescription?: string
-    readonly siteLogo?: SiteLogo
-    readonly siteSecondaryLogo?: Icon
-    readonly theme?: DocsThemeConfig
+    readonly nav: readonly NavSection[]
     readonly repo?: DocsRepoConfig
     readonly slug: string
     readonly title?: string
@@ -36,10 +32,10 @@
     readonly alternates: readonly DocsLocaleLink[]
     readonly document: Parameters<typeof MarkdownDocument>[1]['value']
     readonly isDocs: boolean
+    readonly isLanding: boolean
     readonly toc: readonly TocItem[]
     readonly showToc: boolean
     readonly docsMeta?: DocsPageMeta
-    readonly docsOptions?: DocsCollectionOptions
   }
 
   const t = strings('doc', {
@@ -62,13 +58,12 @@
 
 <SeoHead {...data.seo} icons={undefined} />
 
-{#if data.isDocs && data.docsMeta}
+{#if data.isLanding}
+  <LandingLayout>
+    <MarkdownDocument value={data.document} components={mergedComponents} />
+  </LandingLayout>
+{:else if data.isDocs && data.docsMeta}
   <DocsLayout
-    siteTitle={data.siteTitle}
-    siteLogo={data.siteLogo}
-    siteSecondaryLogo={data.siteSecondaryLogo}
-    homeHref={data.homeHref}
-    locale={data.locale}
     slug={data.slug}
     title={data.title}
     description={data.description}
@@ -80,12 +75,9 @@
     canonical={data.canonical}
     toc={data.toc}
     showToc={data.showToc}
-    searchEnabled={data.docsOptions?.search ?? true}
     meta={data.docsMeta}
-    languages={data.languages}
-    theme={data.theme}
+    nav={data.nav}
     repo={data.repo}
-    {loadSearchIndex}
   >
     <MarkdownDocument value={data.document} components={mergedComponents} />
   </DocsLayout>

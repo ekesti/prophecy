@@ -53,6 +53,11 @@ export const docsStrings = strings('docs', {
     light: 'Light',
     dark: 'Dark',
   },
+  footer: {
+    label: 'Site footer',
+    builtWith: 'Built with Prophecy',
+    repository: 'Repository',
+  },
   callout: {
     note: 'Note',
     info: 'Info',

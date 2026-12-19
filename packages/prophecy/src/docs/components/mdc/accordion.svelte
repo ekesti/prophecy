@@ -1,6 +1,6 @@
 <!--
   @component
-  Container grouping `<AccordionItem>` disclosures into a single archival
+  Container grouping `<AccordionItem>` disclosures into a single
   hairline frame with shared internal dividers.
 -->
 <script lang="ts">

@@ -108,8 +108,23 @@ describe('seo helpers', () => {
     )
   })
 
+  test('resolve_icons defaults to transparent light/dark Ekesti mark', () => {
+    const [light, dark] = resolve_icons(undefined)
+
+    expect(light).toMatchObject({
+      media: '(prefers-color-scheme: light)',
+      type: 'image/svg+xml',
+    })
+    expect(dark).toMatchObject({
+      media: '(prefers-color-scheme: dark)',
+      type: 'image/svg+xml',
+    })
+    expect(decodeURIComponent(light.href)).toContain('#171614')
+    expect(decodeURIComponent(dark.href)).toContain('#e6dfd1')
+    expect(decodeURIComponent(light.href)).not.toContain('<rect')
+  })
+
   test('resolve_icons handles string, light/dark, and svg icons', () => {
-    expect(resolve_icons(undefined)).toEqual([])
     expect(resolve_icons('/favicon.ico')).toEqual([
       { href: '/favicon.ico', type: 'image/x-icon' },
     ])

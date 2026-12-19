@@ -5,15 +5,37 @@ import type { Icon } from '#src/spec/schema.ts'
 export type ThemeScheme = 'auto' | 'light' | 'dark'
 export type ResolvedTheme = 'light' | 'dark'
 
+export interface DocsThemeFonts {
+  readonly display?: string
+  readonly sans?: string
+  readonly mono?: string
+}
+
 export interface DocsThemeConfig {
   readonly accent?: string
   readonly scheme: ThemeScheme
+  readonly fonts?: DocsThemeFonts
 }
 
 export interface DocsRepoConfig {
   readonly url: string
   readonly branch: string
   readonly dir: string
+}
+
+export interface DocsFooterLink {
+  readonly label: string
+  readonly href: string
+}
+
+export interface DocsFooterGroup {
+  readonly title: string
+  readonly links: readonly DocsFooterLink[]
+}
+
+export interface DocsFooterConfig {
+  readonly note?: string
+  readonly groups: readonly DocsFooterGroup[]
 }
 
 export interface DocsLocaleLink {
@@ -29,6 +51,7 @@ export interface SnippetSegment {
 export const THEME_STORAGE_KEY = 'prophecy-theme'
 
 const SAFE_CSS_COLOR = /^[#a-zA-Z0-9(),.%/\s+-]{1,80}$/
+const SAFE_CSS_FONT = /^['"a-zA-Z0-9,\s._-]{1,160}$/
 const EDITABLE_TAGS = new Set(['INPUT', 'TEXTAREA', 'SELECT'])
 
 interface EditableLike {
@@ -149,13 +172,52 @@ export function sanitizeAccentColor(
 }
 
 /**
+ * Validates a CSS `font-family` stack for `--p-user-font-*` injection
+ * safety.
+ */
+export function sanitizeFontFamily(
+  value: string | undefined,
+): string | undefined {
+  if (!value) return undefined
+  const trimmed = value.trim()
+
+  return SAFE_CSS_FONT.test(trimmed) ? trimmed : undefined
+}
+
+function collectFontOverrides(
+  fonts: DocsThemeFonts | undefined,
+): readonly (readonly [string, string | undefined])[] {
+  if (!fonts) return []
+  return [
+    ['--p-user-font-display', sanitizeFontFamily(fonts.display)],
+    ['--p-user-font-sans', sanitizeFontFamily(fonts.sans)],
+    ['--p-user-font-mono', sanitizeFontFamily(fonts.mono)],
+  ]
+}
+
+function collectThemeOverrides(
+  theme: DocsThemeConfig | undefined,
+): string[] {
+  if (!theme) return []
+  const entries: readonly (readonly [string, string | undefined])[] = [
+    ['--p-user-accent', sanitizeAccentColor(theme.accent)],
+    ...collectFontOverrides(theme.fonts),
+  ]
+
+  return entries
+    .filter((entry): entry is readonly [string, string] =>
+      Boolean(entry[1]),
+    )
+    .map(([name, value]) => `${name}:${value};`)
+}
+
+/**
  * Builds the inline pre-paint anti-FOUC `<script>` tag for `<svelte:head>`.
  */
 export function buildThemeInitHead(
   theme: DocsThemeConfig | undefined,
 ): string {
   const scheme = theme?.scheme ?? 'auto'
-  const accent = sanitizeAccentColor(theme?.accent)
   const key = JSON.stringify(THEME_STORAGE_KEY)
   const mode = JSON.stringify(scheme)
   const script =
@@ -164,9 +226,9 @@ export function buildThemeInitHead(
     `var t=r==='light'||r==='dark'?r:(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');` +
     `document.documentElement.dataset.theme=t;` +
     `}catch(e){}})();</script>`
-  const style = accent
-    ? `<style>:root{--p-user-accent:${accent};}</style>`
-    : ''
+  const decls = collectThemeOverrides(theme)
+  const style =
+    decls.length > 0 ? `<style>:root{${decls.join('')}}</style>` : ''
 
   return `${script}${style}`
 }
@@ -218,6 +280,44 @@ export function resolveLogoSources(
  */
 export function isExternalHref(href: string): boolean {
   return /^https?:\/\//i.test(href)
+}
+
+/**
+ * Anchor attributes for a link: external links open in a new tab.
+ */
+export function linkAttrs(href: string): {
+  readonly href: string
+  readonly target?: '_blank'
+  readonly rel?: string
+} {
+  return isExternalHref(href)
+    ? { href, target: '_blank', rel: 'noopener noreferrer' }
+    : { href }
+}
+
+const REPO_HOSTS: Readonly<Record<string, string>> = {
+  'github.com': 'GitHub',
+  'gitlab.com': 'GitLab',
+  'codeberg.org': 'Codeberg',
+}
+
+/**
+ * Names a repository for people: "GitHub: owner/name", or the host and path
+ * for other forges, or `fallback` when the URL does not parse.
+ */
+export function repoLabel(url: string, fallback: string): string {
+  try {
+    const parsed = new URL(url)
+    const host = REPO_HOSTS[parsed.hostname.toLowerCase()]
+    const path = parsed.pathname.replace(/^\/+|\/+$/g, '')
+
+    if (host) {
+      return path ? `${host}: ${path}` : host
+    }
+    return path ? `${parsed.hostname}/${path}` : fallback
+  } catch {
+    return fallback
+  }
 }
 
 interface ScrollRevealNode {

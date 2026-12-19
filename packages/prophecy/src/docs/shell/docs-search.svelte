@@ -358,25 +358,22 @@
     inset: 0;
     border: 0;
     padding: 0;
-    background: color-mix(in oklab, var(--p-ink) 50%, transparent);
+    background: var(--p-scrim);
+    backdrop-filter: blur(3px);
     cursor: default;
   }
 
+  /* The same language as the header: tinted keys, inverted key chips. */
   .p-search-dialog {
-    --p-key-active-bg: var(--p-fg);
-    --p-key-active-fg: var(--p-bg);
-    --p-kbd-bg: var(--p-keycap-bg);
-    --p-kbd-fg: var(--p-fg-muted);
-    --p-kbd-ring: var(--p-border-strong);
     position: relative;
     z-index: 1;
     display: flex;
     flex-direction: column;
     width: min(620px, 100%);
     max-height: min(76dvh, 580px);
-    border: 1px solid var(--p-border-strong);
+    border: 1px solid var(--p-border);
     box-shadow: var(--p-elevation);
-    border-radius: var(--p-radius-md);
+    border-radius: 14px;
     background: var(--p-bg);
     color: var(--p-fg);
     overflow: hidden;
@@ -386,14 +383,13 @@
     display: flex;
     align-items: center;
     gap: 0.625rem;
-    padding: 1rem;
+    padding: 0.875rem 1rem;
     border-bottom: 1px solid var(--p-border);
-    background: var(--p-surface);
   }
 
   .p-search-bar :global(.p-search-icon) {
     flex: none;
-    color: var(--p-accent);
+    color: var(--p-fg-subtle);
   }
 
   .p-search-input {
@@ -403,8 +399,8 @@
     background: transparent;
     color: var(--p-fg);
     font-family: var(--p-font-sans);
-    font-size: 1.125rem;
-    font-weight: 480;
+    font-size: 1.0625rem;
+    font-weight: 450;
     line-height: 1.4;
     outline: none;
   }
@@ -430,14 +426,14 @@
     height: 24px;
     padding: 0;
     border: 0;
-    border-radius: var(--p-radius-sm);
+    border-radius: 6px;
     background: transparent;
     color: var(--p-fg-muted);
     cursor: pointer;
   }
 
   .p-search-clear:hover {
-    background: var(--p-surface-2);
+    background: var(--p-key-bg);
     color: var(--p-fg);
   }
 
@@ -453,9 +449,8 @@
 
   .p-search-esc:hover :global(.p-kbd),
   .p-search-esc:focus-visible :global(.p-kbd) {
-    --p-kbd-bg: var(--p-key-active-bg);
-    --p-kbd-fg: var(--p-key-active-fg);
-    --p-kbd-ring: var(--p-key-active-bg);
+    --p-kbd-bg: var(--p-accent);
+    --p-kbd-fg: var(--p-accent-fg);
   }
 
   .p-search-body {
@@ -487,21 +482,13 @@
     position: relative;
     display: flex;
     align-items: center;
-    border: 1px solid transparent;
-    border-radius: var(--p-radius-sm);
-    transition:
-      background-color var(--p-dur) var(--p-ease),
-      border-color var(--p-dur) var(--p-ease);
+    border-radius: 8px;
+    transition: background-color var(--p-dur) var(--p-ease);
   }
 
   .p-search-hit.is-selected {
-    background: var(--p-surface-2);
-    border-color: color-mix(
-      in oklab,
-      var(--p-accent) 28%,
-      var(--p-border-strong)
-    );
-    box-shadow: inset 2px 0 0 var(--p-accent);
+    background: var(--p-key-bg);
+    box-shadow: inset 0 0 0 1px var(--p-key-ring);
   }
 
   .p-search-link {
@@ -511,7 +498,7 @@
     flex: 1;
     min-width: 0;
     overflow: hidden;
-    padding: 0.875rem 1rem;
+    padding: 0.75rem 0.875rem;
     color: var(--p-fg);
     text-decoration: none;
   }
@@ -534,8 +521,8 @@
   }
 
   .p-search-title {
-    font-size: 1rem;
-    font-weight: 580;
+    font-size: 0.9375rem;
+    font-weight: 600;
     line-height: 1.35;
     overflow-wrap: break-word;
     color: var(--p-fg);
@@ -581,17 +568,15 @@
   }
 
   .p-search-snippet mark {
-    padding: 0.04em 0.18em;
-    border-radius: var(--p-radius-xs);
-    background: color-mix(in oklab, var(--p-accent) 12%, var(--p-bg));
+    background: none;
     color: var(--p-accent);
     font-weight: 600;
   }
 
   .p-search-hit :global(.p-search-enter) {
     flex: none;
-    margin-right: 0.75rem;
-    color: var(--p-accent);
+    margin-right: 0.875rem;
+    color: var(--p-fg-subtle);
   }
 
   .p-search-foot {
@@ -603,7 +588,6 @@
     gap: 0.75rem 1rem;
     padding: 0.625rem 1rem;
     border-top: 1px solid var(--p-border);
-    background: var(--p-surface);
     font-size: var(--p-text-xs);
     color: var(--p-fg-muted);
   }

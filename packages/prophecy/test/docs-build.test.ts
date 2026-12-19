@@ -2,6 +2,10 @@ import { describe, expect, it } from 'bun:test'
 import { readdir, readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
+import {
+  buildThemeInitHead,
+  sanitizeFontFamily,
+} from '#src/docs/shell/helpers.ts'
 import { run_build } from '#src/engine/run.ts'
 
 import { make_site } from './site.ts'
@@ -46,6 +50,11 @@ dir = "docs-site"
 [theme]
 accent = "#b83a1b"
 scheme = "auto"
+
+[theme.fonts]
+display = "'Archivo Variable', sans-serif"
+sans = "'Inter Variable', sans-serif"
+mono = "'IBM Plex Mono', monospace"
 
 [[versions]]
 label = "v2.0"
@@ -235,7 +244,17 @@ describe('docs preset E2E build', () => {
 
     // Theme anti-FOUC script, accent token, versions, and locale switcher
     expect(gettingStarted).toContain('dataset.theme')
+    expect(gettingStarted).toContain('p-site-footer')
     expect(gettingStarted).toContain('--p-user-accent:#b83a1b')
+    expect(gettingStarted).toContain(
+      "--p-user-font-display:'Archivo Variable', sans-serif",
+    )
+    expect(gettingStarted).toContain(
+      "--p-user-font-sans:'Inter Variable', sans-serif",
+    )
+    expect(gettingStarted).toContain(
+      "--p-user-font-mono:'IBM Plex Mono', monospace",
+    )
     expect(gettingStarted).toContain('v2.0')
     expect(gettingStarted).toContain('href="/ja/guides/getting-started"')
 
@@ -524,4 +543,30 @@ Binary header details.
     expect(guideHtml).toContain('<br>')
     expect(guideHtml).toContain('Wire format internals')
   }, 45_000)
+})
+
+describe('theme font overrides', () => {
+  it('sanitizes font-family stacks and omits empty or unsafe values', () => {
+    expect(
+      sanitizeFontFamily("  'Inter Variable', system-ui, sans-serif  "),
+    ).toBe("'Inter Variable', system-ui, sans-serif")
+    expect(
+      sanitizeFontFamily('url(https://evil.test/x.css)'),
+    ).toBeUndefined()
+    expect(
+      sanitizeFontFamily('Arial;}</style><script>x</script>'),
+    ).toBeUndefined()
+    expect(buildThemeInitHead({ scheme: 'auto' })).not.toContain('<style>')
+    expect(buildThemeInitHead({ scheme: 'auto' })).not.toContain(
+      'scrollBehavior',
+    )
+    expect(
+      buildThemeInitHead({
+        scheme: 'dark',
+        fonts: { sans: "'Geist', sans-serif", mono: 'bad;injection' },
+      }),
+    ).toContain(
+      "<style>:root{--p-user-font-sans:'Geist', sans-serif;}</style>",
+    )
+  })
 })

@@ -6,6 +6,7 @@
 -->
 <script lang="ts">
   import ChevronRight from '@lucide/svelte/icons/chevron-right'
+  import { prefersReducedMotion } from 'svelte/motion'
 
   import type { TocItem } from '#src/docs/markdown.ts'
   import { docsStrings } from '#src/docs/strings.ts'
@@ -40,7 +41,41 @@
   const flat = $derived(flattenToc(items))
   let activeId = $state<string>('')
   let detailsEl = $state<HTMLDetailsElement | undefined>(undefined)
+  let railEl = $state<HTMLDivElement>()
   let listEl = $state<HTMLUListElement>()
+
+  function computeTocScrollTop(
+    container: HTMLElement,
+    row: Element,
+  ): number | undefined {
+    const maxScroll = container.scrollHeight - container.clientHeight
+
+    if (maxScroll <= 1) return undefined
+    const inset = Math.min(72, Math.round(container.clientHeight * 0.2))
+    const containerRect = container.getBoundingClientRect()
+    const rowRect = row.getBoundingClientRect()
+    const topGap = rowRect.top - containerRect.top
+    const bottomGap = containerRect.bottom - rowRect.bottom
+
+    if (topGap < inset) {
+      return Math.max(0, container.scrollTop + topGap - inset)
+    }
+    if (bottomGap < inset) {
+      return Math.min(maxScroll, container.scrollTop + inset - bottomGap)
+    }
+    return undefined
+  }
+
+  function keepActiveVisible(container: HTMLElement, row: Element): void {
+    const nextTop = computeTocScrollTop(container, row)
+
+    if (nextTop === undefined) return
+    if (Math.abs(nextTop - container.scrollTop) < 1) return
+    container.scrollTo({
+      top: nextTop,
+      behavior: prefersReducedMotion.current ? 'instant' : 'smooth',
+    })
+  }
 
   const currentHeading = $derived(
     flat.find((item) => item.id === activeId)?.text,
@@ -90,6 +125,7 @@
     }
 
     align()
+    if (railEl) keepActiveVisible(railEl, row)
     const observer = new ResizeObserver(align)
     observer.observe(list)
     observer.observe(row)
@@ -147,11 +183,16 @@
     </details>
   {:else}
     <aside
-      class="p-toc-rail {className}"
+      class="p-toc-rail p-pane is-end {className}"
       aria-label={docsStrings.toc.title()}
     >
-      <div class="p-toc-rail-inner p-thin-scroll" use:scrollReveal>
+      <div
+        class="p-toc-rail-inner p-thin-scroll"
+        bind:this={railEl}
+        use:scrollReveal
+      >
         <h2 class="p-toc-heading p-kicker">{docsStrings.toc.title()}</h2>
+        <div class="p-toc-progress" aria-hidden="true"></div>
         <nav aria-label={docsStrings.toc.title()}>
           {@render links()}
         </nav>
@@ -161,20 +202,49 @@
 {/if}
 
 <style>
-  .p-toc-rail {
-    position: sticky;
-    top: var(--p-header-h);
-    height: calc(100dvh - var(--p-header-h));
-    width: var(--p-toc-w);
-    flex: none;
-  }
-
   .p-toc-rail-inner {
-    height: 100%;
-    margin-right: max(0.375rem, calc(var(--p-gutter) - 1rem));
+    flex: 1;
+    min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding: var(--p-inset) 1.25rem 2.5rem 0.625rem;
+    padding: 1rem 1rem 1.25rem;
+  }
+
+  /* How far through the page the reader is, filled by the scroll alone. */
+  .p-toc-progress {
+    height: 2px;
+    margin: 0 0 0.875rem;
+    border-radius: 1px;
+    background: var(--p-border);
+    overflow: hidden;
+  }
+
+  .p-toc-progress::after {
+    content: '';
+    display: block;
+    height: 100%;
+    background: var(--p-accent);
+    transform-origin: left;
+    scale: 0 1;
+  }
+
+  @supports (animation-timeline: scroll()) {
+    .p-toc-progress::after {
+      animation: p-toc-read linear both;
+      animation-timeline: scroll(root block);
+    }
+  }
+
+  @supports not (animation-timeline: scroll()) {
+    .p-toc-progress {
+      display: none;
+    }
+  }
+
+  @keyframes p-toc-read {
+    to {
+      scale: 1 1;
+    }
   }
 
   .p-toc-heading {

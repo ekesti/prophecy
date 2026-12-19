@@ -1,28 +1,37 @@
 <!--
   @component
-  Sticky Ekesti-style matte ink slab masthead built on `@ekesti/prophecy/ui`
-  (`TopbarShell`, `SearchTrigger`, `GithubIcon`) with uniform 32px tactile
-  `.p-key` controls, Archivo typography throughout, version switcher,
-  top-level nav, locale switcher, color scheme toggle, repo link, and mobile
-  drawer toggle.
+  The site header: logo and title, the site's sections, search, version,
+  language, theme and repository.
 -->
 <script lang="ts">
+  import '#src/ui/chrome.css'
+  import '#src/docs/styles/tokens.css'
+  import { page } from '$app/state'
   import Menu from '@lucide/svelte/icons/menu'
   import X from '@lucide/svelte/icons/x'
   import type { Snippet } from 'svelte'
 
-  import type { DocsNavLink, DocsVersionLink } from '#src/docs/nav.ts'
+  import { EKESTI_MARK, EKESTI_MARK_SIZE } from '#src/brand.ts'
+  import type { DocsVersionLink, NavSection } from '#src/docs/nav.ts'
+  import type { SearchRecord } from '#src/docs/search-client.ts'
   import { docsStrings } from '#src/docs/strings.ts'
   import type { Icon, SiteLogo } from '#src/spec/schema.ts'
   import { GithubIcon, SearchTrigger, TopbarShell } from '#src/ui/index.ts'
 
-  import { isExternalHref, resolveLogoSources } from './helpers.ts'
+  import DocsSearch from './docs-search.svelte'
+  import {
+    buildThemeInitHead,
+    isExternalHref,
+    repoLabel,
+    resolveLogoSources,
+  } from './helpers.ts'
   import type {
     DocsLocaleLink,
     DocsRepoConfig,
     DocsThemeConfig,
   } from './helpers.ts'
   import LocaleSwitcher from './locale-switcher.svelte'
+  import { getDocsShellState } from './shell-state.ts'
   import ThemeToggle from './theme-toggle.svelte'
   import VersionSwitcher from './version-switcher.svelte'
 
@@ -31,17 +40,17 @@
     readonly siteLogo?: SiteLogo
     readonly siteSecondaryLogo?: Icon
     readonly secondaryLogo?: Snippet
-    readonly homeHref: string
+    readonly homeHref?: string
     readonly locale: string
-    readonly nav: readonly DocsNavLink[]
-    readonly versions: readonly DocsVersionLink[]
-    readonly languages: readonly DocsLocaleLink[]
-    readonly theme: DocsThemeConfig
+    readonly nav: readonly NavSection[]
+    readonly versions?: readonly DocsVersionLink[]
+    readonly languages?: readonly DocsLocaleLink[]
+    readonly theme?: DocsThemeConfig
     readonly repo?: DocsRepoConfig
-    readonly searchEnabled: boolean
-    readonly menuOpen: boolean
-    readonly onToggleMenu: () => void
-    readonly onOpenSearch: () => void
+    readonly searchEnabled?: boolean
+    readonly loadSearchIndex?: (
+      locale: string,
+    ) => Promise<readonly SearchRecord[]>
   }
 
   let {
@@ -49,38 +58,59 @@
     siteLogo,
     siteSecondaryLogo,
     secondaryLogo,
-    homeHref,
+    homeHref = '/',
     locale,
     nav,
-    versions,
-    languages,
-    theme,
+    versions = [],
+    languages = [],
+    theme = { scheme: 'auto' },
     repo,
-    searchEnabled,
-    menuOpen,
-    onToggleMenu,
-    onOpenSearch,
+    searchEnabled = true,
+    loadSearchIndex,
   }: Props = $props()
 
-  const REPO_HOSTS: Readonly<Record<string, string>> = {
-    'github.com': 'GitHub',
-    'gitlab.com': 'GitLab',
-    'codeberg.org': 'Codeberg',
+  const shell = getDocsShellState()
+  let searchOpen = $state(false)
+  let scrollY = $state(0)
+
+  function normalizePath(path: string): string {
+    const clean = path.replace(/\/+$/, '')
+
+    return clean || '/'
   }
 
-  function formatRepoLabel(url: string): string {
-    try {
-      const parsed = new URL(url)
-      const host = REPO_HOSTS[parsed.hostname.toLowerCase()]
-      const path = parsed.pathname.replace(/^\/+|\/+$/g, '')
+  function matchesPrefix(pathname: string, href: string): boolean {
+    const cur = normalizePath(pathname)
+    const target = normalizePath(href)
 
-      if (host) return path ? `${host}: ${path}` : host
-      return path ? `${parsed.hostname}/${path}` : 'Repository'
-    } catch {
-      return 'Repository'
-    }
+    if (target === '/') return cur === '/'
+    return cur === target || cur.startsWith(`${target}/`)
   }
 
+  function resolveActiveHref(
+    links: readonly NavSection[],
+    pathname: string,
+    home: string,
+  ): string | undefined {
+    const internal = links.filter((link) => !isExternalHref(link.href))
+    const homeNorm = normalizePath(home)
+    const nonHome = internal
+      .filter((link) => normalizePath(link.href) !== homeNorm)
+      .filter((link) => matchesPrefix(pathname, link.href))
+      .toSorted((a, b) => b.href.length - a.href.length)
+
+    if (nonHome.length > 0) return nonHome[0]?.href
+    return internal.find((link) => normalizePath(link.href) === homeNorm)
+      ?.href
+  }
+
+  const themeHeadHtml = $derived(buildThemeInitHead(theme))
+  const repoName = $derived(
+    repo ? repoLabel(repo.url, docsStrings.footer.repository()) : '',
+  )
+  const activeHref = $derived(
+    resolveActiveHref(nav, page.url.pathname, homeHref),
+  )
   const customPrimaryLogo = $derived(
     siteLogo === false ? undefined : siteLogo,
   )
@@ -90,12 +120,16 @@
   const hasSecondaryLogo = $derived(
     Boolean(secondaryLogo || siteSecondaryLogo),
   )
-  const links = $derived(nav.filter((item) => item.href !== repo?.url))
-  const repoLabel = $derived(repo ? formatRepoLabel(repo.url) : '')
+  const menuOpen = $derived(shell?.menuOpen ?? false)
   const menuLabel = $derived(
     menuOpen ? docsStrings.nav.closeMenu() : docsStrings.nav.menu(),
   )
 </script>
+
+<svelte:head>
+  <!-- eslint-disable-next-line svelte/no-at-html-tags -->
+  {@html themeHeadHtml}
+</svelte:head>
 
 {#snippet renderLogoMark(
   spec: Icon,
@@ -106,7 +140,7 @@
       class="p-brand-mark"
       style:mask-image={`url("${spec.svg}")`}
       style:background-color={spec.tint === 'accent'
-        ? 'var(--p-bar-accent, #e07a52)'
+        ? 'var(--p-bar-accent)'
         : spec.tint}
       aria-hidden="true"
     ></span>
@@ -124,19 +158,21 @@
 {/snippet}
 
 {#snippet headerBrand()}
-  <button
-    type="button"
-    class="p-key p-key-icon p-menu-toggle"
-    aria-label={menuLabel}
-    aria-expanded={menuOpen}
-    onclick={onToggleMenu}
-  >
-    {#if menuOpen}
-      <X size={16} strokeWidth={2} aria-hidden="true" />
-    {:else}
-      <Menu size={16} strokeWidth={2} aria-hidden="true" />
-    {/if}
-  </button>
+  {#if shell}
+    <button
+      type="button"
+      class="p-key p-key-icon p-menu-toggle"
+      aria-label={menuLabel}
+      aria-expanded={menuOpen}
+      onclick={() => shell.toggleMenu()}
+    >
+      {#if menuOpen}
+        <X size={16} strokeWidth={2} aria-hidden="true" />
+      {:else}
+        <Menu size={16} strokeWidth={2} aria-hidden="true" />
+      {/if}
+    </button>
+  {/if}
 
   <a href={homeHref} class="p-brand">
     {#if customPrimaryLogo}
@@ -144,15 +180,11 @@
     {:else if siteLogo !== false}
       <svg
         class="p-brand-mark p-brand-default"
-        viewBox="0 0 248 160"
+        viewBox="0 0 {EKESTI_MARK_SIZE.width} {EKESTI_MARK_SIZE.height}"
         fill="none"
         aria-hidden="true"
       >
-        <path
-          fill="currentColor"
-          fill-rule="evenodd"
-          d="M22 0H238Q254 0 244 15L197 75Q193 80 197 85L244 145Q254 160 238 160H10Q0 160 0 150V26Q0 22 3 18L14 4Q17 0 22 0ZM26 12H118Q124 12 124 18V39Q124 45 118 45H53Q50 45 50 48V62Q50 65 53 65H114Q120 65 120 71V89Q120 95 114 95H53Q50 95 50 98V112Q50 115 53 115H118Q124 115 124 121V142Q124 148 118 148H18Q12 148 12 142V28Q12 25 15 22L21 14Q23 12 26 12Z"
-        />
+        <path fill="currentColor" fill-rule="evenodd" d={EKESTI_MARK} />
       </svg>
     {/if}
     {#if hasPrimaryLogo && hasSecondaryLogo}
@@ -171,15 +203,16 @@
 
 {#snippet headerNav()}
   <nav class="p-topnav" aria-label={docsStrings.nav.collections()}>
-    {#each links as item (`${item.href}-${item.label}`)}
+    {#each nav as item (`${item.href}-${item.label}`)}
       {@const external = isExternalHref(item.href)}
+      {@const active = !external && item.href === activeHref}
       <a
         href={item.href}
         target={external ? '_blank' : undefined}
         rel={external ? 'noopener noreferrer' : undefined}
         class="p-topnav-link"
-        class:is-active={item.active}
-        aria-current={item.active ? 'true' : undefined}
+        class:is-active={active}
+        aria-current={active ? 'true' : undefined}
       >
         {item.label}
       </a>
@@ -195,7 +228,9 @@
       ariaLabel={docsStrings.search.button()}
       minWidth="168px"
       iconSize={14}
-      onclick={onOpenSearch}
+      onclick={() => {
+        searchOpen = true
+      }}
       class="p-header-search"
     />
   {/if}
@@ -218,86 +253,104 @@
       class="p-key p-key-icon p-repo-link"
       target="_blank"
       rel="noopener noreferrer"
-      aria-label={repoLabel}
-      title={repoLabel}
+      aria-label={repoName}
+      title={repoName}
     >
       <GithubIcon size={18} />
     </a>
   {/if}
 {/snippet}
 
+<svelte:window bind:scrollY />
+
 <TopbarShell
-  class="p-docs-header"
+  class={scrollY > 0 ? 'p-nav-rail is-scrolled' : 'p-nav-rail'}
   brand={headerBrand}
-  nav={links.length > 0 ? headerNav : undefined}
+  nav={nav.length > 0 ? headerNav : undefined}
   actions={headerActions}
 />
 
+{#if searchEnabled}
+  <DocsSearch bind:open={searchOpen} {locale} loadIndex={loadSearchIndex} />
+{/if}
+
 <style>
-  :global(.p-docs-header) {
+  /* The ink bar spans the frame only, its ends on the page's rails. */
+  /* The header is the top of the sheet: the frame's width, in its
+     colour, with a hairline under it once the page scrolls. */
+  :global(.p-nav-rail) {
     position: fixed;
-    inset: 0 0 auto;
+    top: 0;
+    left: var(--p-sheet-x);
     z-index: 50;
+    isolation: isolate;
+    width: var(--p-sheet-w);
     height: var(--p-header-h);
-    padding-inline: var(
-      --p-sheet-margin,
-      clamp(0.5rem, 0.25rem + 0.75vw, 1rem)
-    );
-    background: var(--p-bg);
-    color: var(--p-bar-fg);
-    font-family: var(--p-font-display);
-    --p-focus-ring: var(--p-bar-accent, #e07a52);
-  }
-
-  :global(.p-docs-header .p-bar-slab) {
-    height: var(--p-bar-h);
-    width: 100%;
-    gap: clamp(0.875rem, 2.5vw, 1.75rem);
-    padding-inline: 1.5rem 0.75rem;
-    border: 0;
-    border-radius: 0 0 var(--p-bar-radius, 8px) var(--p-bar-radius, 8px);
+    padding-inline: clamp(1.25rem, 3vw, 2.25rem);
+    container: p-bar / inline-size;
     background: var(--p-bar-bg);
-    box-shadow: var(--p-bar-ring, none);
     color: var(--p-bar-fg);
   }
 
-  @media (width >= 1024px) {
-    :global(.p-docs-header) {
-      --p-edge: max(1rem, calc(var(--p-gutter) - 0.5rem));
-      padding-inline: var(--p-edge);
-    }
-
-    :global(.p-docs-header .p-bar-slab) {
-      max-width: calc(94rem - 2 * var(--p-edge));
-      margin-inline: auto;
-    }
+  :global(.p-nav-rail)::before {
+    content: '';
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    opacity: var(--p-grain-sheet);
+    background-image: var(--p-grain);
+    background-size: var(--p-grain-size);
+    pointer-events: none;
   }
 
-  :global(.p-docs-header .p-topbar-brand) {
+  :global(.p-nav-rail)::after {
+    content: '';
+    position: absolute;
+    inset: auto 0 0;
+    height: 1px;
+    background: var(--p-bar-border);
+    opacity: 0;
+    transition: opacity 240ms ease;
+    pointer-events: none;
+  }
+
+  :global(.p-nav-rail.is-scrolled)::after {
+    opacity: 1;
+  }
+
+  :global(.p-nav-rail .p-bar-slab) {
+    height: 100%;
+    width: 100%;
+    gap: clamp(0.875rem, 2vw, 1.5rem);
+    padding-inline: 0;
+    border: 0;
+    border-radius: 0;
+    background: none;
+    box-shadow: none;
+    color: var(--p-bar-fg);
+  }
+
+  :global(.p-nav-rail .p-topbar-brand) {
     gap: 0.625rem;
     min-width: 0;
-    flex: 0 1 auto;
+    flex: none;
   }
 
-  :global(.p-docs-header .p-topbar-nav) {
+  :global(.p-nav-rail .p-topbar-nav) {
     height: 100%;
     min-width: 0;
   }
 
-  :global(.p-docs-header .p-topbar-actions) {
+  :global(.p-nav-rail .p-topbar-actions) {
     flex: none;
     gap: 8px;
   }
 
-  /* Keep one cohesive typeface (Archivo) across the entire ink slab. */
-  :global(.p-docs-header .p-label),
-  :global(.p-docs-header .p-search-kbd),
-  :global(.p-docs-header .p-dropdown-code),
-  :global(.p-docs-header .p-version-pill) {
-    font-family: var(--p-font-display);
+  :global(.p-nav-rail .p-header-search) {
+    font-size: 0.875rem;
   }
 
-  :global(.p-docs-header .p-header-search .p-search-kbd) {
+  :global(.p-nav-rail .p-header-search .p-search-kbd) {
     width: 22px;
     min-width: 22px;
     height: 22px;
@@ -320,8 +373,8 @@
 
   .p-brand-mark,
   .p-brand-logo {
-    height: 25px;
-    max-width: 5rem;
+    height: 24px;
+    max-width: 4.5rem;
     object-fit: contain;
     width: auto;
     flex: none;
@@ -356,7 +409,7 @@
   }
 
   .p-brand:hover {
-    color: var(--p-bar-accent, #e07a52);
+    opacity: 0.75;
   }
 
   .p-brand-logo.dark,
@@ -369,67 +422,85 @@
   }
 
   .p-brand-title {
-    min-width: 0;
-    font-family: var(--p-font-display);
-    font-size: 1.0625rem;
-    font-weight: 680;
-    letter-spacing: -0.028em;
-    white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: var(--p-font-display);
+    font-size: 1rem;
+    font-weight: 650;
+    letter-spacing: -0.02em;
   }
 
   .p-topnav {
     display: flex;
     align-items: center;
-    gap: 1.375rem;
+    gap: 0.25rem;
     height: 100%;
     min-width: 0;
-    overflow-x: auto;
-    scrollbar-width: none;
   }
 
   .p-topnav-link {
     position: relative;
     display: inline-flex;
     align-items: center;
-    flex: none;
-    height: 100%;
-    padding: 0 0.25rem;
+    height: 2rem;
+    padding-inline: 0.75rem;
+    border-radius: 6px;
+    white-space: nowrap;
     color: var(--p-bar-muted);
-    font-family: var(--p-font-display);
-    font-size: 0.875rem;
+    font-size: var(--p-text-sm);
     font-weight: 500;
     text-decoration: none;
-    white-space: nowrap;
-    transition: color var(--p-dur) var(--p-ease);
+    transition:
+      color var(--p-dur) var(--p-ease),
+      background-color var(--p-dur) var(--p-ease);
   }
 
   .p-topnav-link:hover,
-  .p-topnav-link:focus-visible,
+  .p-topnav-link:focus-visible {
+    color: var(--p-bar-fg);
+    background: var(--p-key-bg);
+  }
+
+  .p-topnav-link:hover,
+  .p-topnav-link:focus-visible {
+    background: var(--p-surface);
+  }
+
   .p-topnav-link.is-active {
     color: var(--p-bar-fg);
   }
 
-  .p-topnav-link::after {
+  .p-topnav-link.is-active::after {
     content: '';
     position: absolute;
-    right: 0.125rem;
-    bottom: 8px;
-    left: 0.125rem;
+    inset: auto 0.75rem calc((var(--p-header-h) - 2rem) / -2);
     height: 2px;
-    border-radius: 1px;
-    background: var(--p-bar-accent, #e07a52);
-    transform: scaleX(0);
-    transition: transform var(--p-dur-slow) var(--p-ease);
-  }
-
-  .p-topnav-link:is(.is-active, :hover, :focus-visible)::after {
-    transform: scaleX(1);
+    background: var(--p-accent);
   }
 
   .p-menu-toggle {
     display: none;
+  }
+
+  /* On the narrow docs frame the header tightens: the search keeps its
+     icon and key, the links their words. */
+  @container p-bar (width < 60rem) {
+    :global(.p-nav-rail .p-header-search) {
+      --p-search-min-w: 0px;
+    }
+
+    :global(.p-nav-rail .p-header-search .p-search-label) {
+      display: none;
+    }
+
+    .p-topnav-link {
+      padding-inline: 0.5rem;
+    }
+
+    .p-topnav-link.is-active::after {
+      inset-inline: 0.5rem;
+    }
   }
 
   @media (width < 1024px) {
@@ -437,7 +508,7 @@
       display: inline-flex;
     }
 
-    :global(.p-docs-header .p-topbar-nav) {
+    :global(.p-nav-rail .p-topbar-nav) {
       display: none;
     }
   }
@@ -445,34 +516,34 @@
   @media (width < 640px) {
     .p-brand-mark,
     .p-brand-logo {
-      height: 1.25rem;
+      height: 17px;
     }
 
     .p-brand-title {
       font-size: 1rem;
     }
 
-    :global(.p-docs-header .p-bar-slab) {
+    :global(.p-nav-rail .p-bar-slab) {
       gap: 0.5rem;
       padding-inline: 10px;
     }
 
-    :global(.p-docs-header .p-topbar-brand) {
+    :global(.p-nav-rail .p-topbar-brand) {
       gap: 0.5rem;
     }
 
-    :global(.p-docs-header .p-topbar-actions) {
+    :global(.p-nav-rail .p-topbar-actions) {
       gap: 6px;
     }
 
-    :global(header.p-docs-header .p-topbar-actions .p-header-version),
-    :global(header.p-docs-header .p-topbar-actions .p-repo-link) {
+    :global(header.p-nav-rail .p-topbar-actions .p-header-version),
+    :global(header.p-nav-rail .p-topbar-actions .p-repo-link) {
       display: none;
     }
   }
 
   @media (width < 460px) {
-    :global(header.p-docs-header .p-topbar-actions .p-dropdown-code) {
+    :global(header.p-nav-rail .p-topbar-actions .p-dropdown-code) {
       display: none;
     }
   }
@@ -489,11 +560,11 @@
   }
 
   @media (width < 370px) {
-    :global(header.p-docs-header .p-topbar-actions .p-dropdown-caret) {
+    :global(header.p-nav-rail .p-topbar-actions .p-dropdown-caret) {
       display: none;
     }
 
-    :global(header.p-docs-header .p-topbar-actions .p-locale-trigger) {
+    :global(header.p-nav-rail .p-topbar-actions .p-locale-trigger) {
       width: var(--p-key-h);
       padding-inline: 0;
       justify-content: center;

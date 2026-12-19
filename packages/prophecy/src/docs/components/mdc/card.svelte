@@ -5,6 +5,8 @@
 <script lang="ts">
   import type { Snippet } from 'svelte'
 
+  import { isExternalHref } from '#src/docs/shell/helpers.ts'
+
   import Icon from '../icon.svelte'
   import Badge from './badge.svelte'
 
@@ -31,7 +33,7 @@
   }: Props = $props()
 
   const isExternal = $derived(
-    target === '_blank' || Boolean(href && /^https?:\/\//i.test(href)),
+    target === '_blank' || Boolean(href && isExternalHref(href)),
   )
   const resolvedTarget = $derived(
     target ?? (isExternal ? '_blank' : undefined),

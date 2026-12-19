@@ -1,48 +1,28 @@
 <!--
   @component
-  Responsive 3-column Ekesti-derived documentation shell for Prophecy Docs.
-  Imports fonts and design tokens ONLY here so non-docs sites pay zero bytes.
+  The three-column docs layout: sidebar, article, table of contents.
+  Defaults to system fonts; sites override via `theme.fonts` or `--p-user-font-*`.
 -->
 <script lang="ts">
-  import '@fontsource-variable/archivo/standard.css'
-  import '@fontsource-variable/inter'
-  import '@fontsource/ibm-plex-mono/400.css'
-  import '@fontsource/ibm-plex-mono/500.css'
-  import '#src/ui/chrome.css'
-  import '#src/docs/styles/tokens.css'
   import '#src/docs/styles/prose.css'
   import ExternalLink from '@lucide/svelte/icons/external-link'
   import Pencil from '@lucide/svelte/icons/pencil'
   import type { Snippet } from 'svelte'
 
   import type { TocItem } from '#src/docs/markdown.ts'
-  import type { DocsPageMeta } from '#src/docs/nav.ts'
-  import type { SearchRecord } from '#src/docs/search-client.ts'
+  import type { DocsPageMeta, NavSection } from '#src/docs/nav.ts'
   import { docsStrings } from '#src/docs/strings.ts'
-  import type { Icon, SiteLogo } from '#src/spec/schema.ts'
 
   import DocsBreadcrumbs from './docs-breadcrumbs.svelte'
-  import DocsHeader from './docs-header.svelte'
   import DocsPagination from './docs-pagination.svelte'
-  import DocsSearch from './docs-search.svelte'
   import DocsSidebar from './docs-sidebar.svelte'
   import DocsToc from './docs-toc.svelte'
-  import { buildThemeInitHead } from './helpers.ts'
-  import type {
-    DocsLocaleLink,
-    DocsRepoConfig,
-    DocsThemeConfig,
-  } from './helpers.ts'
+  import type { DocsRepoConfig } from './helpers.ts'
   import { reveal } from './motion.ts'
   import PageScrollbar from './page-scrollbar.svelte'
+  import { getDocsShellState } from './shell-state.ts'
 
   interface Props {
-    readonly siteTitle: string
-    readonly siteLogo?: SiteLogo
-    readonly siteSecondaryLogo?: Icon
-    readonly secondaryLogo?: Snippet
-    readonly homeHref?: string
-    readonly locale: string
     readonly slug: string
     readonly title?: string
     readonly description?: string
@@ -52,24 +32,13 @@
     readonly canonical?: string
     readonly toc?: readonly TocItem[]
     readonly showToc?: boolean
-    readonly searchEnabled?: boolean
     readonly meta: DocsPageMeta
-    readonly languages?: readonly DocsLocaleLink[]
-    readonly theme?: DocsThemeConfig
+    readonly nav?: readonly NavSection[]
     readonly repo?: DocsRepoConfig
-    readonly loadSearchIndex?: (
-      locale: string,
-    ) => Promise<readonly SearchRecord[]>
     readonly children?: Snippet
   }
 
   let {
-    siteTitle,
-    siteLogo,
-    siteSecondaryLogo,
-    secondaryLogo,
-    homeHref = '/',
-    locale,
     slug,
     title,
     description,
@@ -79,22 +48,26 @@
     canonical,
     toc = [],
     showToc = true,
-    searchEnabled = true,
     meta,
-    languages = [],
-    theme = { scheme: 'auto' },
+    nav = [],
     repo,
-    loadSearchIndex,
     children,
   }: Props = $props()
 
   const uid = $props.id()
   const printWindowId = `${uid}-print-window`
+  const shell = getDocsShellState()
 
-  let menuOpen = $state(false)
-  let searchOpen = $state(false)
+  let localMenuOpen = $state(false)
 
-  const themeHeadHtml = $derived(buildThemeInitHead(theme))
+  const menuOpen = $derived(shell ? shell.menuOpen : localMenuOpen)
+  const closeMenu = () => {
+    if (shell) {
+      shell.closeMenu()
+      return
+    }
+    localMenuOpen = false
+  }
   const hasToc = $derived(showToc && toc.length > 0)
   const showTrail = $derived(
     meta.breadcrumbs.length > 1 || meta.breadcrumbs[0]?.title !== title,
@@ -102,290 +75,142 @@
 
   $effect(() => {
     void slug
-    menuOpen = false
+    closeMenu()
   })
 </script>
 
-<svelte:head>
-  <!-- eslint-disable-next-line svelte/no-at-html-tags -->
-  {@html themeHeadHtml}
-</svelte:head>
-
-<div class="p-shell">
-  <a class="p-skip" href="#p-main-content">
-    {docsStrings.nav.skipToContent()}
-  </a>
-
-  <DocsHeader
-    {siteTitle}
-    {siteLogo}
-    {siteSecondaryLogo}
-    {secondaryLogo}
-    {homeHref}
-    {locale}
-    nav={meta.nav}
+<div class="p-shell-body">
+  <DocsSidebar
+    home={meta.home}
+    pages={meta.pages}
+    tree={meta.tree}
+    collections={meta.collections}
+    outlines={meta.outlines}
+    {nav}
     versions={meta.versions}
-    {languages}
-    {theme}
     {repo}
-    {searchEnabled}
-    {menuOpen}
-    onToggleMenu={() => {
-      menuOpen = !menuOpen
-    }}
-    onOpenSearch={() => {
-      searchOpen = true
-    }}
+    currentSlug={slug}
+    open={menuOpen}
+    onClose={closeMenu}
   />
 
-  <div class="p-shell-body">
-    <DocsSidebar
-      home={meta.home}
-      tree={meta.tree}
-      collections={meta.collections}
-      outlines={meta.outlines}
-      nav={meta.nav}
-      versions={meta.versions}
-      {repo}
-      currentSlug={slug}
-      open={menuOpen}
-      onClose={() => {
-        menuOpen = false
-      }}
-    />
-
-    <main id="p-main-content" class="p-main" tabindex="-1">
-      {#key slug}
-        <article class="p-article" in:reveal={'page'}>
-          {#if hasToc}
-            <div class="p-toc-inline-wrap">
-              <DocsToc items={toc} variant="inline" />
-            </div>
-          {/if}
-
-          {#if title || description}
-            <header class="p-page-head" class:illustrated={cover}>
-              <div class="p-page-title-row">
-                {#if (showTrail && meta.breadcrumbs.length) || badge}
-                  <div class="p-register">
-                    {#if showTrail && meta.breadcrumbs.length}
-                      <DocsBreadcrumbs items={meta.breadcrumbs} />
-                    {:else if badge}
-                      <span class="p-page-badge">{badge}</span>
-                    {/if}
-                  </div>
-                {/if}
-                {#if title}
-                  <h1 class="p-page-title">{title}</h1>
-                {/if}
-                {#if description}
-                  <p class="p-page-lead">{description}</p>
-                {/if}
-              </div>
-              {#if cover}
-                <svg
-                  class="p-print"
-                  viewBox="0 0 168 120"
-                  aria-hidden="true"
-                >
-                  <clipPath id={printWindowId}>
-                    <path
-                      d="M48 0H160Q168 0 168 8V112Q168 120 160 120H48Q44 120 41 116L3 66Q-1 60 3 54L41 4Q44 0 48 0Z"
-                    />
-                  </clipPath>
-                  <image
-                    href={cover}
-                    width="168"
-                    height="120"
-                    preserveAspectRatio="xMidYMid slice"
-                    clip-path={`url(#${printWindowId})`}
-                  />
-                </svg>
-              {/if}
-            </header>
-          {:else if meta.breadcrumbs.length}
-            <div class="p-register">
-              <DocsBreadcrumbs items={meta.breadcrumbs} />
-            </div>
-          {/if}
-
-          {#if fallback}
-            <aside class="p-fallback-banner" role="note">
-              <span>{docsStrings.page.untranslated()}</span>
-              {#if canonical}
-                <a
-                  href={canonical}
-                  class="p-fallback-link"
-                  data-sveltekit-reload
-                >
-                  {docsStrings.page.viewOriginal()}
-                </a>
-              {/if}
-            </aside>
-          {/if}
-
-          <div class="p-prose">
-            {@render children?.()}
+  <main id="p-main-content" class="p-main" tabindex="-1">
+    {#key slug}
+      <article class="p-article" in:reveal={'page'}>
+        {#if hasToc}
+          <div class="p-toc-inline-wrap">
+            <DocsToc items={toc} variant="inline" />
           </div>
+        {/if}
 
-          {#if meta.editUrl || meta.prev || meta.next}
-            <footer class="p-page-foot">
-              {#if meta.editUrl}
-                <div class="p-page-actions">
-                  <a
-                    href={meta.editUrl}
-                    class="p-edit-link"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                  >
-                    <Pencil size={13} strokeWidth={2} aria-hidden="true" />
-                    <span>{docsStrings.page.editPage()}</span>
-                    <ExternalLink
-                      size={12}
-                      strokeWidth={2}
-                      aria-hidden="true"
-                    />
-                  </a>
+        {#if title || description}
+          <header class="p-page-head" class:illustrated={cover}>
+            <div class="p-page-title-row">
+              {#if (showTrail && meta.breadcrumbs.length) || badge}
+                <div class="p-register">
+                  {#if showTrail && meta.breadcrumbs.length}
+                    <DocsBreadcrumbs items={meta.breadcrumbs} />
+                  {:else if badge}
+                    <span class="p-page-badge">{badge}</span>
+                  {/if}
                 </div>
               {/if}
+              {#if title}
+                <h1 class="p-page-title">{title}</h1>
+              {/if}
+              {#if description}
+                <p class="p-page-lead">{description}</p>
+              {/if}
+            </div>
+            {#if cover}
+              <svg class="p-print" viewBox="0 0 168 120" aria-hidden="true">
+                <clipPath id={printWindowId}>
+                  <path
+                    d="M48 0H160Q168 0 168 8V112Q168 120 160 120H48Q44 120 41 116L3 66Q-1 60 3 54L41 4Q44 0 48 0Z"
+                  />
+                </clipPath>
+                <image
+                  href={cover}
+                  width="168"
+                  height="120"
+                  preserveAspectRatio="xMidYMid slice"
+                  clip-path={`url(#${printWindowId})`}
+                />
+              </svg>
+            {/if}
+          </header>
+        {:else if meta.breadcrumbs.length}
+          <div class="p-register">
+            <DocsBreadcrumbs items={meta.breadcrumbs} />
+          </div>
+        {/if}
 
-              <DocsPagination prev={meta.prev} next={meta.next} />
-            </footer>
-          {/if}
-        </article>
-      {/key}
-    </main>
+        {#if fallback}
+          <aside class="p-fallback-banner" role="note">
+            <span>{docsStrings.page.untranslated()}</span>
+            {#if canonical}
+              <a
+                href={canonical}
+                class="p-fallback-link"
+                data-sveltekit-reload
+              >
+                {docsStrings.page.viewOriginal()}
+              </a>
+            {/if}
+          </aside>
+        {/if}
 
-    {#if hasToc}
-      <div class="p-toc-rail-wrap">
-        <DocsToc items={toc} variant="rail" />
-      </div>
-    {/if}
-  </div>
+        <div class="p-prose">
+          {@render children?.()}
+        </div>
 
-  {#if searchEnabled}
-    <DocsSearch
-      bind:open={searchOpen}
-      {locale}
-      loadIndex={loadSearchIndex}
-    />
+        {#if meta.editUrl || meta.prev || meta.next}
+          <footer class="p-page-foot">
+            {#if meta.editUrl}
+              <div class="p-page-actions">
+                <a
+                  href={meta.editUrl}
+                  class="p-edit-link"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  <Pencil size={13} strokeWidth={2} aria-hidden="true" />
+                  <span>{docsStrings.page.editPage()}</span>
+                  <ExternalLink
+                    size={12}
+                    strokeWidth={2}
+                    aria-hidden="true"
+                  />
+                </a>
+              </div>
+            {/if}
+
+            <DocsPagination prev={meta.prev} next={meta.next} />
+          </footer>
+        {/if}
+      </article>
+    {/key}
+  </main>
+
+  {#if hasToc}
+    <div class="p-toc-rail-wrap">
+      <DocsToc items={toc} variant="rail" />
+    </div>
   {/if}
-
-  <PageScrollbar />
 </div>
 
+<PageScrollbar />
+
 <style>
-  :global(html) {
-    background: var(--p-bg);
-    color: var(--p-fg);
-    font-family: var(--p-font-sans);
-    -webkit-font-smoothing: antialiased;
-    text-rendering: optimizeLegibility;
-  }
-
-  @media (pointer: fine) and (forced-colors: none) {
-    :global(html) {
-      scrollbar-width: none;
-    }
-
-    :global(html::-webkit-scrollbar) {
-      display: none;
-    }
-  }
-
-  :global(body) {
-    margin: 0;
-    background: var(--p-bg);
-    color: var(--p-fg);
-    font-family: var(--p-font-sans);
-  }
-
-  :global(*, *::before, *::after) {
-    box-sizing: border-box;
-  }
-
-  .p-shell {
-    isolation: isolate;
-    min-height: 100dvh;
-    background-color: var(--p-bg);
-    color: var(--p-fg);
-    transition:
-      background-color var(--p-dur) var(--p-ease),
-      color var(--p-dur) var(--p-ease);
-  }
-
-  @media screen and (width >= 1024px) {
-    .p-shell::before {
-      content: '';
-      position: fixed;
-      inset: var(--p-header-h) 0 0;
-      z-index: -1;
-      pointer-events: none;
-      --dot: color-mix(in oklab, var(--p-fg) 6.5%, transparent);
-      --mark: color-mix(in oklab, var(--p-fg) 5%, transparent);
-      --rail: max(var(--p-sidebar-w), calc(50% - 26rem));
-      background-image:
-        radial-gradient(ellipse 4px 1px, var(--mark) 50%, transparent 100%),
-        radial-gradient(ellipse 1px 4px, var(--mark) 50%, transparent 100%),
-        radial-gradient(circle, var(--dot) 0.75px, transparent 1.15px);
-      background-size:
-        162px 162px,
-        162px 162px,
-        18px 18px;
-      mask-image: linear-gradient(to right, black, transparent var(--rail));
-    }
-  }
-
-  @media screen and (width >= 1180px) {
-    .p-shell:has(.p-toc-rail-wrap)::before {
-      mask-image: linear-gradient(
-        to right,
-        black 0%,
-        #0008 calc(var(--rail) * 0.65),
-        transparent calc(var(--rail) + 2rem),
-        transparent calc(100% - var(--rail) - 2rem),
-        #0008 calc(100% - var(--rail) * 0.65),
-        black 100%
-      );
-    }
-  }
-
-  .p-shell :global(:focus-visible) {
-    outline: 2px solid var(--p-focus-ring);
-    outline-offset: 2px;
-  }
-
-  .p-skip {
-    position: fixed;
-    top: -100%;
-    left: 1rem;
-    z-index: 200;
-    padding: 0.5rem 0.875rem;
-    border: 1px solid var(--p-accent);
-    border-radius: var(--p-radius-sm);
-    background: var(--p-bg);
-    color: var(--p-fg);
-    font-size: var(--p-text-sm);
-    font-weight: 600;
-    text-decoration: none;
-  }
-
-  .p-skip:focus {
-    top: 0.75rem;
-  }
-
+  /* The page fills the narrowed frame; the nav and the contents float
+     in panes beside it. */
   .p-shell-body {
-    display: flex;
-    align-items: flex-start;
-    max-width: 94rem;
-    margin-inline: auto;
     padding-top: var(--p-header-h);
   }
 
   .p-main {
-    flex: 1;
     min-width: 0;
-    padding: var(--p-inset) clamp(1.5rem, 3vw, 3rem) 5rem;
+    padding: var(--p-inset) clamp(1.5rem, 4vw, 2.75rem) 4rem;
   }
 
   .p-article {
@@ -397,11 +222,6 @@
 
   .p-toc-inline-wrap {
     display: none;
-  }
-
-  .p-toc-rail-wrap {
-    flex: none;
-    align-self: stretch;
   }
 
   .p-page-head {
@@ -561,7 +381,9 @@
     color: var(--p-accent);
   }
 
-  @media (width < 1180px) {
+  /* Below this the frame cannot sit centred between both panes: the
+     contents move into the page. */
+  @media (width < 88.5rem) {
     .p-toc-rail-wrap {
       display: none;
     }

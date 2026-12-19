@@ -1,11 +1,35 @@
 <script lang="ts">
-  import type { SeoIcon } from '@ekesti/prophecy'
+  import type {
+    Icon,
+    NavSection,
+    SeoIcon,
+    SiteLogo,
+  } from '@ekesti/prophecy'
+  import { SiteShell } from '@ekesti/prophecy/docs'
+  import type {
+    DocsFooterConfig,
+    DocsRepoConfig,
+    DocsThemeConfig,
+    DocsVersionLink,
+  } from '@ekesti/prophecy/docs'
   import type { Snippet } from 'svelte'
+  import { loadSearchIndex } from 'virtual:prophecy/search'
 
   interface Props {
     data: {
       readonly locale: string
+      readonly homeHref: string
+      readonly siteTitle: string
+      readonly siteDescription?: string
+      readonly siteLogo?: SiteLogo
+      readonly siteSecondaryLogo?: Icon
       readonly icons?: readonly SeoIcon[]
+      readonly theme?: DocsThemeConfig
+      readonly repo?: DocsRepoConfig
+      readonly footer?: DocsFooterConfig
+      readonly nav: readonly NavSection[]
+      readonly versions: readonly DocsVersionLink[]
+      readonly isDocsSite: boolean
     }
     children: Snippet
   }
@@ -31,5 +55,24 @@
 </svelte:head>
 
 {#key data.locale}
-  {@render children()}
+  {#if data.isDocsSite}
+    <SiteShell
+      locale={data.locale}
+      homeHref={data.homeHref}
+      siteTitle={data.siteTitle}
+      siteDescription={data.siteDescription}
+      siteLogo={data.siteLogo}
+      siteSecondaryLogo={data.siteSecondaryLogo}
+      theme={data.theme}
+      repo={data.repo}
+      footer={data.footer}
+      nav={data.nav}
+      versions={data.versions}
+      {loadSearchIndex}
+    >
+      {@render children()}
+    </SiteShell>
+  {:else}
+    {@render children()}
+  {/if}
 {/key}

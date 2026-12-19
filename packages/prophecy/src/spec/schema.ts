@@ -109,8 +109,32 @@ export const spec_schema = z.strictObject({
     .strictObject({
       accent: z.string().optional(),
       scheme: z.enum(['auto', 'light', 'dark']).default('auto'),
+      fonts: z
+        .strictObject({
+          display: z.string().min(1).optional(),
+          sans: z.string().min(1).optional(),
+          mono: z.string().min(1).optional(),
+        })
+        .optional(),
     })
     .prefault({}),
+  footer: z
+    .strictObject({
+      note: localized.optional(),
+      groups: z
+        .array(
+          z.strictObject({
+            title: localized,
+            links: z
+              .array(
+                z.strictObject({ to: z.string().min(1), label: localized }),
+              )
+              .default([]),
+          }),
+        )
+        .default([]),
+    })
+    .optional(),
   build: z
     .strictObject({
       adapter: z

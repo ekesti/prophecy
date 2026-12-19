@@ -253,4 +253,35 @@ describe('nav and versions', () => {
       tint: 'currentColor',
     })
   })
+
+  it('supports optional theme.fonts overrides', async () => {
+    const { spec, diagnostics } = await load(
+      with_site(
+        '[theme.fonts]\ndisplay = "\'Archivo Variable\', system-ui, sans-serif"\nsans = "\'Inter Variable\', system-ui, sans-serif"\nmono = "\'IBM Plex Mono\', ui-monospace, monospace"\n',
+      ),
+    )
+
+    expect(diagnostics).toEqual([])
+    expect(spec?.theme.fonts).toEqual({
+      display: "'Archivo Variable', system-ui, sans-serif",
+      sans: "'Inter Variable', system-ui, sans-serif",
+      mono: "'IBM Plex Mono', ui-monospace, monospace",
+    })
+  })
+
+  it('supports footer link groups', async () => {
+    const { spec, diagnostics } = await load(
+      with_site(
+        '[footer]\nnote = "Copyright © 2026"\n[[footer.groups]]\ntitle = "Docs"\nlinks = [{ label = "Guides", to = "/guides" }]\n',
+      ),
+    )
+
+    expect(diagnostics).toEqual([])
+    expect(spec?.footer).toEqual({
+      note: 'Copyright © 2026',
+      groups: [
+        { title: 'Docs', links: [{ label: 'Guides', to: '/guides' }] },
+      ],
+    })
+  })
 })

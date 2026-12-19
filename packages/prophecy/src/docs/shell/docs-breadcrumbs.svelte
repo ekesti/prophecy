@@ -1,6 +1,6 @@
 <!--
   @component
-  Archival breadcrumb trail rendered above documentation articles.
+  Breadcrumb trail rendered above documentation articles.
 -->
 <script lang="ts">
   import ChevronRight from '@lucide/svelte/icons/chevron-right'

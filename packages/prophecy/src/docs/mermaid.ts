@@ -10,7 +10,7 @@ const MERMAID_RENDER_OPTIONS = {
   muted: 'var(--p-fg-muted)',
   surface: 'var(--p-mermaid-surface)',
   border: 'var(--p-mermaid-border)',
-  font: 'Inter Variable',
+  font: 'system-ui, sans-serif',
   padding: 18,
   layerSpacing: 36,
   transparent: true,

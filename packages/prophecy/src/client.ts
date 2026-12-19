@@ -46,9 +46,9 @@ export type { TocItem } from '#src/docs/markdown.ts'
 export type {
   DocsBreadcrumb,
   DocsCollectionTab,
-  DocsNavLink,
   DocsNavNode,
   DocsPageLink,
   DocsPageMeta,
   DocsVersionLink,
+  NavSection,
 } from '#src/docs/nav.ts'

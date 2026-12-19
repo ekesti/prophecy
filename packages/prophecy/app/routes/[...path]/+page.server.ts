@@ -8,6 +8,7 @@ import {
   findFolderRedirect,
   getLocale,
   isDocsEntry,
+  isLandingEntry,
   parseDocMarkdown,
   parseMarkdown,
   pathOf,
@@ -125,10 +126,58 @@ async function loadDocsPage(
     metaDescription,
     seo,
     isDocs: true as const,
+    isLanding: false as const,
     toc: showToc ? parsed.toc : ([] as readonly TocItem[]),
     showToc,
     docsMeta,
     docsOptions,
+  }
+}
+
+async function loadLandingPage(
+  slug: string,
+  entry: Entry,
+  fallback: boolean,
+  locale: string,
+  raw: string,
+) {
+  const parsed = await parseDocMarkdown(raw, {
+    key: entry.key,
+    collection: entry.collection,
+    mounted: false,
+    file: entry.file,
+    locale,
+    i18n: site.spec.i18n,
+    repo: site.spec.repo,
+    hasSlug: siteHasSlug(),
+    tocDepth: 2,
+    stripLeadingH1: false,
+  })
+  const title = entry.frontmatter.title ?? parsed.title
+  const metaDescription =
+    entry.frontmatter.description ?? parsed.description
+  const seo = pageSeo(
+    entry,
+    locale,
+    fallback,
+    title,
+    metaDescription,
+    false,
+  )
+
+  return {
+    ...basePayload(slug, entry, fallback),
+    document: parsed.document,
+    title,
+    description: entry.frontmatter.description,
+    metaDescription,
+    seo,
+    isDocs: false as const,
+    isLanding: true as const,
+    toc: [] as readonly TocItem[],
+    showToc: false,
+    docsMeta: undefined,
+    docsOptions: undefined,
   }
 }
 
@@ -150,6 +199,10 @@ export async function load({
 
   const { entry, fallback } = found
   const raw = await readFile(entry.absolute, 'utf8')
+
+  if (isLandingEntry(entry)) {
+    return loadLandingPage(slug, entry, fallback, locale, raw)
+  }
 
   if (isDocsEntry(site, entry)) {
     return loadDocsPage(slug, entry, fallback, locale, raw)
@@ -173,6 +226,7 @@ export async function load({
     metaDescription: entry.frontmatter.description,
     seo,
     isDocs: false as const,
+    isLanding: false as const,
     toc: [] as readonly TocItem[],
     showToc: false,
     docsMeta: undefined,

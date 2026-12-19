@@ -1,3 +1,4 @@
+import { EKESTI_MARK } from '#src/brand.ts'
 import { localize, path_of } from '#src/i18n.ts'
 import type { I18nSpec, Path, SpecLike } from '#src/i18n.ts'
 import type { Entry, Site } from '#src/resolve.ts'
@@ -141,11 +142,32 @@ export function entry_markdown_path(
   return `${page_path}.md`
 }
 
+function make_ekesti_icon_href(fill: string): string {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><path transform="translate(4 48)" fill="${fill}" fill-rule="evenodd" d="${EKESTI_MARK}"/></svg>`
+
+  return `data:image/svg+xml,${encodeURIComponent(svg)}`
+}
+
+const DEFAULT_SITE_ICONS: readonly SeoIcon[] = [
+  {
+    href: make_ekesti_icon_href('#171614'),
+    media: '(prefers-color-scheme: light)',
+    type: 'image/svg+xml',
+  },
+  {
+    href: make_ekesti_icon_href('#e6dfd1'),
+    media: '(prefers-color-scheme: dark)',
+    type: 'image/svg+xml',
+  },
+]
+
 /**
  * Normalizes a Prophecy `Icon` spec into `<link rel="icon">` descriptors.
+ * Without one, every site gets the Ekesti mark, ink on light and paper on
+ * dark; `[site] icon` replaces it.
  */
 export function resolve_icons(icon: Icon | undefined): SeoIcon[] {
-  if (!icon) return []
+  if (!icon) return [...DEFAULT_SITE_ICONS]
   if (typeof icon === 'string') return [icon_entry(icon)]
   if ('svg' in icon) return [{ href: icon.svg, type: 'image/svg+xml' }]
 

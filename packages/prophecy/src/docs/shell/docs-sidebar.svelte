@@ -8,14 +8,14 @@
 
   import type {
     DocsCollectionTab,
-    DocsNavLink,
     DocsNavNode,
     DocsVersionLink,
+    NavSection,
   } from '#src/docs/nav.ts'
   import { docsStrings } from '#src/docs/strings.ts'
   import { GithubIcon } from '#src/ui/index.ts'
 
-  import { isExternalHref, scrollReveal } from './helpers.ts'
+  import { isExternalHref, repoLabel, scrollReveal } from './helpers.ts'
   import type { DocsRepoConfig } from './helpers.ts'
   import { reveal } from './motion.ts'
   import SidebarTree from './sidebar-tree.svelte'
@@ -23,10 +23,11 @@
 
   interface Props {
     readonly home?: DocsNavNode
+    readonly pages?: readonly DocsNavNode[]
     readonly tree: readonly DocsNavNode[]
     readonly collections: readonly DocsCollectionTab[]
     readonly outlines?: Readonly<Record<string, readonly DocsNavNode[]>>
-    readonly nav?: readonly DocsNavLink[]
+    readonly nav?: readonly NavSection[]
     readonly versions?: readonly DocsVersionLink[]
     readonly repo?: DocsRepoConfig
     readonly currentSlug: string
@@ -36,6 +37,7 @@
 
   let {
     home,
+    pages = [],
     tree,
     collections,
     outlines,
@@ -47,44 +49,30 @@
     onClose,
   }: Props = $props()
 
-  function formatRepoLabel(url: string): string {
+  function formatRepoPath(url: string): string {
     try {
       const path = new URL(url).pathname.replace(/^\/+|\/+$/g, '')
 
-      return path || 'GitHub'
+      return path || docsStrings.footer.repository()
     } catch {
-      return 'GitHub'
+      return docsStrings.footer.repository()
     }
   }
 
-  const REPO_HOSTS: Readonly<Record<string, string>> = {
-    'github.com': 'GitHub',
-    'gitlab.com': 'GitLab',
-    'codeberg.org': 'Codeberg',
-  }
-
-  function formatRepoAccessibleLabel(url: string): string {
-    try {
-      const parsed = new URL(url)
-      const host = REPO_HOSTS[parsed.hostname.toLowerCase()]
-      const path = parsed.pathname.replace(/^\/+|\/+$/g, '')
-
-      if (host) return path ? `${host}: ${path}` : host
-      return path ? `${parsed.hostname}/${path}` : 'Repository'
-    } catch {
-      return 'Repository'
-    }
-  }
-
-  const repoLabel = $derived(repo ? formatRepoLabel(repo.url) : '')
+  const repoText = $derived(repo ? formatRepoPath(repo.url) : '')
   const repoAriaLabel = $derived(
-    repo ? formatRepoAccessibleLabel(repo.url) : '',
+    repo ? repoLabel(repo.url, docsStrings.footer.repository()) : '',
   )
   const grouped = $derived(
-    Boolean(home) || collections.length > 1 || !collections[0]?.active,
+    Boolean(home) ||
+      pages.length > 0 ||
+      collections.length > 1 ||
+      !collections[0]?.active,
   )
   const roots = $derived.by(() => {
-    if (home) return [home]
+    const top = home ? [home, ...pages] : pages
+
+    if (top.length > 0) return top
     if (grouped && collections.some((item) => item.active)) return []
     return tree
   })
@@ -156,7 +144,10 @@
 {/snippet}
 
 <!-- Desktop / tablet sticky sidebar -->
-<aside class="p-sidebar" aria-label={docsStrings.nav.sidebar()}>
+<aside
+  class="p-sidebar p-pane is-start"
+  aria-label={docsStrings.nav.sidebar()}
+>
   <div class="p-sidebar-scroll p-thin-scroll" use:scrollReveal>
     {@render sidebarContent(undefined)}
   </div>
@@ -207,7 +198,7 @@
               title={repoAriaLabel}
             >
               <GithubIcon size={14} />
-              <span class="p-drawer-repo-label">{repoLabel}</span>
+              <span class="p-drawer-repo-label">{repoText}</span>
             </a>
           {/if}
         </div>
@@ -224,7 +215,6 @@
                   target={external ? '_blank' : undefined}
                   rel={external ? 'noopener noreferrer' : undefined}
                   class="p-drawer-nav-link"
-                  class:is-active={link.active}
                   onclick={onClose}
                 >
                   {link.label}
@@ -241,20 +231,12 @@
 {/if}
 
 <style>
-  .p-sidebar {
-    position: sticky;
-    top: var(--p-header-h);
-    height: calc(100dvh - var(--p-header-h));
-    width: var(--p-sidebar-w);
-    flex: none;
-  }
-
   .p-sidebar-scroll {
-    height: 100%;
-    margin-right: 0.25rem;
+    flex: 1;
+    min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding: 1.5rem 0.75rem 2.5rem max(1rem, calc(var(--p-gutter) - 0.5rem));
+    padding: 1rem 0.625rem 1.25rem 0.875rem;
   }
 
   .p-root-tree {
@@ -316,7 +298,7 @@
     z-index: 0;
     border: 0;
     padding: 0;
-    background: color-mix(in oklab, var(--p-ink) 52%, transparent);
+    background: var(--p-scrim);
     cursor: default;
   }
 
@@ -421,7 +403,7 @@
     text-decoration: none;
   }
 
-  .p-drawer-nav-link:is(.is-active, :hover, :focus-visible) {
+  .p-drawer-nav-link:is(:hover, :focus-visible) {
     color: var(--p-accent);
   }
 

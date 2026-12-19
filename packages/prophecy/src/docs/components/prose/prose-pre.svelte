@@ -1,6 +1,6 @@
 <!--
   @component
-  Comark `pre` override: archival code well with filename/language title bar,
+  Comark `pre` override: code well with filename/language title bar,
   one-click copy button, dual-theme lines, optional line numbers,
   CodeGroup integration, and clean Mermaid diagram container support.
 -->

@@ -35,7 +35,8 @@
 </header>
 
 <style>
-  .p-topbar {
+  /* A default only: a site's own header sizes the bar as it needs. */
+  :where(.p-topbar) {
     width: 100%;
   }
 
