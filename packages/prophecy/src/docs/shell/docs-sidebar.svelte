@@ -251,26 +251,24 @@
 
   .p-sidebar-scroll {
     height: 100%;
-    margin-right: 0.375rem;
+    margin-right: 0.25rem;
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding: var(--p-inset) 1.375rem 2.5rem var(--p-gutter);
+    padding: 1.5rem 0.75rem 2.5rem max(1rem, calc(var(--p-gutter) - 0.5rem));
   }
 
   .p-root-tree {
-    margin-bottom: 1.25rem;
-    border-left: 1px solid var(--p-border);
+    margin-bottom: 0.875rem;
   }
 
   .p-collections-list :global(li > .p-tree:not(.is-nested)) {
-    margin-block: 0.625rem 1.375rem;
-    border-left: 1px solid var(--p-border);
+    margin-block: 0.25rem 1rem;
   }
 
   .p-collections-list {
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 0.125rem;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -278,11 +276,13 @@
 
   .p-collection-tab {
     display: block;
-    padding-block: 0.125rem;
-    color: var(--p-fg);
-    font-size: var(--p-text-sm);
-    line-height: 1.5;
-    font-weight: 620;
+    padding: 0.25rem 0.5rem 0.125rem;
+    color: var(--p-fg-subtle);
+    font-size: 0.6875rem;
+    line-height: 1.4;
+    font-weight: 650;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
     overflow-wrap: break-word;
     text-decoration: none;
     transition: color var(--p-dur) var(--p-ease);
@@ -294,8 +294,12 @@
     color: var(--p-accent);
   }
 
+  .p-collection-tab.is-active {
+    color: var(--p-fg);
+  }
+
   .p-collection-tab:only-child {
-    margin-bottom: 1rem;
+    margin-bottom: 0.25rem;
   }
 
   /* Mobile drawer */

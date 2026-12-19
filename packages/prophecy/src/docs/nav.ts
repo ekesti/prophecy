@@ -554,7 +554,7 @@ function build_collection_tabs(
         first_clickable_href(tree) ??
         path_of(site.spec, locale, collection.id)
 
-      if (!active && fits_outline(tree)) {
+      if (!active && tree.length > 0) {
         outlines[collection.id] = tree
       }
 
@@ -567,10 +567,6 @@ function build_collection_tabs(
     })
 
   return { collections, outlines, ...(home ? { home } : {}) }
-}
-
-function fits_outline(tree: readonly DocsNavNode[]): boolean {
-  return tree.length <= 6 && tree.every((node) => !node.children.length)
 }
 
 function is_external_url(url: string): boolean {

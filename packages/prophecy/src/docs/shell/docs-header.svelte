@@ -167,10 +167,6 @@
     {/if}
     <span class="p-brand-title">{siteTitle}</span>
   </a>
-
-  {#if versions.length > 0}
-    <VersionSwitcher {versions} class="p-header-version" />
-  {/if}
 {/snippet}
 
 {#snippet headerNav()}
@@ -204,6 +200,10 @@
     />
   {/if}
 
+  {#if versions.length > 0}
+    <VersionSwitcher {versions} class="p-header-version" />
+  {/if}
+
   {#if languages.length > 1}
     <LocaleSwitcher {locale} {languages} />
   {/if}
@@ -235,8 +235,8 @@
 
 <style>
   :global(.p-docs-header) {
-    position: sticky;
-    top: 0;
+    position: fixed;
+    inset: 0 0 auto;
     z-index: 50;
     height: var(--p-header-h);
     padding-inline: var(
@@ -253,12 +253,24 @@
     height: var(--p-bar-h);
     width: 100%;
     gap: clamp(0.875rem, 2.5vw, 1.75rem);
-    padding-inline: 12px;
+    padding-inline: 1.5rem 0.75rem;
     border: 0;
     border-radius: 0 0 var(--p-bar-radius, 8px) var(--p-bar-radius, 8px);
     background: var(--p-bar-bg);
     box-shadow: var(--p-bar-ring, none);
     color: var(--p-bar-fg);
+  }
+
+  @media (width >= 1024px) {
+    :global(.p-docs-header) {
+      --p-edge: max(1rem, calc(var(--p-gutter) - 0.5rem));
+      padding-inline: var(--p-edge);
+    }
+
+    :global(.p-docs-header .p-bar-slab) {
+      max-width: calc(94rem - 2 * var(--p-edge));
+      margin-inline: auto;
+    }
   }
 
   :global(.p-docs-header .p-topbar-brand) {
@@ -453,7 +465,7 @@
       gap: 6px;
     }
 
-    :global(header.p-docs-header .p-topbar-brand .p-header-version),
+    :global(header.p-docs-header .p-topbar-actions .p-header-version),
     :global(header.p-docs-header .p-topbar-actions .p-repo-link) {
       display: none;
     }

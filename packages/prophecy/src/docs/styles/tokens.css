@@ -79,7 +79,7 @@
     --p-header-h: 3.5rem;
     --p-control-h: 2rem;
     --p-sheet-margin: clamp(0.5rem, 0.25rem + 0.75vw, 1rem);
-    --p-sidebar-w: clamp(14.25rem, 18vw, 16.5rem);
+    --p-sidebar-w: clamp(15rem, 19vw, 17.5rem);
     --p-toc-w: var(--p-sidebar-w);
     --p-gutter: clamp(1.25rem, 2.4vw, 2.25rem);
     --p-inset: clamp(2rem, 2.8vw, 2.875rem);
@@ -156,9 +156,10 @@
   .p-shell .p-tree-link::before {
     content: '';
     position: absolute;
-    inset: 0 auto 0 -1px;
+    inset: 4px auto 4px -7px;
     width: 2px;
-    background: currentColor;
+    border-radius: 999px;
+    background: var(--p-accent);
     opacity: 0;
     transform: scaleY(0.35);
     transition:

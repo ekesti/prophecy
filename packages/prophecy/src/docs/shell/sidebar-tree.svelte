@@ -1,7 +1,7 @@
 <!--
   @component
-  Recursive collapsible sidebar navigation tree with active vermilion
-  accent rail, badge pills, and untranslated fallback indicators.
+  Compact recursive collapsible sidebar navigation tree with single-line
+  scannability, subtle hover/active pills, and a clean nested guide rail.
 -->
 <script lang="ts">
   import ChevronRight from '@lucide/svelte/icons/chevron-right'
@@ -37,6 +37,30 @@
   function toggleGroup(node: DocsNavNode): void {
     toggles.set(node.slug, !isExpanded(node))
   }
+
+  function nodeTitle(node: DocsNavNode): string {
+    return node.badge ? `${node.title} · ${node.badge}` : node.title
+  }
+
+  function isModifiedClick(event: MouseEvent): boolean {
+    return event.metaKey || event.ctrlKey || event.shiftKey || event.altKey
+  }
+
+  function handleBranchClick(
+    event: MouseEvent,
+    node: DocsNavNode,
+    active: boolean,
+    expanded: boolean,
+  ): void {
+    if (isModifiedClick(event)) return
+    if (active && expanded) {
+      event.preventDefault()
+      toggleGroup(node)
+      return
+    }
+    toggles.set(node.slug, true)
+    onNavigate?.()
+  }
 </script>
 
 <ul class="p-tree" class:is-nested={depth > 0}>
@@ -49,15 +73,14 @@
         <div class="p-tree-branch" class:is-active={active}>
           <a
             href={node.href}
-            class="p-tree-link"
+            class="p-tree-link is-branch"
             class:is-active={active}
             aria-current={active ? 'page' : undefined}
-            onclick={onNavigate}
+            title={nodeTitle(node)}
+            onclick={(event) =>
+              handleBranchClick(event, node, active, expanded)}
           >
             <span class="p-tree-label">{node.title}</span>
-            {#if node.badge}
-              <span class="p-tree-badge">{node.badge}</span>
-            {/if}
             {#if node.fallback}
               <span
                 class="p-tree-fallback"
@@ -74,8 +97,8 @@
             onclick={() => toggleGroup(node)}
           >
             <ChevronRight
-              size={13}
-              strokeWidth={2}
+              size={12}
+              strokeWidth={1.9}
               class="p-tree-caret {expanded ? 'is-open' : ''}"
               aria-hidden="true"
             />
@@ -86,15 +109,13 @@
           type="button"
           class="p-tree-group"
           aria-expanded={expanded}
+          title={nodeTitle(node)}
           onclick={() => toggleGroup(node)}
         >
           <span class="p-tree-label">{node.title}</span>
-          {#if node.badge}
-            <span class="p-tree-badge">{node.badge}</span>
-          {/if}
           <ChevronRight
-            size={13}
-            strokeWidth={2}
+            size={12}
+            strokeWidth={1.9}
             class="p-tree-caret {expanded ? 'is-open' : ''}"
             aria-hidden="true"
           />
@@ -105,12 +126,10 @@
           class="p-tree-link"
           class:is-active={active}
           aria-current={active ? 'page' : undefined}
+          title={nodeTitle(node)}
           onclick={onNavigate}
         >
           <span class="p-tree-label">{node.title}</span>
-          {#if node.badge}
-            <span class="p-tree-badge">{node.badge}</span>
-          {/if}
           {#if node.fallback}
             <span
               class="p-tree-fallback"
@@ -126,7 +145,7 @@
       {#if expanded}
         <div
           transition:slide={{
-            duration: prefersReducedMotion.current ? 0 : 180,
+            duration: prefersReducedMotion.current ? 0 : 150,
           }}
         >
           <SidebarTree
@@ -148,28 +167,43 @@
     list-style: none;
     display: flex;
     flex-direction: column;
-    gap: 2px;
+    gap: 1px;
   }
 
   .p-tree.is-nested {
-    margin-top: 2px;
-    margin-left: 0.65rem;
-    border-left: 1px solid var(--p-border);
+    margin: 1px 0 0.25rem 0.625rem;
+    padding-left: 0.375rem;
+    border-left: 1px solid color-mix(in oklab, var(--p-fg) 10%, transparent);
   }
 
   .p-tree-item.is-section + .p-tree-item.is-section {
-    margin-top: 0.75rem;
+    margin-top: 0.25rem;
   }
 
   .p-tree-branch {
     display: flex;
     align-items: center;
     gap: 2px;
+    border-radius: var(--p-radius-sm);
+    transition: background-color var(--p-dur) var(--p-ease);
+  }
+
+  .p-tree-branch:hover {
+    background: color-mix(in oklab, var(--p-fg) 4%, transparent);
+  }
+
+  .p-tree-branch.is-active {
+    background: color-mix(in oklab, var(--p-accent) 9%, transparent);
   }
 
   .p-tree-branch .p-tree-link {
     flex: 1;
     min-width: 0;
+  }
+
+  .p-tree-branch .p-tree-link:hover,
+  .p-tree-branch .p-tree-link.is-active {
+    background: transparent;
   }
 
   .p-tree-link,
@@ -178,25 +212,32 @@
     position: relative;
     display: flex;
     align-items: center;
-    gap: 0.45rem;
+    gap: 0.375rem;
     width: 100%;
-    padding: 0.475rem 0.25rem 0.475rem 1rem;
+    padding: 0.275rem 0.5rem;
     border: 0;
+    border-radius: var(--p-radius-sm);
     background: transparent;
     color: var(--p-fg-muted);
     font-family: var(--p-font-sans);
-    font-size: var(--p-text-sm);
-    font-weight: 450;
-    line-height: 1.4;
+    font-size: 0.8125rem;
+    font-weight: 430;
+    line-height: 1.35;
     text-align: left;
     text-decoration: none;
-    transition: color var(--p-dur) var(--p-ease);
+    transition:
+      color var(--p-dur) var(--p-ease),
+      background-color var(--p-dur) var(--p-ease);
+  }
+
+  .p-tree-link.is-branch,
+  .p-tree-group {
+    font-weight: 560;
+    color: var(--p-fg);
   }
 
   .p-tree-group {
     cursor: pointer;
-    font-weight: 600;
-    color: var(--p-fg);
   }
 
   .p-tree-link:hover,
@@ -204,35 +245,35 @@
   .p-tree-group:hover,
   .p-tree-group:focus-visible {
     color: var(--p-fg);
+    background: color-mix(in oklab, var(--p-fg) 4.5%, transparent);
   }
 
   .p-tree-link.is-active {
     color: var(--p-accent);
+    font-weight: 560;
+    background: color-mix(in oklab, var(--p-accent) 9%, transparent);
+  }
+
+  .p-tree:not(.is-nested) .p-tree-link::before {
+    display: none;
   }
 
   .p-tree-label {
     flex: 1;
     min-width: 0;
-    overflow-wrap: break-word;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .p-tree-static {
-    overflow-wrap: break-word;
-  }
-
-  .p-tree-badge {
-    flex: none;
     color: var(--p-fg-subtle);
-    font-size: var(--p-text-xs);
-    font-variant-numeric: tabular-nums;
-    line-height: 1.2;
-    white-space: nowrap;
   }
 
   .p-tree-fallback {
     flex: none;
-    width: 6px;
-    height: 6px;
+    width: 5px;
+    height: 5px;
     border-radius: 50%;
     background: var(--p-fg-subtle);
     opacity: 0.7;
@@ -243,20 +284,24 @@
     align-items: center;
     justify-content: center;
     flex: none;
-    width: 26px;
-    height: 26px;
+    width: 22px;
+    height: 22px;
+    margin-right: 0.125rem;
     padding: 0;
     border: 0;
     border-radius: var(--p-radius-sm);
     background: transparent;
     color: var(--p-fg-subtle);
     cursor: pointer;
-    transition: color var(--p-dur) var(--p-ease);
+    transition:
+      color var(--p-dur) var(--p-ease),
+      background-color var(--p-dur) var(--p-ease);
   }
 
   .p-tree-toggle:hover,
   .p-tree-toggle:focus-visible {
-    color: var(--p-accent);
+    color: var(--p-fg);
+    background: color-mix(in oklab, var(--p-fg) 6%, transparent);
   }
 
   .p-tree :global(.p-tree-caret) {
@@ -272,7 +317,12 @@
     .p-tree-link,
     .p-tree-group,
     .p-tree-toggle {
-      min-height: 44px;
+      min-height: 40px;
+    }
+
+    .p-tree-label {
+      white-space: normal;
+      overflow-wrap: break-word;
     }
   }
 </style>

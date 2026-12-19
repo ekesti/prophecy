@@ -379,6 +379,7 @@
     align-items: flex-start;
     max-width: 94rem;
     margin-inline: auto;
+    padding-top: var(--p-header-h);
   }
 
   .p-main {
