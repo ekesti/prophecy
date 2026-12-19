@@ -6,10 +6,14 @@
 -->
 <script lang="ts">
   import { page } from '$app/state'
-  import X from '@lucide/svelte/icons/x'
   import type { Snippet } from 'svelte'
 
-  import type { DocsVersionLink, NavSection } from '#src/docs/nav.ts'
+  import type {
+    DocsNavNode,
+    DocsPageMeta,
+    DocsVersionLink,
+    NavSection,
+  } from '#src/docs/nav.ts'
   import type { SearchRecord } from '#src/docs/search-client.ts'
   import { docsStrings } from '#src/docs/strings.ts'
   import type { Icon, SiteLogo } from '#src/spec/schema.ts'
@@ -27,6 +31,7 @@
   import NavRail from './nav-rail.svelte'
   import SheetEdge from './sheet-edge.svelte'
   import { setDocsShellState } from './shell-state.ts'
+  import SidebarTree from './sidebar-tree.svelte'
   import SiteFooter from './site-footer.svelte'
   import VersionSwitcher from './version-switcher.svelte'
 
@@ -51,17 +56,11 @@
   let { children, footer, siteDescription, ...chrome }: Props = $props()
 
   let menuOpen = $state(false)
-  let sidebarCount = $state(0)
-  let drawerCloseBtn = $state<HTMLButtonElement | undefined>(undefined)
-
-  const hasSidebar = $derived(sidebarCount > 0)
+  let lastPathname = ''
 
   setDocsShellState({
     get menuOpen() {
       return menuOpen
-    },
-    get hasSidebar() {
-      return hasSidebar
     },
     setMenuOpen(open: boolean) {
       menuOpen = open
@@ -72,12 +71,6 @@
     closeMenu() {
       menuOpen = false
     },
-    registerSidebar() {
-      sidebarCount += 1
-      return () => {
-        sidebarCount = Math.max(0, sidebarCount - 1)
-      }
-    },
   })
 
   const languages = $derived(
@@ -87,6 +80,36 @@
     (page.data.docsOptions as { readonly search?: boolean } | undefined)
       ?.search ?? true,
   )
+  const docsMeta = $derived(page.data.docsMeta as DocsPageMeta | undefined)
+  const currentSlug = $derived(
+    typeof page.data.slug === 'string' ? page.data.slug : '',
+  )
+  const docsGrouped = $derived(
+    Boolean(
+      docsMeta &&
+      (docsMeta.home ||
+        docsMeta.pages.length > 0 ||
+        docsMeta.collections.length > 1 ||
+        !docsMeta.collections[0]?.active),
+    ),
+  )
+  function topDocsNodes(meta: DocsPageMeta): readonly DocsNavNode[] {
+    return meta.home ? [meta.home, ...meta.pages] : meta.pages
+  }
+
+  function resolveDocsRoots(
+    meta: DocsPageMeta | undefined,
+    grouped: boolean,
+  ): readonly DocsNavNode[] {
+    if (!meta) return []
+    const top = topDocsNodes(meta)
+
+    if (top.length > 0) return top
+    if (grouped && meta.collections.some((item) => item.active)) return []
+    return meta.tree
+  }
+
+  const docsRoots = $derived(resolveDocsRoots(docsMeta, docsGrouped))
   const repoAriaLabel = $derived(
     chrome.repo
       ? repoLabel(chrome.repo.url, docsStrings.footer.repository())
@@ -103,7 +126,10 @@
       return docsStrings.footer.repository()
     }
   })
-  const showFallbackDrawer = $derived(menuOpen && !hasSidebar)
+
+  function closeMenu(): void {
+    menuOpen = false
+  }
 
   function normalizeNavPath(path: string): string {
     return path.replace(/\/+$/, '') || '/'
@@ -120,23 +146,24 @@
   }
 
   function handleWindowKeydown(event: KeyboardEvent): void {
-    if (showFallbackDrawer && event.key === 'Escape') {
+    if (menuOpen && event.key === 'Escape') {
       event.preventDefault()
-      menuOpen = false
+      closeMenu()
     }
   }
 
   $effect(() => {
-    void page.url.pathname
-    menuOpen = false
+    const next = page.url.pathname
+
+    if (lastPathname && next !== lastPathname) menuOpen = false
+    lastPathname = next
   })
 
   $effect(() => {
-    if (!showFallbackDrawer || typeof document === 'undefined') return
+    if (!menuOpen || typeof document === 'undefined') return
     const previous = document.body.style.overflow
 
     document.body.style.overflow = 'hidden'
-    drawerCloseBtn?.focus()
     return () => {
       document.body.style.overflow = previous
     }
@@ -167,53 +194,28 @@
     repo={chrome.repo}
   />
 
-  {#if showFallbackDrawer}
-    <div class="p-shell-drawer-root">
+  {#if menuOpen}
+    <div class="p-shell-menu-root">
       <button
         type="button"
-        class="p-shell-drawer-backdrop"
+        class="p-shell-menu-backdrop"
         transition:reveal={'scrim'}
         aria-label={docsStrings.nav.closeMenu()}
-        onclick={() => {
-          menuOpen = false
-        }}
+        onclick={closeMenu}
       ></button>
       <div
-        class="p-shell-drawer"
-        transition:reveal={'drawer'}
+        class="p-shell-menu"
+        transition:reveal={'menu'}
         role="dialog"
         aria-modal="true"
         aria-label={docsStrings.nav.collections()}
       >
-        <header class="p-shell-drawer-head">
-          <a
-            href={chrome.homeHref}
-            class="p-kicker p-shell-drawer-brand"
-            onclick={() => {
-              menuOpen = false
-            }}
-          >
-            {chrome.siteTitle}
-          </a>
-          <button
-            bind:this={drawerCloseBtn}
-            type="button"
-            class="p-key p-key-icon"
-            aria-label={docsStrings.nav.closeMenu()}
-            onclick={() => {
-              menuOpen = false
-            }}
-          >
-            <X size={16} strokeWidth={2} aria-hidden="true" />
-          </button>
-        </header>
-
         <nav
-          class="p-shell-drawer-scroll p-thin-scroll"
+          class="p-shell-menu-scroll p-thin-scroll"
           aria-label={docsStrings.nav.collections()}
         >
           {#if chrome.nav.length > 0}
-            <ul class="p-shell-drawer-nav">
+            <ul class="p-shell-menu-nav">
               {#each chrome.nav as item (`${item.href}-${item.label}`)}
                 {@const external = isExternalHref(item.href)}
                 {@const active = isNavItemActive(item.href)}
@@ -222,12 +224,10 @@
                     href={item.href}
                     target={external ? '_blank' : undefined}
                     rel={external ? 'noopener noreferrer' : undefined}
-                    class="p-shell-drawer-link"
+                    class="p-shell-menu-link"
                     class:is-active={active}
                     aria-current={active ? 'true' : undefined}
-                    onclick={() => {
-                      menuOpen = false
-                    }}
+                    onclick={closeMenu}
                   >
                     {item.label}
                   </a>
@@ -236,8 +236,49 @@
             </ul>
           {/if}
 
+          {#if docsMeta}
+            <div class="p-shell-menu-docs">
+              {#if docsRoots.length > 0}
+                <div class="p-shell-menu-tree">
+                  <SidebarTree
+                    nodes={docsRoots}
+                    {currentSlug}
+                    onNavigate={closeMenu}
+                  />
+                </div>
+              {/if}
+              {#if docsGrouped && docsMeta.collections.length > 0}
+                <ul class="p-shell-menu-collections">
+                  {#each docsMeta.collections as item (item.id)}
+                    {@const items = item.active
+                      ? docsMeta.tree
+                      : docsMeta.outlines?.[item.id]}
+                    <li>
+                      <a
+                        href={item.href}
+                        class="p-shell-menu-group"
+                        class:is-active={item.active}
+                        aria-current={item.active ? 'true' : undefined}
+                        onclick={closeMenu}
+                      >
+                        {item.title}
+                      </a>
+                      {#if items?.length}
+                        <SidebarTree
+                          nodes={items}
+                          {currentSlug}
+                          onNavigate={closeMenu}
+                        />
+                      {/if}
+                    </li>
+                  {/each}
+                </ul>
+              {/if}
+            </div>
+          {/if}
+
           {#if chrome.versions.length > 0 || languages.length > 1 || chrome.repo}
-            <div class="p-shell-drawer-meta">
+            <div class="p-shell-menu-meta">
               {#if chrome.versions.length > 0}
                 <VersionSwitcher versions={chrome.versions} />
               {/if}
@@ -247,7 +288,7 @@
               {#if chrome.repo}
                 <a
                   href={chrome.repo.url}
-                  class="p-key p-shell-drawer-repo"
+                  class="p-key p-shell-menu-repo"
                   target="_blank"
                   rel="noopener noreferrer"
                   aria-label={repoAriaLabel}
@@ -537,67 +578,55 @@
     top: 0.75rem;
   }
 
-  /* Animated mobile drawer for landing / non-sidebar pages. */
-  .p-shell-drawer-root {
+  /* Animated mobile dropdown menu anchored directly under the header. */
+  .p-shell-menu-root {
     position: fixed;
-    inset: 0;
-    z-index: 80;
+    inset: var(--p-header-h) 0 0;
+    z-index: 60;
     display: none;
   }
 
-  .p-shell-drawer-backdrop {
+  .p-shell-menu-backdrop {
     position: fixed;
-    inset: 0;
+    inset: var(--p-header-h) 0 0;
     z-index: 0;
     border: 0;
     padding: 0;
     background: var(--p-scrim);
+    backdrop-filter: blur(2px);
     cursor: default;
   }
 
-  .p-shell-drawer {
+  .p-shell-menu {
     --p-key-bg: var(--p-surface);
     --p-key-fg: var(--p-fg-muted);
     --p-key-ring: var(--p-border-strong);
-    position: fixed;
-    inset: 0 auto 0 0;
+    position: relative;
     z-index: 1;
     display: flex;
     flex-direction: column;
-    width: min(320px, 88vw);
-    border-right: 1px solid var(--p-border-strong);
+    width: var(--p-sheet-w);
+    max-height: calc(100dvh - var(--p-header-h) - 1rem);
+    margin-left: var(--p-sheet-x);
+    overflow: hidden;
+    border-top: 1px solid var(--p-border);
+    border-bottom: 1px solid var(--p-border-strong);
+    border-radius: 0 0 12px 12px;
     box-shadow: var(--p-elevation);
     background-color: var(--p-bg);
     color: var(--p-fg);
+    transform-origin: top center;
   }
 
-  .p-shell-drawer-head {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.75rem;
-    height: var(--p-header-h);
-    padding-inline: var(--p-gutter);
-    border-bottom: 1px solid var(--p-border);
-    flex: none;
-  }
-
-  .p-shell-drawer-brand {
-    color: var(--p-fg);
-    text-decoration: none;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
-  }
-
-  .p-shell-drawer-scroll {
+  .p-shell-menu-scroll {
     flex: 1;
+    min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding: 1rem var(--p-gutter) 2rem;
+    padding: 0.75rem var(--p-gutter) 1.25rem;
   }
 
-  .p-shell-drawer-nav {
+  .p-shell-menu-nav {
     display: flex;
     flex-direction: column;
     gap: 0.125rem;
@@ -606,52 +635,90 @@
     list-style: none;
   }
 
-  .p-shell-drawer-link {
+  .p-shell-menu-link {
     position: relative;
     display: flex;
     align-items: center;
-    min-height: 2.75rem;
-    padding: 0.5rem 0.75rem;
+    min-height: 2.5rem;
+    padding: 0.4375rem 0.625rem;
     border-radius: 6px;
     color: var(--p-fg-muted);
     font-size: 0.9375rem;
-    font-weight: 550;
+    font-weight: 560;
     text-decoration: none;
     transition:
       color var(--p-dur) var(--p-ease),
       background-color var(--p-dur) var(--p-ease);
   }
 
-  .p-shell-drawer-link:is(:hover, :focus-visible) {
+  .p-shell-menu-link:is(:hover, :focus-visible) {
     color: var(--p-fg);
     background: var(--p-hover);
   }
 
-  .p-shell-drawer-link.is-active {
+  .p-shell-menu-link.is-active {
     color: var(--p-fg);
     background: var(--p-accent-soft);
   }
 
-  .p-shell-drawer-link.is-active::before {
+  .p-shell-menu-link.is-active::before {
     content: '';
     position: absolute;
-    inset: 0.5rem auto 0.5rem 0;
+    inset: 0.45rem auto 0.45rem 0;
     width: 2px;
     border-radius: 999px;
     background: var(--p-accent);
   }
 
-  .p-shell-drawer-meta {
+  .p-shell-menu-docs {
+    margin-top: 0.75rem;
+    padding-top: 0.875rem;
+    border-top: 1px solid var(--p-border);
+  }
+
+  .p-shell-menu-tree {
+    margin-bottom: 0.625rem;
+  }
+
+  .p-shell-menu-collections {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .p-shell-menu-collections :global(li > .p-tree:not(.is-nested)) {
+    margin-block: 0.25rem 0.625rem;
+  }
+
+  .p-shell-menu-group {
+    display: block;
+    padding: 0.375rem 0.5rem 0.125rem;
+    color: var(--p-fg-subtle);
+    font-size: 0.6875rem;
+    font-weight: 650;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    text-decoration: none;
+  }
+
+  .p-shell-menu-group.is-active {
+    color: var(--p-fg);
+  }
+
+  .p-shell-menu-meta {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
     gap: 0.5rem;
-    margin-top: 1.25rem;
-    padding-top: 1rem;
+    margin-top: 0.875rem;
+    padding-top: 0.875rem;
     border-top: 1px solid var(--p-border);
   }
 
-  .p-shell-drawer-repo {
+  .p-shell-menu-repo {
     display: inline-flex;
     align-items: center;
     gap: 0.375rem;
@@ -664,14 +731,14 @@
     text-decoration: none;
   }
 
-  .p-shell-drawer-repo span {
+  .p-shell-menu-repo span {
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
   }
 
   @media (width < 1024px) {
-    .p-shell-drawer-root {
+    .p-shell-menu-root {
       display: block;
     }
   }

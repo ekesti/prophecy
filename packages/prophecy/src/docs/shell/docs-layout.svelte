@@ -20,7 +20,6 @@
   import type { DocsRepoConfig } from './helpers.ts'
   import { reveal } from './motion.ts'
   import PageScrollbar from './page-scrollbar.svelte'
-  import { getDocsShellState } from './shell-state.ts'
 
   interface Props {
     readonly slug: string
@@ -56,27 +55,10 @@
 
   const uid = $props.id()
   const printWindowId = `${uid}-print-window`
-  const shell = getDocsShellState()
-
-  let localMenuOpen = $state(false)
-
-  const menuOpen = $derived(shell ? shell.menuOpen : localMenuOpen)
-  const closeMenu = () => {
-    if (shell) {
-      shell.closeMenu()
-      return
-    }
-    localMenuOpen = false
-  }
   const hasToc = $derived(showToc && toc.length > 0)
   const showTrail = $derived(
     meta.breadcrumbs.length > 1 || meta.breadcrumbs[0]?.title !== title,
   )
-
-  $effect(() => {
-    void slug
-    closeMenu()
-  })
 </script>
 
 <div class="p-shell-body">
@@ -90,8 +72,6 @@
     versions={meta.versions}
     {repo}
     currentSlug={slug}
-    open={menuOpen}
-    onClose={closeMenu}
   />
 
   <main id="p-main-content" class="p-main" tabindex="-1">

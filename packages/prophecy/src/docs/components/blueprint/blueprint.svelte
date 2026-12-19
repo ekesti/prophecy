@@ -69,8 +69,6 @@
     }),
   )
 
-  const minWidth = $derived(Math.min(plan.width, 768))
-
   let focus = $state<string | undefined>()
 
   const lit = (keys: readonly (string | undefined)[]): boolean =>
@@ -173,6 +171,14 @@
     {/if}
     {#if link.label && link.labelAt}
       <text
+        class="bp-link-label bp-halo"
+        x={link.labelAt[0]}
+        y={link.labelAt[1] - 6}
+        aria-hidden="true"
+      >
+        {link.label}
+      </text>
+      <text
         class="bp-link-label"
         x={link.labelAt[0]}
         y={link.labelAt[1] - 6}
@@ -187,7 +193,6 @@
   class="p-blueprint {className}"
   class:is-iso={plan.iso}
   class:has-focus={focus !== undefined}
-  style:--bp-min-w="{minWidth}px"
   {@attach stage}
 >
   <svg
@@ -359,6 +364,14 @@
         />
         {#if part.spec.label}
           <text
+            class="bp-region-label bp-halo"
+            x={part.rect.x + 10}
+            y={part.rect.y + 4}
+            aria-hidden="true"
+          >
+            {part.spec.label}
+          </text>
+          <text
             class="bp-region-label"
             x={part.rect.x + 10}
             y={part.rect.y + 4}
@@ -448,6 +461,17 @@
               {/if}
             {/if}
             {#if part.spec.label}
+              {#if part.fill !== 'solid'}
+                <text
+                  class="bp-label bp-halo"
+                  class:is-center={part.kind === 'circle'}
+                  x={spot.label[0]}
+                  y={spot.label[1]}
+                  aria-hidden="true"
+                >
+                  {part.spec.label}
+                </text>
+              {/if}
               <text
                 class="bp-label"
                 class:is-center={part.kind === 'circle'}
@@ -458,6 +482,17 @@
               </text>
             {/if}
             {#if part.spec.note}
+              {#if part.fill !== 'solid'}
+                <text
+                  class="bp-note bp-halo"
+                  class:is-center={part.kind === 'circle'}
+                  x={spot.note[0]}
+                  y={spot.note[1]}
+                  aria-hidden="true"
+                >
+                  {part.spec.note}
+                </text>
+              {/if}
               <text
                 class="bp-note"
                 class:is-center={part.kind === 'circle'}
@@ -490,6 +525,17 @@
           <path d="M {x - 4} {y + 4} L {x + 4} {y - 4}" />
         {/each}
         {#if dim.label}
+          <text
+            class="bp-dim-label bp-halo"
+            x={dim.labelAt[0]}
+            y={dim.labelAt[1]}
+            transform={dim.vertical
+              ? `rotate(-90 ${dim.labelAt[0]} ${dim.labelAt[1]})`
+              : undefined}
+            aria-hidden="true"
+          >
+            {dim.label}
+          </text>
           <text
             class="bp-dim-label"
             x={dim.labelAt[0]}
@@ -547,6 +593,14 @@
           </text>
         {/if}
         <text
+          class="bp-callout-text bp-halo"
+          x={note.anchor[0] + (note.flip ? -1 : 1) * (note.n ? 23 : 6)}
+          y={note.anchor[1] + 4}
+          aria-hidden="true"
+        >
+          {note.text}
+        </text>
+        <text
           class="bp-callout-text"
           x={note.anchor[0] + (note.flip ? -1 : 1) * (note.n ? 23 : 6)}
           y={note.anchor[1] + 4}
@@ -568,17 +622,23 @@
     --bp-major: color-mix(in oklab, var(--bp-ink) 13%, transparent);
     --bp-accent: var(--p-accent);
     --bp-ease: cubic-bezier(0.2, 0.9, 0.3, 1);
+    --bp-sw: 1;
 
     margin: 0;
     min-width: 0;
-    max-width: 100%;
-    padding-block: 6px;
-    padding-inline: 2px;
-    overflow-x: auto;
-    overflow-y: hidden;
-    overscroll-behavior-x: contain;
-    touch-action: pan-x pan-y;
     color: var(--bp-ink);
+  }
+
+  @container article (width < 40rem) {
+    .p-blueprint {
+      --bp-sw: 1.5;
+    }
+  }
+
+  @container article (width < 28rem) {
+    .p-blueprint {
+      --bp-sw: 1.9;
+    }
   }
 
   svg {
@@ -589,32 +649,26 @@
     font-family: var(--p-font-sans);
   }
 
-  @media (width < 640px) {
-    svg {
-      min-width: var(--bp-min-w, 0);
-    }
-  }
-
   .bp-minor {
     fill: none;
     stroke: var(--bp-minor);
-    stroke-width: 1;
+    stroke-width: calc(1 * var(--bp-sw));
   }
 
   .bp-major {
     fill: none;
     stroke: var(--bp-major);
-    stroke-width: 1;
+    stroke-width: calc(1 * var(--bp-sw));
   }
 
   .bp-hatch {
     stroke: color-mix(in oklab, var(--bp-ink) 42%, transparent);
-    stroke-width: 1;
+    stroke-width: calc(1 * var(--bp-sw));
   }
 
   .bp-hatch.is-accent {
     stroke: var(--bp-accent);
-    stroke-width: 1.4;
+    stroke-width: calc(1.35 * var(--bp-sw));
   }
 
   .bp-dot {
@@ -624,7 +678,7 @@
   .bp-arrow {
     fill: none;
     stroke: var(--bp-line);
-    stroke-width: 1.4;
+    stroke-width: calc(1.4 * var(--bp-sw));
     stroke-linecap: round;
     stroke-linejoin: round;
   }
@@ -632,7 +686,7 @@
   .bp-mark :is(circle, path) {
     fill: none;
     stroke: var(--bp-soft);
-    stroke-width: 1;
+    stroke-width: calc(1 * var(--bp-sw));
   }
 
   .bp-mark.is-orbit .bp-draw {
@@ -657,7 +711,7 @@
   .bp-region rect {
     fill: none;
     stroke: var(--bp-soft);
-    stroke-width: 1;
+    stroke-width: calc(1 * var(--bp-sw));
     stroke-dasharray: 5 4;
   }
 
@@ -668,16 +722,13 @@
   .bp-region-label {
     fill: var(--bp-soft);
     font-size: 11px;
-    paint-order: stroke;
-    stroke: var(--bp-paper);
-    stroke-width: 6px;
     font-weight: 500;
   }
 
   .bp-link path {
     fill: none;
     stroke: var(--bp-line);
-    stroke-width: 1.25;
+    stroke-width: calc(1.25 * var(--bp-sw));
     transition: stroke 240ms var(--bp-ease);
   }
 
@@ -687,7 +738,7 @@
 
   .bp-link .bp-pulse {
     stroke: var(--bp-accent);
-    stroke-width: 2.5;
+    stroke-width: calc(2.5 * var(--bp-sw));
     stroke-linecap: round;
     stroke-dasharray: 0.08 0.92;
     stroke-dashoffset: 1;
@@ -698,15 +749,12 @@
     fill: var(--bp-soft);
     font-size: 11px;
     text-anchor: middle;
-    paint-order: stroke;
-    stroke: var(--bp-paper);
-    stroke-width: 6px;
   }
 
   .bp-face {
     fill: var(--bp-paper);
     stroke: var(--bp-line);
-    stroke-width: 1.25;
+    stroke-width: calc(1.25 * var(--bp-sw));
     transition:
       stroke 240ms var(--bp-ease),
       fill 240ms var(--bp-ease);
@@ -720,7 +768,7 @@
   .bp-slab {
     fill: color-mix(in oklab, var(--bp-ink) 16%, var(--bp-paper));
     stroke: var(--bp-line);
-    stroke-width: 1.25;
+    stroke-width: calc(1.25 * var(--bp-sw));
   }
 
   .fill-solid .bp-face {
@@ -733,7 +781,7 @@
 
   .bp-part.is-accent .bp-face {
     stroke: var(--bp-accent);
-    stroke-width: 1.75;
+    stroke-width: calc(1.7 * var(--bp-sw));
   }
 
   .bp-part.is-accent .bp-slab {
@@ -750,28 +798,44 @@
     font-size: 13.5px;
     font-weight: 600;
     letter-spacing: -0.01em;
-    paint-order: stroke;
-    stroke: var(--bp-paper);
-    stroke-width: 4px;
-    stroke-linejoin: round;
+    stroke: none;
   }
 
   .bp-note {
     fill: var(--bp-soft);
     font-size: 11px;
-    paint-order: stroke;
+    stroke: none;
+  }
+
+  /* Two-layer halo: sits strictly behind foreground glyphs so WebKit/iOS
+     Safari never strokes over the text fill. */
+  .bp-halo {
+    fill: var(--bp-paper);
     stroke: var(--bp-paper);
-    stroke-width: 4px;
+    stroke-width: 5px;
     stroke-linejoin: round;
+    stroke-linecap: round;
+    pointer-events: none;
+    user-select: none;
+  }
+
+  .bp-region-label.bp-halo,
+  .bp-link-label.bp-halo {
+    stroke-width: 6px;
+  }
+
+  .bp-dim-label.bp-halo {
+    stroke-width: 10px;
   }
 
   /* On a patterned face the words need a wider halo and firmer ink. */
   :is(.fill-hatch, .fill-dots, .fill-grid, .fill-accent)
-    :is(.bp-label, .bp-note) {
+    :is(.bp-label, .bp-note).bp-halo {
     stroke-width: 7px;
   }
 
-  :is(.fill-hatch, .fill-dots, .fill-grid, .fill-accent) .bp-note {
+  :is(.fill-hatch, .fill-dots, .fill-grid, .fill-accent)
+    .bp-note:not(.bp-halo) {
     fill: var(--bp-line);
   }
 
@@ -814,7 +878,7 @@
   .bp-dim path {
     fill: none;
     stroke: var(--bp-soft);
-    stroke-width: 1;
+    stroke-width: calc(1 * var(--bp-sw));
   }
 
   .bp-dim .bp-ext {
@@ -830,22 +894,18 @@
     font-size: 11.5px;
     text-anchor: middle;
     dominant-baseline: central;
-    paint-order: stroke;
-    stroke: var(--bp-paper);
-    stroke-width: 12px;
-    stroke-linejoin: round;
     font-weight: 600;
     font-variant-numeric: tabular-nums;
   }
 
-  .bp-dim.is-accent .bp-dim-label {
+  .bp-dim.is-accent .bp-dim-label:not(.bp-halo) {
     fill: var(--bp-accent);
   }
 
   .bp-callout path {
     fill: none;
     stroke: var(--bp-soft);
-    stroke-width: 1;
+    stroke-width: calc(1 * var(--bp-sw));
   }
 
   .bp-pin {
@@ -867,9 +927,6 @@
     fill: var(--bp-ink);
     font-size: 12.5px;
     font-weight: 500;
-    paint-order: stroke;
-    stroke: var(--bp-paper);
-    stroke-width: 5px;
   }
 
   .bp-callout.is-flip .bp-callout-text {
