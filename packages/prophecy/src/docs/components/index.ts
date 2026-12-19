@@ -1,3 +1,6 @@
+import BenchmarkMeta from './benchmark/benchmark-meta.svelte'
+import BenchmarkTable from './benchmark/benchmark-table.svelte'
+import Benchmark from './benchmark/benchmark.svelte'
 import Blueprint from './blueprint/blueprint.svelte'
 import Shot from './blueprint/shot.svelte'
 import Chapter from './landing/chapter.svelte'
@@ -12,6 +15,7 @@ import Card from './mdc/card.svelte'
 import Cards from './mdc/cards.svelte'
 import CodeGroup from './mdc/code-group.svelte'
 import FileTree from './mdc/file-tree.svelte'
+import Highlight from './mdc/highlight.svelte'
 import Kbd from './mdc/kbd.svelte'
 import ParamField from './mdc/param-field.svelte'
 import Step from './mdc/step.svelte'
@@ -56,12 +60,17 @@ export const docsComponents = {
   AccordionItem,
   FileTree,
   Hero,
+  Highlight,
+  Hl: Highlight,
   Badge,
   Kbd,
   ParamField,
   Field: ParamField,
 
   // Landing sections and drawn figures
+  Benchmark,
+  BenchmarkMeta,
+  BenchmarkTable,
   Chapter,
   Directory,
   Feature,
@@ -73,6 +82,9 @@ export type DocsComponents = typeof docsComponents
 
 export {
   Accordion,
+  Benchmark,
+  BenchmarkMeta,
+  BenchmarkTable,
   Blueprint,
   AccordionItem,
   Badge,
@@ -86,6 +98,8 @@ export {
   Feature,
   FileTree,
   Hero,
+  Highlight,
+  Highlight as Hl,
   Kbd,
   ParamField,
   ParamField as Field,
@@ -103,3 +117,8 @@ export {
   Tab,
   Tabs,
 }
+export {
+  get_benchmark_context as getBenchmarkContext,
+  set_benchmark_context as setBenchmarkContext,
+} from './benchmark/state.svelte.ts'
+export type { BenchmarkDataset } from './benchmark/model.ts'

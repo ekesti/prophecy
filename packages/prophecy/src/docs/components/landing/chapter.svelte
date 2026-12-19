@@ -10,6 +10,7 @@
   import type { Snippet } from 'svelte'
 
   interface Props {
+    readonly id?: string
     readonly title?: string
     readonly lead?: string
     readonly columns?: number
@@ -18,6 +19,7 @@
   }
 
   let {
+    id,
     title,
     lead,
     columns = 1,
@@ -26,7 +28,7 @@
   }: Props = $props()
 </script>
 
-<section class="p-chapter {className}">
+<section {id} class="p-chapter {className}">
   {#if title || lead}
     <header class="p-chapter-head">
       {#if title}
@@ -94,8 +96,79 @@
     min-width: 0;
   }
 
-  .p-chapter-body :global(> :is(.p-feature, .p-directory, .p-blueprint)) {
+  .p-chapter-body
+    :global(
+      > :is(
+        .p-feature,
+        .p-directory,
+        .p-blueprint,
+        .p-benchmark,
+        .p-benchmark-table,
+        .p-benchmark-meta
+      )
+    ) {
     grid-column: 1 / -1;
+  }
+
+  .p-chapter-body :global(> :is(p, ul, ol)) {
+    max-width: 52rem;
+    color: var(--p-body);
+    font-size: var(--p-text-sm);
+    line-height: 1.68;
+  }
+
+  .p-chapter-body :global(> ul) {
+    padding-left: 1.25rem;
+    list-style-type: square;
+  }
+
+  .p-chapter-body :global(> ul > li) {
+    margin: 0.4rem 0;
+    padding-left: 0.2rem;
+  }
+
+  .p-chapter-body :global(> ul > li::marker) {
+    color: var(--p-accent);
+  }
+
+  .p-chapter-body :global(> :is(p, ul, ol) strong) {
+    color: var(--p-fg);
+    font-weight: 620;
+  }
+
+  .p-chapter-body :global(> :is(p, ul, ol) code) {
+    padding: 0.08em 0.3em;
+    border-radius: var(--p-radius-xs);
+    background: var(--p-surface);
+    box-shadow: inset 0 0 0 1px var(--p-border);
+    color: var(--p-fg);
+    font-family: var(--p-font-mono);
+    font-size: 0.85em;
+  }
+
+  .p-chapter-body :global(> :is(p, ul, ol) a) {
+    color: var(--p-fg);
+    text-decoration: underline;
+    text-decoration-color: color-mix(
+      in oklab,
+      var(--p-accent) 45%,
+      transparent
+    );
+    text-underline-offset: 0.2em;
+  }
+
+  .p-chapter-body :global(> :is(p, ul, ol) a:hover) {
+    color: var(--p-accent);
+    text-decoration-color: var(--p-accent);
+  }
+
+  .p-chapter-body :global(> h3) {
+    margin: 1rem 0 0;
+    color: var(--p-fg);
+    font-family: var(--p-font-display);
+    font-size: 1.25rem;
+    font-weight: 640;
+    letter-spacing: -0.025em;
   }
 
   @container article (width < 56rem) {

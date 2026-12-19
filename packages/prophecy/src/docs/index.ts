@@ -1,5 +1,8 @@
 export {
   Accordion,
+  Benchmark,
+  BenchmarkMeta,
+  BenchmarkTable,
   Blueprint,
   AccordionItem,
   Alert,
@@ -11,10 +14,14 @@ export {
   Chapter,
   Directory,
   docsComponents,
+  getBenchmarkContext,
+  setBenchmarkContext,
   Feature,
   Field,
   FileTree,
   Hero,
+  Highlight,
+  Hl,
   Kbd,
   ParamField,
   ProseA,
@@ -31,7 +38,10 @@ export {
   Tab,
   Tabs,
 } from '#src/docs/components/index.ts'
-export type { DocsComponents } from '#src/docs/components/index.ts'
+export type {
+  BenchmarkDataset,
+  DocsComponents,
+} from '#src/docs/components/index.ts'
 export {
   DocsBreadcrumbs,
   DocsLayout,

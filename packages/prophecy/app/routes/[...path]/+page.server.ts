@@ -9,6 +9,7 @@ import {
   getLocale,
   isDocsEntry,
   isLandingEntry,
+  loadPageBenchmarks,
   parseDocMarkdown,
   parseMarkdown,
   pathOf,
@@ -105,6 +106,7 @@ async function loadDocsPage(
     stripLeadingH1: true,
   })
   const docsMeta = buildDocsPageMeta(site, entry, locale)
+  const benchmarks = await loadPageBenchmarks(site.root, parsed.document)
   const title = entry.frontmatter.title ?? parsed.title
   const metaDescription =
     entry.frontmatter.description ?? parsed.description
@@ -131,6 +133,7 @@ async function loadDocsPage(
     showToc,
     docsMeta,
     docsOptions,
+    benchmarks,
   }
 }
 
@@ -164,6 +167,7 @@ async function loadLandingPage(
     metaDescription,
     false,
   )
+  const benchmarks = await loadPageBenchmarks(site.root, parsed.document)
 
   return {
     ...basePayload(slug, entry, fallback),
@@ -178,6 +182,7 @@ async function loadLandingPage(
     showToc: false,
     docsMeta: undefined,
     docsOptions: undefined,
+    benchmarks,
   }
 }
 

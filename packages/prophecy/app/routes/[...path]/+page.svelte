@@ -5,8 +5,10 @@
     DocsLayout,
     docsComponents,
     LandingLayout,
+    setBenchmarkContext,
   } from '@ekesti/prophecy/docs'
   import type {
+    BenchmarkDataset,
     DocsLocaleLink,
     DocsPageMeta,
     DocsRepoConfig,
@@ -36,6 +38,7 @@
     readonly toc: readonly TocItem[]
     readonly showToc: boolean
     readonly docsMeta?: DocsPageMeta
+    readonly benchmarks?: Readonly<Record<string, BenchmarkDataset>>
   }
 
   const t = strings('doc', {
@@ -44,6 +47,12 @@
   })
 
   let { data }: { readonly data: DocData } = $props()
+
+  setBenchmarkContext({
+    get datasets() {
+      return data.benchmarks ?? {}
+    },
+  })
 
   const badge = $derived(
     typeof data.frontmatter.badge === 'string'

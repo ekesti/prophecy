@@ -123,6 +123,11 @@ export {
 } from '#src/diagnostics.ts'
 
 export {
+  load_page_benchmarks as loadPageBenchmarks,
+  resolve_benchmark_path as resolveBenchmarkPath,
+} from '#src/docs/benchmark-data.ts'
+export type { BenchmarkDataset } from '#src/docs/components/benchmark/model.ts'
+export {
   parse_doc_markdown as parseDocMarkdown,
   rewrite_md_links as rewriteMdLinks,
   syntax_highlight as syntaxHighlight,
