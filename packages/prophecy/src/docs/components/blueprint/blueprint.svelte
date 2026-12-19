@@ -12,7 +12,11 @@
   and orbits turn.
 -->
 <script lang="ts">
+  import Maximize2 from '@lucide/svelte/icons/maximize-2'
+  import X from '@lucide/svelte/icons/x'
   import type { Attachment } from 'svelte/attachments'
+  import { cubicOut } from 'svelte/easing'
+  import { fade } from 'svelte/transition'
 
   import {
     plan_blueprint,
@@ -70,6 +74,127 @@
   )
 
   let focus = $state<string | undefined>()
+  let expanded = $state(false)
+  let vpW = $state(390)
+  let vpH = $state(844)
+  let triggerBtn = $state<HTMLButtonElement | undefined>()
+  let closeBtn = $state<HTMLButtonElement | undefined>()
+
+  const MOBILE_QUERY = '(width < 1024px)'
+  const isPortrait = $derived(vpH > vpW)
+  const rotateDeg = $derived(isPortrait ? 90 : 0)
+  const fsBox = $derived.by(() => {
+    const padLong = isPortrait ? 48 : 48
+    const padShort = isPortrait ? 28 : 88
+    const maxW = Math.max(200, (isPortrait ? vpH : vpW) - padLong)
+    const maxH = Math.max(150, (isPortrait ? vpW : vpH) - padShort)
+    const scale = Math.min(maxW / plan.width, maxH / plan.height)
+
+    return {
+      w: Math.round(plan.width * scale),
+      h: Math.round(plan.height * scale),
+    }
+  })
+
+  function readViewport(): void {
+    const host = globalThis as unknown as {
+      innerWidth?: number
+      innerHeight?: number
+    }
+
+    vpW = host.innerWidth ?? 390
+    vpH = host.innerHeight ?? 844
+  }
+
+  function isMobile(): boolean {
+    const host = globalThis as unknown as {
+      matchMedia?: (q: string) => { matches: boolean }
+    }
+
+    return Boolean(host.matchMedia?.(MOBILE_QUERY).matches)
+  }
+
+  function openFullscreen(): void {
+    if (!isMobile()) return
+    readViewport()
+    expanded = true
+  }
+
+  function closeFullscreen(): void {
+    expanded = false
+    triggerBtn?.focus()
+  }
+
+  function handleFigureClick(): void {
+    openFullscreen()
+  }
+
+  function handleKeydown(event: KeyboardEvent): void {
+    if (expanded && event.key === 'Escape') {
+      event.preventDefault()
+      closeFullscreen()
+    }
+  }
+
+  function portal(node: HTMLElement): { destroy: () => void } {
+    document.body.appendChild(node)
+    return {
+      destroy() {
+        node.remove()
+      },
+    }
+  }
+
+  function fullscreenStage(_node: HTMLElement, deg: number) {
+    const host = globalThis as unknown as {
+      matchMedia?: (q: string) => { matches: boolean }
+    }
+
+    if (host.matchMedia?.(REDUCED).matches) return { duration: 0 }
+    return {
+      duration: 340,
+      easing: cubicOut,
+      css: (t: number) =>
+        `opacity: ${t}; transform: translate(-50%, -50%) rotate(${t * deg}deg) scale(${0.62 + 0.38 * t});`,
+    }
+  }
+
+  function scrimFade(_node: HTMLElement) {
+    const host = globalThis as unknown as {
+      matchMedia?: (q: string) => { matches: boolean }
+    }
+
+    if (host.matchMedia?.(REDUCED).matches) return { duration: 0 }
+    return fade(_node, { duration: 220, easing: cubicOut })
+  }
+
+  function bindViewportListeners(): () => void {
+    const host = globalThis as unknown as {
+      addEventListener?: (t: string, fn: () => void) => void
+      removeEventListener?: (t: string, fn: () => void) => void
+    }
+
+    host.addEventListener?.('resize', readViewport)
+    host.addEventListener?.('orientationchange', readViewport)
+    return () => {
+      host.removeEventListener?.('resize', readViewport)
+      host.removeEventListener?.('orientationchange', readViewport)
+    }
+  }
+
+  $effect(() => {
+    if (!expanded || typeof document === 'undefined') return
+    const previous = document.body.style.overflow
+    const unbind = bindViewportListeners()
+
+    document.body.style.overflow = 'hidden'
+    readViewport()
+    closeBtn?.focus()
+    return () => {
+      document.body.style.overflow = previous
+      unbind()
+    }
+  })
 
   const lit = (keys: readonly (string | undefined)[]): boolean =>
     focus !== undefined && keys.includes(focus)
@@ -84,10 +209,10 @@
     return at < 0 ? undefined : plates.length - 1 - at
   }
 
-  const fill = (part: PlannedPart): string =>
+  const fill = (part: PlannedPart, prefix: string): string =>
     part.fill === 'none' || part.fill === 'solid'
       ? ''
-      : `url(#${id}-${part.fill})`
+      : `url(#${prefix}-${part.fill})`
 
   interface Placed {
     readonly label: Point
@@ -154,7 +279,9 @@
   }
 </script>
 
-{#snippet wire(link: PlannedLink, index: number)}
+<svelte:window onkeydown={handleKeydown} />
+
+{#snippet wire(link: PlannedLink, index: number, prefix: string)}
   <g
     class="bp-link is-{link.style}"
     class:is-lit={lit(link.ends)}
@@ -164,7 +291,7 @@
       class="bp-draw"
       d={link.d}
       pathLength="1"
-      marker-end={link.arrow ? `url(#${id}-arrow)` : undefined}
+      marker-end={link.arrow ? `url(#${prefix}-arrow)` : undefined}
     />
     {#if link.style === 'signal'}
       <path class="bp-pulse" d={link.d} pathLength="1" />
@@ -189,12 +316,7 @@
   </g>
 {/snippet}
 
-<figure
-  class="p-blueprint {className}"
-  class:is-iso={plan.iso}
-  class:has-focus={focus !== undefined}
-  {@attach stage}
->
+{#snippet drawing(prefix: string)}
   <svg
     viewBox="0 0 {plan.width} {plan.height}"
     role="img"
@@ -202,7 +324,7 @@
   >
     <defs>
       <pattern
-        id="{id}-minor"
+        id="{prefix}-minor"
         width="20"
         height="20"
         patternUnits="userSpaceOnUse"
@@ -212,7 +334,7 @@
         <path d="M 20 0 V 20 M 0 20 H 20" class="bp-minor" />
       </pattern>
       <pattern
-        id="{id}-major"
+        id="{prefix}-major"
         width="80"
         height="80"
         patternUnits="userSpaceOnUse"
@@ -222,7 +344,7 @@
         <path d="M 80 0 V 80 M 0 80 H 80" class="bp-major" />
       </pattern>
       <pattern
-        id="{id}-hatch"
+        id="{prefix}-hatch"
         width="6"
         height="6"
         patternUnits="userSpaceOnUse"
@@ -231,7 +353,7 @@
         <path d="M 0 0 V 6" class="bp-hatch" />
       </pattern>
       <pattern
-        id="{id}-accent"
+        id="{prefix}-accent"
         width="5"
         height="5"
         patternUnits="userSpaceOnUse"
@@ -240,7 +362,7 @@
         <path d="M 0 0 V 5" class="bp-hatch is-accent" />
       </pattern>
       <pattern
-        id="{id}-dots"
+        id="{prefix}-dots"
         width="5"
         height="5"
         patternUnits="userSpaceOnUse"
@@ -248,28 +370,28 @@
         <circle cx="2.5" cy="2.5" r="0.9" class="bp-dot" />
       </pattern>
       <pattern
-        id="{id}-grid"
+        id="{prefix}-grid"
         width="8"
         height="8"
         patternUnits="userSpaceOnUse"
       >
         <path d="M 8 0 V 8 M 0 8 H 8" class="bp-hatch" />
       </pattern>
-      <radialGradient id="{id}-glow" cx="50%" cy="50%" r="62%">
+      <radialGradient id="{prefix}-glow" cx="50%" cy="50%" r="62%">
         <stop offset="0.45" stop-color="#fff" />
         <stop offset="1" stop-color="#fff" stop-opacity="0" />
       </radialGradient>
-      <mask id="{id}-fade" maskContentUnits="userSpaceOnUse">
+      <mask id="{prefix}-fade" maskContentUnits="userSpaceOnUse">
         <rect
           x={plan.field.x}
           y={plan.field.y}
           width={plan.field.w}
           height={plan.field.h}
-          fill="url(#{id}-glow)"
+          fill="url(#{prefix}-glow)"
         />
       </mask>
       <marker
-        id="{id}-arrow"
+        id="{prefix}-arrow"
         viewBox="0 0 9 9"
         refX="8"
         refY="4.5"
@@ -283,20 +405,20 @@
     </defs>
 
     <!-- Graph paper under the drawing, fading out toward its edges. -->
-    <g class="bp-paper" mask="url(#{id}-fade)">
+    <g class="bp-paper" mask="url(#{prefix}-fade)">
       <rect
         x={plan.field.x}
         y={plan.field.y}
         width={plan.field.w}
         height={plan.field.h}
-        fill="url(#{id}-minor)"
+        fill="url(#{prefix}-minor)"
       />
       <rect
         x={plan.field.x}
         y={plan.field.y}
         width={plan.field.w}
         height={plan.field.h}
-        fill="url(#{id}-major)"
+        fill="url(#{prefix}-major)"
       />
     </g>
 
@@ -383,13 +505,13 @@
     {/each}
 
     {#each plan.wires.filter((link) => !link.under) as link, index (link.key)}
-      {@render wire(link, index)}
+      {@render wire(link, index, prefix)}
     {/each}
 
     {#each plan.parts.filter((part) => part.kind !== 'region') as part, index (part.key)}
       {@const spot = place(part)}
       {#each plan.wires.filter((link) => link.under === part.key) as link, step (link.key)}
-        {@render wire(link, index + step)}
+        {@render wire(link, index + step, prefix)}
       {/each}
       <g
         class="bp-part is-{part.kind} fill-{part.fill}"
@@ -430,13 +552,13 @@
                 cy={part.rect.y + part.rect.h / 2}
                 r={Math.min(part.rect.w, part.rect.h) / 2}
               />
-              {#if fill(part)}
+              {#if fill(part, prefix)}
                 <circle
                   class="bp-fill"
                   cx={part.rect.x + part.rect.w / 2}
                   cy={part.rect.y + part.rect.h / 2}
                   r={Math.min(part.rect.w, part.rect.h) / 2}
-                  fill={fill(part)}
+                  fill={fill(part, prefix)}
                 />
               {/if}
             {:else}
@@ -448,7 +570,7 @@
                 height={part.rect.h}
                 rx={part.plane ? 6 : 3}
               />
-              {#if fill(part)}
+              {#if fill(part, prefix)}
                 <rect
                   class="bp-fill"
                   x={part.rect.x}
@@ -456,7 +578,7 @@
                   width={part.rect.w}
                   height={part.rect.h}
                   rx={part.plane ? 6 : 3}
-                  fill={fill(part)}
+                  fill={fill(part, prefix)}
                 />
               {/if}
             {/if}
@@ -610,7 +732,69 @@
       </g>
     {/each}
   </svg>
+{/snippet}
+
+<!-- svelte-ignore a11y_click_events_have_key_events a11y_no_noninteractive_element_interactions -->
+<figure
+  class="p-blueprint {className}"
+  class:is-iso={plan.iso}
+  class:has-focus={focus !== undefined}
+  {@attach stage}
+  onclick={handleFigureClick}
+>
+  {@render drawing(id)}
+  <button
+    bind:this={triggerBtn}
+    type="button"
+    class="p-blueprint-expand"
+    aria-label={label ? `Expand diagram: ${label}` : 'Expand diagram'}
+    onclick={(event) => {
+      event.stopPropagation()
+      openFullscreen()
+    }}
+  >
+    <Maximize2 size={13} strokeWidth={2} aria-hidden="true" />
+  </button>
 </figure>
+
+{#if expanded}
+  <div
+    class="p-blueprint-fs-root"
+    use:portal
+    role="dialog"
+    aria-modal="true"
+    aria-label={label ?? 'Blueprint full view'}
+  >
+    <button
+      type="button"
+      class="p-blueprint-fs-scrim"
+      transition:scrimFade
+      aria-label="Close full view"
+      onclick={closeFullscreen}
+    ></button>
+
+    <div
+      class="p-blueprint-fs-stage is-live"
+      class:is-iso={plan.iso}
+      style:width="{fsBox.w}px"
+      style:height="{fsBox.h}px"
+      style:transform="translate(-50%, -50%) rotate({rotateDeg}deg)"
+      transition:fullscreenStage={rotateDeg}
+    >
+      {@render drawing(`${id}-fs`)}
+    </div>
+
+    <button
+      bind:this={closeBtn}
+      type="button"
+      class="p-blueprint-fs-close"
+      aria-label="Close full view"
+      onclick={closeFullscreen}
+    >
+      <X size={18} strokeWidth={2} aria-hidden="true" />
+    </button>
+  </div>
+{/if}
 
 <style>
   .p-blueprint {
@@ -624,9 +808,137 @@
     --bp-ease: cubic-bezier(0.2, 0.9, 0.3, 1);
     --bp-sw: 1;
 
+    position: relative;
     margin: 0;
     min-width: 0;
     color: var(--bp-ink);
+  }
+
+  .p-blueprint-expand {
+    display: none;
+    position: absolute;
+    top: -0.25rem;
+    right: 0;
+    z-index: 2;
+    align-items: center;
+    justify-content: center;
+    width: 1.5rem;
+    height: 1.5rem;
+    padding: 0;
+    border: 1px solid
+      color-mix(in oklab, var(--p-border-strong) 80%, transparent);
+    border-radius: 5px;
+    background: color-mix(in oklab, var(--bp-paper) 88%, transparent);
+    backdrop-filter: blur(4px);
+    color: var(--p-fg-muted);
+    cursor: zoom-in;
+    opacity: 0.72;
+    transition:
+      opacity var(--p-dur) var(--p-ease),
+      color var(--p-dur) var(--p-ease),
+      border-color var(--p-dur) var(--p-ease);
+  }
+
+  .p-blueprint-expand:is(:hover, :focus-visible) {
+    opacity: 1;
+    color: var(--p-fg);
+    border-color: var(--bp-accent);
+  }
+
+  @media (width < 1024px) {
+    .p-blueprint {
+      cursor: zoom-in;
+    }
+
+    .p-blueprint-expand {
+      display: inline-flex;
+    }
+  }
+
+  /* Portaled fullscreen overlay (mounted on document.body). */
+  .p-blueprint-fs-root {
+    --bp-ink: var(--p-fg);
+    --bp-paper: var(--p-bg);
+    --bp-line: color-mix(in oklab, var(--bp-ink) 78%, var(--bp-paper));
+    --bp-soft: color-mix(in oklab, var(--bp-ink) 45%, var(--bp-paper));
+    --bp-minor: color-mix(in oklab, var(--bp-ink) 6%, transparent);
+    --bp-major: color-mix(in oklab, var(--bp-ink) 13%, transparent);
+    --bp-accent: var(--p-accent);
+    --bp-ease: cubic-bezier(0.2, 0.9, 0.3, 1);
+    --bp-sw: 1;
+
+    position: fixed;
+    inset: 0;
+    z-index: 120;
+    color: var(--bp-ink);
+  }
+
+  .p-blueprint-fs-scrim {
+    position: fixed;
+    inset: 0;
+    z-index: 0;
+    border: 0;
+    padding: 0;
+    background: color-mix(in oklab, #0e0e0d 86%, transparent);
+    backdrop-filter: blur(8px);
+    cursor: default;
+  }
+
+  .p-blueprint-fs-stage {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 0.75rem 1rem;
+    border: 1px solid color-mix(in oklab, var(--bp-ink) 14%, transparent);
+    border-radius: 12px;
+    background: var(--bp-paper);
+    box-shadow: 0 24px 72px rgba(0, 0, 0, 0.52);
+    transform-origin: center center;
+    box-sizing: border-box;
+    will-change: transform, opacity;
+  }
+
+  .p-blueprint-fs-stage :global(svg) {
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .p-blueprint-fs-close {
+    position: fixed;
+    top: max(0.875rem, env(safe-area-inset-top));
+    right: max(0.875rem, env(safe-area-inset-right));
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    padding: 0;
+    border: 1px solid rgba(230, 223, 209, 0.24);
+    border-radius: 999px;
+    background: rgba(23, 22, 20, 0.85);
+    backdrop-filter: blur(8px);
+    color: #e6dfd1;
+    box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    cursor: pointer;
+    transition:
+      background-color var(--p-dur) var(--p-ease),
+      border-color var(--p-dur) var(--p-ease),
+      transform var(--p-dur) var(--p-ease);
+  }
+
+  .p-blueprint-fs-close:is(:hover, :focus-visible) {
+    background: rgba(40, 39, 36, 0.96);
+    border-color: var(--bp-accent);
+  }
+
+  .p-blueprint-fs-close:active {
+    transform: scale(0.94);
   }
 
   @container article (width < 40rem) {
