@@ -69,6 +69,8 @@
     }),
   )
 
+  const minWidth = $derived(Math.min(plan.width, 768))
+
   let focus = $state<string | undefined>()
 
   const lit = (keys: readonly (string | undefined)[]): boolean =>
@@ -185,6 +187,7 @@
   class="p-blueprint {className}"
   class:is-iso={plan.iso}
   class:has-focus={focus !== undefined}
+  style:--bp-min-w="{minWidth}px"
   {@attach stage}
 >
   <svg
@@ -568,6 +571,13 @@
 
     margin: 0;
     min-width: 0;
+    max-width: 100%;
+    padding-block: 6px;
+    padding-inline: 2px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    overscroll-behavior-x: contain;
+    touch-action: pan-x pan-y;
     color: var(--bp-ink);
   }
 
@@ -579,10 +589,10 @@
     font-family: var(--p-font-sans);
   }
 
-  svg :global(path),
-  svg :global(circle),
-  svg :global(rect) {
-    vector-effect: non-scaling-stroke;
+  @media (width < 640px) {
+    svg {
+      min-width: var(--bp-min-w, 0);
+    }
   }
 
   .bp-minor {
@@ -612,7 +622,6 @@
   }
 
   .bp-arrow {
-    vector-effect: none;
     fill: none;
     stroke: var(--bp-line);
     stroke-width: 1.4;

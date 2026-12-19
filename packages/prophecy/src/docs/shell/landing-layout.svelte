@@ -150,4 +150,14 @@
     color: var(--p-accent);
     text-decoration-color: var(--p-accent);
   }
+
+  @media (width < 1024px) {
+    .p-landing {
+      padding-inline: var(--p-gutter);
+    }
+
+    .p-landing:not(:has(> .comark-content > .p-hero)) {
+      padding-inline: var(--p-gutter);
+    }
+  }
 </style>

@@ -502,6 +502,10 @@
   }
 
   @media (width < 1024px) {
+    :global(.p-nav-rail) {
+      padding-inline: var(--p-gutter);
+    }
+
     .p-menu-toggle {
       display: inline-flex;
     }
@@ -523,7 +527,7 @@
 
     :global(.p-nav-rail .p-bar-slab) {
       gap: 0.5rem;
-      padding-inline: 10px;
+      padding-inline: 0;
     }
 
     :global(.p-nav-rail .p-topbar-brand) {

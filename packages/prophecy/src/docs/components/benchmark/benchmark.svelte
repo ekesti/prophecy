@@ -710,6 +710,30 @@
   }
 
   @container article (width < 36rem) {
+    .p-bm-bar {
+      gap: 0.625rem 1rem;
+    }
+
+    .p-bm-group {
+      max-width: 100%;
+    }
+
+    .p-bm-seg {
+      flex-wrap: nowrap;
+      max-width: 100%;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+
+    .p-bm-btn {
+      flex: 0 0 auto;
+      padding-inline: 0.5625rem;
+    }
+
+    .p-bm-card {
+      padding: 0.625rem 0.75rem;
+    }
+
     .p-bm-grid {
       grid-template-columns: minmax(0, 1fr);
     }

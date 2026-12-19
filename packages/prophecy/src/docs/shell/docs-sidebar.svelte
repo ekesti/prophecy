@@ -18,6 +18,7 @@
   import { isExternalHref, repoLabel, scrollReveal } from './helpers.ts'
   import type { DocsRepoConfig } from './helpers.ts'
   import { reveal } from './motion.ts'
+  import { getDocsShellState } from './shell-state.ts'
   import SidebarTree from './sidebar-tree.svelte'
   import VersionSwitcher from './version-switcher.svelte'
 
@@ -84,6 +85,10 @@
         !collections.some((item) => item.href === link.href),
     ),
   )
+
+  const shell = getDocsShellState()
+
+  $effect(() => shell?.registerSidebar?.())
 
   let closeBtn = $state<HTMLButtonElement | undefined>(undefined)
 

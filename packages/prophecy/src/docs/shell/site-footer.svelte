@@ -208,6 +208,13 @@
     color: var(--p-fg);
   }
 
+  @media (width < 1024px) {
+    .p-sf-main,
+    .p-sf-base {
+      padding-inline: var(--p-gutter);
+    }
+  }
+
   @media (width < 48rem) {
     .p-sf-main {
       grid-template-columns: minmax(0, 1fr);
@@ -223,6 +230,10 @@
       display: flex;
       flex-wrap: wrap;
       gap: 0.5rem 1.25rem;
+    }
+
+    .p-sf-credit {
+      margin-left: 0;
     }
   }
 </style>

@@ -106,7 +106,7 @@
     grid-template-columns: minmax(0, 1fr);
     align-items: center;
     gap: clamp(2rem, 5vw, 4.5rem);
-    padding-top: clamp(2.5rem, 6vw, 5rem);
+    padding-top: clamp(2rem, 6vw, 5rem);
   }
 
   .p-hero.has-art {
@@ -124,7 +124,7 @@
     margin: 0;
     color: var(--p-fg);
     font-family: var(--p-font-display);
-    font-size: clamp(2.5rem, 4.4vw, 4rem);
+    font-size: clamp(2.25rem, 9vw, 4rem);
     font-weight: 700;
     line-height: 0.98;
     letter-spacing: -0.055em;
