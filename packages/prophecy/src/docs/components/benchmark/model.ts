@@ -10,6 +10,7 @@ export type BenchmarkRole = 'primary' | 'secondary' | 'tertiary' | 'default'
 export type BenchmarkColorMap = Readonly<Record<string, string>>
 
 const NAMED_COLORS: Readonly<Record<string, string>> = {
+  accent: 'var(--p-accent)',
   orange: 'var(--p-accent)',
   blue: 'var(--p-tone-note)',
   green: 'var(--p-tone-tip)',
