@@ -106,7 +106,7 @@ export interface BlueprintSpec {
    */
   readonly origin?: Point
   readonly parts?: readonly PartSpec[]
-  readonly links?: readonly LinkSpec[]
+  readonly wires?: readonly LinkSpec[]
   readonly dims?: readonly DimSpec[]
   readonly notes?: readonly NoteSpec[]
   readonly marks?: readonly MarkSpec[]
@@ -185,7 +185,7 @@ export interface Blueprint {
   readonly field: Rect
   readonly iso: boolean
   readonly parts: readonly PlannedPart[]
-  readonly links: readonly PlannedLink[]
+  readonly wires: readonly PlannedLink[]
   readonly dims: readonly PlannedDim[]
   readonly notes: readonly PlannedNote[]
   readonly marks: readonly PlannedMark[]
@@ -262,7 +262,7 @@ function plan_part(
 }
 
 /**
- * Where notes and links meet a part: its rectangle, or for an isometric
+ * Where notes and wires meet a part: its rectangle, or for an isometric
  * plate the east corner of its top face.
  */
 function screen_box(part: PlannedPart, origin: Point): Rect {
@@ -683,7 +683,7 @@ function plan_riser(
 const EMPTY = {
   grid: [40, 16] as Point,
   parts: [] as readonly PartSpec[],
-  links: [] as readonly LinkSpec[],
+  wires: [] as readonly LinkSpec[],
   dims: [] as readonly DimSpec[],
   notes: [] as readonly NoteSpec[],
   marks: [] as readonly MarkSpec[],
@@ -706,7 +706,7 @@ export function plan_blueprint(spec: BlueprintSpec): Blueprint {
       part.id ? [[part.id, part] as const] : [],
     ),
   )
-  const links = full.links.flatMap((link, index) => {
+  const wires = full.wires.flatMap((link, index) => {
     const planned = iso
       ? plan_riser(link, index, plates, origin)
       : plan_link(link, index, boxes)
@@ -720,7 +720,7 @@ export function plan_blueprint(spec: BlueprintSpec): Blueprint {
     field: { x: MARGIN, y: MARGIN, w: cols * UNIT, h: rows * UNIT },
     iso,
     parts,
-    links,
+    wires,
     dims: full.dims.map(plan_dim),
     notes: full.notes.map((note, index) => plan_note(note, index, boxes)),
     marks: full.marks.map(plan_mark),

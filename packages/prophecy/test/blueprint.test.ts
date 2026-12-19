@@ -38,15 +38,15 @@ describe('plan_blueprint', () => {
     })
   })
 
-  it('routes links between facing sides, with an elbow when offset', () => {
+  it('routes wires between facing sides, with an elbow when offset', () => {
     const plan = plan_blueprint({
       parts: [
         { id: 'a', at: [0, 0], size: [4, 2] },
         { id: 'b', at: [8, 4], size: [4, 2] },
       ],
-      links: [{ from: 'a', to: 'b', label: 'go' }],
+      wires: [{ from: 'a', to: 'b', label: 'go' }],
     })
-    const link = first(plan.links)
+    const link = first(plan.wires)
 
     expect(link.ends).toEqual(['a', 'b'])
     expect(link.d.startsWith(`M ${at(4)} ${at(1)}`)).toBe(true)
@@ -55,20 +55,20 @@ describe('plan_blueprint', () => {
     expect(link.labelAt).toBeDefined()
   })
 
-  it('honours explicit sides and drops links to unknown parts', () => {
+  it('honours explicit sides and drops wires to unknown parts', () => {
     const plan = plan_blueprint({
       parts: [
         { id: 'a', at: [0, 0] },
         { id: 'b', at: [0, 6] },
       ],
-      links: [
+      wires: [
         { from: 'a.e', to: 'b.e' },
         { from: 'a', to: 'missing' },
       ],
     })
 
-    expect(plan.links).toHaveLength(1)
-    expect(plan.links[0]?.d.startsWith(`M ${at(4)} ${at(1)}`)).toBe(true)
+    expect(plan.wires).toHaveLength(1)
+    expect(plan.wires[0]?.d.startsWith(`M ${at(4)} ${at(1)}`)).toBe(true)
   })
 
   it('measures dimensions and points notes at the nearest edge', () => {
@@ -97,11 +97,11 @@ describe('plan_blueprint', () => {
         { id: 'low', at: [0, 0], size: [6, 6], z: 0 },
         { id: 'high', at: [0, 0], size: [6, 6], z: 4 },
       ],
-      links: [{ from: 'low', to: 'high' }],
+      wires: [{ from: 'low', to: 'high' }],
     })
 
     expect(plan.iso).toBe(true)
-    expect(plan.links).toHaveLength(0)
+    expect(plan.wires).toHaveLength(0)
     expect(plan.parts[0]?.plane).toContain('matrix(')
     expect(plan.parts[0]?.plane).not.toBe(plan.parts[1]?.plane)
   })

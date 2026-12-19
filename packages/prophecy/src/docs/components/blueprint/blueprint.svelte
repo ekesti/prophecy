@@ -2,7 +2,7 @@
   @component
   `::blueprint` — a technical drawing described only by data, set straight
   on the page: no sheet, no frame. Parts sit on graph paper that fades out
-  at its edges, in grid units; links route between them, dimension lines
+  at its edges, in grid units; wires route between them, dimension lines
   measure them, notes point at them, and orbit, target and axis marks
   dress the drawing. `projection = "iso"` lays the parts out as
   an exploded isometric stack. The drawing is complete on the server;
@@ -31,7 +31,7 @@
     readonly projection?: 'plan' | 'iso'
     readonly origin?: Point
     readonly parts?: readonly PartSpec[]
-    readonly links?: readonly LinkSpec[]
+    readonly wires?: readonly LinkSpec[]
     readonly dims?: readonly DimSpec[]
     readonly notes?: readonly NoteSpec[]
     readonly marks?: readonly MarkSpec[]
@@ -47,7 +47,7 @@
     projection,
     origin,
     parts = [],
-    links = [],
+    wires = [],
     dims = [],
     notes = [],
     marks = [],
@@ -62,7 +62,7 @@
       ...(projection ? { projection } : {}),
       ...(origin ? { origin } : {}),
       parts,
-      links,
+      wires,
       dims,
       notes,
       marks,
@@ -118,7 +118,7 @@
   const REDUCED = '(prefers-reduced-motion: reduce)'
 
   /* Arms the draw-in only when script runs, then plays it once in view.
-     Pointing at a part lights its links and notes. */
+     Pointing at a part lights its wires and notes. */
   const stage: Attachment<HTMLElement> = (node) => {
     const over = (event: Event) => {
       const part = (event.target as Element).closest<SVGElement>(
@@ -366,13 +366,13 @@
       </g>
     {/each}
 
-    {#each plan.links.filter((link) => !link.under) as link, index (link.key)}
+    {#each plan.wires.filter((link) => !link.under) as link, index (link.key)}
       {@render wire(link, index)}
     {/each}
 
     {#each plan.parts.filter((part) => part.kind !== 'region') as part, index (part.key)}
       {@const spot = place(part)}
-      {#each plan.links.filter((link) => link.under === part.key) as link, step (link.key)}
+      {#each plan.wires.filter((link) => link.under === part.key) as link, step (link.key)}
         {@render wire(link, index + step)}
       {/each}
       <g
