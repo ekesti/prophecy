@@ -144,24 +144,14 @@
     {:else if siteLogo !== false}
       <svg
         class="p-brand-mark p-brand-default"
-        viewBox="0 0 24 24"
+        viewBox="0 0 248 160"
         fill="none"
         aria-hidden="true"
       >
-        <rect
-          x="3"
-          y="3"
-          width="18"
-          height="18"
-          rx="4"
-          stroke="currentColor"
-          stroke-width="2"
-        />
         <path
-          d="M8 9h8M8 13h5"
-          stroke="currentColor"
-          stroke-width="2"
-          stroke-linecap="round"
+          fill="currentColor"
+          fill-rule="evenodd"
+          d="M22 0H238Q254 0 244 15L197 75Q193 80 197 85L244 145Q254 160 238 160H10Q0 160 0 150V26Q0 22 3 18L14 4Q17 0 22 0ZM26 12H118Q124 12 124 18V39Q124 45 118 45H53Q50 45 50 48V62Q50 65 53 65H114Q120 65 120 71V89Q120 95 114 95H53Q50 95 50 98V112Q50 115 53 115H118Q124 115 124 121V142Q124 148 118 148H18Q12 148 12 142V28Q12 25 15 22L21 14Q23 12 26 12Z"
         />
       </svg>
     {/if}
@@ -335,7 +325,6 @@
 
   .p-brand-default {
     display: block;
-    aspect-ratio: 1;
     color: inherit;
     transition: color var(--p-dur) var(--p-ease);
   }

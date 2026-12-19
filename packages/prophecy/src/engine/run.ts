@@ -1,3 +1,4 @@
+import { existsSync } from 'node:fs'
 import { access, realpath, writeFile } from 'node:fs/promises'
 import {
   basename,
@@ -144,14 +145,67 @@ function fallback_importer(
   return is_bare_specifier(source) ? anchor : undefined
 }
 
+const PROPHECY_OPTIMIZE_EXCLUDE = [
+  '@ekesti/prophecy',
+  '@ekesti/prophecy/docs',
+  '@ekesti/prophecy/runtime',
+  '@ekesti/prophecy/ui',
+  '@ekesti/prophecy/vite',
+  '@comark/svelte',
+  '@lucide/svelte',
+  'svelte',
+]
+
+const EXTERNAL_OPTIMIZE_EXACT = new Set([
+  'svelte',
+  '@comark/svelte',
+  '@lucide/svelte',
+])
+
+const EXTERNAL_OPTIMIZE_PREFIXES = [
+  'svelte/',
+  'svelte >',
+  '@sveltejs/kit >',
+  '@comark/svelte/',
+  '@lucide/svelte/',
+]
+
+function is_external_optimize_dep(dep: string): boolean {
+  return (
+    EXTERNAL_OPTIMIZE_EXACT.has(dep) ||
+    EXTERNAL_OPTIMIZE_PREFIXES.some((prefix) => dep.startsWith(prefix))
+  )
+}
+
+function prune_unresolvable_optimize_deps(
+  deps: { include?: string[]; exclude?: string[] } | undefined,
+): void {
+  if (!deps?.include?.length) {
+    return
+  }
+  deps.include = deps.include.filter(
+    (dep) => !is_external_optimize_dep(dep),
+  )
+}
+
 function prophecy_engine_resolve(root: string): Plugin {
   const anchor = join(PROPHECY_ROOT, 'package.json')
   const src_dir = join(root, 'src')
   const src_prefix = `${src_dir}/`
   const app_prefix = `${join(root, '.prophecy', 'app')}/`
+  const has_local_svelte = existsSync(join(root, 'node_modules', 'svelte'))
 
   return {
     name: 'prophecy:engine-resolve',
+    configResolved(config) {
+      if (has_local_svelte) {
+        return
+      }
+      prune_unresolvable_optimize_deps(config.optimizeDeps)
+      for (const env of Object.values(config.environments ?? {})) {
+        prune_unresolvable_optimize_deps(env.optimizeDeps)
+      }
+    },
     configureServer(server) {
       const sync_change = (file: string) => {
         if (!file.startsWith(src_prefix)) return
@@ -305,15 +359,17 @@ export async function resolve_vite_config(
   ]
   const base: UserConfig = {
     root,
+    resolve: {
+      dedupe: [
+        'svelte',
+        '@sveltejs/kit',
+        '@comark/svelte',
+        '@lucide/svelte',
+      ],
+    },
     server: { fs: { allow } },
     optimizeDeps: {
-      exclude: [
-        '@ekesti/prophecy',
-        '@ekesti/prophecy/docs',
-        '@ekesti/prophecy/runtime',
-        '@ekesti/prophecy/ui',
-        '@ekesti/prophecy/vite',
-      ],
+      exclude: PROPHECY_OPTIMIZE_EXCLUDE,
     },
     ssr: {
       noExternal: [
