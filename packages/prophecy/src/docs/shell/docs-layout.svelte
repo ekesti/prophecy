@@ -204,10 +204,6 @@
 <style>
   /* The page fills the narrowed frame; the nav and the contents float
      in panes beside it. */
-  .p-shell-body {
-    padding-top: var(--p-header-h);
-  }
-
   .p-main {
     min-width: 0;
     padding: var(--p-inset) clamp(1.5rem, 4vw, 2.75rem) 4rem;

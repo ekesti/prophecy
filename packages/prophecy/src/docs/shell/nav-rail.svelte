@@ -279,13 +279,14 @@
   /* The header is the top of the sheet: the frame's width, in its
      colour, with a hairline under it once the page scrolls. */
   :global(.p-nav-rail) {
-    position: fixed;
+    position: sticky;
     top: 0;
-    left: var(--p-sheet-x);
     z-index: 50;
+    flex: none;
     isolation: isolate;
     width: var(--p-sheet-w);
     height: var(--p-header-h);
+    margin-left: var(--p-sheet-x);
     padding-inline: clamp(1.25rem, 3vw, 2.25rem);
     container: p-bar / inline-size;
     background: var(--p-bar-bg);
@@ -459,12 +460,7 @@
   .p-topnav-link:hover,
   .p-topnav-link:focus-visible {
     color: var(--p-bar-fg);
-    background: var(--p-key-bg);
-  }
-
-  .p-topnav-link:hover,
-  .p-topnav-link:focus-visible {
-    background: var(--p-surface);
+    background: var(--p-hover);
   }
 
   .p-topnav-link.is-active {
@@ -483,15 +479,11 @@
     display: none;
   }
 
-  /* On the narrow docs frame the header tightens: the search keeps its
-     icon and key, the links their words. */
+  /* On the narrow docs frame the header tightens: the links trim their
+     padding while search keeps its label until the bar is truly tight. */
   @container p-bar (width < 60rem) {
     :global(.p-nav-rail .p-header-search) {
-      --p-search-min-w: 0px;
-    }
-
-    :global(.p-nav-rail .p-header-search .p-search-label) {
-      display: none;
+      min-width: 0;
     }
 
     .p-topnav-link {
@@ -500,6 +492,12 @@
 
     .p-topnav-link.is-active::after {
       inset-inline: 0.5rem;
+    }
+  }
+
+  @container p-bar (width < 42rem) {
+    :global(.p-nav-rail .p-header-search .p-search-label) {
+      display: none;
     }
   }
 

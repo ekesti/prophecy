@@ -186,13 +186,15 @@
       class="p-toc-rail p-pane is-end {className}"
       aria-label={docsStrings.toc.title()}
     >
+      <div class="p-toc-rail-head">
+        <h2 class="p-toc-heading p-kicker">{docsStrings.toc.title()}</h2>
+        <div class="p-toc-progress" aria-hidden="true"></div>
+      </div>
       <div
         class="p-toc-rail-inner p-thin-scroll"
         bind:this={railEl}
         use:scrollReveal
       >
-        <h2 class="p-toc-heading p-kicker">{docsStrings.toc.title()}</h2>
-        <div class="p-toc-progress" aria-hidden="true"></div>
         <nav aria-label={docsStrings.toc.title()}>
           {@render links()}
         </nav>
@@ -202,18 +204,23 @@
 {/if}
 
 <style>
+  .p-toc-rail-head {
+    flex: none;
+    padding: 1rem 1rem 0.875rem;
+  }
+
   .p-toc-rail-inner {
     flex: 1;
     min-height: 0;
     overflow-y: auto;
     overscroll-behavior: contain;
-    padding: 1rem 1rem 1.25rem;
+    padding: 0 1rem 1.25rem;
   }
 
   /* How far through the page the reader is, filled by the scroll alone. */
   .p-toc-progress {
     height: 2px;
-    margin: 0 0 0.875rem;
+    margin: 0;
     border-radius: 1px;
     background: var(--p-border);
     overflow: hidden;

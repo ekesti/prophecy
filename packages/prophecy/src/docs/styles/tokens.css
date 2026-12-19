@@ -46,6 +46,7 @@
     --p-field: light-dark(oklch(95% 0 0), oklch(16% 0 0));
     --p-field-hatch: light-dark(oklch(88.5% 0 0), oklch(22% 0 0));
     --p-fg: light-dark(#2f2e2a, #dedcd2);
+    --p-hover: color-mix(in oklab, var(--p-fg) 10%, transparent);
     --p-body: light-dark(#45433d, #c9c7bb);
     --p-fg-muted: light-dark(#6e6d68, #92918b);
     --p-fg-subtle: light-dark(#8c8b84, #77766d);
@@ -59,7 +60,7 @@
     --p-panel: light-dark(var(--p-ink), #252423);
     --p-panel-2: color-mix(in oklab, var(--p-paper) 10%, var(--p-ink));
     --p-panel-line: color-mix(in oklab, var(--p-paper) 16%, transparent);
-    --p-code-bg: var(--p-surface);
+    --p-code-bg: light-dark(#f3f2ef, #191919);
     /* Syntax colours from Cosmofi: daybreak, then starfield. */
     --p-syn-punctuation: light-dark(#8c8b84, #77766d);
     --p-syn-variable: light-dark(#535248, #c1bfb3);
@@ -174,6 +175,7 @@
 
   :root[data-theme='dark'] {
     color-scheme: dark;
+    --p-hover: color-mix(in oklab, var(--p-fg) 13%, transparent);
     --p-grain: url('./grain/noise-tile-dark.webp');
     --p-grain-ground-size: 192px;
     --p-grain-ground: 0.4;
@@ -182,6 +184,7 @@
 
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme]) {
+      --p-hover: color-mix(in oklab, var(--p-fg) 13%, transparent);
       --p-grain: url('./grain/noise-tile-dark.webp');
       --p-grain-ground-size: 192px;
       --p-grain-ground: 0.4;
