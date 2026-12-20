@@ -87,4 +87,4 @@ See the [docs example](https://github.com/ekesti/prophecy/tree/main/sites/docs) 
 
 #### License
 
-[AGPL-3.0-only](https://github.com/ekesti/prophecy/blob/main/LICENSE). Bundled `@ekesti/blueprint` is [AGPL-3.0-only](https://github.com/ekesti/prophecy/blob/main/packages/blueprint/LICENSE), and the bundled `comark-toml` plugin retains its [MIT license](https://github.com/ekesti/prophecy/blob/main/packages/comark-toml/LICENSE).
+[AGPL-3.0-only](https://github.com/ekesti/prophecy/blob/main/LICENSE). Bundled `@ekesti/blueprint-core` and `@ekesti/blueprint-svelte` retain their MIT license, and the bundled `comark-toml` plugin retains its [MIT license](https://github.com/ekesti/prophecy/blob/main/packages/comark-toml/LICENSE).

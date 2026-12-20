@@ -25,7 +25,8 @@
     "*.css"
   ],
   "imports": {
-    "#blueprint": "@ekesti/blueprint",
+    "#blueprint": "@ekesti/blueprint-svelte",
+    "#blueprint-core": "@ekesti/blueprint-core",
     "#toml": "comark-toml",
     "#src/*": "./src/*"
   },
@@ -55,7 +56,8 @@
   },
   "dependencies": {
     "@comark/svelte": "^0.10.0",
-    "@ekesti/blueprint": "workspace:*",
+    "@ekesti/blueprint-core": "file:../../../blueprint/packages/core",
+    "@ekesti/blueprint-svelte": "file:../../../blueprint/packages/svelte",
     "@lucide/svelte": "^1.90.0",
     "@sveltejs/kit": "^3.5.2",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",

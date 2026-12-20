@@ -5,7 +5,6 @@ A zero-code documentation and site framework built on TOML, Comark Markdown, Sve
 #### Layout
 
 - [packages/prophecy](packages/prophecy): the `@ekesti/prophecy` CLI, default SvelteKit shell, docs preset, and runtime toolkit
-- `packages/blueprint`: standalone zero-dependency isometric diagram (`Blueprint`) and annotated screenshot (`Shot`) components (`@ekesti/blueprint`, vendored into `@ekesti/prophecy`)
 - `packages/brand`: Ekesti brand tokens, vector mark helpers, and the `@ekesti/brand/prophecy` (`@layer prophecy.brand`) theme layer
 - `packages/plugin-benchmark`: optional benchmark chart, table, and metadata plugin (`@ekesti/prophecy-benchmark`)
 - `packages/comark-toml`: TOML frontmatter and block props for Comark, vendored from [caelyreth/comark-toml](https://github.com/caelyreth/comark-toml)
@@ -44,7 +43,7 @@ bun run fmt
 
 #### Release
 
-`bun run build` prepares `packages/prophecy/dist` for npm. The workspace stays private. The distribution includes the Bun and Svelte sources, app shell, JSON schemas, and the vendored `comark-toml` and `@ekesti/blueprint` packages with their licenses.
+`bun run build` prepares `packages/prophecy/dist` for npm. The workspace stays private. The distribution includes the Bun and Svelte sources, app shell, JSON schemas, and the vendored `comark-toml`, `@ekesti/blueprint-core`, and `@ekesti/blueprint-svelte` packages with their licenses.
 
 Configure the npm trusted publisher for `@ekesti/prophecy` with GitHub owner `ekesti`, repository `prophecy`, workflow `release.yml`, no environment, and permission to publish. No npm token is needed.
 
