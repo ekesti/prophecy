@@ -1,0 +1,27 @@
+{
+  "name": "@ekesti/brand",
+  "version": "0.2.0",
+  "private": true,
+  "description": "Reusable Ekesti brand identity layer: vector mark, archival palette, CSS tokens, and Prophecy theme integration.",
+  "license": "AGPL-3.0-only",
+  "type": "module",
+  "sideEffects": [
+    "*.css"
+  ],
+  "imports": {
+    "#src/*": "./src/*"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./brand.css": "./src/brand.css",
+    "./prophecy": "./src/prophecy/index.ts",
+    "./prophecy/forest": "./src/prophecy/forest.ts",
+    "./prophecy/dusk": "./src/prophecy/dusk.ts",
+    "./prophecy/theme.css": "./src/prophecy/theme.css",
+    "./package.json": "./package.json"
+  },
+  "scripts": {
+    "check": "tsc --noEmit",
+    "test": "bun test"
+  }
+}
