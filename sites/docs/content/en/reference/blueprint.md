@@ -80,7 +80,7 @@ Set `projection iso` with a `stack` container to project nested 2D `row` layouts
 title "Exploded Compute & Storage Stack"
 projection iso
 
-stack dz=3 {
+stack {
   plate bottom "Storage Plane" {
     row gap=1 {
       pg: store "Postgres" fill=hatch detail="Primary relational store"
@@ -113,11 +113,11 @@ lanes ticks=[0, 20, 40, 60, 80, 100] {
     tls: bar "TLS" from=15 to=35 detail="TLS 1.3 1-RTT handshake"
   }
   lane "Edge" {
-    auth: bar "Verify JWT" from=35 to=45 detail="Ed25519 signature check"
-    route: bar "Proxy" from=45 to=55 detail="Upstream connection pool"
+    auth: bar "JWT" from=35 to=48 detail="Ed25519 JWT signature check"
+    route: bar "Proxy" from=48 to=62 detail="Upstream connection pool"
   }
   lane "Origin" {
-    exec: bar "Execute" from=55 to=85 accent detail="Handler + Postgres query"
+    exec: bar "Execute" from=62 to=85 accent detail="Handler + Postgres query"
     flush: bar "Stream" from=85 to=100 detail="Chunked response flush"
   }
 }
