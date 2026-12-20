@@ -80,12 +80,11 @@
   let triggerBtn = $state<HTMLButtonElement | undefined>()
   let closeBtn = $state<HTMLButtonElement | undefined>()
 
-  const MOBILE_QUERY = '(width < 1024px)'
   const isPortrait = $derived(vpH > vpW)
   const rotateDeg = $derived(isPortrait ? 90 : 0)
   const fsBox = $derived.by(() => {
-    const padLong = isPortrait ? 48 : 48
-    const padShort = isPortrait ? 28 : 88
+    const padLong = isPortrait ? 48 : 96
+    const padShort = isPortrait ? 28 : 112
     const maxW = Math.max(200, (isPortrait ? vpH : vpW) - padLong)
     const maxH = Math.max(150, (isPortrait ? vpW : vpH) - padShort)
     const scale = Math.min(maxW / plan.width, maxH / plan.height)
@@ -106,16 +105,7 @@
     vpH = host.innerHeight ?? 844
   }
 
-  function isMobile(): boolean {
-    const host = globalThis as unknown as {
-      matchMedia?: (q: string) => { matches: boolean }
-    }
-
-    return Boolean(host.matchMedia?.(MOBILE_QUERY).matches)
-  }
-
   function openFullscreen(): void {
-    if (!isMobile()) return
     readViewport()
     expanded = true
   }
@@ -151,11 +141,12 @@
     }
 
     if (host.matchMedia?.(REDUCED).matches) return { duration: 0 }
+    const startScale = deg === 0 ? 0.86 : 0.62
     return {
-      duration: 340,
+      duration: 320,
       easing: cubicOut,
       css: (t: number) =>
-        `opacity: ${t}; transform: translate(-50%, -50%) rotate(${t * deg}deg) scale(${0.62 + 0.38 * t});`,
+        `opacity: ${t}; transform: translate(-50%, -50%) rotate(${t * deg}deg) scale(${startScale + (1 - startScale) * t});`,
     }
   }
 
@@ -812,18 +803,19 @@
     margin: 0;
     min-width: 0;
     color: var(--bp-ink);
+    cursor: zoom-in;
   }
 
   .p-blueprint-expand {
-    display: none;
+    display: inline-flex;
     position: absolute;
     top: -0.25rem;
     right: 0;
     z-index: 2;
     align-items: center;
     justify-content: center;
-    width: 1.5rem;
-    height: 1.5rem;
+    width: 1.625rem;
+    height: 1.625rem;
     padding: 0;
     border: 1px solid
       color-mix(in oklab, var(--p-border-strong) 80%, transparent);
@@ -832,13 +824,14 @@
     backdrop-filter: blur(4px);
     color: var(--p-fg-muted);
     cursor: zoom-in;
-    opacity: 0.72;
+    opacity: 0.45;
     transition:
       opacity var(--p-dur) var(--p-ease),
       color var(--p-dur) var(--p-ease),
       border-color var(--p-dur) var(--p-ease);
   }
 
+  .p-blueprint:hover .p-blueprint-expand,
   .p-blueprint-expand:is(:hover, :focus-visible) {
     opacity: 1;
     color: var(--p-fg);
@@ -846,12 +839,10 @@
   }
 
   @media (width < 1024px) {
-    .p-blueprint {
-      cursor: zoom-in;
-    }
-
     .p-blueprint-expand {
-      display: inline-flex;
+      width: 1.5rem;
+      height: 1.5rem;
+      opacity: 0.72;
     }
   }
 
