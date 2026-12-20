@@ -8,7 +8,7 @@ badge = "Built-ins"
 
 # Built-in Components
 
-Prophecy ships built-in Comark MDC components, landing/figure components (including `@ekesti/blueprint` bundled out of the box), and prose overrides for `pre`, `blockquote`, `table`, `h2`–`h4`, `a`, and `img` (`ProseImg` with optional `<figcaption>` and click-to-zoom lightbox). Every component is registered automatically in `docsComponents` and accepts either inline `{key="value"}` props or structured `+++` TOML block props.
+Prophecy ships built-in Comark MDC components, landing/figure components (including Blueprint diagrams via fenced ` ```blueprint ` blocks or `::blueprint`, and `::shot` frames), and prose overrides for `pre`, `blockquote`, `table`, `h2`–`h4`, `a`, and `img` (`ProseImg` with optional `<figcaption>` and click-to-zoom lightbox). Every component is registered automatically in `docsComponents` and accepts either inline `{key="value"}` props or structured `+++` TOML block props.
 
 ## 1. Callout (`::callout` / `::alert`)
 
@@ -185,25 +185,24 @@ Embeds an expandable table of contents directly inside the page body by reading 
 ::inline-toc{depth=2}
 ::
 
-## 12. Blueprint (`::blueprint`) & Shot (`::shot`)
+## 12. Blueprint & Shot (`::shot`)
 
-Bundled from `@ekesti/blueprint` with zero external dependencies. `::blueprint` renders server-complete technical diagrams on a grid (or exploded `projection = "iso"` stacks) with interactive wire highlighting and a fullscreen view; `::shot` renders annotated screenshots.
+Bundled from `@ekesti/blueprint-core` and `@ekesti/blueprint-svelte` with zero external dependencies. Author interactive, SSR-complete technical schematics directly inside fenced ` ```blueprint ` (or ` ```bp `) code blocks — with optional style variants (`draft`, `sketch`, `technical`, `minimal`), click-to-pin path tracing, walkthrough steppers, layer filters, part inspectors, and a fullscreen pan/zoom modal. `prophecy check` validates every Blueprint diagram at build time with caret-underlined diagnostics and fix suggestions.
 
-::blueprint
-+++
-grid = [12, 4]
-label = "Prophecy build pipeline"
-parts = [
-{ id = "md", label = "Markdown", at = [1, 1], size = [3, 2] },
-{ id = "comark", label = "Comark", at = [5, 1], size = [3, 2] },
-{ id = "html", label = "Static HTML", at = [9, 1], size = [3, 2] },
-]
-wires = [
-{ from = "md", to = "comark" },
-{ from = "comark", to = "html" },
-]
-+++
-::
+```blueprint
+title "Prophecy Build Pipeline"
+
+row gap=2 align=center {
+  md: box "Markdown" detail="Comark Markdown + TOML frontmatter"
+  comark: box "Comark AST" accent detail="Links, ToC, syntax highlight & Blueprint transform"
+  html: store "Static HTML" fill=hatch detail="Prerendered pages & per-locale search chunks"
+}
+
+md -> comark "parse"
+comark -> html "render"
+```
+
+Explore composable layouts, isometric stacks, timeline lanes, interactive layers, walkthroughs, and all style variants in the [Blueprint Showcase](./blueprint.md). Use `::shot` for annotated screenshots and media frames.
 
 ## 13. ProseImg (`img`)
 
