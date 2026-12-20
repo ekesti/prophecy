@@ -5,22 +5,28 @@ import DocsSearch from './docs-search.svelte'
 import DocsSidebar from './docs-sidebar.svelte'
 import DocsToc from './docs-toc.svelte'
 import ErrorPage from './error-page.svelte'
+import { serializeHeadScript } from './helpers.ts'
 import LandingLayout from './landing-layout.svelte'
 import LocaleSwitcher from './locale-switcher.svelte'
 import NavRail from './nav-rail.svelte'
+import PageLayout from './page-layout.svelte'
 import { getDocsShellState, setDocsShellState } from './shell-state.ts'
 import SidebarTree from './sidebar-tree.svelte'
+import SiteBanner from './site-banner.svelte'
 import SiteFooter from './site-footer.svelte'
 import SiteShell from './site-shell.svelte'
 import ThemeToggle from './theme-toggle.svelte'
 import VersionSwitcher from './version-switcher.svelte'
 
 export type {
+  DocsBannerConfig,
+  DocsBannerTone,
   DocsFooterConfig,
   DocsFooterGroup,
   DocsFooterLink,
   DocsLocaleLink,
   DocsRepoConfig,
+  DocsSocialLink,
   DocsThemeConfig,
   DocsThemeFonts,
   ResolvedTheme,
@@ -34,9 +40,11 @@ export type { DocsShellState } from './shell-state.ts'
  */
 export const docsShell = {
   SiteShell,
+  SiteBanner,
   NavRail,
   SiteFooter,
   LandingLayout,
+  PageLayout,
   DocsLayout,
   DocsSidebar,
   SidebarTree,
@@ -62,8 +70,11 @@ export {
   LandingLayout,
   LocaleSwitcher,
   NavRail,
+  PageLayout,
+  serializeHeadScript,
   setDocsShellState,
   SidebarTree,
+  SiteBanner,
   SiteFooter,
   SiteShell,
   ThemeToggle,

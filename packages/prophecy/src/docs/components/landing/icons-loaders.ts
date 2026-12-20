@@ -1,0 +1,47 @@
+import type { LandingIcon } from './icons.ts'
+
+export type LandingIconLoader = () => Promise<{
+  readonly default: LandingIcon
+}>
+
+export const ICON_LOADERS: Readonly<Record<string, LandingIconLoader>> = {
+  'accessibility': () => import('@lucide/svelte/icons/accessibility'),
+  'app-window': () => import('@lucide/svelte/icons/app-window'),
+  'bell': () => import('@lucide/svelte/icons/bell'),
+  'blocks': () => import('@lucide/svelte/icons/blocks'),
+  'book-open': () => import('@lucide/svelte/icons/book-open'),
+  'bot': () => import('@lucide/svelte/icons/bot'),
+  'boxes': () => import('@lucide/svelte/icons/boxes'),
+  'bug': () => import('@lucide/svelte/icons/bug'),
+  'code': () => import('@lucide/svelte/icons/code-xml'),
+  'cpu': () => import('@lucide/svelte/icons/cpu'),
+  'flask': () => import('@lucide/svelte/icons/flask-conical'),
+  'folder': () => import('@lucide/svelte/icons/folder-open'),
+  'gauge': () => import('@lucide/svelte/icons/gauge'),
+  'globe': () => import('@lucide/svelte/icons/globe'),
+  'image': () => import('@lucide/svelte/icons/image'),
+  'key': () => import('@lucide/svelte/icons/key-round'),
+  'keyboard': () => import('@lucide/svelte/icons/keyboard'),
+  'languages': () => import('@lucide/svelte/icons/languages'),
+  'layers': () => import('@lucide/svelte/icons/layers'),
+  'layout': () => import('@lucide/svelte/icons/layout-grid'),
+  'menu': () => import('@lucide/svelte/icons/menu'),
+  'monitor': () => import('@lucide/svelte/icons/monitor'),
+  'pointer': () => import('@lucide/svelte/icons/mouse-pointer-click'),
+  'move': () => import('@lucide/svelte/icons/move'),
+  'package': () => import('@lucide/svelte/icons/package'),
+  'palette': () => import('@lucide/svelte/icons/palette'),
+  'panels': () => import('@lucide/svelte/icons/panels-top-left'),
+  'puzzle': () => import('@lucide/svelte/icons/puzzle'),
+  'reload': () => import('@lucide/svelte/icons/refresh-cw'),
+  'rocket': () => import('@lucide/svelte/icons/rocket'),
+  'scroll': () => import('@lucide/svelte/icons/scroll'),
+  'settings': () => import('@lucide/svelte/icons/settings'),
+  'shield': () => import('@lucide/svelte/icons/shield-check'),
+  'sparkles': () => import('@lucide/svelte/icons/sparkles'),
+  'terminal': () => import('@lucide/svelte/icons/terminal'),
+  'timer': () => import('@lucide/svelte/icons/timer'),
+  'type': () => import('@lucide/svelte/icons/type'),
+  'wand': () => import('@lucide/svelte/icons/wand-sparkles'),
+  'zap': () => import('@lucide/svelte/icons/zap'),
+}

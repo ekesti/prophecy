@@ -93,6 +93,7 @@
   const hasMermaidSvg = $derived(isMermaid && Boolean(svg))
   const mermaidTitle = $derived(resolvedName || detectMermaidLabel(raw))
   const showLines = $derived(toBool(lines) || toBool(showLineNumbers))
+  const hasFocusLines = $derived(rest['data-has-focus'] !== undefined)
   const isGrouped = $derived(Boolean(codeGroup && registration))
   const isActive = $derived(
     codeGroup && registration
@@ -276,9 +277,11 @@
       {:else}
         {@render copyButton(true)}
       {/if}
+      <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
       <pre
         bind:this={preEl}
         class="p-code-pre {className}"
+        tabindex={hasFocusLines ? 0 : undefined}
         {...rest}>{@render children?.()}</pre>
     </div>
   {/if}

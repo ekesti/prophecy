@@ -96,17 +96,7 @@
     min-width: 0;
   }
 
-  .p-chapter-body
-    :global(
-      > :is(
-        .p-feature,
-        .p-directory,
-        .p-blueprint,
-        .p-benchmark,
-        .p-benchmark-table,
-        .p-benchmark-meta
-      )
-    ) {
+  .p-chapter-body :global(> :is(.p-feature, .p-directory, [data-wide])) {
     grid-column: 1 / -1;
   }
 

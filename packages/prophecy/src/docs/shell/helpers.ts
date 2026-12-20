@@ -1,9 +1,14 @@
+import type { Component } from 'svelte'
+
+import { forgeLabel } from '#src/docs/forge.ts'
 import type { DocsNavNode } from '#src/docs/nav.ts'
 import type { SearchRange } from '#src/docs/search-client.ts'
-import type { Icon } from '#src/spec/schema.ts'
+import type { ProphecySlotName, ProphecySlots } from '#src/plugin.ts'
+import type { HeadTag, Icon } from '#src/spec/schema.ts'
 
 export type ThemeScheme = 'auto' | 'light' | 'dark'
 export type ResolvedTheme = 'light' | 'dark'
+export type DocsBannerTone = 'info' | 'accent' | 'warning'
 
 export interface DocsThemeFonts {
   readonly display?: string
@@ -13,8 +18,24 @@ export interface DocsThemeFonts {
 
 export interface DocsThemeConfig {
   readonly accent?: string
+  readonly accent_dark?: string
   readonly scheme: ThemeScheme
+  readonly grain?: boolean
   readonly fonts?: DocsThemeFonts
+}
+
+export interface DocsBannerConfig {
+  readonly id: string
+  readonly text: string
+  readonly href?: string
+  readonly tone: DocsBannerTone
+  readonly dismissible: boolean
+}
+
+export interface DocsSocialLink {
+  readonly label: string
+  readonly href: string
+  readonly icon?: string
 }
 
 export interface DocsRepoConfig {
@@ -49,9 +70,11 @@ export interface SnippetSegment {
 }
 
 export const THEME_STORAGE_KEY = 'prophecy-theme'
+export const BANNER_STORAGE_PREFIX = 'prophecy-banner:'
 
 const SAFE_CSS_COLOR = /^[#a-zA-Z0-9(),.%/\s+-]{1,80}$/
 const SAFE_CSS_FONT = /^['"a-zA-Z0-9,\s._-]{1,160}$/
+const SAFE_ATTR_NAME = /^[a-zA-Z][a-zA-Z0-9:-]*$/
 const EDITABLE_TAGS = new Set(['INPUT', 'TEXTAREA', 'SELECT'])
 
 interface EditableLike {
@@ -201,6 +224,7 @@ function collectThemeOverrides(
   if (!theme) return []
   const entries: readonly (readonly [string, string | undefined])[] = [
     ['--p-user-accent', sanitizeAccentColor(theme.accent)],
+    ['--p-user-accent-dark', sanitizeAccentColor(theme.accent_dark)],
     ...collectFontOverrides(theme.fonts),
   ]
 
@@ -211,11 +235,32 @@ function collectThemeOverrides(
     .map(([name, value]) => `${name}:${value};`)
 }
 
+function buildThemeStyleTag(theme: DocsThemeConfig | undefined): string {
+  const decls = collectThemeOverrides(theme)
+
+  return decls.length > 0 ? `<style>:root{${decls.join('')}}</style>` : ''
+}
+
+function buildGrainInit(theme: DocsThemeConfig | undefined): string {
+  return theme?.grain === false
+    ? `document.documentElement.dataset.grain='off';`
+    : ''
+}
+
+function buildBannerInit(bannerId: string | undefined): string {
+  if (!bannerId) return ''
+  const key = JSON.stringify(`${BANNER_STORAGE_PREFIX}${bannerId}`)
+  const id = JSON.stringify(bannerId)
+
+  return `if(localStorage.getItem(${key})==='1')document.documentElement.dataset.bannerDismissed=${id};`
+}
+
 /**
  * Builds the inline pre-paint anti-FOUC `<script>` tag for `<svelte:head>`.
  */
 export function buildThemeInitHead(
   theme: DocsThemeConfig | undefined,
+  bannerId?: string,
 ): string {
   const scheme = theme?.scheme ?? 'auto'
   const key = JSON.stringify(THEME_STORAGE_KEY)
@@ -224,13 +269,66 @@ export function buildThemeInitHead(
     `<script>(function(){try{var s=${mode};` +
     `var r=s==='auto'?localStorage.getItem(${key}):s;` +
     `var t=r==='light'||r==='dark'?r:(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');` +
-    `document.documentElement.dataset.theme=t;` +
+    `document.documentElement.dataset.theme=t;${buildGrainInit(theme)}${buildBannerInit(bannerId)}` +
     `}catch(e){}})();</script>`
-  const decls = collectThemeOverrides(theme)
-  const style =
-    decls.length > 0 ? `<style>:root{${decls.join('')}}</style>` : ''
 
-  return `${script}${style}`
+  return `${script}${buildThemeStyleTag(theme)}`
+}
+
+const ATTR_ESCAPE: Readonly<Record<string, string>> = {
+  '&': '&amp;',
+  '"': '&quot;',
+  '<': '&lt;',
+  '>': '&gt;',
+}
+
+function escapeAttr(value: string): string {
+  return value.replace(/[&"<>]/g, (ch) => ATTR_ESCAPE[ch] ?? ch)
+}
+
+function isSafeAttrName(name: string): boolean {
+  return SAFE_ATTR_NAME.test(name) && !/^on/i.test(name)
+}
+
+function serializeAttr(name: string, value: string | boolean): string {
+  if (!isSafeAttrName(name) || value === false) return ''
+  if (value === true) return ` ${name}`
+  return ` ${name}="${escapeAttr(value)}"`
+}
+
+/**
+ * Escapes a URL string for safe embedding inside CSS `url("...")`.
+ */
+export function escapeCssUrl(value: string): string {
+  return value.replace(/[\r\n]/g, '').replace(/[\\")]/g, (ch) => `\\${ch}`)
+}
+
+/**
+ * Resolves a named layout slot component from a `ProphecySlots` map.
+ */
+export function resolveSlotComponent(
+  slots: ProphecySlots | undefined,
+  name: ProphecySlotName,
+): Component | undefined {
+  const entry = slots?.[name]
+
+  return typeof entry === 'function' ? (entry as Component) : undefined
+}
+
+/**
+ * Serializes a `[[head]]` `<script>` tag safely for `{@html ...}` inside
+ * `<svelte:head>`.
+ */
+export function serializeHeadScript(item: HeadTag): string {
+  const attrs = Object.entries(item.attrs)
+    .map(([name, value]) => serializeAttr(name, value))
+    .join('')
+  const body = (item.content ?? '')
+    .replace(/<\/script/gi, '<\\/script')
+    .replace(/<!--/g, '<\\!--')
+  const close = `</scr${'ipt>'}`
+
+  return `<script${attrs}>${body}${close}`
 }
 
 function prefersDark(host: BrowserHost): boolean {
@@ -295,26 +393,16 @@ export function linkAttrs(href: string): {
     : { href }
 }
 
-const REPO_HOSTS: Readonly<Record<string, string>> = {
-  'github.com': 'GitHub',
-  'gitlab.com': 'GitLab',
-  'codeberg.org': 'Codeberg',
-}
-
 /**
- * Names a repository for people: "GitHub: owner/name", or the host and path
- * for other forges, or `fallback` when the URL does not parse.
+ * Names a repository for people: "GitHub: owner/name", "GitLab:
+ * group/name", "Codeberg: owner/name", "Bitbucket: owner/name", or the host
+ * and path for other forges, or `fallback` when the URL does not parse.
  */
 export function repoLabel(url: string, fallback: string): string {
   try {
     const parsed = new URL(url)
-    const host = REPO_HOSTS[parsed.hostname.toLowerCase()]
-    const path = parsed.pathname.replace(/^\/+|\/+$/g, '')
 
-    if (host) {
-      return path ? `${host}: ${path}` : host
-    }
-    return path ? `${parsed.hostname}/${path}` : fallback
+    return parsed.hostname ? forgeLabel(url) || fallback : fallback
   } catch {
     return fallback
   }

@@ -12,16 +12,65 @@
   import { tick } from 'svelte'
 
   import { search_docs as searchDocs } from '#src/docs/search-client.ts'
-  import type { SearchRecord } from '#src/docs/search-client.ts'
+  import type { SearchIndex } from '#src/docs/search-client.ts'
   import { docsStrings } from '#src/docs/strings.ts'
+  import {
+    createFocusRestorer,
+    lockBodyScroll,
+    trapFocus,
+  } from '#src/ui/focus-trap.ts'
   import { KbdChip } from '#src/ui/index.ts'
 
   import { isEditableTarget, sliceSnippetSegments } from './helpers.ts'
   import { reveal } from './motion.ts'
 
-  type SearchLoader = (locale: string) => Promise<readonly SearchRecord[]>
+  type SearchLoader = (locale: string) => Promise<SearchIndex>
 
-  const indexCache = new Map<string, readonly SearchRecord[]>()
+  interface CollectionOption {
+    readonly id: string
+    readonly title: string
+  }
+
+  interface HotModuleLike {
+    readonly dispose?: (cb: () => void) => void
+    readonly on?: (event: string, cb: () => void) => void
+  }
+
+  const indexCache = new Map<string, SearchIndex>()
+  const { hot } = import.meta as { readonly hot?: HotModuleLike }
+
+  if (hot) {
+    hot.dispose?.(() => {
+      indexCache.clear()
+    })
+    hot.on?.('vite:beforeUpdate', () => {
+      indexCache.clear()
+    })
+  }
+
+  function addCollection(
+    seen: Set<string>,
+    out: CollectionOption[],
+    id: string | undefined,
+    title: string | undefined,
+  ): void {
+    if (!id || seen.has(id)) return
+    seen.add(id)
+    out.push({ id, title: title ?? id })
+  }
+
+  function extractCollections(
+    input: SearchIndex | undefined,
+  ): readonly CollectionOption[] {
+    if (!input) return []
+    const seen = new Set<string>()
+    const out: CollectionOption[] = []
+
+    for (const record of input.records) {
+      addCollection(seen, out, record.collection, record.collectionTitle)
+    }
+    return out
+  }
 
   interface Props {
     open?: boolean
@@ -37,15 +86,48 @@
     onClose,
   }: Props = $props()
 
+  const uid = $props.id()
+  const listboxId = `${uid}-listbox`
+  const focusRestorer = createFocusRestorer()
+
   let query = $state('')
   let activeIndex = $state(0)
   let loading = $state(false)
-  let records = $state<readonly SearchRecord[]>([])
+  let loadError = $state(false)
+  let searchData = $state<SearchIndex | undefined>(undefined)
+  let selectedCollection = $state<string | undefined>(undefined)
+  let dialogEl = $state<HTMLDivElement | undefined>(undefined)
   let inputEl = $state<HTMLInputElement | undefined>(undefined)
   let listEl = $state<HTMLUListElement | undefined>(undefined)
 
   const trimmed = $derived(query.trim())
-  const hits = $derived(trimmed ? searchDocs(records, trimmed) : [])
+  const collections = $derived(extractCollections(searchData))
+  const hasRecords = $derived((searchData?.records.length ?? 0) > 0)
+  const hits = $derived(
+    trimmed && searchData
+      ? searchDocs(
+          searchData,
+          trimmed,
+          selectedCollection
+            ? { collection: selectedCollection }
+            : undefined,
+        )
+      : [],
+  )
+  const activeOptionId = $derived(
+    hits.length > 0 ? `${uid}-opt-${activeIndex}` : undefined,
+  )
+  function queryStatusText(term: string, count: number): string {
+    if (!term) return ''
+    if (count === 0) return docsStrings.search.noResults({ query: term })
+    return docsStrings.search.resultsCount({ count: String(count) })
+  }
+
+  const liveStatus = $derived.by(() => {
+    if (loadError) return docsStrings.search.loadError()
+    if (loading && !hasRecords) return docsStrings.search.loading()
+    return queryStatusText(trimmed, hits.length)
+  })
 
   function close(): void {
     open = false
@@ -56,43 +138,55 @@
     open = true
   }
 
-  async function ensureIndex(targetLocale: string): Promise<void> {
-    const cached = indexCache.get(targetLocale)
-
-    if (cached) {
-      records = cached
-      return
-    }
-    if (!loadIndex) return
-
+  async function fetchIndex(
+    loader: SearchLoader,
+    targetLocale: string,
+  ): Promise<void> {
     loading = true
+    loadError = false
     try {
-      const loaded = await loadIndex(targetLocale)
+      const loaded = await loader(targetLocale)
 
       indexCache.set(targetLocale, loaded)
-      records = loaded
+      searchData = loaded
+    } catch {
+      loadError = true
     } finally {
       loading = false
     }
   }
 
+  async function ensureIndex(
+    targetLocale: string,
+    force = false,
+  ): Promise<void> {
+    const cached = force ? undefined : indexCache.get(targetLocale)
+
+    if (cached) {
+      searchData = cached
+      loadError = false
+      return
+    }
+    if (loadIndex) await fetchIndex(loadIndex, targetLocale)
+  }
+
   function scrollActiveIntoView(): void {
     const el = listEl?.querySelector<HTMLElement>(
-      `[data-hit-index="${activeIndex}"]`,
+      `a[data-hit-index="${activeIndex}"]`,
     )
 
     el?.scrollIntoView({ block: 'nearest' })
   }
 
-  function moveActive(delta: number): void {
+  function setActiveIndex(next: number): void {
     if (hits.length === 0) return
-    activeIndex = (activeIndex + delta + hits.length) % hits.length
+    activeIndex = (next + hits.length) % hits.length
     scrollActiveIntoView()
   }
 
   function activateCurrent(): void {
     const link = listEl?.querySelector<HTMLAnchorElement>(
-      `[data-hit-index="${activeIndex}"] a`,
+      `a[data-hit-index="${activeIndex}"]`,
     )
 
     if (!link) return
@@ -128,9 +222,12 @@
   }
 
   function handleOpenKeydown(event: KeyboardEvent): void {
-    if (event.key !== 'Escape') return
-    event.preventDefault()
-    close()
+    if (event.key === 'Escape') {
+      event.preventDefault()
+      close()
+      return
+    }
+    if (event.key === 'Tab' && dialogEl) trapFocus(dialogEl, event)
   }
 
   function handleWindowKeydown(event: KeyboardEvent): void {
@@ -143,21 +240,32 @@
     else handleClosedKeydown(event)
   }
 
+  function resolveInputMove(key: string): number | undefined {
+    if (key === 'ArrowDown') return activeIndex + 1
+    if (key === 'ArrowUp') return activeIndex - 1
+    if (key === 'Home') return 0
+    if (key === 'End') return hits.length - 1
+    return undefined
+  }
+
   function handleInputKeydown(event: KeyboardEvent): void {
-    if (event.key === 'ArrowDown') {
-      event.preventDefault()
-      moveActive(1)
-    } else if (event.key === 'ArrowUp') {
-      event.preventDefault()
-      moveActive(-1)
-    } else if (event.key === 'Enter') {
+    if (event.key === 'Enter') {
       event.preventDefault()
       activateCurrent()
+      return
     }
+    if (hits.length === 0) return
+    const next = resolveInputMove(event.key)
+
+    if (next === undefined) return
+    event.preventDefault()
+    setActiveIndex(next)
   }
 
   $effect(() => {
     if (!open) return
+    focusRestorer.capture()
+    const releaseScroll = lockBodyScroll()
     const currentLocale = locale
 
     void ensureIndex(currentLocale)
@@ -165,21 +273,21 @@
       inputEl?.focus()
       inputEl?.select()
     })
+    return () => {
+      releaseScroll()
+      focusRestorer.restore()
+    }
+  })
+
+  $effect(() => {
+    void locale
+    selectedCollection = undefined
   })
 
   $effect(() => {
     void trimmed
+    void selectedCollection
     activeIndex = 0
-  })
-
-  $effect(() => {
-    if (!open || typeof document === 'undefined') return
-    const previous = document.body.style.overflow
-
-    document.body.style.overflow = 'hidden'
-    return () => {
-      document.body.style.overflow = previous
-    }
   })
 </script>
 
@@ -187,21 +295,25 @@
 
 {#if open}
   <div class="p-search-backdrop">
-    <button
-      type="button"
+    <div
       class="p-search-scrim"
       transition:reveal={'scrim'}
-      aria-label={docsStrings.search.close()}
+      aria-hidden="true"
       onclick={close}
-    ></button>
+    ></div>
 
     <div
+      bind:this={dialogEl}
       class="p-search-dialog"
       transition:reveal={'search'}
       role="dialog"
       aria-modal="true"
       aria-label={docsStrings.search.button()}
     >
+      <div class="p-sr-only" role="status" aria-live="polite">
+        {liveStatus}
+      </div>
+
       <div class="p-search-bar">
         <Search
           size={16}
@@ -213,6 +325,11 @@
           bind:this={inputEl}
           bind:value={query}
           type="search"
+          role="combobox"
+          aria-autocomplete="list"
+          aria-expanded={hits.length > 0}
+          aria-controls={listboxId}
+          aria-activedescendant={activeOptionId}
           class="p-search-input"
           placeholder={docsStrings.search.placeholder()}
           aria-label={docsStrings.search.placeholder()}
@@ -224,7 +341,7 @@
           <button
             type="button"
             class="p-search-clear"
-            aria-label={docsStrings.search.close()}
+            aria-label={docsStrings.search.clear()}
             onclick={() => {
               query = ''
               inputEl?.focus()
@@ -243,9 +360,55 @@
         </button>
       </div>
 
+      {#if collections.length > 1}
+        <div
+          class="p-search-filters"
+          role="group"
+          aria-label={docsStrings.nav.collections()}
+        >
+          <button
+            type="button"
+            class="p-search-filter"
+            class:is-active={selectedCollection === undefined}
+            aria-pressed={selectedCollection === undefined}
+            onclick={() => {
+              selectedCollection = undefined
+            }}
+          >
+            {docsStrings.search.allCollections()}
+          </button>
+          {#each collections as item (item.id)}
+            <button
+              type="button"
+              class="p-search-filter"
+              class:is-active={selectedCollection === item.id}
+              aria-pressed={selectedCollection === item.id}
+              onclick={() => {
+                selectedCollection = item.id
+              }}
+            >
+              {item.title}
+            </button>
+          {/each}
+        </div>
+      {/if}
+
       <div class="p-search-body p-thin-scroll">
-        {#if loading && records.length === 0}
-          <p class="p-search-state">{docsStrings.search.placeholder()}</p>
+        {#if loadError}
+          <div class="p-search-error">
+            <p class="p-search-state">{docsStrings.search.loadError()}</p>
+            <button
+              type="button"
+              class="p-search-retry"
+              onclick={() => {
+                void ensureIndex(locale, true)
+              }}
+            >
+              {docsStrings.search.retry()}
+            </button>
+          </div>
+        {:else if loading && !hasRecords}
+          <p class="p-search-state">{docsStrings.search.loading()}</p>
         {:else if !trimmed}
           <p class="p-search-state">{docsStrings.search.empty()}</p>
         {:else if hits.length === 0}
@@ -255,6 +418,7 @@
         {:else}
           <ul
             bind:this={listEl}
+            id={listboxId}
             class="p-search-list"
             role="listbox"
             aria-label={docsStrings.search.button()}
@@ -268,14 +432,20 @@
               <li
                 class="p-search-hit"
                 class:is-selected={selected}
-                role="option"
-                aria-selected={selected}
-                data-hit-index={index}
+                role="none"
                 onmouseenter={() => {
                   activeIndex = index
                 }}
               >
-                <a href={hit.href} class="p-search-link" onclick={close}>
+                <a
+                  id={`${uid}-opt-${index}`}
+                  href={hit.href}
+                  role="option"
+                  aria-selected={selected}
+                  data-hit-index={index}
+                  class="p-search-link"
+                  onclick={close}
+                >
                   {#if hit.breadcrumbs.length > 0}
                     <span class="p-search-crumbs">
                       {hit.breadcrumbs.join(' / ')}
@@ -418,6 +588,7 @@
   }
 
   .p-search-clear {
+    position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -430,6 +601,18 @@
     background: transparent;
     color: var(--p-fg-muted);
     cursor: pointer;
+  }
+
+  @media (pointer: coarse) {
+    .p-search-clear::after {
+      content: '';
+      position: absolute;
+      inset: -10px;
+    }
+
+    .p-search-filter {
+      min-height: 2.75rem;
+    }
   }
 
   .p-search-clear:hover {
@@ -451,6 +634,84 @@
   .p-search-esc:focus-visible :global(.p-kbd) {
     --p-kbd-bg: var(--p-accent);
     --p-kbd-fg: var(--p-accent-fg);
+  }
+
+  .p-search-filters {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem;
+    padding: 0.5rem 1rem;
+    border-bottom: 1px solid var(--p-border);
+    background: var(--p-surface);
+  }
+
+  .p-search-filter {
+    display: inline-flex;
+    align-items: center;
+    height: 1.625rem;
+    padding-inline: 0.625rem;
+    border: 1px solid var(--p-border);
+    border-radius: 999px;
+    background: var(--p-bg);
+    color: var(--p-fg-muted);
+    font-family: inherit;
+    font-size: var(--p-text-xs);
+    font-weight: 550;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color var(--p-dur) var(--p-ease),
+      border-color var(--p-dur) var(--p-ease),
+      color var(--p-dur) var(--p-ease);
+  }
+
+  .p-search-filter:hover,
+  .p-search-filter:focus-visible {
+    border-color: var(--p-border-strong);
+    color: var(--p-fg);
+  }
+
+  .p-search-filter.is-active {
+    border-color: var(--p-accent);
+    background: var(--p-accent-soft);
+    color: var(--p-accent-text, var(--p-accent));
+  }
+
+  .p-search-error {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1.75rem 1rem;
+  }
+
+  .p-search-error .p-search-state {
+    padding: 0;
+  }
+
+  .p-search-retry {
+    display: inline-flex;
+    align-items: center;
+    height: 2rem;
+    padding-inline: 0.875rem;
+    border: 1px solid var(--p-border-strong);
+    border-radius: var(--p-radius-xs);
+    background: var(--p-raised);
+    color: var(--p-fg);
+    font-family: inherit;
+    font-size: var(--p-text-xs);
+    font-weight: 550;
+    cursor: pointer;
+    transition:
+      background-color var(--p-dur) var(--p-ease),
+      border-color var(--p-dur) var(--p-ease);
+  }
+
+  .p-search-retry:hover,
+  .p-search-retry:focus-visible {
+    background: var(--p-surface);
   }
 
   .p-search-body {

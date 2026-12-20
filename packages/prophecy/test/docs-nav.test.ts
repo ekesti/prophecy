@@ -3,13 +3,18 @@ import { describe, expect, it } from 'bun:test'
 import {
   build_docs_page_meta,
   find_folder_redirect,
+  first_clickable_href,
   is_docs_entry,
   is_docs_site,
+  is_landing_entry,
+  is_page_entry,
 } from '#src/docs/nav.ts'
 import { computeVisibleNavCount } from '#src/docs/shell/helpers.ts'
+import { build_site_banner, build_site_social } from '#src/docs/site.ts'
 import { find_entry, load_site } from '#src/resolve.ts'
 import type { Entry, Site } from '#src/resolve.ts'
-import { make_site, MINIMAL } from '#test/site.ts'
+
+import { make_site, MINIMAL } from './site.ts'
 
 function require_entry(site: Site, locale: string, slug: string): Entry {
   const found = find_entry(site, locale, slug)
@@ -248,6 +253,182 @@ branch = "main"
     expect(meta.prev).toBeUndefined()
     expect(meta.next).toEqual({ title: 'End', href: '/docs/end' })
     expect(meta.editUrl).toBeUndefined()
+  })
+
+  it('recognizes layout = "page" separately from docs and landing', async () => {
+    const site = await load_site(
+      await make_site({
+        'prophecy.toml': MINIMAL.replace(
+          '[site]\n',
+          '[site]\npreset = "docs"\n',
+        ),
+        'content/en/index.md': '+++\nlayout = "landing"\n+++\n# Home\n',
+        'content/en/changelog.md':
+          '+++\nlayout = "page"\n+++\n# Changelog\n',
+        'content/en/guide.md': '# Guide\n',
+      }),
+    )
+    const home = require_entry(site, 'en', '')
+    const changelog = require_entry(site, 'en', 'changelog')
+    const guide = require_entry(site, 'en', 'guide')
+
+    expect(is_landing_entry(home)).toBe(true)
+    expect(is_page_entry(home)).toBe(false)
+    expect(is_page_entry(changelog)).toBe(true)
+    expect(is_docs_entry(site, changelog)).toBe(false)
+    expect(is_landing_entry(changelog)).toBe(false)
+    expect(is_docs_entry(site, guide)).toBe(true)
+    expect(is_page_entry(guide)).toBe(false)
+  })
+
+  it('applies [groups] config and [order] dividers without breaking pagination or breadcrumbs', async () => {
+    const site = await load_site(
+      await make_site({
+        'prophecy.toml': `prophecy = 1
+
+[site]
+id = "groups-demo"
+title = "Groups Demo"
+
+[i18n]
+default = "en"
+locales = ["en", "ja"]
+`,
+        'content/docs.toml': `preset = "docs"
+title = "Docs"
+
+[order]
+"." = ["---Start---", "intro", "------", "basics"]
+
+[groups.basics]
+title = { en = "Core Concepts", ja = "基本概念" }
+collapsed = true
+badge = "Beta"
+`,
+        'content/en/docs/intro.md': '# Intro\n',
+        'content/en/docs/basics/setup.md': '# Setup\n',
+        'content/en/docs/extra.md': '# Extra\n',
+      }),
+    )
+    const intro = require_entry(site, 'en', 'docs/intro')
+    const setup_ja = require_entry(site, 'ja', 'docs/basics/setup')
+    const en_meta = build_docs_page_meta(site, intro, 'en')
+    const ja_meta = build_docs_page_meta(site, setup_ja, 'ja')
+
+    expect(en_meta.tree.map((node) => node.divider ?? node.name)).toEqual([
+      'Start',
+      'intro',
+      '',
+      'basics',
+      'extra',
+    ])
+    expect(first_clickable_href(en_meta.tree)).toBe('/docs/intro')
+    expect(en_meta.next).toEqual({
+      title: 'Setup',
+      href: '/docs/basics/setup',
+      group: 'Core Concepts',
+    })
+    const basics_en = en_meta.tree.find((node) => node.name === 'basics')
+    const basics_ja = ja_meta.tree.find((node) => node.name === 'basics')
+
+    expect(basics_en).toMatchObject({
+      title: 'Core Concepts',
+      collapsed: true,
+      badge: 'Beta',
+    })
+    expect(basics_ja).toMatchObject({
+      title: '基本概念',
+      collapsed: true,
+      badge: 'Beta',
+    })
+    expect(ja_meta.breadcrumbs).toEqual([
+      { title: 'Docs' },
+      { title: '基本概念' },
+      { title: 'Setup' },
+    ])
+  })
+
+  it('builds multi-forge edit links for GitLab, Codeberg, and Bitbucket', async () => {
+    const cases: readonly (readonly [string, string])[] = [
+      [
+        'https://gitlab.com/acme/project',
+        'https://gitlab.com/acme/project/-/edit/main/docs/content/en/docs/intro.md',
+      ],
+      [
+        'https://codeberg.org/acme/project',
+        'https://codeberg.org/acme/project/_edit/main/docs/content/en/docs/intro.md',
+      ],
+      [
+        'https://bitbucket.org/acme/project',
+        'https://bitbucket.org/acme/project/src/main/docs/content/en/docs/intro.md',
+      ],
+    ]
+
+    await Promise.all(
+      cases.map(async ([url, expected]) => {
+        const dir = await make_site({
+          'prophecy.toml': `${MINIMAL}
+[repo]
+url = "${url}"
+branch = "main"
+dir = "docs"
+`,
+          'content/docs.toml': 'preset = "docs"\ntitle = "Docs"\n',
+          'content/en/docs/intro.md': '# Intro\n',
+        })
+        const site = await load_site(dir)
+        const intro = require_entry(site, 'en', 'docs/intro')
+
+        expect(build_docs_page_meta(site, intro, 'en').editUrl).toBe(
+          expected,
+        )
+      }),
+    )
+  })
+
+  it('localizes site banner and social links', async () => {
+    const site = await load_site(
+      await make_site({
+        'prophecy.toml': `prophecy = 1
+
+[site]
+id = "social-demo"
+title = "Social Demo"
+
+[[site.social]]
+icon = "x"
+label = { en = "Follow on X", ja = "X でフォロー" }
+href = "https://x.com/example"
+
+[[site.social]]
+href = "https://discord.gg/example"
+
+[i18n]
+default = "en"
+locales = ["en", "ja"]
+
+[banner]
+id = "v02"
+text = { en = "Prophecy 0.2 is out!", ja = "Prophecy 0.2 リリース！" }
+to = "/docs/intro"
+tone = "info"
+dismissible = true
+`,
+        'content/en/index.md': '# Home\n',
+      }),
+    )
+
+    expect(build_site_banner(site, 'ja')).toEqual({
+      id: 'v02',
+      text: 'Prophecy 0.2 リリース！',
+      href: '/ja/docs/intro',
+      tone: 'info',
+      dismissible: true,
+    })
+    expect(build_site_social(site, 'ja')).toEqual([
+      { label: 'X でフォロー', href: 'https://x.com/example', icon: 'x' },
+      { label: 'discord.gg', href: 'https://discord.gg/example' },
+    ])
   })
 })
 

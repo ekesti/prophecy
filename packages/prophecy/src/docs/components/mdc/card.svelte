@@ -46,7 +46,7 @@
 
 {#snippet cardInner()}
   {#if badge || href || title}
-    <header class="p-card-head">
+    <div class="p-card-head">
       {#if title}
         <span class="p-card-title">{title}</span>
       {/if}
@@ -62,7 +62,7 @@
           />
         {/if}
       </span>
-    </header>
+    </div>
   {/if}
   {#if description}
     <p class="p-card-desc">{description}</p>

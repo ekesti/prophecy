@@ -1,13 +1,17 @@
 import { posix } from 'node:path'
 
-import { build_tree } from '#src/content/tree.ts'
+import { build_tree, is_order_divider } from '#src/content/tree.ts'
 import type { NavNode } from '#src/content/tree.ts'
+import { forgeEditUrl } from '#src/docs/forge.ts'
 import { localize, path_of } from '#src/i18n.ts'
 import type { Path } from '#src/i18n.ts'
 import { find_entry } from '#src/resolve.ts'
 import type { Collection, Entry, Site } from '#src/resolve.ts'
 import { docs_collection_schema } from '#src/spec/schema.ts'
-import type { DocsCollectionOptions } from '#src/spec/schema.ts'
+import type {
+  DocsCollectionOptions,
+  DocsGroupOptions,
+} from '#src/spec/schema.ts'
 
 export interface DocsNavNode {
   readonly name: string
@@ -17,6 +21,7 @@ export interface DocsNavNode {
   readonly badge?: string
   readonly collapsed?: boolean
   readonly fallback?: boolean
+  readonly divider?: string
   readonly children: readonly DocsNavNode[]
 }
 
@@ -114,6 +119,14 @@ export function is_landing_entry(entry: Entry): boolean {
 }
 
 /**
+ * Returns true when an individual entry uses the standalone full-width Page
+ * layout (`layout = "page"`).
+ */
+export function is_page_entry(entry: Entry): boolean {
+  return entry.frontmatter.layout === 'page'
+}
+
+/**
  * Returns true when an individual entry should render inside the Docs
  * layout.
  */
@@ -154,12 +167,56 @@ function entry_label(entry: Entry, fallback_name: string): string {
   return nav_title ?? title ?? humanize_slug(fallback_name)
 }
 
+interface _EnrichContext {
+  readonly site: Site
+  readonly locale: string
+  readonly collection?: Collection
+  readonly groups: Readonly<Record<string, DocsGroupOptions>>
+}
+
+function relative_group_path(
+  collection: Collection | undefined,
+  slug: string,
+): string {
+  if (!collection) return slug
+  if (slug === collection.id) return '.'
+  const prefix = `${collection.id}/`
+
+  return slug.startsWith(prefix) ? slug.slice(prefix.length) : slug
+}
+
+function group_config_of(
+  ctx: _EnrichContext,
+  node: NavNode,
+): DocsGroupOptions | undefined {
+  const rel = relative_group_path(ctx.collection, node.slug)
+
+  return ctx.groups[rel]
+}
+
+function resolve_badge(
+  entry: Entry | undefined,
+  group: DocsGroupOptions | undefined,
+): string | undefined {
+  return string_prop(entry?.frontmatter.badge) ?? group?.badge
+}
+
+function resolve_collapsed(
+  entry: Entry | undefined,
+  group: DocsGroupOptions | undefined,
+): boolean | undefined {
+  const explicit = bool_prop(entry?.frontmatter.collapsed)
+
+  return explicit ?? (group?.collapsed ? true : undefined)
+}
+
 function node_flags(
-  entry: Entry,
+  entry: Entry | undefined,
   fallback: boolean,
+  group: DocsGroupOptions | undefined,
 ): Pick<DocsNavNode, 'badge' | 'collapsed' | 'fallback'> {
-  const badge = string_prop(entry.frontmatter.badge)
-  const collapsed = bool_prop(entry.frontmatter.collapsed)
+  const badge = resolve_badge(entry, group)
+  const collapsed = resolve_collapsed(entry, group)
 
   return {
     ...(badge ? { badge } : {}),
@@ -168,36 +225,107 @@ function node_flags(
   }
 }
 
+function resolve_node_title(
+  ctx: _EnrichContext,
+  node: NavNode,
+  entry: Entry | undefined,
+  group: DocsGroupOptions | undefined,
+): string {
+  if (group?.title !== undefined) {
+    return localize(ctx.site.spec, group.title, ctx.locale)
+  }
+  return entry ? entry_label(entry, node.name) : humanize_slug(node.name)
+}
+
+function node_href(
+  ctx: _EnrichContext,
+  node: NavNode,
+  has_entry: boolean,
+): Pick<DocsNavNode, 'href'> {
+  return has_entry
+    ? { href: path_of(ctx.site.spec, ctx.locale, node.slug) }
+    : {}
+}
+
 function node_meta(
-  site: Site,
-  locale: string,
+  ctx: _EnrichContext,
   node: NavNode,
 ): Pick<
   DocsNavNode,
   'title' | 'href' | 'badge' | 'collapsed' | 'fallback'
 > {
-  const found = node.key ? find_entry(site, locale, node.slug) : undefined
+  const found = node.key
+    ? find_entry(ctx.site, ctx.locale, node.slug)
+    : undefined
+  const group = group_config_of(ctx, node)
 
-  if (!found) return { title: humanize_slug(node.name) }
   return {
-    title: entry_label(found.entry, node.name),
-    href: path_of(site.spec, locale, node.slug),
-    ...node_flags(found.entry, found.fallback),
+    title: resolve_node_title(ctx, node, found?.entry, group),
+    ...node_href(ctx, node, Boolean(found)),
+    ...node_flags(found?.entry, Boolean(found?.fallback), group),
   }
 }
 
-function enrich_node(
-  site: Site,
-  locale: string,
-  node: NavNode,
+function divider_node(
+  parent_slug: string,
+  raw: string,
+  index: number,
 ): DocsNavNode {
+  const label = raw.slice(3, -3).trim()
+
+  return {
+    name: raw,
+    slug: `${parent_slug}/__divider_${index}`,
+    title: label,
+    divider: label,
+    children: [],
+  }
+}
+
+function apply_order_dividers(
+  parent_slug: string,
+  children: readonly DocsNavNode[],
+  order_list: readonly string[] | undefined,
+): readonly DocsNavNode[] {
+  if (!order_list?.some(is_order_divider)) return children
+  const by_name = new Map(children.map((child) => [child.name, child]))
+  const placed = new Set<string>()
+  const out: DocsNavNode[] = []
+
+  order_list.forEach((item, index) => {
+    if (is_order_divider(item)) {
+      out.push(divider_node(parent_slug, item, index))
+      return
+    }
+    const child = by_name.get(item)
+
+    if (!child || placed.has(item)) return
+    placed.add(item)
+    out.push(child)
+  })
+  for (const child of children) {
+    if (!placed.has(child.name)) out.push(child)
+  }
+  return out
+}
+
+function enrich_children(
+  ctx: _EnrichContext,
+  parent: NavNode,
+): readonly DocsNavNode[] {
+  const enriched = parent.children.map((child) => enrich_node(ctx, child))
+  const rel = relative_group_path(ctx.collection, parent.slug)
+  const order_list = ctx.collection?.spec.order?.[rel]
+
+  return apply_order_dividers(parent.slug, enriched, order_list)
+}
+
+function enrich_node(ctx: _EnrichContext, node: NavNode): DocsNavNode {
   return {
     name: node.name,
     slug: node.slug,
-    ...node_meta(site, locale, node),
-    children: node.children.map((child) =>
-      enrich_node(site, locale, child),
-    ),
+    ...node_meta(ctx, node),
+    children: enrich_children(ctx, node),
   }
 }
 
@@ -251,7 +379,7 @@ function root_leaf(
     slug,
     title: root_title(found.entry, fallback_title),
     href: path_of(site.spec, locale, slug),
-    ...node_flags(found.entry, found.fallback),
+    ...node_flags(found.entry, found.fallback, undefined),
     children: [],
   }
 }
@@ -288,9 +416,13 @@ export function build_docs_tree(
   const overview = raw_tree.key
     ? root_leaf(site, locale, raw_tree.slug, fallback_title)
     : undefined
-  const items = raw_tree.children.map((child) =>
-    enrich_node(site, locale, child),
-  )
+  const ctx: _EnrichContext = {
+    site,
+    locale,
+    collection,
+    groups: docs_collection_options(collection).groups,
+  }
+  const items = enrich_children(ctx, raw_tree)
 
   return overview ? [overview, ...items] : items
 }
@@ -315,7 +447,7 @@ function find_node_by_slug(
   slug: string,
 ): DocsNavNode | undefined {
   for (const node of nodes) {
-    if (node.slug === slug) return node
+    if (node.divider === undefined && node.slug === slug) return node
     const nested = find_node_by_slug(node.children, slug)
 
     if (nested) return nested
@@ -479,7 +611,7 @@ function find_trail(
   slug: string,
 ): DocsNavNode[] | undefined {
   for (const node of nodes) {
-    if (node.slug === slug) return [node]
+    if (node.divider === undefined && node.slug === slug) return [node]
     const child_trail = find_trail(node.children, slug)
 
     if (child_trail) return [node, ...child_trail]
@@ -541,12 +673,11 @@ function build_edit_url(
   if (!repo || !enabled || entry.frontmatter.edit_link === false) {
     return undefined
   }
-  const origin = repo.url.replace(/\/+$/, '')
   const dir = repo.dir.replace(/^\/+|\/+$/g, '')
   const file = entry.file.replace(/\\/g, '/').replace(/^\/+/, '')
   const full_path = dir ? posix.join(dir, file) : file
 
-  return `${origin}/edit/${repo.branch}/${full_path}`
+  return forgeEditUrl(repo, full_path)
 }
 
 function build_collection_tabs(

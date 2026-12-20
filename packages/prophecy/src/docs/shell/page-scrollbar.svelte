@@ -140,7 +140,7 @@
 <style>
   .p-page-scrollbar {
     position: fixed;
-    top: calc(var(--p-header-h) + 4px);
+    top: calc(var(--p-top-offset, var(--p-header-h)) + 4px);
     right: 3px;
     bottom: 4px;
     z-index: 45;

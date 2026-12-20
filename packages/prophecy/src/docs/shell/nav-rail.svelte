@@ -13,29 +13,28 @@
   import X from '@lucide/svelte/icons/x'
   import type { Snippet } from 'svelte'
 
-  import { EKESTI_MARK, EKESTI_MARK_SIZE } from '#src/brand.ts'
   import type { DocsVersionLink, NavSection } from '#src/docs/nav.ts'
-  import type { SearchRecord } from '#src/docs/search-client.ts'
+  import type { SearchIndex } from '#src/docs/search-client.ts'
   import { docsStrings } from '#src/docs/strings.ts'
+  import type { ProphecySlots } from '#src/plugin.ts'
   import type { Icon, SiteLogo } from '#src/spec/schema.ts'
-  import {
-    Dropdown,
-    GithubIcon,
-    SearchTrigger,
-    TopbarShell,
-  } from '#src/ui/index.ts'
+  import { Dropdown, SearchTrigger, TopbarShell } from '#src/ui/index.ts'
 
   import DocsSearch from './docs-search.svelte'
+  import ForgeIcon from './forge-icon.svelte'
   import {
     buildThemeInitHead,
     computeVisibleNavCount,
+    escapeCssUrl,
     isExternalHref,
     repoLabel,
     resolveLogoSources,
+    resolveSlotComponent,
   } from './helpers.ts'
   import type {
     DocsLocaleLink,
     DocsRepoConfig,
+    DocsSocialLink,
     DocsThemeConfig,
   } from './helpers.ts'
   import LocaleSwitcher from './locale-switcher.svelte'
@@ -54,11 +53,12 @@
     readonly versions?: readonly DocsVersionLink[]
     readonly languages?: readonly DocsLocaleLink[]
     readonly theme?: DocsThemeConfig
+    readonly bannerId?: string
     readonly repo?: DocsRepoConfig
+    readonly social?: readonly DocsSocialLink[]
+    readonly slots?: ProphecySlots
     readonly searchEnabled?: boolean
-    readonly loadSearchIndex?: (
-      locale: string,
-    ) => Promise<readonly SearchRecord[]>
+    readonly loadSearchIndex?: (locale: string) => Promise<SearchIndex>
   }
 
   let {
@@ -72,7 +72,10 @@
     versions = [],
     languages = [],
     theme = { scheme: 'auto' },
+    bannerId,
     repo,
+    social = [],
+    slots,
     searchEnabled = true,
     loadSearchIndex,
   }: Props = $props()
@@ -166,7 +169,9 @@
       ?.href
   }
 
-  const themeHeadHtml = $derived(buildThemeInitHead(theme))
+  const themeHeadHtml = $derived(buildThemeInitHead(theme, bannerId))
+  const NavStartSlot = $derived(resolveSlotComponent(slots, 'navStart'))
+  const NavEndSlot = $derived(resolveSlotComponent(slots, 'navEnd'))
   const repoName = $derived(
     repo ? repoLabel(repo.url, docsStrings.footer.repository()) : '',
   )
@@ -197,7 +202,7 @@
   )
   const logo = $derived(resolveLogoSources(customPrimaryLogo))
   const secondaryResolved = $derived(resolveLogoSources(siteSecondaryLogo))
-  const hasPrimaryLogo = $derived(siteLogo !== false)
+  const hasPrimaryLogo = $derived(Boolean(customPrimaryLogo))
   const hasSecondaryLogo = $derived(
     Boolean(secondaryLogo || siteSecondaryLogo),
   )
@@ -219,7 +224,7 @@
   {#if typeof spec === 'object' && 'svg' in spec}
     <span
       class="p-brand-mark"
-      style:mask-image={`url("${spec.svg}")`}
+      style:mask-image={`url("${escapeCssUrl(spec.svg)}")`}
       style:background-color={spec.tint === 'accent'
         ? 'var(--p-bar-accent)'
         : spec.tint}
@@ -258,15 +263,6 @@
   <a href={homeHref} class="p-brand">
     {#if customPrimaryLogo}
       {@render renderLogoMark(customPrimaryLogo, logo)}
-    {:else if siteLogo !== false}
-      <svg
-        class="p-brand-mark p-brand-default"
-        viewBox="0 0 {EKESTI_MARK_SIZE.width} {EKESTI_MARK_SIZE.height}"
-        fill="none"
-        aria-hidden="true"
-      >
-        <path fill="currentColor" fill-rule="evenodd" d={EKESTI_MARK} />
-      </svg>
     {/if}
     {#if hasPrimaryLogo && hasSecondaryLogo}
       <span class="p-brand-sep" aria-hidden="true"></span>
@@ -280,11 +276,15 @@
     {/if}
     <span class="p-brand-title">{siteTitle}</span>
   </a>
+
+  {#if NavStartSlot}
+    <NavStartSlot />
+  {/if}
 {/snippet}
 
 {#snippet headerNav()}
   <div class="p-topnav-slot" bind:this={navSlotEl}>
-    <nav class="p-topnav" aria-label={docsStrings.nav.collections()}>
+    <nav class="p-topnav" aria-label={docsStrings.nav.primary()}>
       {#each visibleNav as item (`${item.href}-${item.label}`)}
         {@const external = isExternalHref(item.href)}
         {@const active = !external && item.href === activeHref}
@@ -388,6 +388,19 @@
     <ThemeToggle />
   {/if}
 
+  {#each social as item (`${item.href}-${item.label}`)}
+    <a
+      href={item.href}
+      class="p-key p-key-icon p-social-link"
+      target="_blank"
+      rel="noopener noreferrer"
+      aria-label={item.label}
+      title={item.label}
+    >
+      <ForgeIcon icon={item.icon} href={item.href} size={16} />
+    </a>
+  {/each}
+
   {#if repo}
     <a
       href={repo.url}
@@ -397,8 +410,12 @@
       aria-label={repoName}
       title={repoName}
     >
-      <GithubIcon size={18} />
+      <ForgeIcon href={repo.url} size={18} />
     </a>
+  {/if}
+
+  {#if NavEndSlot}
+    <NavEndSlot />
   {/if}
 {/snippet}
 
@@ -456,8 +473,13 @@
     height: 1px;
     background: var(--p-bar-border);
     opacity: 0;
-    transition: opacity 240ms ease;
     pointer-events: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.p-nav-rail)::after {
+      transition: opacity 240ms ease;
+    }
   }
 
   :global(.p-nav-rail.is-scrolled)::after {
@@ -519,27 +541,23 @@
     transition: color var(--p-dur) var(--p-ease);
   }
 
-  .p-brand-mark,
-  .p-brand-logo {
-    height: 24px;
-    max-width: 4.5rem;
-    object-fit: contain;
-    width: auto;
-    flex: none;
-  }
+  @layer prophecy.components {
+    .p-brand-mark,
+    .p-brand-logo {
+      height: 24px;
+      width: auto;
+      max-width: 8rem;
+      object-fit: contain;
+      flex: none;
+    }
 
-  .p-brand-mark {
-    aspect-ratio: 1.55;
-    mask-position: center;
-    mask-size: contain;
-    mask-repeat: no-repeat;
-    transition: background-color var(--p-dur) var(--p-ease);
-  }
-
-  .p-brand-default {
-    display: block;
-    color: inherit;
-    transition: color var(--p-dur) var(--p-ease);
+    .p-brand-mark {
+      aspect-ratio: 1;
+      mask-position: center;
+      mask-size: contain;
+      mask-repeat: no-repeat;
+      transition: background-color var(--p-dur) var(--p-ease);
+    }
   }
 
   .p-brand-sep {
@@ -720,7 +738,7 @@
 
   .p-nav-more-item.is-active {
     background: var(--p-accent-soft);
-    color: var(--p-accent);
+    color: var(--p-accent-text, var(--p-accent));
     font-weight: 600;
   }
 
@@ -790,6 +808,7 @@
     }
 
     :global(header.p-nav-rail .p-topbar-actions .p-header-version),
+    :global(header.p-nav-rail .p-topbar-actions .p-social-link),
     :global(header.p-nav-rail .p-topbar-actions .p-repo-link) {
       display: none;
     }

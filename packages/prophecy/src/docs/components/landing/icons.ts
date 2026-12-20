@@ -1,48 +1,12 @@
 /**
- * The icons a landing block can name in TOML (`icon = "layers"`): a curated
- * set of Lucide icons, imported one by one so a page ships only this set.
- * Unknown names draw no icon.
+ * Curated Lucide icon registry for landing blocks (`icon = "layers"`),
+ * loaded lazily via dynamic `import()` so plain docs pages never bundle all
+ * 39 icon components or their Vite preload table eagerly. Unknown names
+ * draw no icon.
  */
-import Accessibility from '@lucide/svelte/icons/accessibility'
-import AppWindow from '@lucide/svelte/icons/app-window'
-import Bell from '@lucide/svelte/icons/bell'
-import Blocks from '@lucide/svelte/icons/blocks'
-import BookOpen from '@lucide/svelte/icons/book-open'
-import Bot from '@lucide/svelte/icons/bot'
-import Boxes from '@lucide/svelte/icons/boxes'
-import Bug from '@lucide/svelte/icons/bug'
-import CodeXml from '@lucide/svelte/icons/code-xml'
-import Cpu from '@lucide/svelte/icons/cpu'
-import FlaskConical from '@lucide/svelte/icons/flask-conical'
-import FolderOpen from '@lucide/svelte/icons/folder-open'
-import Gauge from '@lucide/svelte/icons/gauge'
-import Globe from '@lucide/svelte/icons/globe'
-import Image from '@lucide/svelte/icons/image'
-import KeyRound from '@lucide/svelte/icons/key-round'
-import Keyboard from '@lucide/svelte/icons/keyboard'
-import Languages from '@lucide/svelte/icons/languages'
-import Layers from '@lucide/svelte/icons/layers'
-import LayoutGrid from '@lucide/svelte/icons/layout-grid'
-import Menu from '@lucide/svelte/icons/menu'
-import Monitor from '@lucide/svelte/icons/monitor'
-import MousePointerClick from '@lucide/svelte/icons/mouse-pointer-click'
-import Move from '@lucide/svelte/icons/move'
-import Package from '@lucide/svelte/icons/package'
-import Palette from '@lucide/svelte/icons/palette'
-import PanelsTopLeft from '@lucide/svelte/icons/panels-top-left'
-import Puzzle from '@lucide/svelte/icons/puzzle'
-import RefreshCw from '@lucide/svelte/icons/refresh-cw'
-import Rocket from '@lucide/svelte/icons/rocket'
-import Scroll from '@lucide/svelte/icons/scroll'
-import Settings from '@lucide/svelte/icons/settings'
-import ShieldCheck from '@lucide/svelte/icons/shield-check'
-import Sparkles from '@lucide/svelte/icons/sparkles'
-import Terminal from '@lucide/svelte/icons/terminal'
-import Timer from '@lucide/svelte/icons/timer'
-import Type from '@lucide/svelte/icons/type'
-import WandSparkles from '@lucide/svelte/icons/wand-sparkles'
-import Zap from '@lucide/svelte/icons/zap'
 import type { Component } from 'svelte'
+
+import type { LandingIconLoader } from './icons-loaders.ts'
 
 export type LandingIcon = Component<{
   'size'?: number | string
@@ -51,50 +15,98 @@ export type LandingIcon = Component<{
   'class'?: string
 }>
 
-const ICONS: Readonly<Record<string, LandingIcon>> = {
-  'accessibility': Accessibility,
-  'app-window': AppWindow,
-  'bell': Bell,
-  'blocks': Blocks,
-  'book-open': BookOpen,
-  'bot': Bot,
-  'boxes': Boxes,
-  'bug': Bug,
-  'code': CodeXml,
-  'cpu': Cpu,
-  'flask': FlaskConical,
-  'folder': FolderOpen,
-  'gauge': Gauge,
-  'globe': Globe,
-  'image': Image,
-  'key': KeyRound,
-  'keyboard': Keyboard,
-  'languages': Languages,
-  'layers': Layers,
-  'layout': LayoutGrid,
-  'menu': Menu,
-  'monitor': Monitor,
-  'pointer': MousePointerClick,
-  'move': Move,
-  'package': Package,
-  'palette': Palette,
-  'panels': PanelsTopLeft,
-  'puzzle': Puzzle,
-  'reload': RefreshCw,
-  'rocket': Rocket,
-  'scroll': Scroll,
-  'settings': Settings,
-  'shield': ShieldCheck,
-  'sparkles': Sparkles,
-  'terminal': Terminal,
-  'timer': Timer,
-  'type': Type,
-  'wand': WandSparkles,
-  'zap': Zap,
+interface IconsLoaderModule {
+  readonly ICON_LOADERS: Readonly<Record<string, LandingIconLoader>>
 }
 
-export function landing_icon(
+const ICON_NAMES: ReadonlySet<string> = new Set([
+  'accessibility',
+  'app-window',
+  'bell',
+  'blocks',
+  'book-open',
+  'bot',
+  'boxes',
+  'bug',
+  'code',
+  'cpu',
+  'flask',
+  'folder',
+  'gauge',
+  'globe',
+  'image',
+  'key',
+  'keyboard',
+  'languages',
+  'layers',
+  'layout',
+  'menu',
+  'monitor',
+  'pointer',
+  'move',
+  'package',
+  'palette',
+  'panels',
+  'puzzle',
+  'reload',
+  'rocket',
+  'scroll',
+  'settings',
+  'shield',
+  'sparkles',
+  'terminal',
+  'timer',
+  'type',
+  'wand',
+  'zap',
+])
+
+const iconCache = new Map<string, LandingIcon>()
+const pendingLoads = new Map<string, Promise<LandingIcon | undefined>>()
+let loadersPromise: Promise<IconsLoaderModule> | undefined
+
+function getLoaders(): Promise<IconsLoaderModule> {
+  loadersPromise ??= import('./icons-loaders.ts')
+  return loadersPromise
+}
+
+export function hasLandingIcon(name: string | undefined): name is string {
+  return Boolean(name && ICON_NAMES.has(name))
+}
+
+export function getCachedLandingIcon(
   name: string | undefined,
 ): LandingIcon | undefined {
-  return name ? ICONS[name] : undefined
+  return name ? iconCache.get(name) : undefined
+}
+
+async function fetchLandingIcon(
+  name: string,
+): Promise<LandingIcon | undefined> {
+  const { ICON_LOADERS } = await getLoaders()
+  const loader = ICON_LOADERS[name]
+
+  if (!loader) return undefined
+  const mod = await loader()
+
+  iconCache.set(name, mod.default)
+  return mod.default
+}
+
+export function loadLandingIcon(
+  name: string | undefined,
+): Promise<LandingIcon | undefined> {
+  if (!hasLandingIcon(name)) return Promise.resolve(undefined)
+  const cached = iconCache.get(name)
+
+  if (cached) return Promise.resolve(cached)
+  const inflight = pendingLoads.get(name)
+
+  if (inflight) return inflight
+  const promise = fetchLandingIcon(name).finally(() => {
+    pendingLoads.delete(name)
+  })
+
+  pendingLoads.set(name, promise)
+  return promise
 }

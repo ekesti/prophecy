@@ -7,10 +7,14 @@
 -->
 <script lang="ts">
   import { docsStrings } from '#src/docs/strings.ts'
-  import { GithubIcon } from '#src/ui/index.ts'
 
+  import ForgeIcon from './forge-icon.svelte'
   import { linkAttrs, repoLabel } from './helpers.ts'
-  import type { DocsFooterConfig, DocsRepoConfig } from './helpers.ts'
+  import type {
+    DocsFooterConfig,
+    DocsRepoConfig,
+    DocsSocialLink,
+  } from './helpers.ts'
   import SheetEdge from './sheet-edge.svelte'
 
   interface Props {
@@ -19,6 +23,7 @@
     readonly homeHref?: string
     readonly footer?: DocsFooterConfig
     readonly repo?: DocsRepoConfig
+    readonly social?: readonly DocsSocialLink[]
   }
 
   let {
@@ -27,6 +32,7 @@
     homeHref = '/',
     footer,
     repo,
+    social = [],
   }: Props = $props()
 
   const groups = $derived(footer?.groups ?? [])
@@ -64,17 +70,33 @@
         <span>{footer.note}</span>
       {/if}
       <span class="p-sf-credit">{docsStrings.footer.builtWith()}</span>
-      {#if repo}
-        <a
-          href={repo.url}
-          class="p-sf-repo"
-          target="_blank"
-          rel="noopener noreferrer"
-          aria-label={repoName}
-          title={repoName}
-        >
-          <GithubIcon size={15} />
-        </a>
+      {#if social.length > 0 || repo}
+        <span class="p-sf-links">
+          {#each social as item (`${item.href}-${item.label}`)}
+            <a
+              href={item.href}
+              class="p-sf-repo"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={item.label}
+              title={item.label}
+            >
+              <ForgeIcon icon={item.icon} href={item.href} size={15} />
+            </a>
+          {/each}
+          {#if repo}
+            <a
+              href={repo.url}
+              class="p-sf-repo"
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label={repoName}
+              title={repoName}
+            >
+              <ForgeIcon href={repo.url} size={15} />
+            </a>
+          {/if}
+        </span>
       {/if}
     </div>
   </div>
@@ -195,6 +217,12 @@
 
   .p-sf-credit {
     margin-left: auto;
+  }
+
+  .p-sf-links {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
   }
 
   .p-sf-repo {

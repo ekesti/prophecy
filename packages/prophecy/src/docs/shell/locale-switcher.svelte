@@ -129,7 +129,7 @@
 
   .p-dropdown-item.is-active {
     background: var(--p-accent-soft);
-    color: var(--p-accent);
+    color: var(--p-accent-text, var(--p-accent));
     font-weight: 600;
   }
 

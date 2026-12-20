@@ -1,6 +1,3 @@
-import BenchmarkMeta from './benchmark/benchmark-meta.svelte'
-import BenchmarkTable from './benchmark/benchmark-table.svelte'
-import Benchmark from './benchmark/benchmark.svelte'
 import Blueprint from './blueprint/blueprint.svelte'
 import Shot from './blueprint/shot.svelte'
 import Chapter from './landing/chapter.svelte'
@@ -16,6 +13,7 @@ import Cards from './mdc/cards.svelte'
 import CodeGroup from './mdc/code-group.svelte'
 import FileTree from './mdc/file-tree.svelte'
 import Highlight from './mdc/highlight.svelte'
+import InlineToc from './mdc/inline-toc.svelte'
 import Kbd from './mdc/kbd.svelte'
 import ParamField from './mdc/param-field.svelte'
 import Step from './mdc/step.svelte'
@@ -28,6 +26,7 @@ import ProseH2 from './prose/prose-h2.svelte'
 import ProseH3 from './prose/prose-h3.svelte'
 import ProseH4 from './prose/prose-h4.svelte'
 import ProseHeading from './prose/prose-heading.svelte'
+import ProseImg from './prose/prose-img.svelte'
 import ProsePre from './prose/prose-pre.svelte'
 import ProseTable from './prose/prose-table.svelte'
 
@@ -45,6 +44,7 @@ export const docsComponents = {
   ProseH3,
   ProseH4,
   ProseA,
+  ProseImg,
 
   // Built-in MDC components + aliases
   Callout,
@@ -62,15 +62,13 @@ export const docsComponents = {
   Hero,
   Highlight,
   Hl: Highlight,
+  InlineToc,
   Badge,
   Kbd,
   ParamField,
   Field: ParamField,
 
   // Landing sections and drawn figures
-  Benchmark,
-  BenchmarkMeta,
-  BenchmarkTable,
   Chapter,
   Directory,
   Feature,
@@ -82,12 +80,9 @@ export type DocsComponents = typeof docsComponents
 
 export {
   Accordion,
-  Benchmark,
-  BenchmarkMeta,
-  BenchmarkTable,
-  Blueprint,
   AccordionItem,
   Badge,
+  Blueprint,
   Callout,
   Callout as Alert,
   Card,
@@ -100,6 +95,7 @@ export {
   Hero,
   Highlight,
   Highlight as Hl,
+  InlineToc,
   Kbd,
   ParamField,
   ParamField as Field,
@@ -109,6 +105,7 @@ export {
   ProseH3,
   ProseH4,
   ProseHeading,
+  ProseImg,
   ProsePre,
   ProseTable,
   Shot,
@@ -117,8 +114,5 @@ export {
   Tab,
   Tabs,
 }
-export {
-  get_benchmark_context as getBenchmarkContext,
-  set_benchmark_context as setBenchmarkContext,
-} from './benchmark/state.svelte.ts'
-export type { BenchmarkDataset } from './benchmark/model.ts'
+export { getTocContext, setTocContext } from './toc-context.ts'
+export type { TocContext, TocContextInput } from './toc-context.ts'

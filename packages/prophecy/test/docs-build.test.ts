@@ -4,7 +4,9 @@ import { join } from 'node:path'
 
 import {
   buildThemeInitHead,
+  escapeCssUrl,
   sanitizeFontFamily,
+  serializeHeadScript,
 } from '#src/docs/shell/helpers.ts'
 import { run_build } from '#src/engine/run.ts'
 
@@ -528,7 +530,7 @@ Binary header details.
     expect(indexHtml).toContain('data-mermaid-rendered=""')
     expect(indexHtml).toContain('class="p-mermaid-svg"')
     expect(indexHtml).toContain('Flowchart')
-    expect(indexHtml).toContain('p-brand-default')
+    expect(indexHtml).not.toContain('p-brand-default')
     expect(indexHtml).toContain('p-page-scrollbar')
 
     // Static builds emit a full styled 404.html page inside SiteShell
@@ -554,6 +556,257 @@ Binary header details.
     expect(guideHtml).toContain('<br>')
     expect(guideHtml).toContain('Wire format internals')
   }, 45_000)
+
+  it('wires 0.2 features: brand layer, head tags, banner, social, dividers, groups, page layout, ProseImg, InlineToc, AI actions, lastUpdated, and plugin hooks', async () => {
+    const root = await make_site({
+      'prophecy.toml': `prophecy = 1
+plugins = ["./src/demo-plugin.ts"]
+
+[site]
+id = "prophecy-v02"
+title = "Prophecy 0.2 Site"
+origin = "https://docs.example.com"
+
+[[site.social]]
+icon = "x"
+label = "Follow on X"
+href = "https://x.com/example"
+
+[repo]
+url = "https://gitlab.com/acme/prophecy-demo"
+branch = "main"
+
+[theme]
+brand = "./src/demo-brand.ts"
+accent = "#2d6a4f"
+accent_dark = "#6db892"
+grain = false
+
+[banner]
+id = "launch-02"
+text = "Prophecy 0.2 is live"
+to = "/guides/start"
+tone = "info"
+dismissible = true
+
+[[head]]
+tag = "meta"
+attrs = { name = "x-prophecy-head", content = "enabled" }
+
+[[head]]
+tag = "script"
+attrs = { "data-analytics" = "demo" }
+content = "window.__demoHead = true"
+
+[vars]
+version = "0.2.0"
+
+[build]
+out = "dist"
+`,
+      'src/brand.css': `@layer prophecy.brand {
+  :root {
+    --demo-brand-marker: 1;
+  }
+}
+`,
+      'src/demo-brand.ts': `export default {
+  name: 'demo-brand',
+  styles: ['./brand.css'],
+  defaults: {
+    footer: { note: '© Demo Brand' },
+  },
+}
+`,
+      'src/demo-plugin.ts': `import DemoWidget from './demo-widget.svelte'
+
+export default {
+  name: 'demo-plugin',
+  components: { DemoWidget },
+  dataKey: 'demo',
+  loadPageData: async ({ entry }: { readonly entry?: { readonly slug: string } }) => ({
+    tag: \`plugin:\${entry?.slug ?? 'unknown'}\`,
+  }),
+}
+`,
+      'src/demo-widget.svelte': `<script lang="ts">
+  import { PROPHECY_PAGE_DATA_KEY } from '@ekesti/prophecy/runtime'
+  import { getContext } from 'svelte'
+
+  const getPageData = getContext<() => Readonly<Record<string, { readonly tag?: string }>>>(PROPHECY_PAGE_DATA_KEY)
+  const tag = $derived(getPageData?.().demo?.tag ?? 'missing')
+</script>
+<div class="demo-plugin-box" data-plugin-tag={tag}>{tag}</div>
+`,
+      'src/slot-badge.svelte': `<span data-prophecy-slot="doc-before">Slot Active</span>
+`,
+      'src/slots.ts': `import SlotBadge from './slot-badge.svelte'
+
+export const slots = {
+  docBefore: SlotBadge,
+}
+`,
+      'content/guides.toml': `preset = "docs"
+title = "Guides"
+ai_actions = true
+image_zoom = true
+
+[order]
+"." = ["---Getting Started---", "start", "basics"]
+
+[groups.basics]
+title = "Core Basics"
+badge = "New"
+collapsed = true
+`,
+      'content/nozoom.toml': `preset = "docs"
+title = "Static Media"
+ai_actions = false
+image_zoom = false
+`,
+      'content/guides/diagram.svg':
+        '<svg xmlns="http://www.w3.org/2000/svg" width="40" height="20"><rect width="40" height="20"/></svg>',
+      'content/guides/start.md': `+++
+title = "Start Here"
+updated = 2026-04-01T00:00:00Z
++++
+
+# Start Here
+
+Running version {{version}}.
+
+::inline-toc{depth=3}
+::
+
+## Architecture
+
+![Diagram](./diagram.svg "System diagram")
+
+\`\`\`ts
+const added = 1 // [!code ++]
+const removed = 2 // [!code --]
+const focused = 3 // [!code focus]
+\`\`\`
+
+## Plugin Output
+
+::demo-widget
+::
+`,
+      'content/guides/basics/intro.md': '# Basics Intro\n',
+      'content/nozoom/gallery.md': `+++
+title = "Gallery"
++++
+
+# Gallery
+
+![Static](/guides/diagram.svg "No zoom")
+`,
+      'content/changelog.md': `+++
+layout = "page"
+title = "Changelog"
++++
+
+# Changelog
+
+Wide standalone page without docs sidebar.
+`,
+    })
+
+    await run_build({ dir: root })
+
+    const dist = join(root, 'dist')
+    const [startHtml, startMd, galleryHtml, pageHtml, cssFiles, jsFiles] =
+      await Promise.all([
+        readFile(join(dist, 'guides', 'start.html'), 'utf8'),
+        readFile(join(dist, 'guides', 'start.md'), 'utf8'),
+        readFile(join(dist, 'nozoom', 'gallery.html'), 'utf8'),
+        readFile(join(dist, 'changelog.html'), 'utf8'),
+        read_files_recursive(join(dist, '_app', 'immutable'), '.css'),
+        read_files_recursive(join(dist, '_app', 'immutable'), '.js'),
+      ])
+    const allCss = cssFiles.map(({ content }) => content).join('\n')
+    const allJs = jsFiles.map(({ content }) => content).join('\n')
+
+    // Head tags, color-scheme, pre-paint banner dismissal, grain off, accent_dark, banner, social, GitLab forge edit/repo
+    expect(startHtml).toContain(
+      '<meta name="color-scheme" content="light dark"',
+    )
+    expect(startHtml.match(/<meta\s+name="color-scheme"/g)).toHaveLength(1)
+    expect(startHtml).toContain('dataset.bannerDismissed')
+    expect(startHtml).toContain('name="x-prophecy-head"')
+    expect(startHtml).toContain('data-analytics="demo"')
+    expect(startHtml).toContain("dataset.grain='off'")
+    expect(startHtml).toContain('--p-user-accent:#2d6a4f')
+    expect(startHtml).toContain('--p-user-accent-dark:#6db892')
+    expect(startHtml).toContain('p-site-banner')
+    expect(startHtml).toContain('Prophecy 0.2 is live')
+    expect(startHtml).toContain('Follow on X')
+    expect(startHtml).toContain('GitLab: acme/prophecy-demo')
+    expect(startHtml).toContain(
+      'https://gitlab.com/acme/prophecy-demo/-/edit/main/content/guides/start.md',
+    )
+
+    // Named layout slots rendered via virtual:prophecy/slots
+    expect(startHtml).toContain('data-prophecy-slot="doc-before"')
+    expect(pageHtml).toContain('data-prophecy-slot="doc-before"')
+
+    // Preprocessed Markdown route expands [vars]
+    expect(startMd).toContain('Running version 0.2.0.')
+    expect(startMd).not.toContain('{{version}}')
+
+    // Sidebar dividers & [groups]
+    expect(startHtml).toContain('p-tree-divider-label')
+    expect(startHtml).toContain('Getting Started')
+    expect(startHtml).toContain('Core Basics')
+
+    // Vars, InlineToc, ProseImg (single close button) + co-located asset, code directives + keyboard focusable pre
+    expect(startHtml).toContain('Running version 0.2.0.')
+    expect(startHtml).toContain('p-inline-toc')
+    expect(startHtml).toContain('p-img-figure')
+    expect(startHtml).toContain('src="/guides/diagram.svg"')
+    expect(startHtml).toContain('p-img-dialog')
+    expect(
+      startHtml.match(/aria-label="Close zoomed image"/g),
+    ).toHaveLength(1)
+    expect(startHtml).toContain('data-diff="add"')
+    expect(startHtml).toContain('data-diff="remove"')
+    expect(startHtml).toContain('data-has-focus=""')
+    expect(startHtml).toContain('tabindex="0"')
+
+    // AI actions (canonical link + local markdown path) & UTC <time> wrapping date only
+    expect(startHtml).toContain('p-ai-actions')
+    expect(startHtml).toContain('Copy Markdown')
+    expect(startHtml).toContain('aria-label="Page actions"')
+    expect(startHtml).toContain('https://docs.example.com/guides/start.md')
+    expect(allJs).toContain('https://claude.ai/new')
+    expect(allJs).toContain('https://chatgpt.com/')
+    expect(startHtml).toContain('p-last-updated')
+    expect(startHtml).toContain(
+      '<time datetime="2026-04-01T00:00:00.000Z">Apr 1, 2026</time>',
+    )
+
+    // Plugin component + loadPageData via PROPHECY_PAGE_DATA_KEY
+    expect(startHtml).toContain('data-plugin-tag="plugin:guides/start"')
+
+    // Brand layer CSS, plugin cascade layer, and print stylesheet
+    expect(allCss).toContain('prophecy.plugins')
+    expect(allCss).toContain('@media print')
+    expect(allCss).toContain('@layer prophecy.brand')
+    expect(allCss).toContain('--demo-brand-marker')
+    expect(startHtml).toContain('© Demo Brand')
+
+    // ai_actions = false and image_zoom = false respected
+    expect(galleryHtml).not.toContain('p-ai-actions')
+    expect(galleryHtml).toContain('data-image-zoom="off"')
+    expect(galleryHtml).not.toContain('p-img-dialog')
+
+    // layout = "page" renders PageLayout with .p-prose and without docs sidebar or landing wrapper
+    expect(pageHtml).toContain('class="p-page')
+    expect(pageHtml).toContain('p-page-article p-prose')
+    expect(pageHtml).not.toContain('class="p-sidebar')
+    expect(pageHtml).not.toContain('class="p-landing')
+  }, 45_000)
 })
 
 describe('theme font overrides', () => {
@@ -574,10 +827,53 @@ describe('theme font overrides', () => {
     expect(
       buildThemeInitHead({
         scheme: 'dark',
+        accent: '#2d6a4f',
+        accent_dark: '#6db892',
+        grain: false,
         fonts: { sans: "'Geist', sans-serif", mono: 'bad;injection' },
       }),
     ).toContain(
-      "<style>:root{--p-user-font-sans:'Geist', sans-serif;}</style>",
+      "<style>:root{--p-user-accent:#2d6a4f;--p-user-accent-dark:#6db892;--p-user-font-sans:'Geist', sans-serif;}</style>",
     )
+    expect(
+      buildThemeInitHead(
+        {
+          scheme: 'auto',
+          grain: false,
+        },
+        'launch-02',
+      ),
+    ).toContain('prophecy-banner:launch-02')
+    expect(
+      buildThemeInitHead(
+        {
+          scheme: 'auto',
+          grain: false,
+        },
+        'launch-02',
+      ),
+    ).toContain('dataset.bannerDismissed="launch-02"')
+  })
+
+  it('escapes CSS mask URLs and hardens serializeHeadScript against HTML/attr injection', () => {
+    expect(escapeCssUrl('/logo"x)y\\z\n.svg')).toBe(
+      '/logo\\"x\\)y\\\\z.svg',
+    )
+    const script = serializeHeadScript({
+      tag: 'script',
+      attrs: {
+        'data-ok': '1',
+        'onclick': 'evil()',
+        'bad"><img': 'x',
+      },
+      content: 'const s = "<!-- </script>"',
+    })
+
+    expect(script).toContain('data-ok="1"')
+    expect(script).not.toContain('onclick')
+    expect(script).not.toContain('<img')
+    expect(script).not.toContain('<!--')
+    expect(script).toContain('<\\!--')
+    expect(script).toContain('<\\/script>')
   })
 })

@@ -1,7 +1,11 @@
 import { describe, expect, it } from 'bun:test'
 import { fileURLToPath } from 'node:url'
 
-import { search_docs } from '#src/docs/search-client.ts'
+import {
+  create_search_index,
+  damerau_levenshtein,
+  search_docs,
+} from '#src/docs/search-client.ts'
 import { build_search_index } from '#src/docs/search.ts'
 import { docsStrings } from '#src/docs/strings.ts'
 import { load_site } from '#src/resolve.ts'
@@ -12,7 +16,8 @@ import {
   VIRTUAL_SEARCH_ID,
   VIRTUAL_SEARCH_PREFIX,
 } from '#src/vite.ts'
-import { make_site, MINIMAL } from '#test/site.ts'
+
+import { make_site, MINIMAL } from './site.ts'
 
 const DOCS_SITE_FILES: Record<string, string> = {
   'prophecy.toml': `prophecy = 1
@@ -61,15 +66,16 @@ Etch アプリをすばやく構築します。
 describe('build_search_index and search_docs', () => {
   it('indexes searchable docs sections, strips code fences, and deep-links matches', async () => {
     const site = await load_site(await make_site(DOCS_SITE_FILES))
-    const en_records = await build_search_index(site, 'en')
+    const en_index = await build_search_index(site, 'en')
 
-    expect(en_records.map(({ slug }) => slug)).toEqual([
+    expect(en_index.version).toBe(2)
+    expect(en_index.records.map(({ slug }) => slug)).toEqual([
       'guides',
       'guides/quickstart',
     ])
-    expect(search_docs(en_records, 'FENCE_BOILERPLATE')).toEqual([])
+    expect(search_docs(en_index, 'FENCE_BOILERPLATE')).toEqual([])
 
-    const [wgsl_hit] = search_docs(en_records, 'wgsl')
+    const [wgsl_hit] = search_docs(en_index, 'wgsl')
 
     expect(wgsl_hit).toMatchObject({
       href: '/guides/quickstart#shader-pipeline',
@@ -83,12 +89,12 @@ describe('build_search_index and search_docs', () => {
 
   it('supports fuzzy title matching and CJK substring search', async () => {
     const site = await load_site(await make_site(DOCS_SITE_FILES))
-    const [en_records, ja_records] = await Promise.all([
+    const [en_index, ja_index] = await Promise.all([
       build_search_index(site, 'en'),
       build_search_index(site, 'ja'),
     ])
-    const [fuzzy_hit] = search_docs(en_records, 'qkst')
-    const [cjk_hit] = search_docs(ja_records, 'インストール')
+    const [fuzzy_hit] = search_docs(en_index, 'qkst')
+    const [cjk_hit] = search_docs(ja_index, 'インストール')
 
     expect(fuzzy_hit?.title).toBe('Quickstart')
     expect(cjk_hit?.href).toContain('/ja/guides/quickstart#')
@@ -96,7 +102,7 @@ describe('build_search_index and search_docs', () => {
   })
 
   it('weights title > heading > breadcrumb > body', () => {
-    const records = [
+    const index = create_search_index([
       {
         slug: 'body-match',
         href: '/docs/body-match' as const,
@@ -120,8 +126,8 @@ describe('build_search_index and search_docs', () => {
         breadcrumbs: ['Docs'],
         sections: [{ id: '', heading: '', text: 'Overview' }],
       },
-    ]
-    const hits = search_docs(records, 'routing')
+    ])
+    const hits = search_docs(index, 'routing')
 
     expect(hits.map(({ record }) => record.slug)).toEqual([
       'title-match',
@@ -150,14 +156,14 @@ Run headless verification checks.
 `,
       }),
     )
-    const records = await build_search_index(site, 'en')
-    const guide = records.find(({ slug }) => slug === 'docs/guide')
+    const index = await build_search_index(site, 'en')
+    const guide = index.records.find(({ slug }) => slug === 'docs/guide')
 
     expect(guide?.sections.map(({ id }) => id)).toEqual([
       '6-dev-warning-reference',
       'agent--ci-verification',
     ])
-    expect(search_docs(records, 'Manual Crumb')).toEqual([])
+    expect(search_docs(index, 'Manual Crumb')).toEqual([])
   })
 
   it('preserves inline spacing around code, emphasis, links, and punctuation', async () => {
@@ -176,13 +182,154 @@ Overrides for (\`pre\`, \`blockquote\`, \`h2\`–\`h4\`, and [\`a\`](https://exa
 `,
       }),
     )
-    const records = await build_search_index(site, 'en')
-    const [page] = records
+    const index = await build_search_index(site, 'en')
+    const [page] = index.records
     const text = page?.sections[0]?.text
 
     expect(text).toContain('Parses Markdown with Comark and comark-toml.')
     expect(text).toContain('Overrides for (pre, blockquote, h2–h4, and a).')
     expect(text).toContain('First item Second item')
+  })
+
+  it('builds a v2 inverted SearchIndex and supports typo tolerance (Damerau-Levenshtein)', async () => {
+    expect(damerau_levenshtein('prohpecy', 'prophecy', 2)).toBe(1)
+    expect(damerau_levenshtein('prophecy', 'prophecy', 2)).toBe(0)
+    expect(damerau_levenshtein('prhopecy', 'prophecy', 2)).toBe(2)
+    expect(
+      damerau_levenshtein('completely', 'prophecy', 2),
+    ).toBeGreaterThan(2)
+
+    const site = await load_site(
+      await make_site({
+        'prophecy.toml': MINIMAL,
+        'content/docs.toml': 'preset = "docs"\ntitle = "Docs"\n',
+        'content/en/docs/intro.md': `# Prophecy Guide
+
+Prophecy compiles TOML and Markdown into fast static sites.
+`,
+        'content/en/docs/config.md': `# Configuration
+
+Configure prophecy.toml and defineConfig options.
+`,
+      }),
+    )
+    const bundle = await build_search_index(site, 'en')
+
+    expect(bundle.version).toBe(2)
+    expect(bundle.postings.prophecy).toBeDefined()
+
+    const typo_hits = search_docs(bundle, 'prohpecy')
+    const exact_hits = search_docs(bundle, 'prophecy')
+
+    expect(typo_hits.length).toBeGreaterThan(0)
+    expect(typo_hits[0]?.record.slug).toBe('docs/intro')
+    expect(exact_hits[0]?.score).toBeGreaterThan(typo_hits[0]?.score ?? 0)
+  })
+
+  it('indexes CLI flags and code identifiers from fenced blocks while ranking prose higher', async () => {
+    const site = await load_site(
+      await make_site({
+        'prophecy.toml': MINIMAL,
+        'content/docs.toml': 'preset = "docs"\ntitle = "Docs"\n',
+        'content/en/docs/cli.md': `# CLI Reference
+
+## Check Command
+
+Validate site links and assets.
+
+\`\`\`bash
+# IGNORED_COMMENT_TOKEN
+prophecy check --strict --config prophecy.toml
+\`\`\`
+
+## Config Helper
+
+\`\`\`ts
+/* ALSO_IGNORED_BLOCK_COMMENT */
+export default defineConfig({ root: 'docs' })
+\`\`\`
+`,
+      }),
+    )
+    const bundle = await build_search_index(site, 'en')
+    const strict_hits = search_docs(bundle, '--strict')
+    const define_hits = search_docs(bundle, 'defineConfig')
+
+    expect(strict_hits[0]).toMatchObject({
+      href: '/docs/cli#check-command',
+      heading: 'Check Command',
+    })
+    expect(define_hits[0]).toMatchObject({
+      href: '/docs/cli#config-helper',
+      heading: 'Config Helper',
+    })
+    expect(search_docs(bundle, 'IGNORED_COMMENT_TOKEN')).toEqual([])
+    expect(search_docs(bundle, 'ALSO_IGNORED_BLOCK_COMMENT')).toEqual([])
+  })
+
+  it('filters hits by collection and returns up to 2 strong distinct sections per page', () => {
+    const index = create_search_index([
+      {
+        slug: 'guides/cli',
+        href: '/guides/cli' as const,
+        title: 'CLI Workflows',
+        collection: 'guides',
+        breadcrumbs: ['Guides'],
+        sections: [
+          {
+            id: 'check',
+            heading: 'Check Mode',
+            text: 'Run validation in strict mode.',
+            code: 'prophecy check --strict',
+          },
+          {
+            id: 'build',
+            heading: 'Build Mode',
+            text: 'Run production builds in strict mode.',
+            code: 'prophecy build --strict',
+          },
+          {
+            id: 'preview',
+            heading: 'Preview Mode',
+            text: 'Preview locally.',
+          },
+        ],
+      },
+      {
+        slug: 'api/options',
+        href: '/api/options' as const,
+        title: 'API Options',
+        collection: 'api',
+        breadcrumbs: ['API'],
+        sections: [
+          {
+            id: 'strict',
+            heading: 'Strict Option',
+            text: 'Enables strict validation.',
+          },
+        ],
+      },
+    ])
+
+    const guides_only = search_docs(index, 'strict', {
+      collection: 'guides',
+    })
+    const api_only = search_docs(index, 'strict', { collection: 'api' })
+
+    expect(guides_only.map(({ href }) => href)).toEqual([
+      '/guides/cli#check',
+      '/guides/cli#build',
+    ])
+    expect(api_only.map(({ href }) => href)).toEqual([
+      '/api/options#strict',
+    ])
+
+    // Title-only match must NOT duplicate unrelated sections on the same page.
+    const title_only = search_docs(index, 'workflows', {
+      collection: 'guides',
+    })
+
+    expect(title_only).toHaveLength(1)
   })
 })
 
@@ -227,7 +374,7 @@ describe('virtual docs modules', () => {
     const comp_id = plugin.resolveId(VIRTUAL_COMPONENTS_ID)
 
     expect(search_id && (await plugin.load(search_id))).toContain(
-      'return []',
+      'version: 2, records: [], postings: {}',
     )
     expect(comp_id && (await plugin.load(comp_id))).toContain(
       'export const components = {}',
@@ -261,7 +408,7 @@ describe('docs strings collection and browser purity', () => {
     )
   })
 
-  it('keeps @ekesti/prophecy/runtime 100% browser-pure', async () => {
+  it('keeps @ekesti/prophecy/runtime 100% browser-pure and free of docs-only exports', async () => {
     const client_entry = fileURLToPath(
       new URL('../src/client.ts', import.meta.url),
     )
@@ -281,6 +428,8 @@ describe('docs strings collection and browser purity', () => {
       'comark',
       'node:fs',
       'zod',
+      'search_docs',
+      'docsStrings',
     ]) {
       expect(bundle).not.toContain(forbidden)
     }

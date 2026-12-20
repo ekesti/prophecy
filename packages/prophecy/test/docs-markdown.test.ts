@@ -1,8 +1,24 @@
 import { describe, expect, it } from 'bun:test'
+import { mkdir, mkdtemp, writeFile } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 
+import { defineComarkPlugin } from 'comark'
 import type { MarkdownDocument } from 'comark'
 
-import { github_slugify, parse_doc_markdown } from '#src/docs/markdown.ts'
+import { parse_markdown } from '#src/content/markdown.ts'
+import {
+  detectForge,
+  forgeBlobUrl,
+  forgeEditUrl,
+  forgeLabel,
+} from '#src/docs/forge.ts'
+import {
+  github_slugify,
+  parse_doc_markdown,
+  preprocess_markdown,
+  validate_mermaid,
+} from '#src/docs/markdown.ts'
 import type { I18nSpec } from '#src/i18n.ts'
 
 const EN_ONLY: I18nSpec = { default: 'en', locales: ['en'], fallback: {} }
@@ -35,6 +51,21 @@ function syntax_tokens(node: _El): _El[] {
   return find_elements([node], 'span').filter(([, attrs]) =>
     String(attrs.class).startsWith('p-syn-'),
   )
+}
+
+function pre_lines(pre: _El | undefined): _El[] {
+  const code = pre?.[2] as _El | undefined
+
+  return code ? (code.slice(2) as _El[]) : []
+}
+
+async function catch_error(run: () => Promise<unknown>): Promise<Error> {
+  try {
+    await run()
+  } catch (error) {
+    return error instanceof Error ? error : new Error(String(error))
+  }
+  throw new Error('Expected promise to reject')
 }
 
 describe('parse_doc_markdown', () => {
@@ -537,5 +568,504 @@ not-a-valid-diagram-syntax
 
     expect(quotes).toHaveLength(1)
     expect(quotes[0]?.[1].as).toBe('tip')
+  })
+
+  it('supports Comark footnotes and emoji plugins without polluting ToC', async () => {
+    const md = `# Overview
+
+## Notes
+
+Ship fast :rocket: with footnotes[^1].
+
+[^1]: Built into Prophecy 0.2.
+`
+    const parsed = await parse_doc_markdown(md, {
+      key: 'docs/notes',
+      locale: 'en',
+      i18n: EN_ONLY,
+      stripLeadingH1: true,
+      highlight: false,
+    })
+    const paragraphs = find_elements(parsed.document.nodes, 'p')
+    const sups = find_elements(parsed.document.nodes, 'sup')
+    const sections = find_elements(parsed.document.nodes, 'section')
+
+    expect(paragraphs[0]?.[2]).toContain('🚀')
+    expect(sups).toHaveLength(1)
+    expect(sups[0]?.[1].class).toBe('footnote-ref')
+    expect(sections.some(([, attrs]) => attrs.class === 'footnotes')).toBe(
+      true,
+    )
+    expect(parsed.toc.map(({ id }) => id)).toEqual(['notes'])
+  })
+
+  it('interpolates {{vars}}, unescapes \\{{vars}}, and preserves unknown placeholders', async () => {
+    const md =
+      'Prophecy {{version}} (active={{active}}, count={{count}}), literal \\{{version}}, unknown {{missing}}.'
+    const parsed = await parse_doc_markdown(md, {
+      key: 'docs/vars',
+      locale: 'en',
+      i18n: EN_ONLY,
+      highlight: false,
+      vars: { version: '0.2.0', active: true, count: 42 },
+    })
+    const [p] = find_elements(parsed.document.nodes, 'p')
+
+    expect(p?.[2]).toBe(
+      'Prophecy 0.2.0 (active=true, count=42), literal {{version}}, unknown {{missing}}.',
+    )
+  })
+
+  it('expands VitePress <<< code snippets with #region extraction and highlight lines', async () => {
+    const fixture_root = await mkdtemp(join(tmpdir(), 'prophecy-snippet-'))
+
+    await mkdir(join(fixture_root, 'examples'), { recursive: true })
+    await writeFile(
+      join(fixture_root, 'examples', 'demo.ts'),
+      [
+        'const hidden = 0',
+        '// #region setup',
+        '  const a = 1',
+        '  const b = 2',
+        '  const c = 3',
+        '  const d = 4',
+        '  const e = 5',
+        '// #endregion',
+        'const tail = 9',
+      ].join('\n'),
+    )
+
+    const md = [
+      '<<< @/examples/demo.ts#setup{1,3-5}',
+      '',
+      '```md',
+      '<<< @/examples/demo.ts#setup',
+      '```',
+    ].join('\n')
+    const parsed = await parse_doc_markdown(md, {
+      key: 'docs/snippets',
+      locale: 'en',
+      i18n: EN_ONLY,
+      root: fixture_root,
+    })
+    const [snippet_pre, example_pre] = find_elements(
+      parsed.document.nodes,
+      'pre',
+    )
+    const lines = pre_lines(snippet_pre)
+
+    expect(snippet_pre?.[1]).toMatchObject({
+      language: 'ts',
+      filename: 'examples/demo.ts',
+      raw: 'const a = 1\nconst b = 2\nconst c = 3\nconst d = 4\nconst e = 5',
+    })
+    expect(lines.map(([, attrs]) => attrs['data-highlighted'])).toEqual([
+      '',
+      undefined,
+      '',
+      '',
+      '',
+    ])
+    expect(example_pre?.[1].raw).toBe('<<< @/examples/demo.ts#setup')
+  })
+
+  it('inlines ::include partials with vars and guards against traversal and cycles', async () => {
+    const files: Readonly<Record<string, string>> = {
+      '_partials/intro.md':
+        'Included from {{pkg}}!\n\n::include{src="_partials/leaf.md"}',
+      '_partials/leaf.md': 'Shared leaf.',
+      '_partials/a.md': '::include{src="_partials/b.md"}',
+      '_partials/b.md': '::include{src="_partials/a.md"}',
+    }
+    const readInclude = async (src: string) => files[src]
+    const parsed = await parse_doc_markdown(
+      '::include{src="_partials/intro.md"}\n\n::include{src="_partials/leaf.md"}',
+      {
+        key: 'docs/partials',
+        locale: 'en',
+        i18n: EN_ONLY,
+        highlight: false,
+        vars: { pkg: 'Prophecy' },
+        readInclude,
+      },
+    )
+    const paragraphs = find_elements(parsed.document.nodes, 'p').map(
+      (p) => p[2],
+    )
+
+    expect(paragraphs).toEqual([
+      'Included from Prophecy!',
+      'Shared leaf.',
+      'Shared leaf.',
+    ])
+
+    const traversal = await catch_error(() =>
+      parse_doc_markdown('::include{src="../../etc/passwd"}', {
+        key: 'docs/bad',
+        locale: 'en',
+        i18n: EN_ONLY,
+        readInclude,
+      }),
+    )
+    const absolute = await catch_error(() =>
+      parse_doc_markdown('::include{src="/etc/passwd"}', {
+        key: 'docs/abs',
+        locale: 'en',
+        i18n: EN_ONLY,
+        readInclude,
+      }),
+    )
+    const cycle = await catch_error(() =>
+      parse_doc_markdown('::include{src="_partials/a.md"}', {
+        key: 'docs/cycle',
+        locale: 'en',
+        i18n: EN_ONLY,
+        readInclude,
+      }),
+    )
+
+    expect(traversal.message).toMatch(/escapes root/i)
+    expect(absolute.message).toMatch(/escapes root/i)
+    expect(cycle.message).toMatch(/cyclic/i)
+  })
+
+  it('parses VitePress/Shiki [!code] line directives across comment styles and strips annotations', async () => {
+    const md = [
+      '```ts',
+      'const old = 1 // [!code --]',
+      'const next = 2 // [!code ++]',
+      'const key = 3 // [!code focus]',
+      'const bad = 4 /* [!code error] */',
+      'const warn = 5 // [!code warning]',
+      '```',
+      '',
+      '```sh',
+      'echo "added" # [!code ++]',
+      '```',
+      '',
+      '```sql',
+      'SELECT 1 -- [!code --]',
+      '```',
+      '',
+      '```html',
+      '<div>ok</div> <!-- [!code warning] -->',
+      '```',
+    ].join('\n')
+    const parsed = await parse_doc_markdown(md, {
+      key: 'docs/directives',
+      locale: 'en',
+      i18n: EN_ONLY,
+    })
+    const [ts_pre, sh_pre, sql_pre, html_pre] = find_elements(
+      parsed.document.nodes,
+      'pre',
+    )
+    const ts_attrs = pre_lines(ts_pre).map(([, attrs]) => attrs)
+
+    expect(ts_pre?.[1]['data-has-focus']).toBe('')
+    expect(ts_pre?.[1].raw).toBe(
+      'const old = 1\nconst next = 2\nconst key = 3\nconst bad = 4\nconst warn = 5',
+    )
+    expect(ts_attrs).toEqual([
+      { 'class': 'line', 'data-diff': 'remove' },
+      { 'class': 'line', 'data-diff': 'add' },
+      { 'class': 'line', 'data-focus': '' },
+      { 'class': 'line', 'data-severity': 'error' },
+      { 'class': 'line', 'data-severity': 'warning' },
+    ])
+    expect([sh_pre, sql_pre, html_pre].map((pre) => pre?.[1].raw)).toEqual([
+      'echo "added"',
+      'SELECT 1',
+      '<div>ok</div>',
+    ])
+    expect(sh_pre?.[1]['data-has-focus']).toBeUndefined()
+    expect(
+      [sh_pre, sql_pre, html_pre].map((pre) => pre_lines(pre)[0]?.[1]),
+    ).toEqual([
+      { 'class': 'line', 'data-diff': 'add' },
+      { 'class': 'line', 'data-diff': 'remove' },
+      { 'class': 'line', 'data-severity': 'warning' },
+    ])
+  })
+
+  it('rewrites escaping repo links for GitLab, Codeberg, and Bitbucket via forgeBlobUrl', async () => {
+    const cases = [
+      {
+        url: 'https://gitlab.com/ekesti/prophecy',
+        expected:
+          'https://gitlab.com/ekesti/prophecy/-/blob/main/README.md',
+      },
+      {
+        url: 'https://codeberg.org/ekesti/prophecy',
+        expected:
+          'https://codeberg.org/ekesti/prophecy/src/branch/main/README.md',
+      },
+      {
+        url: 'https://bitbucket.org/ekesti/prophecy',
+        expected:
+          'https://bitbucket.org/ekesti/prophecy/src/main/README.md',
+      },
+    ] as const
+
+    const results = await Promise.all(
+      cases.map(async ({ url }) => {
+        const parsed = await parse_doc_markdown('[Root](../README.md)', {
+          key: 'docs/README',
+          collection: 'docs',
+          file: 'README.md',
+          locale: 'en',
+          i18n: EN_ONLY,
+          repo: { url, branch: 'main', dir: 'docs' },
+          highlight: false,
+        })
+
+        return find_elements(parsed.document.nodes, 'a')[0]?.[1].href
+      }),
+    )
+
+    expect(results).toEqual(cases.map(({ expected }) => expected))
+  })
+
+  it('sets lazy/async attributes on images and rewrites co-located relative assets', async () => {
+    const md = [
+      '![Diagram](./arch.png "Architecture")',
+      '',
+      '![Remote](https://example.com/pic.png)',
+      '',
+      '![Root](/static/logo.svg)',
+    ].join('\n')
+    const parsed = await parse_doc_markdown(md, {
+      key: 'docs/images',
+      locale: 'en',
+      i18n: EN_ONLY,
+      highlight: false,
+      resolveAsset: (rel) =>
+        rel === './arch.png' ? '/_assets/docs/arch.png' : undefined,
+    })
+    const imgs = find_elements(parsed.document.nodes, 'img')
+
+    expect(imgs.map(([, attrs]) => attrs.src)).toEqual([
+      '/_assets/docs/arch.png',
+      'https://example.com/pic.png',
+      '/static/logo.svg',
+    ])
+    for (const [, attrs] of imgs) {
+      expect(attrs.loading).toBe('lazy')
+      expect(attrs.decoding).toBe('async')
+    }
+  })
+
+  it('validates Mermaid diagrams and reports syntax errors via onMermaidError', async () => {
+    expect(validate_mermaid('graph TD\n  A --> B')).toBeUndefined()
+    expect(validate_mermaid('not-a-valid-diagram')).toBeDefined()
+    expect(validate_mermaid('   ')).toBe('Empty Mermaid diagram')
+
+    const errors: { readonly source: string; readonly message: string }[] =
+      []
+    const md =
+      '```mermaid\ngraph TD\n  A --> B\n```\n\n```mermaid\ninvalid syntax here\n```\n'
+
+    await parse_doc_markdown(md, {
+      key: 'docs/mmd',
+      locale: 'en',
+      i18n: EN_ONLY,
+      onMermaidError: (source, message) => {
+        errors.push({ source, message })
+      },
+    })
+
+    expect(errors).toHaveLength(1)
+    expect(errors[0]?.source).toBe('invalid syntax here')
+    expect(errors[0]?.message.length).toBeGreaterThan(0)
+  })
+})
+
+describe('forge helpers', () => {
+  it('detects forge kinds, human labels, blob URLs, and edit URLs across forges', () => {
+    const samples = [
+      {
+        url: 'https://github.com/ekesti/prophecy.git',
+        kind: 'github',
+        label: 'GitHub: ekesti/prophecy',
+        blob: 'https://github.com/ekesti/prophecy/blob/main/docs/guide.md',
+        edit: 'https://github.com/ekesti/prophecy/edit/main/docs/guide.md',
+      },
+      {
+        url: 'https://gitlab.com/ekesti/tools/prophecy/',
+        kind: 'gitlab',
+        label: 'GitLab: ekesti/tools/prophecy',
+        blob: 'https://gitlab.com/ekesti/tools/prophecy/-/blob/main/docs/guide.md',
+        edit: 'https://gitlab.com/ekesti/tools/prophecy/-/edit/main/docs/guide.md',
+      },
+      {
+        url: 'https://codeberg.org/ekesti/prophecy',
+        kind: 'codeberg',
+        label: 'Codeberg: ekesti/prophecy',
+        blob: 'https://codeberg.org/ekesti/prophecy/src/branch/main/docs/guide.md',
+        edit: 'https://codeberg.org/ekesti/prophecy/_edit/main/docs/guide.md',
+      },
+      {
+        url: 'https://forgejo.example.org/org/docs',
+        kind: 'codeberg',
+        label: 'Forgejo: org/docs',
+        blob: 'https://forgejo.example.org/org/docs/src/branch/main/docs/guide.md',
+        edit: 'https://forgejo.example.org/org/docs/_edit/main/docs/guide.md',
+      },
+      {
+        url: 'https://bitbucket.org/ekesti/prophecy',
+        kind: 'bitbucket',
+        label: 'Bitbucket: ekesti/prophecy',
+        blob: 'https://bitbucket.org/ekesti/prophecy/src/main/docs/guide.md',
+        edit: 'https://bitbucket.org/ekesti/prophecy/src/main/docs/guide.md',
+      },
+      {
+        url: 'https://git.example.net/team/site',
+        kind: 'git',
+        label: 'git.example.net/team/site',
+        blob: 'https://git.example.net/team/site/blob/main/docs/guide.md',
+        edit: 'https://git.example.net/team/site/edit/main/docs/guide.md',
+      },
+    ] as const
+
+    for (const sample of samples) {
+      const repo = { url: sample.url, branch: 'main' }
+
+      expect(detectForge(sample.url)).toBe(sample.kind)
+      expect(forgeLabel(sample.url)).toBe(sample.label)
+      expect(forgeBlobUrl(repo, '/docs/guide.md')).toBe(sample.blob)
+      expect(forgeEditUrl(repo, 'docs/guide.md')).toBe(sample.edit)
+    }
+  })
+
+  it('skips fenced code blocks and inline code spans during {{vars}} interpolation', async () => {
+    const md = [
+      'Running {{version}} and \\{{version}}.',
+      '',
+      'Inline code `{{version}}` and ``{{version}}`` and `\\{{version}}` stay verbatim.',
+      '',
+      '```yaml',
+      'run: echo "${{ secrets.TOKEN }}" {{version}} \\{{version}}',
+      '```',
+      '',
+      '~~~sh',
+      'echo {{version}}',
+      '~~~',
+    ].join('\n')
+    const parsed = await parse_doc_markdown(md, {
+      key: 'docs/vars-code',
+      locale: 'en',
+      i18n: EN_ONLY,
+      highlight: false,
+      vars: { version: '0.2.0' },
+    })
+    const serialized = JSON.stringify(parsed.document.nodes)
+
+    expect(serialized).toContain('Running 0.2.0 and {{version}}.')
+    expect(serialized).toContain('{{version}}')
+    expect(serialized).toContain('\\\\{{version}}')
+    expect(serialized).toContain('${{ secrets.TOKEN }}')
+    expect(serialized).not.toContain('echo 0.2.0')
+  })
+
+  it('interpolates {{vars}} inside fenced code blocks opted in with vars meta and strips vars from headers', async () => {
+    const md = [
+      '```json [package.json] vars',
+      '{',
+      '  "dep": "^{{version}}",',
+      '  "raw": "\\{{version}}",',
+      '  "unknown": "{{missing}}"',
+      '}',
+      '```',
+      '',
+      '```ts [src/app.ts] vars {1,3} lines',
+      'const ver = `v{{version}}`',
+      'const lit = "\\{{version}}"',
+      'const ci = "${{ secrets.TOKEN }}"',
+      '```',
+      '',
+      '~~~sh vars',
+      'echo {{version}}',
+      '~~~',
+      '',
+      '```json [my vars.json]',
+      '{"ver": "{{version}}"}',
+      '```',
+      '',
+      '```json myvars',
+      '{"ver": "{{version}}"}',
+      '```',
+    ].join('\n')
+    const vars = { version: '0.2.0' }
+    const preprocessed = await preprocess_markdown(md, { vars })
+
+    expect(preprocessed).toContain('```json [package.json]\n{')
+    expect(preprocessed).toContain('```ts [src/app.ts] {1,3} lines\n')
+    expect(preprocessed).toContain('~~~sh\necho 0.2.0\n~~~')
+    expect(preprocessed).toContain(
+      '```json [my vars.json]\n{"ver": "{{version}}"}',
+    )
+    expect(preprocessed).toContain('```json myvars\n{"ver": "{{version}}"}')
+    expect(preprocessed).not.toContain('[package.json] vars')
+    expect(preprocessed).not.toContain('[src/app.ts] vars')
+    expect(preprocessed).not.toContain('~~~sh vars')
+
+    const parsed = await parse_doc_markdown(md, {
+      key: 'docs/vars-fence',
+      locale: 'en',
+      i18n: EN_ONLY,
+      vars,
+    })
+    const pres = find_elements(parsed.document.nodes, 'pre')
+
+    expect(pres).toHaveLength(5)
+    const [pkg_pre, ts_pre, sh_pre, bracket_pre, word_pre] = pres
+
+    expect(pkg_pre[1]).toMatchObject({
+      language: 'json',
+      filename: 'package.json',
+      raw: '{\n  "dep": "^0.2.0",\n  "raw": "{{version}}",\n  "unknown": "{{missing}}"\n}',
+    })
+    expect(JSON.stringify(pkg_pre[1].meta ?? '')).not.toContain('vars')
+    expect(ts_pre[1]).toMatchObject({
+      language: 'ts',
+      filename: 'src/app.ts',
+      lines: true,
+      raw: 'const ver = `v0.2.0`\nconst lit = "{{version}}"\nconst ci = "${{ secrets.TOKEN }}"',
+    })
+    expect(
+      pre_lines(ts_pre).map(([, attrs]) => attrs['data-highlighted']),
+    ).toEqual(['', undefined, ''])
+    expect(sh_pre[1]).toMatchObject({
+      language: 'sh',
+      raw: 'echo 0.2.0',
+    })
+    expect(bracket_pre[1]).toMatchObject({
+      filename: 'my vars.json',
+      raw: '{"ver": "{{version}}"}',
+    })
+    expect(word_pre[1].raw).toBe('{"ver": "{{version}}"}')
+  })
+
+  it('wires custom Comark plugins into both parse_markdown and parse_doc_markdown', async () => {
+    const marker_plugin = defineComarkPlugin(() => ({
+      name: 'test-marker',
+      post(state) {
+        state.tree.meta.customMarker = 'wired'
+      },
+    }))
+
+    const plain = await parse_markdown('# Plain\n', {
+      plugins: [marker_plugin()],
+    })
+    const doc = await parse_doc_markdown('# Doc\n', {
+      key: 'docs/plugin',
+      locale: 'en',
+      i18n: EN_ONLY,
+      highlight: false,
+      comarkPlugins: [marker_plugin()],
+    })
+
+    expect(plain.meta.customMarker).toBe('wired')
+    expect(doc.document.meta.customMarker).toBe('wired')
   })
 })

@@ -1,4 +1,4 @@
-@layer prophecy.ui, prophecy.tokens, prophecy.base, prophecy.prose, prophecy.components;
+@layer prophecy.ui, prophecy.tokens, prophecy.base, prophecy.prose, prophecy.components, prophecy.plugins, prophecy.brand, prophecy.user;
 
 /* The sheet's eased copy of the frame. Pages lay out at the frame's final
    width at once, so text never rewraps mid-move; only the sheet behind
@@ -25,13 +25,11 @@
 @layer prophecy.tokens {
   :root {
     color-scheme: light dark;
-    /* Neutral sheets on a darker hatched field, as Incipit lays its
-       pages, with Ekesti's ink, paper and vermilion kept for the accent
-       and for anything drawn in ink. */
+    /* Neutral archival sheets on a darker hatched field; brand layers and
+       `[theme]` overrides layer cleanly on top. */
     --p-ink: #171614;
     --p-paper: #e6dfd1;
-    --p-print: var(--p-user-accent, #c8431f);
-    /* #d85115 mixed with 26% paper resolves to Ekesti's #e07a52. */
+    --p-print: var(--p-user-accent, #b03514);
     --p-signal: var(
       --p-user-accent-dark,
       color-mix(in oklab, var(--p-user-accent, #d85115) 74%, var(--p-paper))
@@ -39,6 +37,10 @@
     --p-on-ink: var(--p-paper);
     --p-on-ink-2: color-mix(in oklab, var(--p-paper) 62%, var(--p-ink));
     --p-accent: light-dark(var(--p-print), var(--p-signal));
+    --p-accent-text: light-dark(
+      color-mix(in oklab, var(--p-accent) 80%, var(--p-ink)),
+      var(--p-accent)
+    );
     --p-accent-fg: light-dark(#fcfcfa, var(--p-ink));
     --p-accent-soft: color-mix(in oklab, var(--p-accent) 12%, transparent);
     /* The sheet the page is written on, and the field around it. */
@@ -48,8 +50,8 @@
     --p-fg: light-dark(#2f2e2a, #dedcd2);
     --p-hover: color-mix(in oklab, var(--p-fg) 10%, transparent);
     --p-body: light-dark(#45433d, #c9c7bb);
-    --p-fg-muted: light-dark(#6e6d68, #92918b);
-    --p-fg-subtle: light-dark(#8c8b84, #77766d);
+    --p-fg-muted: light-dark(#5e5d58, #a3a29b);
+    --p-fg-subtle: light-dark(#6c6b66, #908f88);
     --p-surface: light-dark(#f3f2ef, #21201f);
     --p-surface-2: light-dark(#ededea, #282826);
     --p-raised: light-dark(#fefefd, #252423);
@@ -62,7 +64,7 @@
     --p-panel-line: color-mix(in oklab, var(--p-paper) 16%, transparent);
     --p-code-bg: light-dark(#f3f2ef, #191919);
     /* Syntax colours from Cosmofi: daybreak, then starfield. */
-    --p-syn-punctuation: light-dark(#8c8b84, #77766d);
+    --p-syn-punctuation: light-dark(#6c6b66, #908f88);
     --p-syn-variable: light-dark(#535248, #c1bfb3);
     --p-syn-keyword: light-dark(#9a5255, #dc8789);
     --p-syn-function: light-dark(#696685, #a19ec2);
@@ -70,7 +72,7 @@
     --p-syn-constant: light-dark(#387562, #539579);
     --p-syn-type: light-dark(#8d6135, #bd9976);
     --p-syn-number: light-dark(#8d6135, #bd9976);
-    --p-syn-comment: light-dark(#6e6d68, #92918b);
+    --p-syn-comment: light-dark(#5e5d58, #a3a29b);
     --p-code-header: var(--p-surface-2);
     --p-mermaid-bg: var(--p-code-bg);
     --p-mermaid-surface: light-dark(#fff, var(--p-surface-2));
@@ -103,10 +105,10 @@
     --p-focus-ring: var(--p-accent);
     --p-tone-note: light-dark(#2f5f86, #88b4ce);
     --p-tone-info: var(--p-tone-note);
-    --p-tone-tip: light-dark(#23704f, #78c3a0);
+    --p-tone-tip: light-dark(#1e6345, #78c3a0);
     --p-tone-important: light-dark(#6b3d8f, #c3a2e0);
     --p-tone-warning: light-dark(#8a5410, #e4ad63);
-    --p-tone-caution: light-dark(#b3321c, #ed806d);
+    --p-tone-caution: light-dark(#a12814, #ed806d);
     --p-tone-danger: var(--p-tone-caution);
   }
 
@@ -136,6 +138,8 @@
     --p-leading-tight: 1.3;
     --p-tracking-heading: -0.025em;
     --p-header-h: 3.5rem;
+    --p-banner-offset: 0px;
+    --p-top-offset: calc(var(--p-header-h) + var(--p-banner-offset, 0px));
     /* The frame: header, page and footer share one column, with a rail
        down each side and the hatched field beyond. Landing pages draw it
        wide; docs pages narrow it to a reading width and float their nav
@@ -204,9 +208,18 @@
     color-scheme: light;
   }
 
+  :root[data-grain='off'],
+  :root[data-grain='off'] .p-grain-dark {
+    --p-grain: none;
+    --p-grain-ground: 0;
+    --p-grain-sheet: 0;
+  }
+
   @media (width < 640px) {
     :root {
       --p-header-h: 3.5rem;
+      --p-banner-offset: 0px;
+      --p-top-offset: calc(var(--p-header-h) + var(--p-banner-offset, 0px));
       --p-gutter: clamp(1rem, 5vw, 1.375rem);
       --p-inset: 1.25rem;
     }
@@ -315,15 +328,91 @@
     font-variant-numeric: tabular-nums;
   }
 
-  .p-sr-only {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip-path: inset(50%);
-    white-space: nowrap;
-    border: 0;
+  @media (pointer: coarse) {
+    .p-shell .p-key-icon {
+      position: relative;
+    }
+
+    .p-shell .p-key-icon::after {
+      content: '';
+      position: absolute;
+      inset: -6px;
+    }
+  }
+}
+
+@media print {
+  :root,
+  :root[data-theme='dark'],
+  :root[data-theme='light'] {
+    color-scheme: light;
+    --p-bg: #fff;
+    --p-field: #fff;
+    --p-fg: #111;
+    --p-body: #222;
+    --p-fg-muted: #444;
+    --p-fg-subtle: #555;
+    --p-border: #d4d4d4;
+    --p-border-strong: #bbb;
+    --p-surface: #f7f7f7;
+    --p-code-bg: #f7f7f7;
+    --p-grain: none;
+    --p-grain-ground: 0;
+    --p-grain-sheet: 0;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+    color: #111 !important;
+  }
+
+  .p-site-banner,
+  .p-nav-rail,
+  .p-sidebar,
+  .p-toc-rail,
+  .p-toc-rail-wrap,
+  .p-toc-inline-wrap,
+  .p-page-scrollbar,
+  .p-ai-actions,
+  .p-pagination,
+  .p-site-footer,
+  .p-shell-field,
+  .p-shell-rails,
+  .p-shell-seam,
+  .p-shell-menu-root,
+  .p-search-backdrop,
+  .p-skip,
+  .p-edit-link {
+    display: none !important;
+  }
+
+  .p-shell {
+    min-height: auto !important;
+    overflow: visible !important;
+  }
+
+  .p-shell-content {
+    width: 100% !important;
+    margin-left: 0 !important;
+    padding-bottom: 0 !important;
+    clip-path: none !important;
+  }
+
+  .p-shell-content::before,
+  .p-shell-content::after {
+    display: none !important;
+  }
+
+  .p-main,
+  .p-page,
+  .p-landing {
+    min-height: auto !important;
+    padding: 0 !important;
+  }
+
+  .p-article,
+  .p-prose {
+    max-width: none !important;
   }
 }

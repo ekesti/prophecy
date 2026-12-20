@@ -4,16 +4,11 @@
   navigation opens from the header dropdown owned by `SiteShell`.
 -->
 <script lang="ts">
-  import type {
-    DocsCollectionTab,
-    DocsNavNode,
-    DocsVersionLink,
-    NavSection,
-  } from '#src/docs/nav.ts'
+  import type { DocsCollectionTab, DocsNavNode } from '#src/docs/nav.ts'
   import { docsStrings } from '#src/docs/strings.ts'
+  import type { ProphecySlots } from '#src/plugin.ts'
 
-  import { scrollReveal } from './helpers.ts'
-  import type { DocsRepoConfig } from './helpers.ts'
+  import { resolveSlotComponent, scrollReveal } from './helpers.ts'
   import SidebarTree from './sidebar-tree.svelte'
 
   interface Props {
@@ -22,12 +17,8 @@
     readonly tree: readonly DocsNavNode[]
     readonly collections: readonly DocsCollectionTab[]
     readonly outlines?: Readonly<Record<string, readonly DocsNavNode[]>>
-    readonly nav?: readonly NavSection[]
-    readonly versions?: readonly DocsVersionLink[]
-    readonly repo?: DocsRepoConfig
     readonly currentSlug: string
-    readonly open?: boolean
-    readonly onClose?: () => void
+    readonly slots?: ProphecySlots
   }
 
   let {
@@ -37,7 +28,13 @@
     collections,
     outlines,
     currentSlug,
+    slots,
   }: Props = $props()
+
+  const SidebarTopSlot = $derived(resolveSlotComponent(slots, 'sidebarTop'))
+  const SidebarBottomSlot = $derived(
+    resolveSlotComponent(slots, 'sidebarBottom'),
+  )
 
   const grouped = $derived(
     Boolean(home) ||
@@ -59,16 +56,20 @@
   aria-label={docsStrings.nav.sidebar()}
 >
   <div class="p-sidebar-scroll p-thin-scroll" use:scrollReveal>
+    {#if SidebarTopSlot}
+      <div class="p-sidebar-slot">
+        <SidebarTopSlot />
+      </div>
+    {/if}
     {#if roots.length}
       <div class="p-root-tree">
         <SidebarTree nodes={roots} {currentSlug} />
       </div>
     {/if}
     {#if grouped && collections.length}
-      <div
+      <nav
         class="p-collections"
-        role="navigation"
-        aria-label={docsStrings.nav.collections()}
+        aria-label={docsStrings.nav.collectionNav()}
       >
         <ul class="p-collections-list">
           {#each collections as item (item.id)}
@@ -88,6 +89,11 @@
             </li>
           {/each}
         </ul>
+      </nav>
+    {/if}
+    {#if SidebarBottomSlot}
+      <div class="p-sidebar-slot">
+        <SidebarBottomSlot />
       </div>
     {/if}
   </div>

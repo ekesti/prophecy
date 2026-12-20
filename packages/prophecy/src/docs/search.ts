@@ -13,7 +13,9 @@ import {
   humanize_slug,
   is_docs_entry,
 } from '#src/docs/nav.ts'
+import { create_search_index } from '#src/docs/search-client.ts'
 import type {
+  SearchIndex,
   SearchRecord,
   SearchSection,
 } from '#src/docs/search-client.ts'
@@ -45,6 +47,72 @@ const INLINE_TAGS = new Set([
   'sup',
   'u',
   'var',
+])
+const MAX_CODE_IDENTIFIERS = 64
+const BLOCK_COMMENT_RE = /\/\*[\s\S]*?\*\/|<!--[\s\S]*?-->/g
+const LINE_COMMENT_RE = /(?:^|[ \t])(?:\/\/|#).*$/gm
+const CODE_SYMBOL_RE =
+  /--[a-z][a-z0-9-]*|[a-z_][a-z0-9_-]*(?:\.[a-z0-9_-]+)+|[a-z_][a-z0-9_-]{2,}/gi
+const CODE_NOISE = new Set([
+  'array',
+  'async',
+  'await',
+  'boolean',
+  'break',
+  'case',
+  'catch',
+  'class',
+  'const',
+  'continue',
+  'default',
+  'echo',
+  'else',
+  'enum',
+  'export',
+  'extends',
+  'false',
+  'finally',
+  'from',
+  'func',
+  'function',
+  'impl',
+  'implements',
+  'import',
+  'instanceof',
+  'interface',
+  'let',
+  'match',
+  'mod',
+  'mut',
+  'new',
+  'null',
+  'number',
+  'object',
+  'package',
+  'private',
+  'protected',
+  'pub',
+  'public',
+  'readonly',
+  'return',
+  'self',
+  'static',
+  'string',
+  'struct',
+  'super',
+  'switch',
+  'this',
+  'throw',
+  'trait',
+  'true',
+  'try',
+  'type',
+  'typeof',
+  'undefined',
+  'use',
+  'var',
+  'void',
+  'while',
 ])
 
 function is_element(node: _Node | undefined): node is _Element {
@@ -96,6 +164,61 @@ function plain_text(node: _Node): string {
   return join_children(node.slice(2) as _Node[])
 }
 
+function raw_text(node: _Node): string {
+  if (typeof node === 'string') return node
+  if (!is_element(node)) return ''
+  return (node.slice(2) as _Node[]).map(raw_text).join('')
+}
+
+function is_code_element(el: _Element): boolean {
+  return el[0] === 'pre' || el[0] === 'code'
+}
+
+function collect_code_sources(node: _Node, out: string[]): void {
+  if (!is_element(node)) return
+  if (is_code_element(node)) {
+    const text = raw_text(node)
+
+    if (text) out.push(text)
+    return
+  }
+  for (const child of node.slice(2) as _Node[]) {
+    collect_code_sources(child, out)
+  }
+}
+
+function strip_code_comments(source: string): string {
+  return source.replace(BLOCK_COMMENT_RE, ' ').replace(LINE_COMMENT_RE, '')
+}
+
+function extract_code_identifiers(source: string): string[] {
+  const cleaned = strip_code_comments(source)
+  const out: string[] = []
+
+  for (const [symbol] of cleaned.matchAll(CODE_SYMBOL_RE)) {
+    const lower = symbol.toLowerCase()
+
+    if (CODE_NOISE.has(lower)) continue
+    out.push(symbol)
+  }
+  return out
+}
+
+function dedupe_code_symbols(symbols: readonly string[]): string {
+  const seen = new Set<string>()
+  const unique: string[] = []
+
+  for (const symbol of symbols) {
+    const key = symbol.toLowerCase()
+
+    if (seen.has(key)) continue
+    seen.add(key)
+    unique.push(symbol)
+    if (unique.length >= MAX_CODE_IDENTIFIERS) break
+  }
+  return unique.join(' ')
+}
+
 function collapse_ws(text: string): string {
   return text.replace(/\s+/g, ' ').trim()
 }
@@ -104,13 +227,17 @@ interface _MutableSection {
   readonly id: string
   readonly heading: string
   readonly parts: string[]
+  readonly code_parts: string[]
 }
 
 function finalize_section(section: _MutableSection): SearchSection {
+  const code = dedupe_code_symbols(section.code_parts)
+
   return {
     id: section.id,
     heading: section.heading,
     text: collapse_ws(section.parts.join(' ')),
+    ...(code ? { code } : {}),
   }
 }
 
@@ -128,6 +255,15 @@ function is_heading(node: _Node): node is _Element {
   return is_element(node) && SECTION_HEADINGS.has(node[0])
 }
 
+function append_code_symbols(section: _MutableSection, node: _Node): void {
+  const sources: string[] = []
+
+  collect_code_sources(node, sources)
+  for (const source of sources) {
+    section.code_parts.push(...extract_code_identifiers(source))
+  }
+}
+
 function append_node_to_sections(
   sections: _MutableSection[],
   node: _Node,
@@ -138,16 +274,31 @@ function append_node_to_sections(
       id: heading_id(node),
       heading: collapse_ws(plain_text(node)),
       parts: [],
+      code_parts: [],
     })
     return
   }
+  const current = sections.at(-1)
+
+  if (!current) return
   const text = collapse_ws(plain_text(node))
 
-  if (text) sections.at(-1)?.parts.push(text)
+  if (text) current.parts.push(text)
+  append_code_symbols(current, node)
+}
+
+function has_section_content(section: SearchSection): boolean {
+  return (
+    section.heading.length > 0 ||
+    section.text.length > 0 ||
+    (section.code?.length ?? 0) > 0
+  )
 }
 
 function extract_sections(nodes: readonly _Node[]): SearchSection[] {
-  const sections: _MutableSection[] = [{ id: '', heading: '', parts: [] }]
+  const sections: _MutableSection[] = [
+    { id: '', heading: '', parts: [], code_parts: [] },
+  ]
   const skip_first =
     nodes.length > 1 && is_h1(nodes[1]) && is_breadcrumb_paragraph(nodes[0])
 
@@ -155,11 +306,7 @@ function extract_sections(nodes: readonly _Node[]): SearchSection[] {
     append_node_to_sections(sections, node)
   }
 
-  return sections
-    .map(finalize_section)
-    .filter(
-      (section) => section.heading.length > 0 || section.text.length > 0,
-    )
+  return sections.map(finalize_section).filter(has_section_content)
 }
 
 function collection_of(site: Site, entry: Entry): Collection | undefined {
@@ -236,13 +383,13 @@ async function build_record(
 }
 
 /**
- * Builds the serialized per-locale documentation search index for all
- * searchable docs entries in `site`.
+ * Builds the pre-indexed v2 `SearchIndex` (`{ version: 2, records, postings
+ * }`) for all searchable docs entries in `site` for a single `locale`.
  */
 export async function build_search_index(
   site: Site,
   locale: string,
-): Promise<readonly SearchRecord[]> {
+): Promise<SearchIndex> {
   const base_entries = [
     ...(site.entries.get(site.spec.i18n.default)?.values() ?? []),
   ]
@@ -252,7 +399,9 @@ export async function build_search_index(
     base_entries.map((entry) => build_record(site, locale, entry)),
   )
 
-  return records.filter(
-    (record): record is SearchRecord => record !== undefined,
+  return create_search_index(
+    records.filter(
+      (record): record is SearchRecord => record !== undefined,
+    ),
   )
 }

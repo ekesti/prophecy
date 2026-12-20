@@ -1,8 +1,17 @@
-import { posix } from 'node:path'
+import { readFile } from 'node:fs/promises'
+import {
+  isAbsolute,
+  posix,
+  relative,
+  resolve as resolve_path,
+} from 'node:path'
 
+import { renderMermaidSVG } from 'beautiful-mermaid'
 import { defineComarkPlugin, parseMarkdown } from 'comark'
-import type { MarkdownDocument } from 'comark'
+import type { ComarkPlugin, MarkdownDocument } from 'comark'
+import emoji from 'comark/plugins/emoji'
 import externalLinks from 'comark/plugins/external-links'
+import footnotes from 'comark/plugins/footnotes'
 import titleDescription from 'comark/plugins/title-description'
 import tocPlugin from 'comark/plugins/toc'
 import type { TocLink } from 'comark/plugins/toc'
@@ -11,6 +20,7 @@ import type { Token } from 'limn-hl'
 import { all } from 'limn-hl/lang'
 
 import { slug_of } from '#src/content/entry.ts'
+import { forgeBlobUrl } from '#src/docs/forge.ts'
 import { render_mermaid_svg } from '#src/docs/mermaid.ts'
 import { path_of } from '#src/i18n.ts'
 import type { I18nSpec } from '#src/i18n.ts'
@@ -27,6 +37,14 @@ export interface RepoLinkConfig {
   readonly url: string
   readonly branch: string
   readonly dir: string
+}
+
+export interface SyntaxHighlightOptions {
+  /**
+   * Optional callback invoked when a `mermaid` fenced code block fails
+   * build-time SVG rendering.
+   */
+  readonly onMermaidError?: (source: string, message: string) => void
 }
 
 export interface ParseDocOptions {
@@ -74,6 +92,38 @@ export interface ParseDocOptions {
    * Enable build-time syntax highlighting (default true).
    */
   readonly highlight?: boolean
+  /**
+   * Template variables for `{{key}}` placeholder substitution. Escaped
+   * `\{{key}}` renders literally as `{{key}}`; undefined keys stay
+   * untouched. Fenced code blocks stay skipped unless tagged with `vars`.
+   */
+  readonly vars?: Readonly<Record<string, string | number | boolean>>
+  /**
+   * Site root directory used to resolve filesystem `::include` partials and
+   * `<<<` code snippets with strict path-traversal guarding.
+   */
+  readonly root?: string
+  /**
+   * Custom async reader for `::include` partials and `<<<` code snippets.
+   * Receives a normalized root-relative path and returns file text or
+   * `undefined`.
+   */
+  readonly readInclude?: (src: string) => Promise<string | undefined>
+  /**
+   * Optional resolver rewriting relative co-located image `src` attributes
+   * (e.g. `./diagram.png` → `/_assets/docs/diagram.png`).
+   */
+  readonly resolveAsset?: (rel: string) => string | undefined
+  /**
+   * Optional callback invoked when a `mermaid` code block fails build-time
+   * validation/rendering.
+   */
+  readonly onMermaidError?: (source: string, message: string) => void
+  /**
+   * Extra Comark plugins appended after Prophecy's built-in documentation
+   * plugins.
+   */
+  readonly comarkPlugins?: readonly ComarkPlugin[]
 }
 
 export interface ParsedDoc {
@@ -87,12 +137,734 @@ type _Node = MarkdownDocument['nodes'][number]
 type _Element = [string, Record<string, unknown>, ..._Node[]]
 
 const SCHEME_PREFIX = /^[a-zA-Z][a-zA-Z0-9+.-]*:/
+const WINDOWS_DRIVE_RE = /^[a-zA-Z]:[\\/]/
 const PLAIN_LANGS = new Set(['', 'text', 'txt', 'plain', 'plaintext'])
 const LINE_NUMBERS_META = /\b(?:lines|showLineNumbers)\b/
 const HEADING_TAGS = new Set(['h1', 'h2', 'h3', 'h4', 'h5', 'h6'])
 const BREADCRUMB_TAGS = new Set(['a', 'strong', 'em', 'code', 'span'])
 const BREADCRUMB_SEPARATOR = /[›»]|(?:^|\s)\/(?:\s|$)/
 const SENTENCE_PUNCTUATION = /[.!?](?:\s|$)/
+const VAR_TOKEN_RE = /(\\?)\{\{\s*([a-zA-Z0-9_.-]+)\s*\}\}/g
+const FENCE_OPEN_RE = /^[ \t]{0,3}(`{3,}|~{3,})/
+const FENCE_CLOSE_RE = /^[ \t]{0,3}(`{3,}|~{3,})[ \t]*$/
+const FENCE_VARS_RE =
+  /(\[[^\]]*\]|\{[^}]*\})|(?:^|[ \t]+)vars(?=[ \t\r]|$)/g
+const INCLUDE_LINE_RE =
+  /^[ \t]*::include\{[ \t]*src=(?:"([^"]+)"|'([^']+)')[^}]*\}[ \t]*$/
+const CLOSE_MDC_LINE_RE = /^[ \t]*::[ \t]*$/
+const SNIPPET_LINE_RE =
+  /^[ \t]*<<<[ \t]+([^\s#{[]+)(?:#([a-zA-Z0-9_.-]+))?(?:\{([^}]+)\})?(?:[ \t]+\[([^\]]+)\])?(?:[ \t]+([a-zA-Z0-9_+-]+))?[ \t]*$/
+const REGION_START_RE =
+  /^[ \t]*(?:\/\/|#|--|\/\*|<!--)[ \t]*#region[ \t]+([a-zA-Z0-9_.-]+)[ \t]*(?:\*\/|-->)?[ \t]*$/
+const REGION_END_RE =
+  /^[ \t]*(?:\/\/|#|--|\/\*|<!--)[ \t]*#endregion(?:[ \t]+[a-zA-Z0-9_.-]+)?[ \t]*(?:\*\/|-->)?[ \t]*$/
+const LINE_DIRECTIVE_RE =
+  /[ \t]*(?:(?:\/\/|#|--)[ \t]*\[!code\s+(\+\+|--|focus|error|warning)\][ \t]*|\/\*[ \t]*\[!code\s+(\+\+|--|focus|error|warning)\][ \t]*\*\/[ \t]*|<!--[ \t]*\[!code\s+(\+\+|--|focus|error|warning)\][ \t]*-->[ \t]*)$/
+
+const EXT_TO_LANG: Readonly<Record<string, string>> = {
+  ts: 'ts',
+  mts: 'ts',
+  cts: 'ts',
+  tsx: 'tsx',
+  js: 'js',
+  mjs: 'js',
+  cjs: 'js',
+  jsx: 'jsx',
+  svelte: 'svelte',
+  html: 'html',
+  css: 'css',
+  scss: 'scss',
+  json: 'json',
+  toml: 'toml',
+  yaml: 'yaml',
+  yml: 'yaml',
+  md: 'md',
+  sh: 'bash',
+  bash: 'bash',
+  zsh: 'bash',
+  go: 'go',
+  rs: 'rust',
+  py: 'py',
+  rb: 'rb',
+  sql: 'sql',
+  wgsl: 'wgsl',
+  nix: 'nix',
+  c: 'c',
+  h: 'c',
+  cpp: 'cpp',
+  cc: 'cpp',
+  hpp: 'cpp',
+  java: 'java',
+  zig: 'zig',
+}
+
+interface _FenceState {
+  readonly char: string
+  readonly length: number
+  readonly vars?: boolean
+}
+
+function open_fence(line: string): _FenceState | undefined {
+  const open = FENCE_OPEN_RE.exec(line)?.[1]
+
+  return open ? { char: open[0] as string, length: open.length } : undefined
+}
+
+function closes_fence(line: string, current: _FenceState): boolean {
+  const close = FENCE_CLOSE_RE.exec(line)?.[1]
+
+  return (
+    close !== undefined &&
+    close[0] === current.char &&
+    close.length >= current.length
+  )
+}
+
+function next_fence_state(
+  line: string,
+  current: _FenceState | undefined,
+): _FenceState | undefined {
+  if (!current) return open_fence(line)
+  return closes_fence(line, current) ? undefined : current
+}
+
+function is_absolute_include(raw: string): boolean {
+  return (
+    raw.startsWith('/') ||
+    raw.startsWith('\\') ||
+    WINDOWS_DRIVE_RE.test(raw)
+  )
+}
+
+function strip_at_prefix(raw: string): {
+  readonly path: string
+  readonly from_root: boolean
+} {
+  if (raw.startsWith('@/')) {
+    return { path: raw.slice(2), from_root: true }
+  }
+  return { path: raw, from_root: false }
+}
+
+function is_relative_include(path: string, from_root: boolean): boolean {
+  return !from_root && (path.startsWith('./') || path.startsWith('../'))
+}
+
+function join_include_path(
+  path: string,
+  is_relative: boolean,
+  current_dir: string,
+): string {
+  return is_relative && current_dir ? `${current_dir}/${path}` : path
+}
+
+function assert_safe_include_path(
+  normalized: string,
+  raw_src: string,
+): void {
+  if (escapes_scope(normalized) || normalized === '.') {
+    throw new Error(`Include path escapes root: ${raw_src}`)
+  }
+}
+
+function normalize_include_path(
+  raw_src: string,
+  current_dir: string,
+): { readonly normalized: string; readonly bare: boolean } {
+  const trimmed = raw_src.trim().replace(/\\/g, '/')
+
+  if (!trimmed || is_absolute_include(trimmed)) {
+    throw new Error(`Include path escapes root: ${raw_src}`)
+  }
+  const { path, from_root } = strip_at_prefix(trimmed)
+  const is_relative = is_relative_include(path, from_root)
+  const normalized = posix.normalize(
+    join_include_path(path, is_relative, current_dir),
+  )
+
+  assert_safe_include_path(normalized, raw_src)
+  return { normalized, bare: !from_root && !is_relative }
+}
+
+function is_within_root(root_abs: string, target_abs: string): boolean {
+  const rel = relative(root_abs, target_abs)
+
+  return (
+    rel.length > 0 &&
+    rel !== '..' &&
+    !rel.startsWith('../') &&
+    !rel.startsWith('..\\') &&
+    !isAbsolute(rel)
+  )
+}
+
+async function read_fs_candidate(
+  root_abs: string,
+  rel_path: string,
+): Promise<string | undefined> {
+  const target = resolve_path(root_abs, rel_path)
+
+  if (!is_within_root(root_abs, target)) {
+    throw new Error(`Include path escapes root: ${rel_path}`)
+  }
+  try {
+    return await readFile(target, 'utf8')
+  } catch {
+    return undefined
+  }
+}
+
+function content_fallback_path(
+  normalized: string,
+  bare: boolean,
+  prefer_content: boolean,
+): string | undefined {
+  if (!bare || !prefer_content || normalized.startsWith('content/')) {
+    return undefined
+  }
+  return `content/${normalized}`
+}
+
+function include_candidates(
+  normalized: string,
+  bare: boolean,
+  current_dir: string,
+  prefer_content: boolean,
+): string[] {
+  if (!bare) return [normalized]
+  const out: string[] = []
+  const content_path = content_fallback_path(
+    normalized,
+    bare,
+    prefer_content,
+  )
+
+  if (current_dir) out.push(posix.normalize(`${current_dir}/${normalized}`))
+  if (content_path) out.push(content_path)
+  if (!out.includes(normalized)) out.push(normalized)
+  return out
+}
+
+interface _ReadIncludeResult {
+  readonly content: string
+  readonly resolved: string
+}
+
+async function read_first_candidate(
+  candidates: readonly string[],
+  reader: (candidate: string) => Promise<string | undefined>,
+): Promise<_ReadIncludeResult | undefined> {
+  const results = await Promise.all(
+    candidates.map(async (candidate) => ({
+      candidate,
+      content: await reader(candidate),
+    })),
+  )
+  const found = results.find(
+    (item): item is { candidate: string; content: string } =>
+      item.content !== undefined,
+  )
+
+  return found
+    ? { content: found.content, resolved: found.candidate }
+    : undefined
+}
+
+async function read_include_file(
+  normalized: string,
+  bare: boolean,
+  current_dir: string,
+  options: ParseDocOptions,
+  prefer_content: boolean,
+): Promise<_ReadIncludeResult | undefined> {
+  const { readInclude, root } = options
+
+  if (readInclude) {
+    const content_path = content_fallback_path(
+      normalized,
+      bare,
+      prefer_content,
+    )
+    const candidates = content_path
+      ? [normalized, content_path]
+      : [normalized]
+
+    return read_first_candidate(candidates, readInclude)
+  }
+  if (!root) return undefined
+  const root_abs = resolve_path(root)
+  const candidates = include_candidates(
+    normalized,
+    bare,
+    current_dir,
+    prefer_content,
+  )
+
+  return read_first_candidate(candidates, (candidate) =>
+    read_fs_candidate(root_abs, candidate),
+  )
+}
+
+type _IncludeToken =
+  | { readonly kind: 'line'; readonly text: string }
+  | {
+      readonly kind: 'include'
+      readonly src: string
+      readonly original: string
+    }
+
+function match_include_src(line: string): string | undefined {
+  const match = INCLUDE_LINE_RE.exec(line)
+
+  return match?.[1] ?? match?.[2]
+}
+
+function to_include_token(line: string, in_fence: boolean): _IncludeToken {
+  const src = in_fence ? undefined : match_include_src(line)
+
+  return src !== undefined
+    ? { kind: 'include', src, original: line }
+    : { kind: 'line', text: line }
+}
+
+function scan_include_tokens(source: string): _IncludeToken[] {
+  const tokens: _IncludeToken[] = []
+  let fence: _FenceState | undefined
+  let skip_close = false
+
+  for (const line of source.split('\n')) {
+    const consumed_close = skip_close && CLOSE_MDC_LINE_RE.test(line)
+    skip_close = false
+    if (consumed_close) continue
+    const prev_fence = fence
+    fence = next_fence_state(line, fence)
+    const token = to_include_token(line, Boolean(prev_fence ?? fence))
+
+    tokens.push(token)
+    skip_close = token.kind === 'include'
+  }
+  return tokens
+}
+
+async function resolve_include_token(
+  token: _IncludeToken,
+  current_dir: string,
+  options: ParseDocOptions,
+  stack: ReadonlySet<string>,
+): Promise<string> {
+  if (token.kind === 'line') return token.text
+  const { normalized, bare } = normalize_include_path(
+    token.src,
+    current_dir,
+  )
+
+  if (stack.has(normalized)) {
+    throw new Error(`Cyclic Markdown include detected: ${normalized}`)
+  }
+  const loaded = await read_include_file(
+    normalized,
+    bare,
+    current_dir,
+    options,
+    true,
+  )
+
+  if (!loaded) return token.original
+  if (stack.has(loaded.resolved)) {
+    throw new Error(`Cyclic Markdown include detected: ${loaded.resolved}`)
+  }
+  const next_stack = new Set(stack)
+
+  next_stack.add(normalized)
+  next_stack.add(loaded.resolved)
+  return expand_markdown_includes(
+    loaded.content,
+    options,
+    loaded.resolved,
+    next_stack,
+  )
+}
+
+async function expand_markdown_includes(
+  source: string,
+  options: ParseDocOptions,
+  current_file: string | undefined,
+  stack: ReadonlySet<string>,
+): Promise<string> {
+  if (!options.root && !options.readInclude) return source
+  const current_dir = file_dirname(current_file)
+  const tokens = scan_include_tokens(source)
+  const parts = await Promise.all(
+    tokens.map((token) =>
+      resolve_include_token(token, current_dir, options, stack),
+    ),
+  )
+
+  return parts.join('\n')
+}
+
+function replace_var_tokens(
+  segment: string,
+  vars: Readonly<Record<string, string | number | boolean>>,
+): string {
+  return segment.replace(
+    VAR_TOKEN_RE,
+    (match, slash: string, key: string) => {
+      if (slash === '\\') return match.slice(1)
+      return Object.hasOwn(vars, key) ? String(vars[key]) : match
+    },
+  )
+}
+
+function count_backticks(text: string, start: number): number {
+  let end = start
+
+  while (end < text.length && text[end] === '`') end += 1
+  return end - start
+}
+
+function is_paragraph_break(text: string, cursor: number): boolean {
+  return text[cursor] === '\n' && text[cursor + 1] === '\n'
+}
+
+function find_closing_ticks(
+  text: string,
+  from: number,
+  ticks: number,
+): number {
+  let cursor = from
+
+  while (cursor < text.length && !is_paragraph_break(text, cursor)) {
+    const run = count_backticks(text, cursor)
+
+    if (run === ticks) return cursor + run
+    cursor += Math.max(1, run)
+  }
+  return -1
+}
+
+function interpolate_outside_inline_code(
+  text: string,
+  vars: Readonly<Record<string, string | number | boolean>>,
+): string {
+  if (!text.includes('`')) return replace_var_tokens(text, vars)
+  const parts: string[] = []
+  let plain_start = 0
+  let cursor = 0
+
+  while (cursor < text.length) {
+    if (text[cursor] !== '`') {
+      cursor += 1
+      continue
+    }
+    const ticks = count_backticks(text, cursor)
+    const close_end = find_closing_ticks(text, cursor + ticks, ticks)
+
+    if (close_end === -1) {
+      cursor += ticks
+      continue
+    }
+    parts.push(replace_var_tokens(text.slice(plain_start, cursor), vars))
+    parts.push(text.slice(cursor, close_end))
+    cursor = close_end
+    plain_start = close_end
+  }
+  parts.push(replace_var_tokens(text.slice(plain_start), vars))
+  return parts.join('')
+}
+
+function parse_vars_fence(line: string): {
+  readonly line: string
+  readonly enabled: boolean
+} {
+  const match = FENCE_OPEN_RE.exec(line)
+
+  if (!match) return { line, enabled: false }
+  const [prefix] = match
+  const info = line.slice(prefix.length)
+  let enabled = false
+  const cleaned = info.replace(
+    FENCE_VARS_RE,
+    (_token, preserved?: string) => {
+      if (preserved) return preserved
+      enabled = true
+      return ''
+    },
+  )
+
+  if (!enabled) return { line, enabled: false }
+  return {
+    line: `${prefix}${cleaned.replace(/[ \t]+$/, '')}`,
+    enabled: true,
+  }
+}
+
+function flush_prose(
+  prose: string[],
+  out: string[],
+  vars: Readonly<Record<string, string | number | boolean>>,
+): void {
+  if (prose.length === 0) return
+  out.push(interpolate_outside_inline_code(prose.join('\n'), vars))
+  prose.length = 0
+}
+
+function step_inside_fence(
+  line: string,
+  fence: _FenceState,
+  vars: Readonly<Record<string, string | number | boolean>>,
+): { readonly fence: _FenceState | undefined; readonly text: string } {
+  if (closes_fence(line, fence)) return { fence: undefined, text: line }
+  const text = fence.vars ? replace_var_tokens(line, vars) : line
+
+  return { fence, text }
+}
+
+function step_outside_fence(
+  line: string,
+): { readonly fence: _FenceState; readonly text: string } | undefined {
+  const opened = open_fence(line)
+
+  if (!opened) return undefined
+  const parsed = parse_vars_fence(line)
+
+  return {
+    fence: { ...opened, vars: parsed.enabled },
+    text: parsed.line,
+  }
+}
+
+function step_vars_line(
+  line: string,
+  fence: _FenceState | undefined,
+  vars: Readonly<Record<string, string | number | boolean>>,
+):
+  | { readonly fence: _FenceState | undefined; readonly text: string }
+  | undefined {
+  return fence
+    ? step_inside_fence(line, fence, vars)
+    : step_outside_fence(line)
+}
+
+function interpolate_vars(
+  source: string,
+  vars: Readonly<Record<string, string | number | boolean>> | undefined,
+): string {
+  if (!vars) return source
+  const out: string[] = []
+  const prose: string[] = []
+  let fence: _FenceState | undefined
+
+  for (const line of source.split('\n')) {
+    const fenced = step_vars_line(line, fence, vars)
+
+    if (fenced) {
+      flush_prose(prose, out, vars)
+      const { fence: next_fence, text } = fenced
+
+      fence = next_fence
+      out.push(text)
+    } else {
+      prose.push(line)
+    }
+  }
+  flush_prose(prose, out, vars)
+  return out.join('\n')
+}
+
+interface _SnippetDirective {
+  readonly path: string
+  readonly region?: string
+  readonly highlights?: string
+  readonly title?: string
+  readonly lang?: string
+}
+
+type _SnippetToken =
+  | { readonly kind: 'line'; readonly text: string }
+  | {
+      readonly kind: 'snippet'
+      readonly directive: _SnippetDirective
+      readonly original: string
+    }
+
+function parse_snippet_line(line: string): _SnippetDirective | undefined {
+  const match = SNIPPET_LINE_RE.exec(line)
+
+  if (!match?.[1]) return undefined
+  return {
+    path: match[1],
+    region: match[2],
+    highlights: match[3],
+    title: match[4],
+    lang: match[5],
+  }
+}
+
+function scan_snippet_tokens(source: string): _SnippetToken[] {
+  const lines = source.split('\n')
+  const tokens: _SnippetToken[] = []
+  let fence: _FenceState | undefined
+
+  for (const line of lines) {
+    const prev_fence = fence
+    fence = next_fence_state(line, fence)
+    const directive =
+      !prev_fence && !fence ? parse_snippet_line(line) : undefined
+
+    if (directive) {
+      tokens.push({ kind: 'snippet', directive, original: line })
+    } else {
+      tokens.push({ kind: 'line', text: line })
+    }
+  }
+  return tokens
+}
+
+function line_indent(line: string): number {
+  return line.length - line.trimStart().length
+}
+
+function min_indent(lines: readonly string[]): number {
+  const non_empty = lines.filter((line) => line.trim().length > 0)
+
+  if (non_empty.length === 0) return 0
+  return Math.min(...non_empty.map(line_indent))
+}
+
+function dedent_lines(lines: readonly string[]): string {
+  const pad = min_indent(lines)
+  const stripped =
+    pad > 0 ? lines.map((line) => line.slice(pad)) : [...lines]
+
+  return stripped.join('\n').replace(/\n+$/, '')
+}
+
+function region_bounds(
+  lines: readonly string[],
+  region: string,
+): { readonly start: number; readonly end: number } | undefined {
+  const start = lines.findIndex(
+    (line) => REGION_START_RE.exec(line)?.[1] === region,
+  )
+
+  if (start === -1) return undefined
+  const rel_end = lines
+    .slice(start + 1)
+    .findIndex((line) => REGION_END_RE.test(line))
+  const end = rel_end === -1 ? lines.length : start + 1 + rel_end
+
+  return { start: start + 1, end }
+}
+
+function extract_region(content: string, region: string): string {
+  const lines = content.split(/\r?\n/)
+  const bounds = region_bounds(lines, region)
+
+  if (!bounds) return content.replace(/\r?\n$/, '')
+  return dedent_lines(lines.slice(bounds.start, bounds.end))
+}
+
+function infer_lang_from_path(file_path: string): string {
+  const base = posix.basename(file_path)
+  const dot = base.lastIndexOf('.')
+
+  if (dot <= 0) return 'text'
+  const ext = base.slice(dot + 1).toLowerCase()
+
+  return EXT_TO_LANG[ext] ?? ext
+}
+
+function safe_fence_ticks(content: string): string {
+  let max_run = 2
+
+  for (const [ticks] of content.matchAll(/`+/g)) {
+    if (ticks.length > max_run) max_run = ticks.length
+  }
+  return '`'.repeat(max_run + 1)
+}
+
+function format_snippet_fence(
+  content: string,
+  directive: _SnippetDirective,
+  display_path: string,
+): string {
+  const lang = directive.lang ?? infer_lang_from_path(display_path)
+  const label = directive.title ?? display_path
+  const hl = directive.highlights ? ` {${directive.highlights}}` : ''
+  const fence = safe_fence_ticks(content)
+
+  return `${fence}${lang} [${label}]${hl}\n${content}\n${fence}`
+}
+
+async function resolve_snippet_token(
+  token: _SnippetToken,
+  current_dir: string,
+  options: ParseDocOptions,
+): Promise<string> {
+  if (token.kind === 'line') return token.text
+  const { directive } = token
+  const { normalized, bare } = normalize_include_path(
+    directive.path,
+    current_dir,
+  )
+  const loaded = await read_include_file(
+    normalized,
+    bare,
+    current_dir,
+    options,
+    false,
+  )
+
+  if (!loaded) return token.original
+  const body = directive.region
+    ? extract_region(loaded.content, directive.region)
+    : loaded.content.replace(/\r?\n$/, '')
+
+  return format_snippet_fence(body, directive, normalized)
+}
+
+async function expand_code_snippets(
+  source: string,
+  options: ParseDocOptions,
+): Promise<string> {
+  if (!options.root && !options.readInclude) return source
+  const current_dir = file_dirname(options.file)
+  const tokens = scan_snippet_tokens(source)
+  const parts = await Promise.all(
+    tokens.map((token) =>
+      resolve_snippet_token(token, current_dir, options),
+    ),
+  )
+
+  return parts.join('\n')
+}
+
+/**
+ * Expands `::include`, `{{vars}}` (outside code, or inside fenced blocks
+ * tagged `vars`), and `<<<` code snippets on raw Markdown before parsing or
+ * serving `text/markdown`.
+ */
+export async function preprocess_markdown(
+  source: string,
+  options: Pick<ParseDocOptions, 'file' | 'root' | 'readInclude' | 'vars'>,
+): Promise<string> {
+  const initial_stack = new Set<string>()
+  const doc_options = options as ParseDocOptions
+
+  if (options.file) {
+    initial_stack.add(posix.normalize(options.file.replace(/\\/g, '/')))
+  }
+  const with_includes = await expand_markdown_includes(
+    source,
+    doc_options,
+    options.file,
+    initial_stack,
+  )
+  const with_vars = interpolate_vars(with_includes, options.vars)
+
+  return expand_code_snippets(with_vars, doc_options)
+}
 
 function is_element(node: _Node | undefined): node is _Element {
   return (
@@ -217,10 +989,7 @@ function resolve_repo_url(
   )
 
   if (escapes_scope(target)) return undefined
-  const origin = repo.url.replace(/\/+$/, '')
-  const clean = target.replace(/^\/+/, '')
-
-  return `${origin}/blob/${repo.branch}/${clean}${suffix}`
+  return `${forgeBlobUrl(repo, target)}${suffix}`
 }
 
 function resolve_internal_md(
@@ -314,6 +1083,28 @@ function rewrite_link_element(
   if (rewritten) attrs.href = rewritten.href
 }
 
+function rewrite_img_asset(
+  attrs: Record<string, unknown>,
+  resolve_asset: ((rel: string) => string | undefined) | undefined,
+): void {
+  if (!resolve_asset || typeof attrs.src !== 'string') return
+  if (!is_relative_href(attrs.src)) return
+  const resolved = resolve_asset(attrs.src)
+
+  if (resolved) attrs.src = resolved
+}
+
+function optimize_img_element(
+  el: _Element,
+  options: ParseDocOptions,
+): void {
+  const [, attrs] = el
+
+  attrs.loading ??= 'lazy'
+  attrs.decoding ??= 'async'
+  rewrite_img_asset(attrs, options.resolveAsset)
+}
+
 /**
  * Converts heading text to a GitHub-compatible anchor ID (matching
  * `github-slugger`: preserves leading digits and consecutive hyphens
@@ -394,6 +1185,7 @@ export function rewrite_md_links(options: ParseDocOptions) {
     post(state) {
       walk_elements(state.tree.nodes, (el) => {
         if (el[0] === 'a') rewrite_link_element(el, options)
+        else if (el[0] === 'img') optimize_img_element(el, options)
       })
     },
   }))()
@@ -415,13 +1207,78 @@ function token_nodes(raw: string, tokens: readonly Token[]): _Node[] {
   })
 }
 
+interface _LineDirective {
+  readonly diff?: 'add' | 'remove'
+  readonly focus?: true
+  readonly severity?: 'error' | 'warning'
+}
+
+function directive_for_tag(tag: string): _LineDirective {
+  if (tag === '++') return { diff: 'add' }
+  if (tag === '--') return { diff: 'remove' }
+  if (tag === 'focus') return { focus: true }
+  if (tag === 'error') return { severity: 'error' }
+  return { severity: 'warning' }
+}
+
+function matched_directive_tag(match: RegExpExecArray): string | undefined {
+  return match[1] ?? match[2] ?? match[3]
+}
+
+function strip_line_directive(line: string): {
+  readonly text: string
+  readonly directive?: _LineDirective
+} {
+  const match = LINE_DIRECTIVE_RE.exec(line)
+  const tag = match ? matched_directive_tag(match) : undefined
+
+  if (!match || !tag) return { text: line }
+  return {
+    text: line.slice(0, match.index),
+    directive: directive_for_tag(tag),
+  }
+}
+
+function extract_code_directives(raw: string): {
+  readonly clean: string
+  readonly directives: readonly (_LineDirective | undefined)[]
+  readonly hasFocus: boolean
+} {
+  const lines = raw.split('\n')
+  const cleaned: string[] = []
+  const directives: (_LineDirective | undefined)[] = []
+  let hasFocus = false
+
+  for (const line of lines) {
+    const parsed = strip_line_directive(line)
+
+    cleaned.push(parsed.text)
+    directives.push(parsed.directive)
+    if (parsed.directive?.focus) hasFocus = true
+  }
+  return { clean: cleaned.join('\n'), directives, hasFocus }
+}
+
+function apply_line_directive_attrs(
+  attrs: Record<string, unknown>,
+  directive: _LineDirective | undefined,
+): void {
+  if (!directive) return
+  if (directive.diff) attrs['data-diff'] = directive.diff
+  if (directive.focus) attrs['data-focus'] = ''
+  if (directive.severity) attrs['data-severity'] = directive.severity
+}
+
 function line_attrs(
   line_number: number,
   highlights: ReadonlySet<number>,
+  directive: _LineDirective | undefined,
 ): Record<string, unknown> {
-  return highlights.has(line_number)
-    ? { 'class': 'line', 'data-highlighted': '' }
-    : { class: 'line' }
+  const attrs: Record<string, unknown> = { class: 'line' }
+
+  if (highlights.has(line_number)) attrs['data-highlighted'] = ''
+  apply_line_directive_attrs(attrs, directive)
+  return attrs
 }
 
 function highlighted_set(value: unknown): Set<number> {
@@ -435,6 +1292,7 @@ function code_lines(
   raw: string,
   lang: string,
   highlights: ReadonlySet<number>,
+  directives: readonly (_LineDirective | undefined)[],
 ): _Element[] {
   const lines =
     PLAIN_LANGS.has(lang) || !raw
@@ -443,7 +1301,7 @@ function code_lines(
 
   return lines.map((line, index): _Element => [
     'span',
-    line_attrs(index + 1, highlights),
+    line_attrs(index + 1, highlights, directives[index]),
     ...(typeof line === 'string' ? [line] : token_nodes(raw, line)),
   ])
 }
@@ -464,37 +1322,79 @@ function code_child(
   return { code: child, raw: flatten_text(child) }
 }
 
+/**
+ * Validates a Mermaid diagram source string using `beautiful-mermaid`.
+ * Returns an error message when invalid, or `undefined` when valid.
+ */
+export function validate_mermaid(source: string): string | undefined {
+  const trimmed = source.trim()
+
+  if (!trimmed) return 'Empty Mermaid diagram'
+  try {
+    renderMermaidSVG(trimmed)
+    return undefined
+  } catch (error) {
+    return error instanceof Error ? error.message : String(error)
+  }
+}
+
 function attach_mermaid_svg(
   attrs: Record<string, unknown>,
   raw: string,
+  on_error?: (source: string, message: string) => void,
 ): void {
   const svg = render_mermaid_svg(raw)
-  if (svg) attrs.svg = svg
+
+  if (svg) {
+    attrs.svg = svg
+    return
+  }
+  if (on_error) {
+    on_error(raw, validate_mermaid(raw) ?? 'Invalid Mermaid diagram')
+  }
 }
 
-function highlight_pre(pre: _Element): void {
+function pre_language(attrs: Record<string, unknown>): string {
+  return typeof attrs.language === 'string'
+    ? attrs.language.trim().toLowerCase()
+    : ''
+}
+
+function highlight_code_pre(
+  pre: _Element,
+  code: _Element,
+  raw: string,
+  lang: string,
+): void {
+  const [, attrs] = pre
+  const { clean, directives, hasFocus } = extract_code_directives(raw)
+  const highlights = highlighted_set(attrs.highlights)
+  const nodes = code_lines(clean, lang, highlights, directives)
+
+  attrs.raw = clean
+  if (hasFocus) attrs['data-has-focus'] = ''
+  attrs.class = merge_class(attrs.class, 'p-highlight')
+  pre[2] = ['code', { ...code[1] }, ...nodes]
+}
+
+function highlight_pre(
+  pre: _Element,
+  on_mermaid_error?: (source: string, message: string) => void,
+): void {
   const found = code_child(pre)
 
   if (!found) return
   const [, attrs] = pre
   const { code, raw } = found
-  const lang =
-    typeof attrs.language === 'string'
-      ? attrs.language.trim().toLowerCase()
-      : ''
+  const lang = pre_language(attrs)
 
-  attrs.raw = raw
   if (has_line_numbers(attrs)) attrs.lines = true
   if (lang === 'mermaid') {
-    attach_mermaid_svg(attrs, raw)
+    attrs.raw = raw
+    attach_mermaid_svg(attrs, raw, on_mermaid_error)
     return
   }
-
-  const highlights = highlighted_set(attrs.highlights)
-  const nodes = code_lines(raw, lang, highlights)
-
-  attrs.class = merge_class(attrs.class, 'p-highlight')
-  pre[2] = ['code', { ...code[1] }, ...nodes]
+  highlight_code_pre(pre, code, raw, lang)
 }
 
 const TYPE_CLASS_RE = /^([a-z0-9_+-]+)-type$/i
@@ -534,13 +1434,13 @@ function highlight_type(element: _Element, lang: string): void {
   }
 }
 
-export function syntax_highlight() {
+export function syntax_highlight(options: SyntaxHighlightOptions = {}) {
   return defineComarkPlugin(() => ({
     name: 'prophecy-syntax-highlight',
     post(state) {
       walk_elements(state.tree.nodes, (el) => {
         if (el[0] === 'pre') {
-          highlight_pre(el)
+          highlight_pre(el, options.onMermaidError)
         } else {
           const lang = type_expression_lang(el)
           if (lang) highlight_type(el, lang)
@@ -693,16 +1593,20 @@ function clamp_toc_depth(depth: number | undefined): number {
 
 /**
  * Parses a documentation Markdown file with TOML frontmatter/block props,
+ * partial & snippet inclusion, `{{vars}}` interpolation, footnotes, emoji,
  * ToC extraction, external link attributes, relative `.md`/repo link
- * rewriting, and build-time dual-theme syntax highlighting.
+ * rewriting, image optimization, and build-time dual-theme syntax
+ * highlighting with line directives.
  */
 export async function parse_doc_markdown(
   source: string,
   options: ParseDocOptions,
 ): Promise<ParsedDoc> {
+  const preprocessed = await preprocess_markdown(source, options)
   const depth = clamp_toc_depth(options.tocDepth)
   const plugins = [
     toml(),
+    emoji(),
     titleDescription({
       titleTag: 'h1',
       descriptionTag: 'p',
@@ -710,11 +1614,15 @@ export async function parse_doc_markdown(
     }),
     github_heading_ids(),
     tocPlugin({ depth, searchDepth: 4 }),
+    footnotes(),
     externalLinks({ target: '_blank', rel: 'noopener noreferrer' }),
     rewrite_md_links(options),
-    ...(options.highlight === false ? [] : [syntax_highlight()]),
+    ...(options.highlight === false
+      ? []
+      : [syntax_highlight({ onMermaidError: options.onMermaidError })]),
+    ...(options.comarkPlugins ?? []),
   ]
-  const document = await parseMarkdown(source, {
+  const document = await parseMarkdown(preprocessed, {
     autoClose: false,
     headingIds: false,
     plugins,

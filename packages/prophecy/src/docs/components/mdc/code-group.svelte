@@ -93,7 +93,6 @@
 </script>
 
 <div class="p-code-group {className}">
-  <TabPanels class="p-code-group-panels" active={activeValue} {children} />
   <div
     bind:this={tablistEl}
     class="p-code-group-bar"
@@ -121,4 +120,5 @@
       </button>
     {/each}
   </div>
+  <TabPanels class="p-code-group-panels" active={activeValue} {children} />
 </div>

@@ -10,12 +10,15 @@
 
   import type { TocItem } from '#src/docs/markdown.ts'
   import { docsStrings } from '#src/docs/strings.ts'
+  import type { ProphecySlots } from '#src/plugin.ts'
 
-  import { scrollReveal } from './helpers.ts'
+  import { resolveSlotComponent, scrollReveal } from './helpers.ts'
 
   interface Props {
     readonly items: readonly TocItem[]
     readonly variant?: 'rail' | 'inline'
+    readonly observe?: boolean
+    readonly slots?: ProphecySlots
     readonly class?: string
   }
 
@@ -25,7 +28,20 @@
     readonly depth: number
   }
 
-  let { items, variant = 'rail', class: className = '' }: Props = $props()
+  let {
+    items,
+    variant = 'rail',
+    observe = true,
+    slots,
+    class: className = '',
+  }: Props = $props()
+
+  const uid = $props.id()
+  const headingId = `${uid}-toc-heading`
+  const AsideTopSlot = $derived(resolveSlotComponent(slots, 'asideTop'))
+  const AsideBottomSlot = $derived(
+    resolveSlotComponent(slots, 'asideBottom'),
+  )
 
   function flattenToc(list: readonly TocItem[]): FlatTocItem[] {
     const out: FlatTocItem[] = []
@@ -82,6 +98,7 @@
   )
 
   $effect(() => {
+    if (!observe) return
     const targets = flat
       .map((item) => document.getElementById(item.id))
       .filter((el): el is HTMLElement => el !== null)
@@ -110,12 +127,10 @@
     }
   })
 
-  $effect(() => {
-    const list = listEl
-    const row =
-      list?.children[flat.findIndex((item) => item.id === activeId)]
-    if (!list || !row) return
-
+  function observeActiveMarker(
+    list: HTMLUListElement,
+    row: Element,
+  ): () => void {
     const align = () => {
       const { top, height } = row.getBoundingClientRect()
       if (!height) return
@@ -130,6 +145,14 @@
     observer.observe(list)
     observer.observe(row)
     return () => observer.disconnect()
+  }
+
+  $effect(() => {
+    if (!observe || !listEl) return
+    const row =
+      listEl.children[flat.findIndex((item) => item.id === activeId)]
+
+    return row ? observeActiveMarker(listEl, row) : undefined
   })
 
   function select(id: string): void {
@@ -160,44 +183,61 @@
   </ul>
 {/snippet}
 
-{#if flat.length > 0}
+{#if flat.length > 0 || (variant === 'rail' && (AsideTopSlot || AsideBottomSlot))}
   {#if variant === 'inline'}
-    <details bind:this={detailsEl} class="p-toc-inline {className}">
-      <summary class="p-toc-inline-summary">
-        <span class="p-toc-inline-left">
-          <ChevronRight
-            size={14}
-            strokeWidth={2}
-            class="p-toc-inline-caret"
-            aria-hidden="true"
-          />
-          <span class="p-kicker">{docsStrings.toc.onThisPage()}</span>
-        </span>
-        {#if currentHeading}
-          <span class="p-toc-inline-current">{currentHeading}</span>
-        {/if}
-      </summary>
-      <nav class="p-toc-inline-nav" aria-label={docsStrings.toc.title()}>
-        {@render links()}
-      </nav>
-    </details>
+    {#if flat.length > 0}
+      <details bind:this={detailsEl} class="p-toc-inline {className}">
+        <summary class="p-toc-inline-summary">
+          <span class="p-toc-inline-left">
+            <ChevronRight
+              size={14}
+              strokeWidth={2}
+              class="p-toc-inline-caret"
+              aria-hidden="true"
+            />
+            <span class="p-kicker">{docsStrings.toc.onThisPage()}</span>
+          </span>
+          {#if currentHeading}
+            <span class="p-toc-inline-current">{currentHeading}</span>
+          {/if}
+        </summary>
+        <div class="p-toc-inline-nav">
+          {@render links()}
+        </div>
+      </details>
+    {/if}
   {:else}
     <aside
       class="p-toc-rail p-pane is-end {className}"
-      aria-label={docsStrings.toc.title()}
+      aria-labelledby={flat.length > 0 ? headingId : undefined}
+      aria-label={flat.length > 0 ? undefined : docsStrings.toc.title()}
     >
-      <div class="p-toc-rail-head">
-        <h2 class="p-toc-heading p-kicker">{docsStrings.toc.title()}</h2>
-        <div class="p-toc-progress" aria-hidden="true"></div>
-      </div>
+      {#if flat.length > 0}
+        <div class="p-toc-rail-head">
+          <h2 id={headingId} class="p-toc-heading p-kicker">
+            {docsStrings.toc.title()}
+          </h2>
+          <div class="p-toc-progress" aria-hidden="true"></div>
+        </div>
+      {/if}
       <div
         class="p-toc-rail-inner p-thin-scroll"
         bind:this={railEl}
         use:scrollReveal
       >
-        <nav aria-label={docsStrings.toc.title()}>
+        {#if AsideTopSlot}
+          <div class="p-toc-slot">
+            <AsideTopSlot />
+          </div>
+        {/if}
+        {#if flat.length > 0}
           {@render links()}
-        </nav>
+        {/if}
+        {#if AsideBottomSlot}
+          <div class="p-toc-slot">
+            <AsideBottomSlot />
+          </div>
+        {/if}
       </div>
     </aside>
   {/if}
@@ -235,10 +275,12 @@
     scale: 0 1;
   }
 
-  @supports (animation-timeline: scroll()) {
-    .p-toc-progress::after {
-      animation: p-toc-read linear both;
-      animation-timeline: scroll(root block);
+  @media (prefers-reduced-motion: no-preference) {
+    @supports (animation-timeline: scroll()) {
+      .p-toc-progress::after {
+        animation: p-toc-read linear both;
+        animation-timeline: scroll(root block);
+      }
     }
   }
 

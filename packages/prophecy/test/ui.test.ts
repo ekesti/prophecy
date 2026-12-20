@@ -2,11 +2,107 @@ import { describe, expect, test } from 'bun:test'
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
+import { compile } from 'svelte/compiler'
+
 import { createClipboard, writeClipboard } from '#src/ui/clipboard.ts'
 import type { ClipboardHost } from '#src/ui/clipboard.ts'
+import {
+  createFocusRestorer,
+  getFocusable,
+  lockBodyScroll,
+  trapFocus,
+} from '#src/ui/focus-trap.ts'
+import type {
+  FocusableElement,
+  FocusContainer,
+  FocusKeyEvent,
+  FocusStyleLike,
+  FocusTrapHost,
+} from '#src/ui/focus-trap.ts'
 import { escapeJsonLd, jsonLdScriptTag } from '#src/ui/seo-head.ts'
 
 const UI_DIR = join(import.meta.dir, '../src/ui')
+
+interface MockFocusableOptions {
+  readonly id: string
+  readonly isConnected?: boolean
+  readonly tabIndex?: number
+  readonly disabled?: boolean
+  readonly hidden?: boolean
+  readonly attrs?: Readonly<Record<string, string | null>>
+  readonly closestMatches?: readonly string[]
+  readonly style?: FocusStyleLike
+  readonly rectCount?: number
+}
+
+interface MockFocusable extends FocusableElement {
+  readonly id: string
+  isConnected: boolean
+  focusCount: number
+}
+
+function mockFocusable(opts: MockFocusableOptions): MockFocusable {
+  const attrs = opts.attrs ?? {}
+  const matches = new Set(opts.closestMatches ?? [])
+  const rectCount = opts.rectCount ?? 1
+  const el: MockFocusable = {
+    id: opts.id,
+    isConnected: opts.isConnected ?? true,
+    tabIndex: opts.tabIndex,
+    disabled: opts.disabled,
+    hidden: opts.hidden,
+    style: opts.style,
+    focusCount: 0,
+    getAttribute(name: string): string | null {
+      return Object.hasOwn(attrs, name) ? (attrs[name] ?? null) : null
+    },
+    closest(selector: string): unknown {
+      return selector
+        .split(',')
+        .map((part) => part.trim())
+        .some((part) => matches.has(part))
+        ? {}
+        : null
+    },
+    getClientRects(): { readonly length: number } {
+      return { length: rectCount }
+    },
+    focus(): void {
+      el.focusCount += 1
+    },
+  }
+
+  return el
+}
+
+function mockContainer(nodes: readonly unknown[]): FocusContainer {
+  const set = new Set(nodes)
+
+  return {
+    querySelectorAll(): Iterable<unknown> {
+      return nodes
+    },
+    contains(node: unknown): boolean {
+      return set.has(node)
+    },
+  }
+}
+
+function mockKeyEvent(
+  key: string,
+  shiftKey = false,
+): FocusKeyEvent & { prevented: boolean } {
+  const event = {
+    key,
+    shiftKey,
+    prevented: false,
+    preventDefault(): void {
+      event.prevented = true
+    },
+  }
+
+  return event
+}
 
 function mockHost(impl: (text: string) => Promise<void>): ClipboardHost {
   return {
@@ -81,13 +177,184 @@ describe('ui clipboard helpers', () => {
   })
 })
 
+describe('ui focus-trap helpers', () => {
+  test('getFocusable returns visible, enabled focusable elements only', () => {
+    const first = mockFocusable({ id: 'first', tabIndex: 0 })
+    const disabled = mockFocusable({ id: 'disabled', disabled: true })
+    const ariaDisabled = mockFocusable({
+      id: 'aria-disabled',
+      attrs: { 'aria-disabled': 'true' },
+    })
+    const inertChild = mockFocusable({
+      id: 'inert',
+      closestMatches: ['[inert]'],
+    })
+    const negTab = mockFocusable({ id: 'neg', tabIndex: -1 })
+    const hiddenProp = mockFocusable({ id: 'hidden-prop', hidden: true })
+    const hiddenCss = mockFocusable({
+      id: 'hidden-css',
+      style: { display: 'none' },
+    })
+    const invisible = mockFocusable({
+      id: 'invisible',
+      style: { visibility: 'hidden' },
+    })
+    const zeroRect = mockFocusable({ id: 'zero-rect', rectCount: 0 })
+    const second = mockFocusable({ id: 'second' })
+    const container = mockContainer([
+      first,
+      disabled,
+      ariaDisabled,
+      inertChild,
+      negTab,
+      hiddenProp,
+      hiddenCss,
+      invisible,
+      zeroRect,
+      { notFocusable: true },
+      second,
+    ])
+    const host: FocusTrapHost = {
+      getComputedStyle: (el) => el.style ?? {},
+    }
+
+    expect(getFocusable(container, host)).toEqual([first, second])
+  })
+
+  test('trapFocus wraps forward and backward on boundary items', () => {
+    const first = mockFocusable({ id: 'first' })
+    const middle = mockFocusable({ id: 'middle' })
+    const last = mockFocusable({ id: 'last' })
+    const container = mockContainer([first, middle, last])
+    const doc = { activeElement: last as unknown }
+    const host: FocusTrapHost = { document: doc }
+
+    const forward = mockKeyEvent('Tab', false)
+
+    trapFocus(container, forward, host)
+    expect(forward.prevented).toBe(true)
+    expect(first.focusCount).toBe(1)
+
+    doc.activeElement = first
+    const backward = mockKeyEvent('Tab', true)
+
+    trapFocus(container, backward, host)
+    expect(backward.prevented).toBe(true)
+    expect(last.focusCount).toBe(1)
+
+    doc.activeElement = middle
+    const innerTab = mockKeyEvent('Tab', false)
+
+    trapFocus(container, innerTab, host)
+    expect(innerTab.prevented).toBe(false)
+
+    const nonTab = mockKeyEvent('Enter', false)
+
+    trapFocus(container, nonTab, host)
+    expect(nonTab.prevented).toBe(false)
+  })
+
+  test('trapFocus handles outside focus, container focus, and empty containers', () => {
+    const first = mockFocusable({ id: 'first' })
+    const last = mockFocusable({ id: 'last' })
+    const outside = mockFocusable({ id: 'outside' })
+    const container = mockContainer([first, last])
+    const doc = { activeElement: outside as unknown }
+    const host: FocusTrapHost = { document: doc }
+
+    const tabFromOutside = mockKeyEvent('Tab', false)
+
+    trapFocus(container, tabFromOutside, host)
+    expect(tabFromOutside.prevented).toBe(true)
+    expect(first.focusCount).toBe(1)
+
+    doc.activeElement = container
+    const shiftTabFromContainer = mockKeyEvent('Tab', true)
+
+    trapFocus(container, shiftTabFromContainer, host)
+    expect(shiftTabFromContainer.prevented).toBe(true)
+    expect(last.focusCount).toBe(1)
+
+    const empty = mockContainer([])
+    const tabEmpty = mockKeyEvent('Tab', false)
+
+    trapFocus(empty, tabEmpty, host)
+    expect(tabEmpty.prevented).toBe(true)
+
+    const solo = mockFocusable({ id: 'solo' })
+    const soloContainer = mockContainer([solo])
+
+    doc.activeElement = solo
+    const soloTab = mockKeyEvent('Tab', false)
+    const soloShiftTab = mockKeyEvent('Tab', true)
+
+    trapFocus(soloContainer, soloTab, host)
+    trapFocus(soloContainer, soloShiftTab, host)
+    expect(soloTab.prevented).toBe(true)
+    expect(soloShiftTab.prevented).toBe(true)
+    expect(solo.focusCount).toBe(2)
+  })
+
+  test('createFocusRestorer captures, restores, and ignores disconnected elements', () => {
+    const trigger = mockFocusable({ id: 'trigger' })
+    const other = mockFocusable({ id: 'other' })
+    const doc = { activeElement: trigger as unknown }
+    const host: FocusTrapHost = { document: doc }
+    const restorer = createFocusRestorer(host)
+
+    expect(restorer.restore()).toBe(true)
+    expect(trigger.focusCount).toBe(1)
+    expect(restorer.restore()).toBe(false)
+
+    doc.activeElement = other
+    restorer.capture()
+    other.isConnected = false
+    expect(restorer.restore()).toBe(false)
+    expect(other.focusCount).toBe(0)
+
+    const emptyRestorer = createFocusRestorer({})
+
+    expect(emptyRestorer.restore()).toBe(false)
+  })
+
+  test('lockBodyScroll ref-counts stacked locks and restores prior overflow', () => {
+    const body = { style: { overflow: 'auto' } }
+    const host: FocusTrapHost = { document: { body } }
+
+    const unlockFirst = lockBodyScroll(host)
+
+    expect(body.style.overflow).toBe('hidden')
+
+    const unlockSecond = lockBodyScroll(host)
+
+    expect(body.style.overflow).toBe('hidden')
+
+    unlockFirst()
+    expect(body.style.overflow).toBe('hidden')
+
+    // Calling an already-released callback must not release other active locks.
+    unlockFirst()
+    expect(body.style.overflow).toBe('hidden')
+
+    unlockSecond()
+    expect(body.style.overflow).toBe('auto')
+
+    const noop = lockBodyScroll({})
+
+    expect(noop).not.toThrow()
+  })
+})
+
 describe('ui chrome.css contract', () => {
-  test('defines prophecy.ui layer, motion curves, and core classes', async () => {
+  test('defines prophecy.ui layer, motion curves, reduced motion, and core classes', async () => {
     const css = await readFile(join(UI_DIR, 'chrome.css'), 'utf8')
 
     expect(css).toContain('@layer prophecy.ui')
     expect(css).toContain('--p-respond:')
     expect(css).toContain('--p-settle:')
+    expect(css).toContain('@media (prefers-reduced-motion: reduce)')
+    expect(css).toContain('--p-dur: 0ms;')
+    expect(css).toContain('--p-key-dur: 0ms;')
     expect(css).toContain('.p-key')
     expect(css).toContain('.p-key-icon')
     expect(css).toContain('.p-key-field')
@@ -97,6 +364,41 @@ describe('ui chrome.css contract', () => {
     expect(css).toContain('.p-label')
     expect(css).toContain('.p-sr-only')
     expect(css).toContain('.p-thin-scroll')
+  })
+})
+
+describe('ui dropdown.svelte contract', () => {
+  test('compiles cleanly with zero warnings and implements WAI-ARIA keyboard + reduced motion', async () => {
+    const source = await readFile(join(UI_DIR, 'dropdown.svelte'), 'utf8')
+    const clientResult = compile(source, {
+      generate: 'client',
+      filename: 'dropdown.svelte',
+    })
+    const serverResult = compile(source, {
+      generate: 'server',
+      filename: 'dropdown.svelte',
+    })
+
+    expect(clientResult.warnings).toEqual([])
+    expect(serverResult.warnings).toEqual([])
+    expect(source).toContain('aria-haspopup="menu"')
+    expect(source).toContain('aria-controls={open ? menuId : undefined}')
+    expect(source).toContain("event.key === 'ArrowDown'")
+    expect(source).toContain("event.key === 'ArrowUp'")
+    expect(source).toContain("new Set(['Enter', ' '])")
+    expect(source).toContain('Home:')
+    expect(source).toContain('End:')
+    expect(source).toContain("event.key === 'Escape'")
+    expect(source).toContain("event.key === 'Tab'")
+    expect(source).toContain("el.getAttribute('aria-disabled') === 'true'")
+    expect(source).toContain('max-width: min(22rem, calc(100vw - 1.5rem));')
+    expect(source).toContain('--p-menu-shift')
+    expect(source).toMatch(
+      /@media \(prefers-reduced-motion: reduce\)[\s\S]*\.p-dropdown-caret[\s\S]*transition:\s*none;/,
+    )
+    expect(source).toMatch(
+      /@media \(prefers-reduced-motion: reduce\)[\s\S]*\.p-dropdown-menu[\s\S]*animation:\s*none;[\s\S]*transition:\s*none;/,
+    )
   })
 })
 

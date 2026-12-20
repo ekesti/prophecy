@@ -5,10 +5,17 @@
   a line of detail, linking on when it has `to`.
 -->
 <script lang="ts">
+  import { SvelteMap } from 'svelte/reactivity'
+
   import { linkAttrs } from '#src/docs/shell/helpers.ts'
 
   import Icon from '../icon.svelte'
-  import { landing_icon } from './icons.ts'
+  import {
+    getCachedLandingIcon,
+    hasLandingIcon,
+    loadLandingIcon,
+  } from './icons.ts'
+  import type { LandingIcon } from './icons.ts'
   import type { DirectoryItem } from './types.ts'
 
   interface Props {
@@ -20,18 +27,49 @@
   let { items = [], cols = 3, class: className = '' }: Props = $props()
 
   const columns = $derived(Number(cols) === 2 ? 2 : 3)
+  const loadedIcons = new SvelteMap<string, LandingIcon>()
+
+  function resolveGlyph(name: string | undefined): LandingIcon | undefined {
+    if (!name) return undefined
+    return loadedIcons.get(name) ?? getCachedLandingIcon(name)
+  }
+
+  $effect(() => {
+    const missing = items
+      .map((item) => item.icon)
+      .filter(
+        (name): name is string =>
+          hasLandingIcon(name) && !resolveGlyph(name),
+      )
+
+    if (missing.length === 0) return
+    let cancelled = false
+
+    for (const name of new Set(missing)) {
+      void loadLandingIcon(name).then((icon) => {
+        if (!cancelled && icon) loadedIcons.set(name, icon)
+      })
+    }
+    return () => {
+      cancelled = true
+    }
+  })
 </script>
 
 {#snippet body(item: DirectoryItem)}
-  {@const Glyph = landing_icon(item.icon)}
+  {@const Glyph = resolveGlyph(item.icon)}
   <span class="p-directory-head">
-    {#if Glyph}
-      <Glyph
-        size={16}
-        strokeWidth={1.75}
-        aria-hidden="true"
-        class="p-directory-glyph"
-      />
+    {#if hasLandingIcon(item.icon)}
+      <span class="p-directory-glyph-slot" aria-hidden="true">
+        {#if Glyph}
+          <Glyph
+            size={16}
+            strokeWidth={1.75}
+            aria-hidden="true"
+            class="p-directory-glyph"
+          />
+        {/if}
+      </span>
     {/if}
     <span class="p-directory-title">{item.title}</span>
     {#if item.tag}
@@ -110,6 +148,15 @@
     color: var(--p-fg-subtle);
     font-family: var(--p-font-mono);
     font-size: 0.75rem;
+  }
+
+  .p-directory-glyph-slot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 16px;
+    height: 16px;
   }
 
   .p-directory-head :global(.p-directory-glyph) {

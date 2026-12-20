@@ -32,7 +32,7 @@
     font-weight: 620;
     line-height: var(--p-leading-tight);
     letter-spacing: var(--p-tracking-heading);
-    scroll-margin-top: calc(var(--p-header-h) + 20px);
+    scroll-margin-top: calc(var(--p-top-offset, var(--p-header-h)) + 20px);
     text-wrap: balance;
   }
 
@@ -399,9 +399,9 @@
 
   .p-tabs-bar,
   .p-code-group-bar {
-    order: -1;
     display: flex;
     gap: 1.375rem;
+    min-height: 2.75rem;
     overflow-x: auto;
     scrollbar-width: thin;
     border-bottom: 1px solid var(--p-border);
@@ -657,6 +657,7 @@
   }
 
   .p-code pre code .line {
+    position: relative;
     display: block;
     min-height: 1.65em;
     padding-inline: 1.125rem;
@@ -670,6 +671,74 @@
   .p-code pre code .line[data-highlighted],
   .p-code pre code .line.highlighted {
     background: var(--p-accent-soft);
+  }
+
+  .p-code pre code .line[data-diff='add'],
+  .p-prose pre .line[data-diff='add'] {
+    background: color-mix(in oklab, var(--p-tone-tip) 14%, transparent);
+    box-shadow: inset 2px 0 0 var(--p-tone-tip);
+  }
+
+  .p-code pre code .line[data-diff='remove'],
+  .p-prose pre .line[data-diff='remove'] {
+    background: color-mix(in oklab, var(--p-tone-danger) 14%, transparent);
+    box-shadow: inset 2px 0 0 var(--p-tone-danger);
+  }
+
+  .p-code:not(.p-code-lines) pre code .line[data-diff='add']::before,
+  .p-code:not(.p-code-lines) pre code .line[data-diff='remove']::before {
+    position: absolute;
+    left: 0.375rem;
+    font-weight: 650;
+    user-select: none;
+  }
+
+  .p-code:not(.p-code-lines) pre code .line[data-diff='add']::before {
+    content: '+';
+    color: var(--p-tone-tip);
+  }
+
+  .p-code:not(.p-code-lines) pre code .line[data-diff='remove']::before {
+    content: '-';
+    color: var(--p-tone-danger);
+  }
+
+  .p-code pre code .line[data-severity='error'],
+  .p-prose pre .line[data-severity='error'] {
+    background: color-mix(in oklab, var(--p-tone-danger) 14%, transparent);
+    box-shadow: inset 3px 0 0 var(--p-tone-danger);
+  }
+
+  .p-code pre code .line[data-severity='warning'],
+  .p-prose pre .line[data-severity='warning'] {
+    background: color-mix(in oklab, var(--p-tone-warning) 15%, transparent);
+    box-shadow: inset 3px 0 0 var(--p-tone-warning);
+  }
+
+  .p-code pre[data-has-focus] code .line:not([data-focus]),
+  .p-prose pre[data-has-focus] .line:not([data-focus]) {
+    opacity: 0.62;
+    transition:
+      opacity var(--p-dur) var(--p-ease),
+      filter var(--p-dur) var(--p-ease);
+  }
+
+  @media (hover: hover) and (pointer: fine) {
+    .p-code pre[data-has-focus] code .line:not([data-focus]),
+    .p-prose pre[data-has-focus] .line:not([data-focus]) {
+      filter: blur(0.45px);
+    }
+  }
+
+  .p-code
+    pre[data-has-focus]:is(:hover, :focus, :focus-within)
+    code
+    .line:not([data-focus]),
+  .p-prose
+    pre[data-has-focus]:is(:hover, :focus, :focus-within)
+    .line:not([data-focus]) {
+    opacity: 1;
+    filter: none;
   }
 
   .p-code.p-code-lines pre code {
@@ -695,10 +764,54 @@
     user-select: none;
   }
 
+  .p-code.p-code-lines pre code .line[data-diff='add']::before {
+    color: var(--p-tone-tip);
+    border-right-color: var(--p-tone-tip);
+  }
+
+  .p-code.p-code-lines pre code .line[data-diff='remove']::before {
+    color: var(--p-tone-danger);
+    border-right-color: var(--p-tone-danger);
+  }
+
   /* Focus ring inside prose & docs components */
   .p-prose :focus-visible,
   .p-code :focus-visible {
     outline: 2px solid var(--p-accent);
     outline-offset: 2px;
+  }
+}
+
+@media print {
+  .p-code-copy,
+  .p-mermaid-toggle,
+  .p-heading-anchor {
+    display: none !important;
+  }
+
+  .p-prose :where(h1, h2, h3, h4, h5, h6) {
+    break-after: avoid;
+  }
+
+  .p-prose
+    :where(pre, blockquote, figure, table, .p-code, .p-callout, .p-card) {
+    break-inside: avoid;
+  }
+
+  .p-prose pre,
+  .p-code-pre {
+    white-space: pre-wrap !important;
+    overflow-wrap: anywhere !important;
+    overflow: visible !important;
+  }
+
+  .p-code pre code {
+    width: auto !important;
+  }
+
+  .p-code pre[data-has-focus] code .line:not([data-focus]),
+  .p-prose pre[data-has-focus] .line:not([data-focus]) {
+    opacity: 1 !important;
+    filter: none !important;
   }
 }

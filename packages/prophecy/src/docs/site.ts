@@ -1,4 +1,8 @@
-import type { DocsFooterConfig } from '#src/docs/shell/helpers.ts'
+import type {
+  DocsBannerConfig,
+  DocsFooterConfig,
+  DocsSocialLink,
+} from '#src/docs/shell/helpers.ts'
 import { localize, path_of } from '#src/i18n.ts'
 import type { Site } from '#src/resolve.ts'
 
@@ -82,4 +86,52 @@ export function build_site_footer(
       })),
     })),
   }
+}
+
+/**
+ * The site's `[banner]`, localized, with optional `to` resolved for
+ * `locale`.
+ */
+export function build_site_banner(
+  site: Site,
+  locale: string,
+): DocsBannerConfig | undefined {
+  const { banner } = site.spec
+
+  if (!banner) return undefined
+  return {
+    id: banner.id,
+    text: localize(site.spec, banner.text, locale),
+    ...(banner.to ? { href: href_of(site, locale, banner.to) } : {}),
+    tone: banner.tone,
+    dismissible: banner.dismissible,
+  }
+}
+
+function social_fallback_label(
+  icon: string | undefined,
+  href: string,
+): string {
+  if (icon) return humanize_slug(icon)
+  try {
+    return new URL(href).hostname.replace(/^www\./, '')
+  } catch {
+    return href
+  }
+}
+
+/**
+ * The site's `[[site.social]]` links, localized for `locale`.
+ */
+export function build_site_social(
+  site: Site,
+  locale: string,
+): DocsSocialLink[] {
+  return site.spec.site.social.map((item) => ({
+    label: item.label
+      ? localize(site.spec, item.label, locale)
+      : social_fallback_label(item.icon, item.href),
+    href: item.href,
+    ...(item.icon ? { icon: item.icon } : {}),
+  }))
 }

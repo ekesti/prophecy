@@ -1,5 +1,11 @@
 import { createClipboard, writeClipboard } from './clipboard.ts'
 import Dropdown from './dropdown.svelte'
+import {
+  createFocusRestorer,
+  getFocusable,
+  lockBodyScroll,
+  trapFocus,
+} from './focus-trap.ts'
 import FooterShell from './footer-shell.svelte'
 import GithubIcon from './github-icon.svelte'
 import KbdChip from './kbd-chip.svelte'
@@ -13,6 +19,15 @@ export type {
   ClipboardHost,
   ClipboardOptions,
 } from './clipboard.ts'
+export type {
+  FocusableElement,
+  FocusBodyElement,
+  FocusContainer,
+  FocusKeyEvent,
+  FocusRestorer,
+  FocusStyleLike,
+  FocusTrapHost,
+} from './focus-trap.ts'
 export type {
   SeoAlternate,
   SeoArticle,
@@ -37,14 +52,18 @@ export const prophecyUi = {
 
 export {
   createClipboard,
+  createFocusRestorer,
   Dropdown,
   escapeJsonLd,
   FooterShell,
+  getFocusable,
   GithubIcon,
   jsonLdScriptTag,
   KbdChip,
+  lockBodyScroll,
   SearchTrigger,
   SeoHead,
   TopbarShell,
+  trapFocus,
   writeClipboard,
 }

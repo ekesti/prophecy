@@ -6,6 +6,7 @@
 -->
 <script lang="ts">
   import { page } from '$app/state'
+  import { tick } from 'svelte'
   import type { Snippet } from 'svelte'
 
   import type {
@@ -14,16 +15,29 @@
     DocsVersionLink,
     NavSection,
   } from '#src/docs/nav.ts'
-  import type { SearchRecord } from '#src/docs/search-client.ts'
+  import type { SearchIndex } from '#src/docs/search-client.ts'
   import { docsStrings } from '#src/docs/strings.ts'
+  import type { ProphecySlots } from '#src/plugin.ts'
   import type { Icon, SiteLogo } from '#src/spec/schema.ts'
-  import { GithubIcon } from '#src/ui/index.ts'
+  import {
+    createFocusRestorer,
+    getFocusable,
+    lockBodyScroll,
+    trapFocus,
+  } from '#src/ui/focus-trap.ts'
 
-  import { isExternalHref, repoLabel } from './helpers.ts'
+  import ForgeIcon from './forge-icon.svelte'
+  import {
+    isExternalHref,
+    repoLabel,
+    resolveSlotComponent,
+  } from './helpers.ts'
   import type {
+    DocsBannerConfig,
     DocsFooterConfig,
     DocsLocaleLink,
     DocsRepoConfig,
+    DocsSocialLink,
     DocsThemeConfig,
   } from './helpers.ts'
   import LocaleSwitcher from './locale-switcher.svelte'
@@ -32,6 +46,7 @@
   import SheetEdge from './sheet-edge.svelte'
   import { setDocsShellState } from './shell-state.ts'
   import SidebarTree from './sidebar-tree.svelte'
+  import SiteBanner from './site-banner.svelte'
   import SiteFooter from './site-footer.svelte'
   import VersionSwitcher from './version-switcher.svelte'
 
@@ -44,20 +59,44 @@
     readonly siteSecondaryLogo?: Icon
     readonly theme?: DocsThemeConfig
     readonly repo?: DocsRepoConfig
+    readonly social?: readonly DocsSocialLink[]
+    readonly banner?: DocsBannerConfig
     readonly footer?: DocsFooterConfig
     readonly nav: readonly NavSection[]
     readonly versions: readonly DocsVersionLink[]
-    readonly loadSearchIndex?: (
-      locale: string,
-    ) => Promise<readonly SearchRecord[]>
+    readonly slots?: ProphecySlots
+    readonly loadSearchIndex?: (locale: string) => Promise<SearchIndex>
     readonly children: Snippet
   }
 
-  let { children, footer, siteDescription, ...chrome }: Props = $props()
+  let {
+    children,
+    footer,
+    siteDescription,
+    banner,
+    slots,
+    ...chrome
+  }: Props = $props()
+
+  const focusRestorer = createFocusRestorer()
 
   let menuOpen = $state(false)
   let searchOpen = $state(false)
   let lastPathname = ''
+  let bannerEl = $state<HTMLDivElement | undefined>(undefined)
+  let menuEl = $state<HTMLDivElement | undefined>(undefined)
+  let bannerOffset = $state<number | undefined>(undefined)
+
+  const BannerSlot = $derived(resolveSlotComponent(slots, 'banner'))
+  const FooterBeforeSlot = $derived(
+    resolveSlotComponent(slots, 'footerBefore'),
+  )
+  const FooterAfterSlot = $derived(
+    resolveSlotComponent(slots, 'footerAfter'),
+  )
+  const bannerId = $derived(
+    !BannerSlot && banner?.dismissible ? banner.id : undefined,
+  )
 
   setDocsShellState({
     get menuOpen() {
@@ -158,11 +197,49 @@
   }
 
   function handleWindowKeydown(event: KeyboardEvent): void {
-    if (menuOpen && event.key === 'Escape') {
+    if (!menuOpen) return
+    if (event.key === 'Escape') {
       event.preventDefault()
       closeMenu()
+      return
     }
+    if (event.key === 'Tab' && menuEl) trapFocus(menuEl, event)
   }
+
+  function focusMenuStart(): void {
+    const target = menuEl ? getFocusable(menuEl)[0] : undefined
+
+    if (target) target.focus()
+    else menuEl?.focus()
+  }
+
+  $effect(() => {
+    const el = bannerEl
+
+    if (!el || typeof window === 'undefined') {
+      bannerOffset = undefined
+      return
+    }
+    let measured = el.getBoundingClientRect().height
+    const syncOffset = (): void => {
+      const next = Math.max(0, Math.round(measured - window.scrollY))
+
+      if (bannerOffset !== next) bannerOffset = next
+    }
+    const syncHeight = (): void => {
+      measured = el.getBoundingClientRect().height
+      syncOffset()
+    }
+    const observer = new ResizeObserver(syncHeight)
+
+    observer.observe(el)
+    syncHeight()
+    window.addEventListener('scroll', syncOffset, { passive: true })
+    return () => {
+      observer.disconnect()
+      window.removeEventListener('scroll', syncOffset)
+    }
+  })
 
   $effect(() => {
     const next = page.url.pathname
@@ -172,31 +249,54 @@
   })
 
   $effect(() => {
-    if (!menuOpen || typeof document === 'undefined') return
-    const previous = document.body.style.overflow
+    if (!menuOpen) return
+    focusRestorer.capture()
+    const releaseScroll = lockBodyScroll()
 
-    document.body.style.overflow = 'hidden'
+    void tick().then(focusMenuStart)
     return () => {
-      document.body.style.overflow = previous
+      releaseScroll()
+      focusRestorer.restore()
     }
   })
 </script>
 
 <svelte:window onkeydown={handleWindowKeydown} />
 
-<div class="p-shell">
+<div
+  class="p-shell"
+  style:--p-banner-offset={bannerOffset !== undefined
+    ? `${bannerOffset}px`
+    : undefined}
+>
   <div class="p-shell-field" aria-hidden="true"></div>
   <div class="p-shell-rails" aria-hidden="true"></div>
   <a class="p-skip" href="#p-main-content">
     {docsStrings.nav.skipToContent()}
   </a>
 
-  <NavRail {...chrome} {languages} {searchEnabled} />
+  {#if BannerSlot || banner}
+    <div class="p-shell-banner" bind:this={bannerEl}>
+      {#if BannerSlot}
+        <BannerSlot />
+      {:else if banner}
+        <SiteBanner {banner} />
+      {/if}
+    </div>
+  {/if}
+
+  <NavRail {...chrome} {bannerId} {slots} {languages} {searchEnabled} />
 
   <div class="p-shell-content">
     {@render children()}
   </div>
   <div class="p-shell-seam"><SheetEdge side="bottom" /></div>
+
+  {#if FooterBeforeSlot}
+    <div class="p-shell-slot">
+      <FooterBeforeSlot />
+    </div>
+  {/if}
 
   <SiteFooter
     siteTitle={chrome.siteTitle}
@@ -204,27 +304,35 @@
     homeHref={chrome.homeHref}
     {footer}
     repo={chrome.repo}
+    social={chrome.social}
   />
+
+  {#if FooterAfterSlot}
+    <div class="p-shell-slot">
+      <FooterAfterSlot />
+    </div>
+  {/if}
 
   {#if menuOpen}
     <div class="p-shell-menu-root">
-      <button
-        type="button"
+      <div
         class="p-shell-menu-backdrop"
         transition:reveal={'scrim'}
-        aria-label={docsStrings.nav.closeMenu()}
+        aria-hidden="true"
         onclick={closeMenu}
-      ></button>
+      ></div>
       <div
+        bind:this={menuEl}
         class="p-shell-menu"
         transition:reveal={'menu'}
         role="dialog"
         aria-modal="true"
-        aria-label={docsStrings.nav.collections()}
+        aria-label={docsStrings.nav.mobile()}
+        tabindex="-1"
       >
         <nav
           class="p-shell-menu-scroll p-thin-scroll"
-          aria-label={docsStrings.nav.collections()}
+          aria-label={docsStrings.nav.mobile()}
         >
           {#if chrome.nav.length > 0}
             <ul class="p-shell-menu-nav">
@@ -289,7 +397,7 @@
             </div>
           {/if}
 
-          {#if chrome.versions.length > 0 || languages.length > 1 || chrome.repo}
+          {#if chrome.versions.length > 0 || languages.length > 1 || chrome.repo || (chrome.social?.length ?? 0) > 0}
             <div class="p-shell-menu-meta">
               {#if chrome.versions.length > 0}
                 <VersionSwitcher versions={chrome.versions} />
@@ -297,6 +405,18 @@
               {#if languages.length > 1}
                 <LocaleSwitcher locale={chrome.locale} {languages} />
               {/if}
+              {#each chrome.social ?? [] as item (`${item.href}-${item.label}`)}
+                <a
+                  href={item.href}
+                  class="p-key p-key-icon"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={item.label}
+                  title={item.label}
+                >
+                  <ForgeIcon icon={item.icon} href={item.href} size={14} />
+                </a>
+              {/each}
               {#if chrome.repo}
                 <a
                   href={chrome.repo.url}
@@ -306,7 +426,7 @@
                   aria-label={repoAriaLabel}
                   title={repoAriaLabel}
                 >
-                  <GithubIcon size={14} />
+                  <ForgeIcon href={chrome.repo.url} size={14} />
                   <span>{repoText}</span>
                 </a>
               {/if}
@@ -370,6 +490,8 @@
      `--p-sheet-w`/`-x` ease to it: the sheet behind the page, its rails,
      the header, the panes and the footer. */
   .p-shell {
+    --p-banner-offset: 0px;
+    --p-top-offset: calc(var(--p-header-h) + var(--p-banner-offset, 0px));
     --p-frame: var(--p-frame-landing);
     --p-room: 0px;
     --p-room-end: 0px;
@@ -386,6 +508,24 @@
       100vw - var(--p-room-a) - var(--p-room-end-a)
     );
     --p-sheet-x: max(var(--p-room-a), (100vw - var(--p-sheet-w)) / 2);
+  }
+
+  .p-shell:has(:global(.p-site-banner)) {
+    --p-banner-offset: var(--p-banner-h, 2.375rem);
+  }
+
+  :global(:root[data-banner-dismissed])
+    .p-shell:has(:global(.p-site-banner)) {
+    --p-banner-offset: 0px;
+  }
+
+  .p-shell-banner {
+    flex: none;
+  }
+
+  .p-shell-slot {
+    width: var(--p-sheet-w);
+    margin-left: var(--p-sheet-x);
   }
 
   .p-shell:has(:global(.p-shell-body)) {
@@ -508,7 +648,8 @@
   /* A new kind of page settles in as the sheet moves. Only the page's
      own column moves, never an ancestor of the fixed panes. */
   @media (prefers-reduced-motion: no-preference) {
-    .p-shell-content :global(:is(.p-landing, .p-shell-body > .p-main)) {
+    .p-shell-content
+      :global(:is(.p-landing, .p-page, .p-shell-body > .p-main)) {
       animation: p-page-in 420ms var(--p-settle) both;
     }
   }
@@ -525,21 +666,18 @@
      sheet, and settle in when a docs page opens. */
   :global(.p-pane) {
     position: fixed;
-    top: calc(var(--p-header-h) + var(--p-pane-edge));
+    top: calc(var(--p-top-offset) + var(--p-pane-edge));
     z-index: 45;
     display: flex;
     flex-direction: column;
     width: var(--p-pane-w);
-    max-height: calc(100dvh - var(--p-header-h) - 2 * var(--p-pane-edge));
+    max-height: calc(100dvh - var(--p-top-offset) - 2 * var(--p-pane-edge));
     isolation: isolate;
     overflow: hidden;
     border: 1px solid var(--p-rail);
     border-radius: 12px;
     background: var(--p-bg);
     box-shadow: var(--p-elevation);
-    transition:
-      opacity 360ms var(--p-settle),
-      translate 520ms var(--p-settle);
   }
 
   :global(.p-pane)::before {
@@ -553,10 +691,18 @@
     pointer-events: none;
   }
 
-  @starting-style {
+  @media (prefers-reduced-motion: no-preference) {
     :global(.p-pane) {
-      opacity: 0;
-      translate: 0 10px;
+      transition:
+        opacity 360ms var(--p-settle),
+        translate 520ms var(--p-settle);
+    }
+
+    @starting-style {
+      :global(.p-pane) {
+        opacity: 0;
+        translate: 0 10px;
+      }
     }
   }
 
@@ -595,14 +741,14 @@
   /* Animated mobile dropdown menu anchored directly under the header. */
   .p-shell-menu-root {
     position: fixed;
-    inset: var(--p-header-h) 0 0;
+    inset: var(--p-top-offset) 0 0;
     z-index: 60;
     display: none;
   }
 
   .p-shell-menu-backdrop {
     position: fixed;
-    inset: var(--p-header-h) 0 0;
+    inset: var(--p-top-offset) 0 0;
     z-index: 0;
     border: 0;
     padding: 0;
@@ -620,7 +766,7 @@
     display: flex;
     flex-direction: column;
     width: var(--p-sheet-w);
-    max-height: calc(100dvh - var(--p-header-h) - 1rem);
+    max-height: calc(100dvh - var(--p-top-offset) - 1rem);
     margin-left: var(--p-sheet-x);
     overflow: hidden;
     border-top: 1px solid var(--p-border);

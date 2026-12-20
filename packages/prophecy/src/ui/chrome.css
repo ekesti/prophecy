@@ -12,18 +12,18 @@
     --p-bar-pad-x: 12px;
     --p-bar-gap: 28px;
     --p-bar-radius: 8px;
-    --p-bar-bg: var(--p-surface, #171614);
-    --p-bar-fg: var(--p-fg, #e6dfd1);
+    --p-bar-bg: var(--p-surface, #141414);
+    --p-bar-fg: var(--p-fg, #f5f5f5);
     --p-bar-border: 0;
 
     --p-footer-h: 56px;
     --p-footer-pad-x: 12px;
     --p-footer-gap: 24px;
     --p-footer-radius: 8px;
-    --p-footer-bg: var(--p-surface, #171614);
+    --p-footer-bg: var(--p-surface, #141414);
     --p-footer-fg: var(
       --p-fg-muted,
-      color-mix(in oklab, #e6dfd1 62%, #171614)
+      color-mix(in oklab, #f5f5f5 62%, #141414)
     );
     --p-footer-border: 0;
 
@@ -34,17 +34,17 @@
     --p-key-radius: 6px;
     --p-key-bg: color-mix(
       in oklab,
-      var(--p-fg, #e6dfd1) 10%,
+      var(--p-fg, #f5f5f5) 10%,
       var(--p-bar-bg, transparent)
     );
-    --p-key-fg: var(--p-fg-muted, #b3aea6);
+    --p-key-fg: var(--p-fg-muted, #a3a3a3);
     --p-key-ring: color-mix(
       in oklab,
-      var(--p-fg, #e6dfd1) 20%,
+      var(--p-fg, #f5f5f5) 20%,
       transparent
     );
-    --p-key-active-bg: var(--p-fg, #e6dfd1);
-    --p-key-active-fg: var(--p-bg, #171614);
+    --p-key-active-bg: var(--p-fg, #f5f5f5);
+    --p-key-active-fg: var(--p-bg, #141414);
     --p-key-active-ring: var(--p-key-active-bg);
     --p-key-dur: 240ms;
 
@@ -55,35 +55,36 @@
     --p-kbd-ring: transparent;
     --p-kbd-font: var(--p-font-mono, ui-monospace, monospace);
 
-    --p-focus-ring: var(--p-accent, #e07a52);
+    --p-focus-ring: var(--p-accent, #2563eb);
 
-    --p-menu-bg: var(--p-bg, var(--p-surface, #171614));
-    --p-menu-fg: var(--p-fg, #e6dfd1);
+    --p-menu-bg: var(--p-bg, var(--p-surface, #141414));
+    --p-menu-fg: var(--p-fg, #f5f5f5);
     --p-menu-border: var(
       --p-border-strong,
-      color-mix(in oklab, var(--p-fg, #e6dfd1) 22%, transparent)
+      color-mix(in oklab, var(--p-fg, #f5f5f5) 22%, transparent)
     );
     --p-menu-shadow: var(
       --p-elevation,
-      0 4px 12px #1716141f,
-      0 16px 40px #17161438
+      0 4px 12px #1414141f,
+      0 16px 40px #14141438
     );
 
     --p-scroll-width: 5px;
     --p-scroll-thumb: color-mix(
       in oklab,
-      var(--p-fg, #e6dfd1) 22%,
+      var(--p-fg, #f5f5f5) 22%,
       transparent
     );
     --p-scroll-thumb-hover: color-mix(
       in oklab,
-      var(--p-fg, #e6dfd1) 38%,
+      var(--p-fg, #f5f5f5) 38%,
       transparent
     );
   }
 
   @media (prefers-reduced-motion: reduce) {
     :root {
+      --p-dur: 0ms;
       --p-key-dur: 0ms;
     }
   }

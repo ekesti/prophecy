@@ -5,24 +5,38 @@
 -->
 <script lang="ts">
   import '#src/docs/styles/prose.css'
+  import { resolve } from '$app/paths'
+  import { page } from '$app/state'
+  import Check from '@lucide/svelte/icons/check'
+  import Copy from '@lucide/svelte/icons/copy'
   import ExternalLink from '@lucide/svelte/icons/external-link'
+  import FileText from '@lucide/svelte/icons/file-text'
   import Pencil from '@lucide/svelte/icons/pencil'
+  import { setContext } from 'svelte'
   import type { Snippet } from 'svelte'
 
+  import { setTocContext } from '#src/docs/components/toc-context.ts'
   import type { TocItem } from '#src/docs/markdown.ts'
-  import type { DocsPageMeta, NavSection } from '#src/docs/nav.ts'
+  import type { DocsPageMeta } from '#src/docs/nav.ts'
   import { docsStrings } from '#src/docs/strings.ts'
+  import type { ProphecySlots } from '#src/plugin.ts'
+  import { createClipboard, Dropdown } from '#src/ui/index.ts'
 
   import DocsBreadcrumbs from './docs-breadcrumbs.svelte'
   import DocsPagination from './docs-pagination.svelte'
   import DocsSidebar from './docs-sidebar.svelte'
   import DocsToc from './docs-toc.svelte'
-  import type { DocsRepoConfig } from './helpers.ts'
+  import { isExternalHref, resolveSlotComponent } from './helpers.ts'
   import { reveal } from './motion.ts'
   import PageScrollbar from './page-scrollbar.svelte'
 
+  const IMAGE_ZOOM_KEY = Symbol.for('prophecy:image-zoom')
+  const DATE_SENTINEL = '\u0000'
+  const WIDE_TOC_QUERY = '(min-width: 88.5rem)'
+
   interface Props {
     readonly slug: string
+    readonly locale?: string
     readonly title?: string
     readonly description?: string
     readonly cover?: string
@@ -31,14 +45,19 @@
     readonly canonical?: string
     readonly toc?: readonly TocItem[]
     readonly showToc?: boolean
+    readonly markdownPath?: string
+    readonly markdownHref?: string
+    readonly aiActions?: boolean
+    readonly lastUpdated?: string
+    readonly imageZoom?: boolean
     readonly meta: DocsPageMeta
-    readonly nav?: readonly NavSection[]
-    readonly repo?: DocsRepoConfig
+    readonly slots?: ProphecySlots
     readonly children?: Snippet
   }
 
   let {
     slug,
+    locale = 'en',
     title,
     description,
     cover,
@@ -47,19 +66,263 @@
     canonical,
     toc = [],
     showToc = true,
+    markdownPath,
+    markdownHref,
+    aiActions = true,
+    lastUpdated,
+    imageZoom = true,
     meta,
-    nav = [],
-    repo,
+    slots,
     children,
   }: Props = $props()
 
+  setTocContext(() => toc)
+  setContext(IMAGE_ZOOM_KEY, () => imageZoom)
+
   const uid = $props.id()
   const printWindowId = `${uid}-print-window`
+  let copiedMarkdown = $state(false)
+  let copyFailedMarkdown = $state(false)
+  let copyingMarkdown = $state(false)
+  let isWideToc = $state(true)
+  let failTimer: ReturnType<typeof setTimeout> | undefined
+
+  const DocBeforeSlot = $derived(resolveSlotComponent(slots, 'docBefore'))
+  const DocAfterSlot = $derived(resolveSlotComponent(slots, 'docAfter'))
+  const hasAsideSlots = $derived(
+    Boolean(
+      resolveSlotComponent(slots, 'asideTop') ||
+      resolveSlotComponent(slots, 'asideBottom'),
+    ),
+  )
+
+  const clipboard = createClipboard({
+    onChange(next) {
+      copiedMarkdown = next
+      if (next) {
+        copyFailedMarkdown = false
+        clearTimeout(failTimer)
+      }
+    },
+  })
+
+  $effect(() => () => {
+    clearTimeout(failTimer)
+    clipboard.destroy()
+  })
+
+  $effect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return
+    const media = window.matchMedia(WIDE_TOC_QUERY)
+    const sync = (): void => {
+      isWideToc = media.matches
+    }
+
+    sync()
+    media.addEventListener('change', sync)
+    return () => media.removeEventListener('change', sync)
+  })
+
+  const resolvePath = resolve as (pathname: string) => string
+
+  function resolveLocalMarkdownPath(
+    path: string | undefined,
+    href: string | undefined,
+  ): string | undefined {
+    const candidate =
+      path ?? (href && !isExternalHref(href) ? href : undefined)
+
+    if (candidate) {
+      return resolvePath(candidate.replace(/^\/+/, ''))
+    }
+    return href
+  }
+
+  function resolveMarkdownUrl(href: string): string {
+    if (isExternalHref(href)) return href
+    const origin =
+      typeof window !== 'undefined'
+        ? window.location.origin
+        : page.url.origin
+
+    return new URL(href, origin).href
+  }
+
+  function aiPromptUrl(base: string, href: string): string {
+    const prompt = `Read ${resolveMarkdownUrl(href)} and help me answer questions about it.`
+
+    return `${base}?q=${encodeURIComponent(prompt)}`
+  }
+
+  function formatUpdatedDate(iso: string, tag: string): string {
+    const parsed = new Date(iso)
+
+    if (Number.isNaN(parsed.getTime())) return iso
+    try {
+      return new Intl.DateTimeFormat(tag, {
+        dateStyle: 'medium',
+        timeZone: 'UTC',
+      }).format(parsed)
+    } catch {
+      return parsed.toISOString().slice(0, 10)
+    }
+  }
+
+  function markCopyFailed(): void {
+    copyFailedMarkdown = true
+    clearTimeout(failTimer)
+    failTimer = setTimeout(() => {
+      copyFailedMarkdown = false
+    }, 1800)
+  }
+
+  async function fetchAndCopyMarkdown(path: string): Promise<boolean> {
+    try {
+      const response = await fetch(path)
+
+      if (!response.ok) return false
+      return await clipboard.copy(await response.text())
+    } catch {
+      return false
+    }
+  }
+
+  async function handleCopyMarkdown(): Promise<void> {
+    if (!localMarkdownPath || copyingMarkdown) return
+    copyingMarkdown = true
+    copyFailedMarkdown = false
+    try {
+      if (!(await fetchAndCopyMarkdown(localMarkdownPath))) markCopyFailed()
+    } finally {
+      copyingMarkdown = false
+    }
+  }
+
   const hasToc = $derived(showToc && toc.length > 0)
+  const localMarkdownPath = $derived(
+    resolveLocalMarkdownPath(markdownPath, markdownHref),
+  )
+  const promptMarkdownTarget = $derived(markdownHref ?? localMarkdownPath)
+  const showAiActions = $derived(
+    aiActions !== false && Boolean(localMarkdownPath),
+  )
+  const claudeHref = $derived(
+    promptMarkdownTarget
+      ? aiPromptUrl('https://claude.ai/new', promptMarkdownTarget)
+      : '',
+  )
+  const chatGptHref = $derived(
+    promptMarkdownTarget
+      ? aiPromptUrl('https://chatgpt.com/', promptMarkdownTarget)
+      : '',
+  )
+  const markdownCopyStatus = $derived(
+    copiedMarkdown
+      ? docsStrings.page.copied()
+      : copyFailedMarkdown
+        ? docsStrings.page.copyFailed()
+        : '',
+  )
+  const formattedLastUpdated = $derived(
+    lastUpdated ? formatUpdatedDate(lastUpdated, locale) : undefined,
+  )
+  const lastUpdatedParts = $derived(
+    docsStrings.page
+      .lastUpdated({ date: DATE_SENTINEL })
+      .split(DATE_SENTINEL),
+  )
   const showTrail = $derived(
     meta.breadcrumbs.length > 1 || meta.breadcrumbs[0]?.title !== title,
   )
+  const showRegister = $derived(
+    (showTrail && meta.breadcrumbs.length > 0) ||
+      Boolean(badge) ||
+      showAiActions,
+  )
 </script>
+
+{#snippet pageAiControl()}
+  {#if showAiActions && localMarkdownPath}
+    <div class="p-ai-actions">
+      <button
+        type="button"
+        class="p-ai-copy"
+        class:is-copied={copiedMarkdown}
+        class:is-failed={copyFailedMarkdown}
+        disabled={copyingMarkdown}
+        onclick={() => {
+          void handleCopyMarkdown()
+        }}
+      >
+        {#if copiedMarkdown}
+          <Check size={12} strokeWidth={2.2} aria-hidden="true" />
+          <span>{docsStrings.page.copied()}</span>
+        {:else if copyFailedMarkdown}
+          <Copy size={12} strokeWidth={2} aria-hidden="true" />
+          <span>{docsStrings.page.copyFailed()}</span>
+        {:else}
+          <Copy size={12} strokeWidth={2} aria-hidden="true" />
+          <span>{docsStrings.page.copyMarkdown()}</span>
+        {/if}
+      </button>
+      <span class="p-sr-only" role="status" aria-live="polite">
+        {markdownCopyStatus}
+      </span>
+      <Dropdown
+        label={docsStrings.page.aiActions()}
+        menuLabel={docsStrings.page.aiActions()}
+        align="end"
+        chevronSize={12}
+        class="p-ai-dropdown"
+        triggerClass="p-ai-menu-btn"
+        menuClass="p-ai-menu"
+      >
+        {#snippet trigger()}{/snippet}
+        {#snippet menu({ close })}
+          <li role="none">
+            <a
+              href={localMarkdownPath}
+              role="menuitem"
+              class="p-ai-menu-item"
+              target="_blank"
+              rel="noopener noreferrer"
+              onclick={close}
+            >
+              <FileText size={13} strokeWidth={2} aria-hidden="true" />
+              <span>{docsStrings.page.viewMarkdown()}</span>
+            </a>
+          </li>
+          <li role="none">
+            <a
+              href={claudeHref}
+              role="menuitem"
+              class="p-ai-menu-item"
+              target="_blank"
+              rel="noopener noreferrer"
+              onclick={close}
+            >
+              <ExternalLink size={13} strokeWidth={2} aria-hidden="true" />
+              <span>{docsStrings.page.openInClaude()}</span>
+            </a>
+          </li>
+          <li role="none">
+            <a
+              href={chatGptHref}
+              role="menuitem"
+              class="p-ai-menu-item"
+              target="_blank"
+              rel="noopener noreferrer"
+              onclick={close}
+            >
+              <ExternalLink size={13} strokeWidth={2} aria-hidden="true" />
+              <span>{docsStrings.page.openInChatGpt()}</span>
+            </a>
+          </li>
+        {/snippet}
+      </Dropdown>
+    </div>
+  {/if}
+{/snippet}
 
 <div class="p-shell-body">
   <DocsSidebar
@@ -68,31 +331,36 @@
     tree={meta.tree}
     collections={meta.collections}
     outlines={meta.outlines}
-    {nav}
-    versions={meta.versions}
-    {repo}
     currentSlug={slug}
+    {slots}
   />
 
   <main id="p-main-content" class="p-main" tabindex="-1">
     {#key slug}
-      <article class="p-article" in:reveal={'page'}>
+      <article
+        class="p-article"
+        data-image-zoom={imageZoom === false ? 'off' : undefined}
+        in:reveal={'page'}
+      >
         {#if hasToc}
           <div class="p-toc-inline-wrap">
-            <DocsToc items={toc} variant="inline" />
+            <DocsToc items={toc} variant="inline" observe={!isWideToc} />
           </div>
         {/if}
 
         {#if title || description}
           <header class="p-page-head" class:illustrated={cover}>
             <div class="p-page-title-row">
-              {#if (showTrail && meta.breadcrumbs.length) || badge}
+              {#if showRegister}
                 <div class="p-register">
-                  {#if showTrail && meta.breadcrumbs.length}
-                    <DocsBreadcrumbs items={meta.breadcrumbs} />
-                  {:else if badge}
-                    <span class="p-page-badge">{badge}</span>
-                  {/if}
+                  <div class="p-register-start">
+                    {#if showTrail && meta.breadcrumbs.length}
+                      <DocsBreadcrumbs items={meta.breadcrumbs} />
+                    {:else if badge}
+                      <span class="p-page-badge">{badge}</span>
+                    {/if}
+                  </div>
+                  {@render pageAiControl()}
                 </div>
               {/if}
               {#if title}
@@ -119,9 +387,14 @@
               </svg>
             {/if}
           </header>
-        {:else if meta.breadcrumbs.length}
+        {:else if meta.breadcrumbs.length || showAiActions}
           <div class="p-register">
-            <DocsBreadcrumbs items={meta.breadcrumbs} />
+            <div class="p-register-start">
+              {#if meta.breadcrumbs.length}
+                <DocsBreadcrumbs items={meta.breadcrumbs} />
+              {/if}
+            </div>
+            {@render pageAiControl()}
           </div>
         {/if}
 
@@ -140,28 +413,49 @@
           </aside>
         {/if}
 
+        {#if DocBeforeSlot}
+          <div class="p-doc-slot">
+            <DocBeforeSlot />
+          </div>
+        {/if}
+
         <div class="p-prose">
           {@render children?.()}
         </div>
 
-        {#if meta.editUrl || meta.prev || meta.next}
+        {#if DocAfterSlot}
+          <div class="p-doc-slot">
+            <DocAfterSlot />
+          </div>
+        {/if}
+
+        {#if meta.editUrl || formattedLastUpdated || meta.prev || meta.next}
           <footer class="p-page-foot">
-            {#if meta.editUrl}
+            {#if meta.editUrl || formattedLastUpdated}
               <div class="p-page-actions">
-                <a
-                  href={meta.editUrl}
-                  class="p-edit-link"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <Pencil size={13} strokeWidth={2} aria-hidden="true" />
-                  <span>{docsStrings.page.editPage()}</span>
-                  <ExternalLink
-                    size={12}
-                    strokeWidth={2}
-                    aria-hidden="true"
-                  />
-                </a>
+                {#if formattedLastUpdated && lastUpdated}
+                  <span class="p-last-updated">
+                    {lastUpdatedParts[0]}<time datetime={lastUpdated}
+                      >{formattedLastUpdated}</time
+                    >{lastUpdatedParts[1] ?? ''}
+                  </span>
+                {/if}
+                {#if meta.editUrl}
+                  <a
+                    href={meta.editUrl}
+                    class="p-edit-link"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                  >
+                    <Pencil size={13} strokeWidth={2} aria-hidden="true" />
+                    <span>{docsStrings.page.editPage()}</span>
+                    <ExternalLink
+                      size={12}
+                      strokeWidth={2}
+                      aria-hidden="true"
+                    />
+                  </a>
+                {/if}
               </div>
             {/if}
 
@@ -172,9 +466,9 @@
     {/key}
   </main>
 
-  {#if hasToc}
+  {#if hasToc || hasAsideSlots}
     <div class="p-toc-rail-wrap">
-      <DocsToc items={toc} variant="rail" />
+      <DocsToc items={toc} variant="rail" observe={isWideToc} {slots} />
     </div>
   {/if}
 </div>
@@ -222,10 +516,133 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.375rem 0.625rem;
+    justify-content: space-between;
+    gap: 0.5rem 0.75rem;
     min-width: 0;
     margin-bottom: 0.875rem;
     color: var(--p-fg-subtle);
+  }
+
+  .p-register-start {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.375rem 0.625rem;
+    min-width: 0;
+  }
+
+  .p-ai-actions {
+    display: inline-flex;
+    align-items: center;
+    flex: none;
+    margin-left: auto;
+    border: 1px solid var(--p-border);
+    border-radius: var(--p-radius-xs);
+    background: var(--p-surface);
+  }
+
+  .p-ai-copy {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    height: 1.75rem;
+    padding-inline: 0.55rem;
+    border: 0;
+    border-right: 1px solid var(--p-border);
+    border-radius: var(--p-radius-xs) 0 0 var(--p-radius-xs);
+    background: transparent;
+    color: var(--p-fg-muted);
+    font-family: inherit;
+    font-size: var(--p-text-xs);
+    font-weight: 550;
+    line-height: 1;
+    white-space: nowrap;
+    cursor: pointer;
+    transition:
+      background-color var(--p-dur) var(--p-ease),
+      color var(--p-dur) var(--p-ease);
+  }
+
+  .p-ai-copy:hover,
+  .p-ai-copy:focus-visible {
+    background: var(--p-hover);
+    color: var(--p-fg);
+  }
+
+  .p-ai-copy.is-copied {
+    color: var(--p-tone-tip);
+  }
+
+  .p-ai-copy.is-failed {
+    color: var(--p-tone-danger);
+  }
+
+  .p-ai-actions :global(.p-ai-menu-btn) {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    padding: 0;
+    border: 0;
+    border-radius: 0 var(--p-radius-xs) var(--p-radius-xs) 0;
+    background: transparent;
+    color: var(--p-fg-muted);
+    cursor: pointer;
+    transition:
+      background-color var(--p-dur) var(--p-ease),
+      color var(--p-dur) var(--p-ease);
+  }
+
+  @media (pointer: coarse) {
+    .p-ai-copy {
+      min-height: 2.75rem;
+      padding-inline: 0.75rem;
+    }
+
+    .p-ai-actions :global(.p-ai-menu-btn) {
+      min-width: 2.75rem;
+      min-height: 2.75rem;
+    }
+  }
+
+  .p-ai-actions :global(.p-ai-menu-btn:hover),
+  .p-ai-actions :global(.p-ai-menu-btn:focus-visible),
+  .p-ai-actions :global(.p-ai-menu-btn[aria-expanded='true']) {
+    background: var(--p-hover);
+    color: var(--p-fg);
+  }
+
+  :global(.p-ai-menu) {
+    min-width: 11.5rem;
+    padding: 0.375rem;
+    font-family: var(--p-font-sans);
+    background: var(--p-bg);
+    color: var(--p-fg);
+    border: 1px solid var(--p-border-strong);
+    box-shadow: var(--p-elevation);
+  }
+
+  .p-ai-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.45rem 0.625rem;
+    border-radius: var(--p-radius-xs);
+    color: var(--p-fg-muted);
+    font-size: var(--p-text-xs);
+    font-weight: 550;
+    text-decoration: none;
+    white-space: nowrap;
+    transition:
+      background-color var(--p-dur) var(--p-ease),
+      color var(--p-dur) var(--p-ease);
+  }
+
+  .p-ai-menu-item:hover,
+  .p-ai-menu-item:focus-visible {
+    background: var(--p-surface);
+    color: var(--p-fg);
   }
 
   .p-page-title {
@@ -301,6 +718,36 @@
     }
   }
 
+  @container article (width < 30rem) {
+    .illustrated .p-register {
+      grid-column: 1 / -1;
+      grid-row: 1;
+      align-self: stretch;
+    }
+
+    .illustrated .p-page-title {
+      grid-column: 1;
+      grid-row: 2;
+      align-self: center;
+    }
+
+    .illustrated .p-page-title:first-child {
+      grid-row: 1;
+    }
+
+    .p-print {
+      grid-area: 2 / 2;
+    }
+
+    .illustrated:not(:has(.p-register)) .p-print {
+      grid-area: 1 / 2;
+    }
+
+    .illustrated .p-page-lead {
+      grid-row: 3;
+    }
+  }
+
   .p-fallback-banner {
     display: flex;
     flex-wrap: wrap;
@@ -331,8 +778,16 @@
 
   .p-page-actions {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    justify-content: flex-end;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
+  }
+
+  .p-last-updated {
+    color: var(--p-fg-subtle);
+    font-size: var(--p-text-xs);
+    font-weight: 500;
   }
 
   .p-edit-link {
@@ -346,6 +801,10 @@
     text-decoration: none;
     white-space: nowrap;
     transition: color var(--p-dur) var(--p-ease);
+  }
+
+  .p-edit-link:only-child {
+    margin-left: auto;
   }
 
   .p-edit-link :global(svg) {

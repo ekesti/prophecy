@@ -65,22 +65,94 @@
 
 <ul class="p-tree" class:is-nested={depth > 0}>
   {#each nodes as node (`${node.slug}-${node.name}`)}
-    {@const active = node.slug === currentSlug}
-    {@const hasChildren = node.children.length > 0}
-    {@const expanded = hasChildren && isExpanded(node)}
-    <li class="p-tree-item" class:is-section={depth === 0 && hasChildren}>
-      {#if hasChildren && node.href}
-        <div class="p-tree-branch" class:is-active={active}>
+    {#if node.divider !== undefined}
+      <li
+        class="p-tree-divider"
+        role={node.divider ? undefined : 'presentation'}
+      >
+        {#if node.divider}
+          <span class="p-tree-divider-label">{node.divider}</span>
+        {:else}
+          <span class="p-tree-divider-rule" aria-hidden="true"></span>
+        {/if}
+      </li>
+    {:else}
+      {@const active = node.slug === currentSlug}
+      {@const hasChildren = node.children.length > 0}
+      {@const expanded = hasChildren && isExpanded(node)}
+      <li class="p-tree-item" class:is-section={depth === 0 && hasChildren}>
+        {#if hasChildren && node.href}
+          <div class="p-tree-branch" class:is-active={active}>
+            <a
+              href={node.href}
+              class="p-tree-link is-branch"
+              class:is-active={active}
+              aria-current={active ? 'page' : undefined}
+              title={nodeTitle(node)}
+              onclick={(event) =>
+                handleBranchClick(event, node, active, expanded)}
+            >
+              <span class="p-tree-label">{node.title}</span>
+              {#if node.badge}
+                <span class="p-tree-badge">{node.badge}</span>
+              {/if}
+              {#if node.fallback}
+                <span
+                  class="p-tree-fallback"
+                  title={docsStrings.page.untranslated()}
+                  aria-label={docsStrings.page.untranslated()}
+                ></span>
+              {/if}
+            </a>
+            <button
+              type="button"
+              class="p-tree-toggle"
+              aria-expanded={expanded}
+              aria-label={docsStrings.nav.toggleSection({
+                title: node.title,
+              })}
+              onclick={() => toggleGroup(node)}
+            >
+              <ChevronRight
+                size={12}
+                strokeWidth={1.9}
+                class="p-tree-caret {expanded ? 'is-open' : ''}"
+                aria-hidden="true"
+              />
+            </button>
+          </div>
+        {:else if hasChildren}
+          <button
+            type="button"
+            class="p-tree-group"
+            aria-expanded={expanded}
+            title={nodeTitle(node)}
+            onclick={() => toggleGroup(node)}
+          >
+            <span class="p-tree-label">{node.title}</span>
+            {#if node.badge}
+              <span class="p-tree-badge">{node.badge}</span>
+            {/if}
+            <ChevronRight
+              size={12}
+              strokeWidth={1.9}
+              class="p-tree-caret {expanded ? 'is-open' : ''}"
+              aria-hidden="true"
+            />
+          </button>
+        {:else if node.href}
           <a
             href={node.href}
-            class="p-tree-link is-branch"
+            class="p-tree-link"
             class:is-active={active}
             aria-current={active ? 'page' : undefined}
             title={nodeTitle(node)}
-            onclick={(event) =>
-              handleBranchClick(event, node, active, expanded)}
+            onclick={onNavigate}
           >
             <span class="p-tree-label">{node.title}</span>
+            {#if node.badge}
+              <span class="p-tree-badge">{node.badge}</span>
+            {/if}
             {#if node.fallback}
               <span
                 class="p-tree-fallback"
@@ -89,74 +161,26 @@
               ></span>
             {/if}
           </a>
-          <button
-            type="button"
-            class="p-tree-toggle"
-            aria-expanded={expanded}
-            aria-label={node.title}
-            onclick={() => toggleGroup(node)}
-          >
-            <ChevronRight
-              size={12}
-              strokeWidth={1.9}
-              class="p-tree-caret {expanded ? 'is-open' : ''}"
-              aria-hidden="true"
-            />
-          </button>
-        </div>
-      {:else if hasChildren}
-        <button
-          type="button"
-          class="p-tree-group"
-          aria-expanded={expanded}
-          title={nodeTitle(node)}
-          onclick={() => toggleGroup(node)}
-        >
-          <span class="p-tree-label">{node.title}</span>
-          <ChevronRight
-            size={12}
-            strokeWidth={1.9}
-            class="p-tree-caret {expanded ? 'is-open' : ''}"
-            aria-hidden="true"
-          />
-        </button>
-      {:else if node.href}
-        <a
-          href={node.href}
-          class="p-tree-link"
-          class:is-active={active}
-          aria-current={active ? 'page' : undefined}
-          title={nodeTitle(node)}
-          onclick={onNavigate}
-        >
-          <span class="p-tree-label">{node.title}</span>
-          {#if node.fallback}
-            <span
-              class="p-tree-fallback"
-              title={docsStrings.page.untranslated()}
-              aria-label={docsStrings.page.untranslated()}
-            ></span>
-          {/if}
-        </a>
-      {:else}
-        <span class="p-tree-static">{node.title}</span>
-      {/if}
+        {:else}
+          <span class="p-tree-static">{node.title}</span>
+        {/if}
 
-      {#if expanded}
-        <div
-          transition:slide={{
-            duration: prefersReducedMotion.current ? 0 : 150,
-          }}
-        >
-          <SidebarTree
-            nodes={node.children}
-            {currentSlug}
-            depth={depth + 1}
-            {onNavigate}
-          />
-        </div>
-      {/if}
-    </li>
+        {#if expanded}
+          <div
+            transition:slide={{
+              duration: prefersReducedMotion.current ? 0 : 150,
+            }}
+          >
+            <SidebarTree
+              nodes={node.children}
+              {currentSlug}
+              depth={depth + 1}
+              {onNavigate}
+            />
+          </div>
+        {/if}
+      </li>
+    {/if}
   {/each}
 </ul>
 
@@ -178,6 +202,44 @@
 
   .p-tree-item.is-section + .p-tree-item.is-section {
     margin-top: 0.25rem;
+  }
+
+  .p-tree-divider {
+    margin: 0.75rem 0 0.25rem;
+    padding: 0 0.5rem;
+  }
+
+  .p-tree-divider:first-child {
+    margin-top: 0.125rem;
+  }
+
+  .p-tree-divider-label {
+    display: block;
+    color: var(--p-fg-subtle);
+    font-size: 0.6875rem;
+    font-weight: 650;
+    letter-spacing: 0.06em;
+    line-height: 1.4;
+    text-transform: uppercase;
+  }
+
+  .p-tree-divider-rule {
+    display: block;
+    height: 1px;
+    margin-block: 0.375rem;
+    background: var(--p-border);
+  }
+
+  .p-tree-badge {
+    flex: none;
+    padding: 0.0625rem 0.35rem;
+    border-radius: 999px;
+    background: var(--p-accent-soft);
+    color: var(--p-accent-text, var(--p-accent));
+    font-size: 0.65rem;
+    font-weight: 600;
+    line-height: 1.35;
+    white-space: nowrap;
   }
 
   .p-tree-branch {
@@ -249,7 +311,7 @@
   }
 
   .p-tree-link.is-active {
-    color: var(--p-accent);
+    color: var(--p-accent-text, var(--p-accent));
     font-weight: 560;
     background: color-mix(in oklab, var(--p-accent) 9%, transparent);
   }
@@ -320,9 +382,20 @@
       min-height: 40px;
     }
 
+    .p-tree-toggle {
+      min-width: 40px;
+    }
+
     .p-tree-label {
       white-space: normal;
       overflow-wrap: break-word;
+    }
+  }
+
+  @media (pointer: coarse) {
+    .p-tree-toggle {
+      min-width: 44px;
+      min-height: 44px;
     }
   }
 </style>

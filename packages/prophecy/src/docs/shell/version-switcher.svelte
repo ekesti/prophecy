@@ -33,7 +33,7 @@
     <Dropdown
       label={`${docsStrings.nav.versions()}: ${active.label}`}
       menuLabel={docsStrings.nav.versions()}
-      align="start"
+      align="end"
       chevronSize={12}
       class={className}
       triggerClass="p-key p-version-pill"
@@ -47,28 +47,34 @@
         {#each versions as item (item.label)}
           {@const external = Boolean(item.url && isExternalHref(item.url))}
           <li role="none">
-            {#if item.url && !item.current}
+            {#if item.url}
               <a
                 href={item.url}
                 target={external ? '_blank' : undefined}
                 rel={external ? 'noopener noreferrer' : undefined}
                 role="menuitem"
                 class="p-version-item"
+                class:is-current={item.current}
+                aria-current={item.current ? 'page' : undefined}
                 onclick={close}
               >
                 <span class="p-version-label">{item.label}</span>
                 <span class="p-version-icon" aria-hidden="true">
-                  {#if external}
+                  {#if item.current}
+                    <Check size={13} strokeWidth={2.2} />
+                  {:else if external}
                     <ExternalLink size={12} strokeWidth={2} />
                   {/if}
                 </span>
               </a>
             {:else}
               <span
-                role="menuitem"
+                role="menuitemradio"
+                aria-checked={item.current ? 'true' : 'false'}
+                aria-disabled="true"
+                tabindex="-1"
                 class="p-version-item"
                 class:is-current={item.current}
-                aria-current={item.current ? 'true' : undefined}
               >
                 <span class="p-version-label">{item.label}</span>
                 <span class="p-version-icon" aria-hidden="true">
@@ -160,7 +166,7 @@
 
   .p-version-item.is-current {
     background: var(--p-accent-soft);
-    color: var(--p-accent);
+    color: var(--p-accent-text, var(--p-accent));
     font-weight: 600;
   }
 </style>
