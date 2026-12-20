@@ -1434,6 +1434,62 @@ function highlight_type(element: _Element, lang: string): void {
   }
 }
 
+const BLUEPRINT_LANGS = new Set(['blueprint', 'bp'])
+const BLUEPRINT_VARIANT_KV_RE =
+  /(?:^|\s)variant=(?:"([^"]+)"|'([^']+)'|([a-zA-Z0-9_-]+))(?=\s|$)/i
+const BLUEPRINT_VARIANT_BARE_RE =
+  /(?:^|\s)(draft|sketch|technical|minimal)(?=\s|$)/i
+
+function blueprint_variant_from_meta(meta: string): string | undefined {
+  const kv = BLUEPRINT_VARIANT_KV_RE.exec(meta)
+  const kv_value = kv?.slice(1, 4).find(Boolean)
+
+  if (kv_value) return kv_value.toLowerCase()
+  return BLUEPRINT_VARIANT_BARE_RE.exec(meta)?.[1]?.toLowerCase()
+}
+
+function blueprint_fence_variant(
+  attrs: Record<string, unknown>,
+): string | undefined {
+  if (typeof attrs.variant === 'string' && attrs.variant.trim()) {
+    return attrs.variant.trim().toLowerCase()
+  }
+  return typeof attrs.meta === 'string'
+    ? blueprint_variant_from_meta(attrs.meta)
+    : undefined
+}
+
+function transform_blueprint_pre(el: _Element): void {
+  const found = code_child(el)
+
+  if (!found) return
+  const [, attrs] = el
+  const lang = pre_language(attrs)
+
+  if (!BLUEPRINT_LANGS.has(lang)) return
+  const variant = blueprint_fence_variant(attrs)
+  const next_attrs: Record<string, unknown> = variant
+    ? { source: found.raw, variant }
+    : { source: found.raw }
+
+  el.splice(0, el.length, 'blueprint', next_attrs)
+}
+
+/**
+ * Comark post-plugin that transforms fenced `blueprint` and `bp` code
+ * blocks into `blueprint` component nodes with `{ source, variant? }`.
+ */
+export function blueprint_blocks() {
+  return defineComarkPlugin(() => ({
+    name: 'prophecy-blueprint-blocks',
+    post(state) {
+      walk_elements(state.tree.nodes, (el) => {
+        if (el[0] === 'pre') transform_blueprint_pre(el)
+      })
+    },
+  }))()
+}
+
 export function syntax_highlight(options: SyntaxHighlightOptions = {}) {
   return defineComarkPlugin(() => ({
     name: 'prophecy-syntax-highlight',
@@ -1617,6 +1673,7 @@ export async function parse_doc_markdown(
     footnotes(),
     externalLinks({ target: '_blank', rel: 'noopener noreferrer' }),
     rewrite_md_links(options),
+    blueprint_blocks(),
     ...(options.highlight === false
       ? []
       : [syntax_highlight({ onMermaidError: options.onMermaidError })]),

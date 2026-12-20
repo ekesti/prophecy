@@ -127,6 +127,58 @@ not-a-valid-diagram ???
     expect(stderr).toContain('Unknown MDC component "::unknown-widget"')
     expect(stderr).toContain('Invalid Mermaid diagram')
   })
+
+  it('validates fenced blueprint blocks and reports diagnostics with fix suggestions', async () => {
+    const valid_root = await make_site({
+      'prophecy.toml': `${MINIMAL}preset = "docs"\n`,
+      'content/index.md': [
+        '+++',
+        'title = "Diagrams"',
+        '+++',
+        '',
+        '# Diagrams',
+        '',
+        '```blueprint sketch',
+        'row {',
+        '  a: box "A"',
+        '  b: box "B"',
+        '}',
+        'a -> b',
+        '```',
+      ].join('\n'),
+    })
+    const ok = await run('check', valid_root, '--strict')
+
+    expect(ok.code).toBe(0)
+    expect(ok.stdout).toContain('Site is valid')
+
+    const broken_root = await make_site({
+      'prophecy.toml': `${MINIMAL}preset = "docs"\n`,
+      'content/index.md': [
+        '+++',
+        'title = "Broken Diagram"',
+        '+++',
+        '',
+        '# Broken Diagram',
+        '',
+        '```blueprint',
+        'variant technicl',
+        'row {',
+        '  api: box "API"',
+        '}',
+        'api -> db',
+        '```',
+      ].join('\n'),
+    })
+    const bad = await run('check', broken_root)
+
+    expect(bad.code).toBe(1)
+    expect(bad.stderr).toContain('Invalid Blueprint diagram')
+    expect(bad.stderr).toContain('BP1012')
+    expect(bad.stderr).toContain("did you mean 'technical'?")
+    expect(bad.stderr).toContain('fix:')
+    expect(bad.stderr).toContain('--> 1:9')
+  })
 })
 
 describe('prophecy init', () => {

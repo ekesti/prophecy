@@ -1068,4 +1068,58 @@ describe('forge helpers', () => {
     expect(plain.meta.customMarker).toBe('wired')
     expect(doc.document.meta.customMarker).toBe('wired')
   })
+
+  it('transforms fenced blueprint and bp blocks into blueprint component nodes with optional variant meta', async () => {
+    const md = [
+      '```blueprint',
+      'row {',
+      '  a: box "Alpha"',
+      '  b: box "Beta"',
+      '}',
+      'a -> b',
+      '```',
+      '',
+      '```blueprint sketch',
+      'row { x: box "Sketch" }',
+      '```',
+      '',
+      '```blueprint variant=technical',
+      'row { y: box "Tech" }',
+      '```',
+      '',
+      '```bp variant="minimal"',
+      'row { z: box "Min" }',
+      '```',
+      '',
+      '```ts',
+      'export const keep = true',
+      '```',
+    ].join('\n')
+
+    const parsed = await parse_doc_markdown(md, {
+      key: 'docs/bp',
+      locale: 'en',
+      i18n: EN_ONLY,
+    })
+    const blueprints = find_elements(parsed.document.nodes, 'blueprint')
+    const pres = find_elements(parsed.document.nodes, 'pre')
+
+    expect(blueprints).toHaveLength(4)
+    expect(pres).toHaveLength(1)
+    expect(blueprints[0]?.[1]).toEqual({
+      source: 'row {\n  a: box "Alpha"\n  b: box "Beta"\n}\na -> b',
+    })
+    expect(blueprints[1]?.[1]).toEqual({
+      source: 'row { x: box "Sketch" }',
+      variant: 'sketch',
+    })
+    expect(blueprints[2]?.[1]).toEqual({
+      source: 'row { y: box "Tech" }',
+      variant: 'technical',
+    })
+    expect(blueprints[3]?.[1]).toEqual({
+      source: 'row { z: box "Min" }',
+      variant: 'minimal',
+    })
+  })
 })

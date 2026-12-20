@@ -6,6 +6,11 @@ import { pathToFileURL } from 'node:url'
 import { parseMarkdown } from 'comark'
 import type { ComarkPlugin, MarkdownDocument } from 'comark'
 
+import {
+  compileBlueprint,
+  formatDiagnostic as format_blueprint_diagnostic,
+} from '#blueprint-core'
+import type { Diagnostic as BlueprintDiagnostic } from '#blueprint-core'
 import type { ProphecyConfig } from '#src/config.ts'
 import { resolve_relative_asset_url } from '#src/content/assets.ts'
 import { slug_of } from '#src/content/entry.ts'
@@ -217,6 +222,7 @@ interface _ParsedEntry {
   readonly images: readonly string[]
   readonly mdc: readonly _MdcNode[]
   readonly mermaid: readonly string[]
+  readonly blueprint: readonly string[]
 }
 
 function is_element(node: _Node): node is _Element {
@@ -274,12 +280,49 @@ function mermaid_source(el: _Element): string | undefined {
     : undefined
 }
 
+const BLUEPRINT_LANGS: ReadonlySet<string> = new Set(['blueprint', 'bp'])
+
+function pre_code_text(
+  el: _Element,
+  attrs: Readonly<Record<string, unknown>>,
+): string {
+  return typeof attrs.code === 'string'
+    ? attrs.code
+    : flatten_text(el.slice(2) as _Node[])
+}
+
+function is_blueprint_fence(el: _Element): boolean {
+  const [tag, attrs] = el
+
+  if (tag !== 'pre') return false
+  if (BLUEPRINT_LANGS.has(attr_string(attrs.language).toLowerCase())) {
+    return true
+  }
+  const cls = child_code_class(el)
+
+  return cls.includes('language-blueprint') || cls.includes('language-bp')
+}
+
+function blueprint_source(el: _Element): string | undefined {
+  if (is_blueprint_fence(el)) return pre_code_text(el, el[1])
+  const [raw_tag, attrs] = el
+
+  if (
+    normalize_tag(raw_tag) === 'blueprint' &&
+    typeof attrs.source === 'string'
+  ) {
+    return attrs.source
+  }
+  return undefined
+}
+
 interface _CollectedAst {
   readonly headings: Set<string>
   readonly links: string[]
   readonly images: string[]
   readonly mdc: _MdcNode[]
   readonly mermaid: string[]
+  readonly blueprint: string[]
 }
 
 function record_image_ref(
@@ -314,6 +357,9 @@ function record_element(el: _Element, out: _CollectedAst): void {
   const mmd = mermaid_source(el)
 
   if (mmd !== undefined) out.mermaid.push(mmd)
+  const bp = blueprint_source(el)
+
+  if (bp !== undefined) out.blueprint.push(bp)
   if (!HTML_TAGS.has(tag)) {
     out.mdc.push({ tag, attrs, childTags: direct_child_tags(el) })
   }
@@ -347,6 +393,7 @@ async function parse_entry_ast(
       images: [],
       mdc: [],
       mermaid: [],
+      blueprint: [],
     }
 
     walk_ast(doc.nodes, out)
@@ -909,6 +956,39 @@ function check_mermaid_blocks(
   })
 }
 
+function map_blueprint_diagnostic(
+  diag: BlueprintDiagnostic,
+  source: string,
+  file: string,
+): Diagnostic | undefined {
+  if (diag.severity === 'error') {
+    return error(
+      `Invalid Blueprint diagram:\n${format_blueprint_diagnostic(diag, source)}`,
+      { file },
+    )
+  }
+  if (diag.severity === 'warning') {
+    return warn(
+      `Blueprint diagram warning:\n${format_blueprint_diagnostic(diag, source)}`,
+      { file },
+    )
+  }
+  return undefined
+}
+
+function check_blueprint_blocks(
+  blocks: readonly string[],
+  file: string,
+): Diagnostic[] {
+  return blocks.flatMap((source) => {
+    const { diagnostics } = compileBlueprint(source)
+
+    return diagnostics
+      .map((diag) => map_blueprint_diagnostic(diag, source, file))
+      .filter((item): item is Diagnostic => item !== undefined)
+  })
+}
+
 /**
  * Compiler-grade content validation for `prophecy check`: parses every
  * Markdown body and validates internal links, `#heading` anchors,
@@ -974,6 +1054,7 @@ export async function check_content(
       ),
     ),
     ...check_mermaid_blocks(item.mermaid, item.entry.file),
+    ...check_blueprint_blocks(item.blueprint, item.entry.file),
   ])
 
   return [
