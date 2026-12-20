@@ -2,13 +2,13 @@
 cover = "/relay.webp"
 title = "Built-in Components"
 nav_title = "Components"
-description = "Live reference of all ten built-in Comark MDC components bundled with the Prophecy docs preset."
-badge = "10 MDC"
+description = "Live reference of the built-in Comark MDC components, prose overrides, and bundled figures shipped with Prophecy."
+badge = "Built-ins"
 +++
 
 # Built-in Components
 
-Prophecy ships ten built-in Comark MDC components (plus prose overrides for `pre`, `blockquote`, `table`, `h2`–`h4`, and `a`) automatically registered in `docsComponents`. Every component works out of the box with zero site code and accepts either inline `{key="value"}` props or structured `+++` TOML block props.
+Prophecy ships built-in Comark MDC components, landing/figure components (including `@ekesti/blueprint` bundled out of the box), and prose overrides for `pre`, `blockquote`, `table`, `h2`–`h4`, `a`, and `img` (`ProseImg` with optional `<figcaption>` and click-to-zoom lightbox). Every component is registered automatically in `docsComponents` and accepts either inline `{key="value"}` props or structured `+++` TOML block props.
 
 ## 1. Callout (`::callout` / `::alert`)
 
@@ -177,3 +177,34 @@ deprecated = true
 +++
 `::field` is registered as a built-in alias for `::param-field`, and `deprecated = true` applies a warning badge and strikethrough styling.
 ::
+
+## 11. InlineToc (`::inline-toc`)
+
+Embeds an expandable table of contents directly inside the page body by reading the active document's headings from context. Pass `depth` to limit heading depth.
+
+::inline-toc{depth=2}
+::
+
+## 12. Blueprint (`::blueprint`) & Shot (`::shot`)
+
+Bundled from `@ekesti/blueprint` with zero external dependencies. `::blueprint` renders server-complete technical diagrams on a grid (or exploded `projection = "iso"` stacks) with interactive wire highlighting and a fullscreen view; `::shot` renders annotated screenshots.
+
+::blueprint
++++
+grid = [12, 4]
+label = "Prophecy build pipeline"
+parts = [
+{ id = "md", label = "Markdown", at = [1, 1], size = [3, 2] },
+{ id = "comark", label = "Comark", at = [5, 1], size = [3, 2] },
+{ id = "html", label = "Static HTML", at = [9, 1], size = [3, 2] },
+]
+wires = [
+{ from = "md", to = "comark" },
+{ from = "comark", to = "html" },
+]
++++
+::
+
+## 13. ProseImg (`img`)
+
+Standard Markdown images (`![alt](src "Optional caption")`) render through `ProseImg` with lazy loading, `<figcaption>` captions when a title is provided, and a native `<dialog>` click-to-zoom lightbox. Opt out on a single image with `data-no-zoom` or across a collection with `image_zoom = false`.

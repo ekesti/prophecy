@@ -24,7 +24,7 @@ Prophecy 基于 **Bun >= 1.4.2** 运行，并将文档编写、语法高亮与�
 ::step{title="声明 package.json"}
 新建站点包，并在 `devDependencies` 中仅依赖 `@ekesti/prophecy`，无需 `src/`、`vite.config.ts` 或 `tsconfig.json`。
 
-```json [package.json]
+```json [package.json] vars
 {
   "name": "@ekesti/docs",
   "private": true,
@@ -36,7 +36,7 @@ Prophecy 基于 **Bun >= 1.4.2** 运行，并将文档编写、语法高亮与�
     "check": "prophecy check --strict"
   },
   "devDependencies": {
-    "@ekesti/prophecy": "^0.1.0"
+    "@ekesti/prophecy": "^{{version}}"
   }
 }
 ```

@@ -3,7 +3,7 @@ layout = "docs"
 cover = "/outpost.webp"
 title = "Prophecy 文档"
 description = "由 Prophecy 驱动的零代码 Comark 文档站——典藏级排版、TOML 块级属性、内置搜索与原生多语言支持。"
-badge = "v1"
+badge = "v0.2"
 +++
 
 # Prophecy 文档
@@ -15,7 +15,7 @@ Prophecy 仅凭一份 `prophecy.toml` 规范与一个 Comark Markdown 内容目�
 type = "tip"
 title = "零代码文档预设"
 +++
-整个站点位于 `sites/docs/`，在 `devDependencies` 中仅声明 `@ekesti/prophecy`。Prophecy 自动提供 SvelteKit 壳层、构建期双主题 Limn 代码高亮、按语言懒加载的全文搜索索引，以及全部十个内置 MDC 组件。
+整个站点位于 `sites/docs/`，在 `devDependencies` 中仅声明 `@ekesti/prophecy`。Prophecy 自动提供 SvelteKit 壳层、构建期双主题 Limn 代码高亮、按语言懒加载的全文搜索索引、页面 AI 操作，以及全部内置 MDC 组件。
 ::
 
 ## 浏览文档
@@ -27,7 +27,7 @@ title = "零代码文档预设"
 ::
 ::card{title="文档集与多语言" href="/zh-Hans/guides/i18n" description="组织多文档集、配置 BCP 47 语言回退链并跟踪翻译覆盖率。"}
 ::
-::card{title="规范、CLI 与组件参考" href="/zh-Hans/reference" description="查阅 prophecy.toml 全量配置项、CLI 子命令标志与十个内置 MDC 组件。"}
+::card{title="规范、CLI 与组件参考" href="/zh-Hans/reference" description="查阅 prophecy.toml 全量配置项、CLI 子命令标志与内置 MDC 组件。"}
 ::
 :::
 
@@ -61,7 +61,7 @@ title = { en = "Guides", zh-Hans = "指南" }
 "." = ["authoring", "i18n"]
 ```
 
-```json [package.json]
+```json [package.json] vars
 {
   "name": "@example/docs",
   "private": true,
@@ -73,7 +73,7 @@ title = { en = "Guides", zh-Hans = "指南" }
     "check": "prophecy check --strict"
   },
   "devDependencies": {
-    "@ekesti/prophecy": "^0.1.0"
+    "@ekesti/prophecy": "^{{version}}"
   }
 }
 ```

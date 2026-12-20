@@ -24,7 +24,7 @@ Prophecy runs on **Bun >= 1.4.2** and ships everything required for authoring, s
 ::step{title="Declare package.json"}
 Create a site package whose only devDependency is `@ekesti/prophecy`. No `src/`, `vite.config.ts`, or `tsconfig.json` is needed.
 
-```json [package.json]
+```json [package.json] vars
 {
   "name": "@ekesti/docs",
   "private": true,
@@ -36,7 +36,7 @@ Create a site package whose only devDependency is `@ekesti/prophecy`. No `src/`,
     "check": "prophecy check --strict"
   },
   "devDependencies": {
-    "@ekesti/prophecy": "^0.1.0"
+    "@ekesti/prophecy": "^{{version}}"
   }
 }
 ```

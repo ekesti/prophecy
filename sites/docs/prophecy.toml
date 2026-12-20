@@ -7,6 +7,10 @@ logo = { svg = "/ekesti.svg", tint = "currentColor" }
 title = { en = "Prophecy Docs", zh-Hans = "Prophecy 文档" }
 description = { en = "Zero-code Comark documentation powered by Prophecy.", zh-Hans = "由 Prophecy 驱动的零代码 Comark 文档站。" }
 
+[[site.social]]
+label = "Ekesti"
+href = "https://ekesti.com"
+
 [i18n]
 default = "en"
 locales = ["en", "zh-Hans"]
@@ -29,10 +33,13 @@ dir = "sites/docs"
 [theme]
 scheme = "auto"
 
+[vars]
+version = "0.2.0"
+
 [[versions]]
-label = "v1.0"
+label = "v0.2"
 current = true
 
 [[versions]]
-label = { en = "Spec v1 Draft", zh-Hans = "规范 v1 草案" }
+label = { en = "Spec v1", zh-Hans = "规范 v1" }
 url = "https://github.com/ekesti/prophecy/tree/main/packages/prophecy"

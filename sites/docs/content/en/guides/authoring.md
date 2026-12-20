@@ -48,9 +48,9 @@ children = [
 +++
 ::
 
-## Fenced code annotations
+## Fenced code annotations and line directives
 
-Fenced code blocks support a `[filename]` header, `{1,4-6}` line highlighting, and `lines` for line numbers. [Limn](https://github.com/ekesti/limn) tokenizes the code at build time. To highlight an inline TypeScript type, append `{.ts-type}` to its closing backtick: `Record<string, boolean>`{.ts-type}.
+Fenced code blocks support a `[filename]` header, `{1,4-6}` line highlighting, `lines` for line numbers, `vars` to opt into `[vars]` placeholder interpolation, and trailing comment directives for diffs (`[!code ++]` / `[!code --]`), focus (`[!code focus]`), and diagnostics (`[!code error]` / `[!code warning]`). [Limn](https://github.com/ekesti/limn) tokenizes the code at build time. To highlight an inline TypeScript type, append `{.ts-type}` to its closing backtick: `Record<string, boolean>`{.ts-type}.
 
 ```toml [prophecy.toml] {1,4-6} lines
 prophecy = 1
@@ -61,7 +61,7 @@ title = { en = "Prophecy Docs", zh-Hans = "Prophecy 文档" }
 description = "Zero-code Comark documentation powered by Prophecy."
 
 [theme]
-scheme = "auto"
+scheme = "auto" # [!code ++]
 ```
 
 ## Mermaid diagrams
@@ -170,12 +170,16 @@ Standard GFM alert blockquotes automatically upgrade into Prophecy's `Callout` c
 > [!WARNING]
 > Running `prophecy check --strict` promotes warnings — such as unused keys in `_strings.toml` or prefix ordering conflicts — into build-failing errors.
 
-| Feature                    | Syntax                           | Build-time behavior                         |
-| -------------------------- | -------------------------------- | ------------------------------------------- |
-| TOML frontmatter           | `+++ ... +++`                    | Validated by `frontmatter_schema`           |
-| TOML block props           | `::name` + `+++ ... +++`         | Preserves arrays, tables, booleans, numbers |
-| Code filename & highlights | ` ```toml [file] {1,4-6} lines ` | Dual-theme Limn tokens + copy button        |
-| GFM alerts                 | `> [!TIP]` / `> [!WARNING]`      | Rendered via `ProseBlockquote` → `Callout`  |
-| Relative `.md` links       | `[i18n](./i18n.md)`              | Rewritten to locale-prefixed Prophecy URLs  |
+| Feature                    | Syntax                               | Build-time behavior                                                    |
+| -------------------------- | ------------------------------------ | ---------------------------------------------------------------------- |
+| TOML frontmatter           | `+++ ... +++`                        | Validated by `frontmatter_schema`                                      |
+| TOML block props           | `::name` + `+++ ... +++`             | Preserves arrays, tables, booleans, numbers                            |
+| Code filename & highlights | ` ```toml [file] {1,4-6} lines `     | Dual-theme Limn tokens + copy button                                   |
+| Code line directives       | `[!code ++]`, `--`, `focus`, `error` | Diff markers, focus dimming, severity lines                            |
+| Footnotes & emoji          | `[^1]` and `:sparkles:`              | Built-in Comark footnotes and emoji plugins                            |
+| Includes & snippets        | `::include{src="..."}` & `<<< path`  | Inlined at build time with path-safety                                 |
+| Template variables         | `{{key}}` from `[vars]`              | Substituted in prose (`\{{key}}` raw; add `vars` fence meta to opt in) |
+| GFM alerts                 | `> [!TIP]` / `> [!WARNING]`          | Rendered via `ProseBlockquote` → `Callout`                             |
+| Relative `.md` links       | `[i18n](./i18n.md)`                  | Rewritten to locale-prefixed Prophecy URLs                             |
 
 Next, learn how Prophecy structures collections and localization in [Collections & i18n](./i18n.md), or inspect every built-in component in the [Components Reference](../reference/components.md).

@@ -3,7 +3,7 @@ layout = "docs"
 cover = "/outpost.webp"
 title = "Prophecy Docs"
 description = "Build a documentation site with Comark, TOML, built-in search, and support for multiple languages."
-badge = "v1"
+badge = "v0.2"
 +++
 
 # Prophecy Docs
@@ -15,7 +15,7 @@ Prophecy turns a `prophecy.toml` spec and a folder of Comark Markdown files into
 type = "tip"
 title = "Zero-code docs preset"
 +++
-This entire site lives under `sites/docs/` with only `@ekesti/prophecy` in `devDependencies`. Prophecy supplies the SvelteKit shell, dual-theme Limn highlighting, lazy per-locale search index, and all ten built-in MDC components automatically.
+This entire site lives under `sites/docs/` with only `@ekesti/prophecy` in `devDependencies`. Prophecy supplies the SvelteKit shell, dual-theme Limn highlighting, lazy per-locale search index, page AI actions, and all built-in MDC components automatically.
 ::
 
 ## Explore the documentation
@@ -27,7 +27,7 @@ This entire site lives under `sites/docs/` with only `@ekesti/prophecy` in `devD
 ::
 ::card{title="Collections & i18n" href="/guides/i18n" description="Organize multi-collection docs, configure BCP 47 locale fallback chains, and track translation coverage."}
 ::
-::card{title="Spec, CLI & Components" href="/reference" description="Inspect every prophecy.toml field, CLI command flag, and all ten built-in MDC components."}
+::card{title="Spec, CLI & Components" href="/reference" description="Inspect every prophecy.toml field, CLI command flag, and all built-in MDC components."}
 ::
 :::
 
@@ -57,7 +57,7 @@ title = "Guides"
 "." = ["authoring", "i18n"]
 ```
 
-```json [package.json]
+```json [package.json] vars
 {
   "name": "@example/docs",
   "private": true,
@@ -69,7 +69,7 @@ title = "Guides"
     "check": "prophecy check --strict"
   },
   "devDependencies": {
-    "@ekesti/prophecy": "^0.1.0"
+    "@ekesti/prophecy": "^{{version}}"
   }
 }
 ```
