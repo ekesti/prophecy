@@ -56,11 +56,15 @@
   let { children, footer, siteDescription, ...chrome }: Props = $props()
 
   let menuOpen = $state(false)
+  let searchOpen = $state(false)
   let lastPathname = ''
 
   setDocsShellState({
     get menuOpen() {
       return menuOpen
+    },
+    get searchOpen() {
+      return searchOpen
     },
     setMenuOpen(open: boolean) {
       menuOpen = open
@@ -70,6 +74,13 @@
     },
     closeMenu() {
       menuOpen = false
+    },
+    setSearchOpen(open: boolean) {
+      searchOpen = open
+    },
+    openSearch() {
+      menuOpen = false
+      searchOpen = true
     },
   })
 

@@ -4,6 +4,7 @@ import DocsPagination from './docs-pagination.svelte'
 import DocsSearch from './docs-search.svelte'
 import DocsSidebar from './docs-sidebar.svelte'
 import DocsToc from './docs-toc.svelte'
+import ErrorPage from './error-page.svelte'
 import LandingLayout from './landing-layout.svelte'
 import LocaleSwitcher from './locale-switcher.svelte'
 import NavRail from './nav-rail.svelte'
@@ -40,6 +41,7 @@ export const docsShell = {
   DocsSidebar,
   SidebarTree,
   DocsToc,
+  ErrorPage,
   DocsSearch,
   DocsPagination,
   DocsBreadcrumbs,
@@ -55,6 +57,7 @@ export {
   DocsSearch,
   DocsSidebar,
   DocsToc,
+  ErrorPage,
   getDocsShellState,
   LandingLayout,
   LocaleSwitcher,

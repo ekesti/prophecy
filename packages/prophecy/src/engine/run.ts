@@ -318,6 +318,14 @@ async function available_discovery_paths(
   return paths.filter((path) => present.has(discovery_route_file(path)))
 }
 
+async function error_page_paths(
+  root: string,
+  site: Awaited<ReturnType<typeof load_site>>,
+): Promise<string[]> {
+  if (site.entries.get(site.spec.i18n.default)?.has('404')) return []
+  return (await has_route(root, '404/+page.svelte')) ? ['/404'] : []
+}
+
 export async function resolve_vite_config(
   options: BuildOptions,
 ): Promise<UserConfig> {
@@ -337,9 +345,14 @@ export async function resolve_vite_config(
     out,
     user_config.adapter,
   )
+  const [discovery, error_pages] = await Promise.all([
+    available_discovery_paths(root, discovery_paths(site)),
+    error_page_paths(root, site),
+  ])
   const prerender_paths = [
     ...site_paths(site),
-    ...(await available_discovery_paths(root, discovery_paths(site))),
+    ...discovery,
+    ...error_pages,
   ]
   const kit_options = build_kit_config(
     adapter,

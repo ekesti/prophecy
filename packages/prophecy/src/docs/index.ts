@@ -50,6 +50,7 @@ export {
   docsShell,
   DocsSidebar,
   DocsToc,
+  ErrorPage,
   getDocsShellState,
   LandingLayout,
   LocaleSwitcher,

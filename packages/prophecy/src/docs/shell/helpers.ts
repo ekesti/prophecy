@@ -358,3 +358,44 @@ export function scrollReveal(
     },
   }
 }
+
+function fitWithMore(
+  itemWidths: readonly number[],
+  budget: number,
+  gap: number,
+): number {
+  let used = 0
+  let kept = 0
+
+  for (const width of itemWidths) {
+    const next = used + width + gap
+
+    if (next > budget) break
+    used = next
+    kept += 1
+  }
+  return kept
+}
+
+/**
+ * Computes how many leading header nav links fit inline before moving the
+ * remainder into an overflow dropdown. Reserves `buffer` pixels early so
+ * links never crowd or overlap adjacent header controls.
+ */
+export function computeVisibleNavCount(
+  availableWidth: number,
+  itemWidths: readonly number[],
+  moreWidth: number,
+  gap = 4,
+  buffer = 28,
+): number {
+  const count = itemWidths.length
+
+  if (count === 0) return 0
+  const budget = availableWidth - buffer
+  const total =
+    itemWidths.reduce((sum, width) => sum + width, 0) + gap * (count - 1)
+
+  if (total <= budget) return count
+  return fitWithMore(itemWidths, budget - moreWidth, gap)
+}

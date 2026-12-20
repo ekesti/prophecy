@@ -1,6 +1,6 @@
 {
   "name": "@ekesti/prophecy",
-  "version": "0.1.15",
+  "version": "0.1.16",
   "private": true,
   "description": "Build multilingual SvelteKit sites and documentation from TOML and Markdown with Bun.",
   "keywords": [

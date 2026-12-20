@@ -22,6 +22,7 @@ export const docsStrings = strings('docs', {
     sidebar: 'Documentation navigation',
     breadcrumb: 'Breadcrumb',
     collections: 'Collections',
+    more: 'More',
     languages: 'Language',
     versions: 'Version',
     skipToContent: 'Skip to content',
@@ -66,5 +67,15 @@ export const docsStrings = strings('docs', {
     warning: 'Warning',
     caution: 'Caution',
     danger: 'Danger',
+  },
+  error: {
+    notFoundTitle: 'Page not found',
+    notFoundBody:
+      'The page you are looking for does not exist or may have been moved.',
+    genericTitle: 'Something went wrong',
+    genericBody: 'An unexpected error occurred while loading this page.',
+    goHome: 'Back to home',
+    searchDocs: 'Search docs',
+    explore: 'Explore sections',
   },
 })

@@ -6,6 +6,7 @@ import {
   is_docs_entry,
   is_docs_site,
 } from '#src/docs/nav.ts'
+import { computeVisibleNavCount } from '#src/docs/shell/helpers.ts'
 import { find_entry, load_site } from '#src/resolve.ts'
 import type { Entry, Site } from '#src/resolve.ts'
 import { make_site, MINIMAL } from '#test/site.ts'
@@ -247,5 +248,35 @@ branch = "main"
     expect(meta.prev).toBeUndefined()
     expect(meta.next).toEqual({ title: 'End', href: '/docs/end' })
     expect(meta.editUrl).toBeUndefined()
+  })
+})
+
+describe('header nav overflow', () => {
+  it('keeps all links inline when they fit with the safety buffer', () => {
+    // 5 items totaling 420px + 16px gaps = 436px; 464px - 28px buffer = 436px
+    expect(
+      computeVisibleNavCount(464, [80, 70, 90, 95, 85], 76, 4, 28),
+    ).toBe(5)
+  })
+
+  it('moves overflowing links into the dropdown early before crowding search', () => {
+    // 460px - 28px buffer = 432px < 436px, so overflow kicks in early.
+    // With More (76px), budget for inline items is 356px:
+    // 80+4=84, +74=158, +94=252, +99=351 <= 356 -> 4 inline, 1 in dropdown.
+    expect(
+      computeVisibleNavCount(460, [80, 70, 90, 95, 85], 76, 4, 28),
+    ).toBe(4)
+
+    // Narrower docs header: 360px - 28px = 332px; minus 76px More = 256px
+    // 80+4=84, +74=158, +94=252 <= 256 -> 3 inline, 2 in dropdown.
+    expect(
+      computeVisibleNavCount(360, [80, 70, 90, 95, 85], 76, 4, 28),
+    ).toBe(3)
+  })
+
+  it('collapses all items into the dropdown when space is tight', () => {
+    expect(computeVisibleNavCount(110, [80, 70, 90], 76, 4, 28)).toBe(0)
+    expect(computeVisibleNavCount(0, [80, 70], 76, 4, 28)).toBe(0)
+    expect(computeVisibleNavCount(500, [], 76, 4, 28)).toBe(0)
   })
 })

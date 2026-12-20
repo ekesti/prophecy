@@ -531,6 +531,17 @@ Binary header details.
     expect(indexHtml).toContain('p-brand-default')
     expect(indexHtml).toContain('p-page-scrollbar')
 
+    // Static builds emit a full styled 404.html page inside SiteShell
+    const fallback404 = await readFile(
+      join(root, 'dist', '404.html'),
+      'utf8',
+    )
+
+    expect(fallback404).toContain('p-error-title')
+    expect(fallback404).toContain('Page not found')
+    expect(fallback404).toContain('noindex, nofollow')
+    expect(fallback404).toContain('p-shell')
+
     // Stripped manual breadcrumb, no duplicated .p-page-lead, preserved SEO meta description
     expect(guideHtml).not.toContain('› Guide')
     expect(guideHtml).not.toContain('class="p-page-lead"')
