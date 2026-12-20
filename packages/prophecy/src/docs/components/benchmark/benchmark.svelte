@@ -206,30 +206,22 @@
       </div>
     {/if}
 
-    {#if verdict && (verdictLines.length > 0 || sizeSpec.note)}
+    {#if verdict && (verdictLines.length > 0 || sizeSpec.note || noteHref)}
       <div class="p-bm-summary">
-        {#if verdictLines.length > 0}
-          <p class="p-bm-verdict">
-            {#each verdictLines as line, lineIdx (lineIdx)}{#if lineIdx > 0}{' '}{/if}{#each line as seg, segIdx (segIdx)}{#if seg.kind === 'fw'}<span
-                    class="p-bm-v-fw"
-                    class:is-colored={Boolean(seg.color)}
-                    style:--bm-color={seg.color}>{seg.text}</span
-                  >{:else if seg.kind === 'stat'}<strong class="p-bm-v-stat"
-                    >{seg.text}</strong
-                  >{:else if seg.kind === 'size'}<span class="p-bm-v-size"
-                    >{seg.text}</span
-                  >{:else}{seg.text}{/if}{/each}{/each}
-          </p>
-        {/if}
-        {#if sizeSpec.note}
-          <p class="p-bm-note">
-            <span class="p-bm-note-tag">{sizeSpec.label}</span>
-            <span>{sizeSpec.note}</span>
-            {#if noteHref}
-              <a class="p-bm-note-link" href={noteHref}>Details ↓</a>
-            {/if}
-          </p>
-        {/if}
+        <p class="p-bm-verdict">
+          {#each verdictLines as line, lineIdx (lineIdx)}{#if lineIdx > 0}{' '}{/if}{#each line as seg, segIdx (segIdx)}{#if seg.kind === 'fw'}<span
+                  class="p-bm-v-fw"
+                  class:is-colored={Boolean(seg.color)}
+                  style:--bm-color={seg.color}>{seg.text}</span
+                >{:else if seg.kind === 'stat'}<strong class="p-bm-v-stat"
+                  >{seg.text}</strong
+                >{:else if seg.kind === 'size'}<span class="p-bm-v-size"
+                  >{seg.text}</span
+                >{:else}{seg.text}{/if}{/each}{/each}{#if sizeSpec.note}{#if verdictLines.length > 0}{' '}{/if}{sizeSpec.note}{/if}{#if noteHref}{' '}<a
+              class="p-bm-note-link"
+              href={noteHref}>Details ↓</a
+            >{/if}
+        </p>
       </div>
     {/if}
 
@@ -516,28 +508,6 @@
     border-radius: 4px;
     color: var(--bm-color);
     background: color-mix(in oklab, var(--bm-color) 13%, transparent);
-  }
-
-  .p-bm-note {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    gap: 0.375rem 0.625rem;
-    margin: 0;
-    color: var(--p-fg-muted);
-    font-size: var(--p-text-sm);
-    line-height: 1.5;
-  }
-
-  .p-bm-note-tag {
-    padding: 0.1em 0.45em;
-    border-radius: 3px;
-    background: var(--p-surface-2);
-    color: var(--p-fg);
-    font-family: var(--p-font-mono);
-    font-size: 0.75rem;
-    font-weight: 500;
-    white-space: nowrap;
   }
 
   .p-bm-note-link {
