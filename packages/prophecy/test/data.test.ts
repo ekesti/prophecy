@@ -26,7 +26,8 @@ import {
   serializeSite,
   VIRTUAL_STRINGS_ID,
 } from '#src/vite.ts'
-import { make_site, messages, MINIMAL, MULTI } from '#test/site.ts'
+
+import { make_site, messages, MINIMAL, MULTI } from './site.ts'
 
 async function resolve(files: Record<string, string>) {
   return resolve_site(await make_site(files))

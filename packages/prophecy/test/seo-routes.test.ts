@@ -3,7 +3,13 @@ import { describe, expect, test } from 'bun:test'
 import { index_data } from '#src/data/read.ts'
 import { discovery_paths } from '#src/paths.ts'
 import type { Entry, Site } from '#src/resolve.ts'
+import { load_site } from '#src/resolve.ts'
 import {
+  append_vary_accept,
+  build_markdown_pages,
+  is_negotiable_markdown_path,
+  negotiate_markdown_response,
+  prefers_markdown,
   render_entry_markdown,
   render_llms_full_txt,
   render_llms_txt,
@@ -13,6 +19,8 @@ import {
 } from '#src/seo-routes.ts'
 import { frontmatter_schema, spec_schema } from '#src/spec/schema.ts'
 import type { Spec } from '#src/spec/schema.ts'
+
+import { make_site as make_temp_site } from './site.ts'
 
 function make_spec(overrides: Record<string, unknown> = {}): Spec {
   const site_overrides = overrides.site as
@@ -98,6 +106,7 @@ function make_site(spec: Spec, list: readonly Entry[]): Site {
       },
     ],
     data: index_data(spec.i18n.locales, []),
+    assets: new Map(),
   }
 }
 
@@ -276,5 +285,132 @@ describe('seo-routes', () => {
       '/llms-full.txt',
       '/guides/intro.md',
     ])
+  })
+
+  test('localizes llms.txt headings for non-English default locales', () => {
+    const ja_spec = make_spec({
+      i18n: { default: 'ja', locales: ['ja', 'en'] },
+    })
+    const ja_home = make_entry('ja', '', { title: 'ホーム' })
+    const en_home = make_entry('en', '', { title: 'Home' })
+    const ja_site = make_site(ja_spec, [ja_home, en_home])
+    const txt = render_llms_txt(ja_site)
+
+    expect(txt).toContain('ドキュメント全文 (llms-full.txt)')
+    expect(txt).toContain('## ページ')
+    expect(txt).toContain('## 翻訳')
+    expect(txt).toContain('1 ページ')
+    expect(txt).not.toContain('Full documentation')
+  })
+
+  test('prefers_markdown and negotiate_markdown_response handle Accept negotiation', async () => {
+    expect(prefers_markdown('text/markdown')).toBe(true)
+    expect(prefers_markdown('text/markdown, text/html;q=0.9')).toBe(true)
+    expect(prefers_markdown('text/html, text/markdown;q=0.5')).toBe(false)
+    expect(
+      prefers_markdown('text/html,application/xhtml+xml,*/*;q=0.8'),
+    ).toBe(false)
+    expect(prefers_markdown(null)).toBe(false)
+
+    const root = await make_temp_site({
+      'prophecy.toml':
+        'prophecy = 1\n[site]\nid = "md"\ntitle = "MD"\norigin = "https://md.example.com"\n',
+      'content/index.md':
+        '+++\ntitle = "Welcome"\n+++\nHello **Markdown**.\n',
+    })
+    const site = await load_site(root)
+    const res = await negotiate_markdown_response(
+      site,
+      new Request('https://md.example.com/', {
+        headers: { accept: 'text/markdown, text/html;q=0.8' },
+      }),
+    )
+
+    expect(res).toBeDefined()
+    expect(res?.headers.get('content-type')).toBe(
+      'text/markdown; charset=utf-8',
+    )
+    expect(res?.headers.get('vary')).toBe('Accept')
+    expect(await res?.text()).toContain('Hello **Markdown**.')
+
+    const html_req = await negotiate_markdown_response(
+      site,
+      new Request('https://md.example.com/', {
+        headers: { accept: 'text/html' },
+      }),
+    )
+
+    expect(html_req).toBeUndefined()
+  })
+
+  test('serves preprocessed in-memory markdownPages with non-fallback locale matching and Vary: Accept', async () => {
+    const root = await make_temp_site({
+      'prophecy.toml': `prophecy = 1
+[site]
+id = "md"
+title = "MD"
+origin = "https://md.example.com"
+[i18n]
+default = "en"
+locales = ["en", "ja"]
+[vars]
+ver = "0.2.0"
+`,
+      'content/_partials/note.md': 'Included partial for {{ver}}.\n',
+      'content/en/guide.md': `+++
+title = "Guide"
++++
+
+::include{src="_partials/note.md"}
+::
+
+Version {{ver}} and \`{{ver}}\`.
+`,
+    })
+    const site = await load_site(root)
+    const pages = await build_markdown_pages(site)
+
+    // Preprocessed vars + includes are expanded in the pre-rendered map,
+    // while inline code stays intact.
+    const res = await negotiate_markdown_response(
+      site,
+      new Request('https://md.example.com/guide', {
+        headers: { accept: 'text/markdown' },
+      }),
+      { markdownPages: pages },
+    )
+    const body = await res?.text()
+
+    expect(body).toContain('Included partial for 0.2.0.')
+    expect(body).toContain('Version 0.2.0 and `{{ver}}`.')
+    expect(res?.headers.get('vary')).toBe('Accept')
+
+    // Missing locale translation does NOT fall back (matches [...path].md/+server.ts).
+    const ja_res = await negotiate_markdown_response(
+      site,
+      new Request('https://md.example.com/ja/guide', {
+        headers: { accept: 'text/markdown' },
+      }),
+      { markdownPages: pages },
+    )
+
+    expect(ja_res).toBeUndefined()
+    expect(is_negotiable_markdown_path(site, '/guide')).toBe(true)
+    expect(is_negotiable_markdown_path(site, '/ja/guide')).toBe(false)
+
+    // Vary: Accept helper preserves existing Vary headers without duplication.
+    const plain = append_vary_accept(new Response('<html/>'))
+
+    expect(plain.headers.get('vary')).toBe('Accept')
+    const merged = append_vary_accept(
+      new Response('<html/>', { headers: { vary: 'Cookie' } }),
+    )
+
+    expect(merged.headers.get('vary')).toBe('Cookie, Accept')
+    const already = append_vary_accept(
+      new Response('<html/>', { headers: { vary: 'Cookie, accept' } }),
+    )
+
+    expect(already.headers.get('vary')).toBe('Cookie, accept')
   })
 })

@@ -1,6 +1,8 @@
 import {
+  buildSiteBanner,
   buildSiteFooter,
   buildSiteNav,
+  buildSiteSocial,
   getLocale,
   isDocsSite,
   localize,
@@ -22,6 +24,9 @@ export const load = () => {
     siteLogo: site.spec.site.logo,
     siteSecondaryLogo: site.spec.site.secondary_logo,
     icons: resolveIcons(site.spec.site.icon),
+    head: site.spec.head,
+    banner: buildSiteBanner(site, locale),
+    social: buildSiteSocial(site, locale),
     theme: site.spec.theme,
     repo: site.spec.repo,
     footer: buildSiteFooter(site, locale),

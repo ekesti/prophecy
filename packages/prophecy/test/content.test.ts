@@ -4,7 +4,8 @@ import { slug_of } from '#src/content/entry.ts'
 import { extract_h1_title } from '#src/content/frontmatter.ts'
 import { find_entry, resolve_site } from '#src/resolve.ts'
 import type { Site } from '#src/resolve.ts'
-import { make_site, messages, MINIMAL, MULTI } from '#test/site.ts'
+
+import { make_site, messages, MINIMAL, MULTI } from './site.ts'
 
 function slugs(site: Site | undefined, locale: string): string[] {
   return [...(site?.entries.get(locale)?.keys() ?? [])].toSorted()
@@ -255,5 +256,91 @@ describe('mounted collection source', () => {
         message: 'Source directory not found: "./does-not-exist"',
       },
     ])
+  })
+})
+
+describe('progressive layout, universal _ convention, auto-collections, and assets', () => {
+  it('supports flat single-locale layout without content/en/ while ignoring _ infrastructure', async () => {
+    const { site, diagnostics } = await resolve({
+      'prophecy.toml': `${MINIMAL}preset = "docs"\n`,
+      'content/index.md': '# Welcome\n',
+      'content/guides/01-intro.md': '# Intro\n',
+      'content/guides/arch.svg': '<svg></svg>',
+      'content/api/core.md': '# Core API\n',
+      'content/_theme.css': ':root { --p-accent: #2563eb; }\n',
+      'content/_partials/note.md': 'Shared partial\n',
+      'content/_assets/banner.svg': '<svg></svg>',
+      'content/_draft.md': '# Ignored\n',
+    })
+
+    expect(diagnostics).toEqual([])
+    expect(slugs(site, 'en')).toEqual(['', 'api/core', 'guides/intro'])
+    expect(site).toBeDefined()
+    if (!site) return
+    expect(site.collections.map(({ id }) => id)).toEqual(['api', 'guides'])
+    expect(site.spec.collections.guides?.preset).toBe('docs')
+    expect(site.assets.has('/guides/arch.svg')).toBe(true)
+    expect(site.assets.has('/_assets/banner.svg')).toBe(true)
+  })
+
+  it('ignores _ infrastructure files and folders in strict multi-locale mode', async () => {
+    const { site, diagnostics } = await resolve({
+      'prophecy.toml': MULTI,
+      'content/en/index.md': '# Home\n',
+      'content/en/guides/diagram.png': 'png',
+      'content/ja/guides/diagram.png': 'png-ja',
+      'content/_theme.css': ':root {}\n',
+      'content/_partials/tip.md': 'Tip\n',
+      'content/_assets/logo.svg': '<svg></svg>',
+    })
+
+    expect(diagnostics).toEqual([])
+    expect([...(site?.assets.keys() ?? [])]).toEqual([
+      '/_assets/logo.svg',
+      '/guides/diagram.png',
+      '/ja/guides/diagram.png',
+    ])
+  })
+
+  it('populates entry.lastUpdated from git history when last_updated = true', async () => {
+    const root = await make_site({
+      'prophecy.toml': MINIMAL,
+      'content/guides.toml': 'preset = "docs"\nlast_updated = true\n',
+      'content/guides/intro.md': '# Intro\n',
+      'content/guides/explicit.md':
+        '+++\ntitle = "Explicit"\nupdated = 2025-05-01T00:00:00Z\n+++\n',
+    })
+
+    const run_git = (args: string[]) =>
+      Bun.spawnSync(['git', ...args], {
+        cwd: root,
+        env: {
+          ...process.env,
+          GIT_AUTHOR_NAME: 'Test',
+          GIT_AUTHOR_EMAIL: 'test@example.com',
+          GIT_COMMITTER_NAME: 'Test',
+          GIT_COMMITTER_EMAIL: 'test@example.com',
+          GIT_AUTHOR_DATE: '2026-03-15T12:00:00Z',
+          GIT_COMMITTER_DATE: '2026-03-15T12:00:00Z',
+        },
+      })
+
+    run_git(['init'])
+    run_git(['add', '.'])
+    run_git(['commit', '-m', 'init'])
+
+    const { site, diagnostics } = await resolve_site(root)
+
+    expect(diagnostics).toEqual([])
+    if (!site) throw new Error('expected site')
+    const intro = find_entry(site, 'en', 'guides/intro')
+    const explicit = find_entry(site, 'en', 'guides/explicit')
+
+    expect(intro?.entry.lastUpdated).toEqual(
+      new Date('2026-03-15T12:00:00Z'),
+    )
+    expect(explicit?.entry.lastUpdated).toEqual(
+      new Date('2025-05-01T00:00:00Z'),
+    )
   })
 })

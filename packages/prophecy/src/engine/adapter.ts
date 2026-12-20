@@ -1,5 +1,5 @@
 import { mkdirSync, rmSync } from 'node:fs'
-import { access, mkdir, symlink } from 'node:fs/promises'
+import { access, lstat, mkdir, symlink, unlink } from 'node:fs/promises'
 import { createRequire } from 'node:module'
 import { dirname, join, resolve as resolve_path } from 'node:path'
 import { pathToFileURL } from 'node:url'
@@ -16,8 +16,9 @@ const ADAPTER_PACKAGES: Readonly<Record<string, string>> = {
 }
 
 /**
- * Built-in static SvelteKit adapter: writes client assets and prerendered
- * pages directly into `out`.
+ * Built-in static SvelteKit adapter: writes client assets (including
+ * Vite-emitted co-located content assets) and prerendered pages directly
+ * into `out`.
  */
 export function staticAdapter(out = 'build'): Adapter {
   return {
@@ -31,12 +32,12 @@ export function staticAdapter(out = 'build'): Adapter {
   }
 }
 
-interface BunResolver {
+interface _BunResolver {
   readonly resolveSync?: (specifier: string, from: string) => string
 }
 
 function resolve_package_entry(pkg: string, root: string): string {
-  const bun = (globalThis as { Bun?: BunResolver }).Bun
+  const bun = (globalThis as { Bun?: _BunResolver }).Bun
 
   if (typeof bun?.resolveSync === 'function') {
     return bun.resolveSync(pkg, root)
@@ -47,15 +48,32 @@ function resolve_package_entry(pkg: string, root: string): string {
   return join(dirname(manifest_path), 'index.js')
 }
 
-async function ensure_kit_link(root: string): Promise<void> {
+async function remove_broken_symlink(path: string): Promise<void> {
+  try {
+    const info = await lstat(path)
+
+    if (info.isSymbolicLink()) {
+      await unlink(path)
+    }
+  } catch {
+    // Nothing exists at path
+  }
+}
+
+/**
+ * Ensures `<root>/node_modules/@sveltejs/kit` points at Prophecy's bundled
+ * `@sveltejs/kit` so external adapters (e.g. `adapter-vercel` NFT) can
+ * trace `@sveltejs/kit/node` without the site depending on `@sveltejs/kit`.
+ * Cleanly replaces broken symlinks via `lstat` + `unlink`.
+ */
+export async function ensure_kit_link(root: string): Promise<void> {
   const dest = join(root, 'node_modules', '@sveltejs', 'kit')
 
   try {
     await access(dest)
     return
   } catch {
-    // link Prophecy's @sveltejs/kit so external adapters (e.g. adapter-vercel NFT)
-    // can trace `@sveltejs/kit/node` without the site depending on `@sveltejs/kit`.
+    await remove_broken_symlink(dest)
   }
 
   const require = createRequire(join(PROPHECY_ROOT, 'package.json'))
@@ -99,8 +117,13 @@ export async function resolve_adapter(
   out: string,
   override?: Adapter,
 ): Promise<Adapter> {
-  if (override) return override
-  if (name === 'static') return staticAdapter(resolve_path(root, out))
+  if (override) {
+    await ensure_kit_link(root)
+    return override
+  }
+  if (name === 'static') {
+    return staticAdapter(resolve_path(root, out))
+  }
 
   const pkg = ADAPTER_PACKAGES[name]
 

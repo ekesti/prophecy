@@ -29,6 +29,8 @@ import {
   workspace_files,
 } from '#src/engine/workspace.ts'
 import { discovery_paths, site_paths } from '#src/paths.ts'
+import { brand_specifier, resolve_from_module_dir } from '#src/plugin.ts'
+import type { ProphecyPlugin } from '#src/plugin.ts'
 import { load_site } from '#src/resolve.ts'
 import { prophecy } from '#src/vite.ts'
 
@@ -47,7 +49,12 @@ export interface BuildOptions extends EngineOptions {
   readonly out?: string
 }
 
-const CONFIG_FILES = ['prophecy.config.ts', 'prophecy.config.mjs']
+const CONFIG_FILES = [
+  'prophecy.config.ts',
+  'prophecy.config.mts',
+  'prophecy.config.mjs',
+  'prophecy.config.js',
+]
 
 async function exists(path: string): Promise<boolean> {
   try {
@@ -70,17 +77,22 @@ async function find_config_file(root: string): Promise<string | undefined> {
   return checks.find(({ ok }) => ok)?.file
 }
 
-async function load_user_config(root: string): Promise<ProphecyConfig> {
+interface _LoadedUserConfig {
+  readonly config: ProphecyConfig
+  readonly file?: string
+}
+
+async function load_user_config(root: string): Promise<_LoadedUserConfig> {
   const file = await find_config_file(root)
 
   if (!file) {
-    return {}
+    return { config: {} }
   }
   const mod = (await import(pathToFileURL(file).href)) as {
     default?: ProphecyConfig
   }
 
-  return mod.default ?? {}
+  return { config: mod.default ?? {}, file }
 }
 
 function default_runes({
@@ -91,16 +103,45 @@ function default_runes({
   return filename.split(/[/\\]/).includes('node_modules') ? undefined : true
 }
 
-function build_kit_config(
+function normalize_origin(origin: string | undefined): string | undefined {
+  if (!origin) return undefined
+  try {
+    return new URL(origin).origin
+  } catch {
+    return origin.replace(/\/+$/, '')
+  }
+}
+
+function merge_kit_paths(
+  origin: string | undefined,
+  extra_paths: Record<string, unknown> | undefined,
+): Record<string, unknown> | undefined {
+  const normalized = normalize_origin(origin)
+
+  if (!normalized && !extra_paths) return undefined
+  return {
+    ...(normalized ? { origin: normalized } : {}),
+    ...extra_paths,
+  }
+}
+
+export function build_kit_config(
   adapter: Awaited<ReturnType<typeof resolve_adapter>>,
   files: Awaited<ReturnType<typeof prepare_workspace>>,
   entries: readonly string[],
+  origin: string | undefined,
   extra?: Readonly<Record<string, unknown>>,
 ): Record<string, unknown> {
+  const paths = merge_kit_paths(
+    origin,
+    extra?.paths as Record<string, unknown> | undefined,
+  )
+
   return {
     ...extra,
     adapter,
     files,
+    ...(paths ? { paths } : {}),
     compilerOptions: {
       runes: default_runes,
       ...(extra?.compilerOptions as Record<string, unknown> | undefined),
@@ -212,7 +253,9 @@ function prophecy_engine_resolve(root: string): Plugin {
         const rel = relative(src_dir, file)
 
         if (is_app_override(rel)) {
-          void sync_workspace_file(root, rel)
+          void sync_workspace_file(root, rel).catch((reason: unknown) => {
+            console.error(reason)
+          })
         }
       }
 
@@ -326,17 +369,106 @@ async function error_page_paths(
   return (await has_route(root, '404/+page.svelte')) ? ['/404'] : []
 }
 
+function package_name_of(specifier: string): string | undefined {
+  if (!is_bare_specifier(specifier)) return undefined
+  const parts = specifier.split('/')
+
+  if (specifier.startsWith('@') && parts.length >= 2) {
+    return `${parts[0]}/${parts[1]}`
+  }
+  return parts[0]
+}
+
+function external_extension_packages(
+  site_plugins: readonly string[],
+  config_plugins: readonly string[],
+  extra_specifiers: readonly string[],
+  brand: string | undefined,
+): string[] {
+  const specifiers = [
+    ...site_plugins,
+    ...config_plugins,
+    ...extra_specifiers,
+    ...(brand ? [brand] : []),
+  ]
+  const names = specifiers
+    .map(package_name_of)
+    .filter((name): name is string => name !== undefined)
+
+  return [...new Set([...specifiers.filter(is_bare_specifier), ...names])]
+}
+
+function inline_plugin_entries(
+  list: readonly (string | ProphecyPlugin)[],
+): ProphecyPlugin[] {
+  return list.filter(
+    (entry): entry is ProphecyPlugin => typeof entry !== 'string',
+  )
+}
+
+function extract_user_plugins(
+  config: ProphecyConfig,
+  config_dir: string,
+  root: string,
+): {
+  readonly specifiers: readonly string[]
+  readonly clientSpecifiers: readonly string[]
+  readonly serverSpecifiers: readonly string[]
+  readonly styles: readonly string[]
+  readonly hasInline: boolean
+  readonly hasMarkdownComark: boolean
+} {
+  const list = config.plugins ?? []
+  const inline = inline_plugin_entries(list)
+
+  return {
+    specifiers: list.filter(
+      (entry): entry is string => typeof entry === 'string',
+    ),
+    clientSpecifiers: inline.flatMap((plugin) =>
+      plugin.client
+        ? [resolve_from_module_dir(config_dir, root, plugin.client)]
+        : [],
+    ),
+    serverSpecifiers: inline.flatMap((plugin) =>
+      plugin.server
+        ? [resolve_from_module_dir(config_dir, root, plugin.server)]
+        : [],
+    ),
+    styles: inline.flatMap((plugin) =>
+      (plugin.styles ?? []).map((style) =>
+        resolve_from_module_dir(config_dir, root, style),
+      ),
+    ),
+    hasInline: inline.length > 0,
+    hasMarkdownComark: Boolean(config.markdown?.comarkPlugins?.length),
+  }
+}
+
+function config_brand_specifier(
+  user_brand: ProphecyConfig['brand'],
+  spec_brand: Parameters<typeof brand_specifier>[0],
+): string | undefined {
+  if (typeof user_brand === 'string') return user_brand
+  return brand_specifier(spec_brand)
+}
+
 export async function resolve_vite_config(
   options: BuildOptions,
 ): Promise<UserConfig> {
   const root = await canonical_root(options.dir)
-  const [user_config, files] = await Promise.all([
+  const [loaded_user, files] = await Promise.all([
     load_user_config(root),
     workspace_files(root),
   ])
+  const user_config = loaded_user.config
+  const config_dir = loaded_user.file ? dirname(loaded_user.file) : root
+  const user_plugins = extract_user_plugins(user_config, config_dir, root)
   const site = await load_site(root, {
     config: options.config,
     drafts: user_config.drafts,
+    brand: user_config.brand,
+    brandDir: config_dir,
   })
   const out = options.out ?? site.spec.build.out
   const adapter = await resolve_adapter(
@@ -358,6 +490,7 @@ export async function resolve_vite_config(
     adapter,
     files,
     prerender_paths,
+    site.spec.site.origin,
     user_config.kit as Readonly<Record<string, unknown>> | undefined,
   )
   const prophecy_workspace = searchForWorkspaceRoot(PROPHECY_ROOT)
@@ -370,6 +503,12 @@ export async function resolve_vite_config(
       ...(prophecy_node_modules ? [prophecy_node_modules] : []),
     ]),
   ]
+  const extension_pkgs = external_extension_packages(
+    site.spec.plugins,
+    user_plugins.specifiers,
+    [...user_plugins.clientSpecifiers, ...user_plugins.serverSpecifiers],
+    config_brand_specifier(user_config.brand, site.spec.theme.brand),
+  )
   const base: UserConfig = {
     root,
     cacheDir: join(root, '.prophecy', 'vite'),
@@ -383,15 +522,20 @@ export async function resolve_vite_config(
     },
     server: { fs: { allow } },
     optimizeDeps: {
-      exclude: PROPHECY_OPTIMIZE_EXCLUDE,
+      exclude: [
+        ...new Set([...PROPHECY_OPTIMIZE_EXCLUDE, ...extension_pkgs]),
+      ],
     },
     ssr: {
       noExternal: [
-        '@ekesti/prophecy',
-        '@comark/svelte',
-        '@lucide/svelte',
-        '@sveltejs/kit',
-        'svelte',
+        ...new Set([
+          '@ekesti/prophecy',
+          '@comark/svelte',
+          '@lucide/svelte',
+          '@sveltejs/kit',
+          'svelte',
+          ...extension_pkgs,
+        ]),
       ],
     },
     plugins: [
@@ -400,6 +544,15 @@ export async function resolve_vite_config(
         root,
         config: options.config,
         drafts: user_config.drafts,
+        brand: user_config.brand,
+        brandDir: config_dir,
+        plugins: user_plugins.specifiers,
+        clientPlugins: user_plugins.clientSpecifiers,
+        serverPlugins: user_plugins.serverSpecifiers,
+        pluginStyles: user_plugins.styles,
+        configFile: loaded_user.file,
+        hasInlinePlugins: user_plugins.hasInline,
+        hasMarkdownComark: user_plugins.hasMarkdownComark,
       }),
       sveltekit(kit_options as Parameters<typeof sveltekit>[0]),
     ],

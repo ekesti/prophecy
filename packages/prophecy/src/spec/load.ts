@@ -8,6 +8,7 @@ import { error } from '#src/diagnostics.ts'
 import type { Diagnostic } from '#src/diagnostics.ts'
 import {
   collection_schema,
+  docs_collection_schema,
   SPEC_FORMAT,
   spec_schema,
 } from '#src/spec/schema.ts'
@@ -44,6 +45,13 @@ function format_path(path: readonly PropertyKey[]): string | undefined {
     .join('')
 }
 
+function issue_message(issue: z.core.$ZodIssue): string {
+  if (issue.code === 'invalid_key' && issue.issues.length > 0) {
+    return issue.issues[0]?.message ?? issue.message
+  }
+  return issue.message
+}
+
 function schema_issues(
   issues: readonly z.core.$ZodIssue[],
   file: string,
@@ -53,7 +61,7 @@ function schema_issues(
     const path = format_path(issue.path)
     const full = [prefix, path].filter(Boolean).join('.')
 
-    return error(issue.message, { file, path: full || undefined })
+    return error(issue_message(issue), { file, path: full || undefined })
   })
 }
 
@@ -132,6 +140,33 @@ async function collection_files(content: string): Promise<string[]> {
   }
 }
 
+function parse_collection_value(
+  value: unknown,
+  file: string,
+  prefix?: string,
+): _Parsed<CollectionSpec> {
+  const base = collection_schema.safeParse(value)
+
+  if (!base.success) {
+    return {
+      ok: false,
+      diagnostics: schema_issues(base.error.issues, file, prefix),
+    }
+  }
+  if (base.data.preset !== 'docs') {
+    return { ok: true, value: base.data }
+  }
+
+  const strict = docs_collection_schema.safeParse(value)
+
+  return strict.success
+    ? { ok: true, value: strict.data }
+    : {
+        ok: false,
+        diagnostics: schema_issues(strict.error.issues, file, prefix),
+      }
+}
+
 async function read_collection(
   root: string,
   content: string,
@@ -157,11 +192,11 @@ async function read_collection(
 
   if (!raw.ok) return raw
 
-  const parsed = collection_schema.safeParse(raw.value)
+  const parsed = parse_collection_value(raw.value, file)
 
-  return parsed.success
-    ? { ok: true, value: [id, parsed.data] }
-    : { ok: false, diagnostics: schema_issues(parsed.error.issues, file) }
+  return parsed.ok
+    ? { ok: true, value: [id, parsed.value] }
+    : { ok: false, diagnostics: parsed.diagnostics }
 }
 
 interface _Collections {
@@ -171,14 +206,20 @@ interface _Collections {
 }
 
 function inline_collections(raw: RawSpec, config: string): _Collections {
-  const sources = Object.fromEntries(
-    Object.keys(raw.collections).map((id): [string, CollectionSource] => [
-      id,
-      { file: config, path: `collections.${id}` },
-    ]),
-  )
+  const collections: Record<string, CollectionSpec> = {}
+  const sources: Record<string, CollectionSource> = {}
+  const diagnostics: Diagnostic[] = []
 
-  return { collections: { ...raw.collections }, sources, diagnostics: [] }
+  for (const [id, entry] of Object.entries(raw.collections)) {
+    const path = `collections.${id}`
+    const parsed = parse_collection_value(entry, config, path)
+
+    sources[id] = { file: config, path }
+    if (parsed.ok) collections[id] = parsed.value
+    else diagnostics.push(...parsed.diagnostics)
+  }
+
+  return { collections, sources, diagnostics }
 }
 
 function merge_collection(

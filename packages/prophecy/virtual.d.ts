@@ -13,6 +13,7 @@ declare module 'virtual:prophecy/server' {
   import type { Site } from '@ekesti/prophecy'
 
   export const site: Site
+  export const markdownPages: ReadonlyMap<string, string>
   export function handle<
     Event extends { readonly request: Request },
     Result,
@@ -27,7 +28,7 @@ declare module 'virtual:prophecy/server' {
         }) => string
       },
     ) => Result
-  }): Result
+  }): Result | Promise<Response>
 }
 
 declare module 'virtual:prophecy/strings' {
@@ -37,21 +38,57 @@ declare module 'virtual:prophecy/strings' {
 }
 
 declare module 'virtual:prophecy/search' {
-  import type { SearchRecord } from '@ekesti/prophecy/runtime'
+  import type { SearchIndex } from '@ekesti/prophecy/docs'
 
-  export function loadSearchIndex(
-    locale: string,
-  ): Promise<readonly SearchRecord[]>
+  export function loadSearchIndex(locale: string): Promise<SearchIndex>
 }
 
 declare module 'virtual:prophecy/search/*' {
-  import type { SearchRecord } from '@ekesti/prophecy/runtime'
+  import type { SearchIndex } from '@ekesti/prophecy/docs'
 
-  export const records: readonly SearchRecord[]
-  export default records
+  export const index: SearchIndex
+  export default index
 }
 
 declare module 'virtual:prophecy/components' {
   export const components: Readonly<Record<string, unknown>>
   export default components
+}
+
+declare module 'virtual:prophecy/slots' {
+  import type { ProphecySlots } from '@ekesti/prophecy'
+
+  export const slots: ProphecySlots
+  export default slots
+}
+
+declare module 'virtual:prophecy/theme' {
+  import type { Spec } from '@ekesti/prophecy'
+
+  export const theme: Spec['theme']
+  export const grain: boolean
+}
+
+declare module 'virtual:prophecy/plugins/client' {
+  import type { ProphecyPlugin, ProphecySlots } from '@ekesti/prophecy'
+
+  export const plugins: readonly ProphecyPlugin[]
+  export const components: Readonly<Record<string, unknown>>
+  export const slots: ProphecySlots
+  export default plugins
+}
+
+declare module 'virtual:prophecy/plugins/server' {
+  import type {
+    ProphecyPageDataContext,
+    ProphecyPlugin,
+  } from '@ekesti/prophecy'
+  import type { ComarkPlugin } from 'comark'
+
+  export const plugins: readonly ProphecyPlugin[]
+  export const comarkPlugins: readonly ComarkPlugin[]
+  export function loadPluginPageData(
+    context: ProphecyPageDataContext,
+  ): Promise<Readonly<Record<string, unknown>>>
+  export default plugins
 }

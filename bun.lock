@@ -12,6 +12,20 @@
         "typescript": "npm:typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2",
       },
     },
+    "packages/blueprint": {
+      "name": "@ekesti/blueprint",
+      "version": "0.2.0",
+      "devDependencies": {
+        "svelte": "^5.60.2",
+      },
+      "peerDependencies": {
+        "svelte": "^5.0.0",
+      },
+    },
+    "packages/brand": {
+      "name": "@ekesti/brand",
+      "version": "0.2.0",
+    },
     "packages/comark-toml": {
       "name": "comark-toml",
       "version": "0.2.0",
@@ -26,14 +40,27 @@
         "comark": "^0.10.0",
       },
     },
+    "packages/plugin-benchmark": {
+      "name": "@ekesti/prophecy-benchmark",
+      "version": "0.2.0",
+      "devDependencies": {
+        "comark": "^0.10.0",
+        "svelte": "^5.60.2",
+      },
+      "peerDependencies": {
+        "comark": "^0.10.0",
+        "svelte": "^5.0.0",
+      },
+    },
     "packages/prophecy": {
       "name": "@ekesti/prophecy",
-      "version": "0.1.16",
+      "version": "0.2.0",
       "bin": {
         "prophecy": "./src/cli.ts",
       },
       "dependencies": {
         "@comark/svelte": "^0.10.0",
+        "@ekesti/blueprint": "workspace:*",
         "@lucide/svelte": "^1.90.0",
         "@sveltejs/kit": "^3.5.2",
         "@sveltejs/vite-plugin-svelte": "^7.3.3",
@@ -60,6 +87,7 @@
         "@napi-rs/canvas": "^1.2.1",
       },
       "devDependencies": {
+        "@ekesti/brand": "workspace:*",
         "@ekesti/prophecy": "workspace:*",
         "@fontsource-variable/archivo": "^5.3.1",
         "@lucide/svelte": "^1.90.0",
@@ -77,9 +105,15 @@
   "packages": {
     "@comark/svelte": ["@comark/svelte@0.10.0", "", { "dependencies": { "comark": "0.10.0" }, "peerDependencies": { "svelte": "^5.57.1" } }, "sha512-JiiHILzahJqbQE0FrZD5bQ6jkAiS8DcGMOOhzQeqcxD2fLJwRLGV1HODRTBhlntv2DaFtLI5VCVyIIFPJbf3ew=="],
 
+    "@ekesti/blueprint": ["@ekesti/blueprint@workspace:packages/blueprint"],
+
+    "@ekesti/brand": ["@ekesti/brand@workspace:packages/brand"],
+
     "@ekesti/docs": ["@ekesti/docs@workspace:sites/docs"],
 
     "@ekesti/prophecy": ["@ekesti/prophecy@workspace:packages/prophecy"],
+
+    "@ekesti/prophecy-benchmark": ["@ekesti/prophecy-benchmark@workspace:packages/plugin-benchmark"],
 
     "@ekesti/site": ["@ekesti/site@workspace:sites/ekesti"],
 
@@ -399,7 +433,7 @@
 
     "lru-cache": ["lru-cache@11.6.0", "", {}, "sha512-YkzBl7mf6lJnQyG73hQg/cP4ScPVne3glI5MWlBRdHawpugolNHSQE6hQQ98JhSLldiMpC0JC38DUgZsKqXrDQ=="],
 
-    "magic-string": ["magic-string@1.4.5", "", { "dependencies": { "@jridgewell/sourcemap-codec": "^1.6.0" } }, "sha512-oLLC2+YvQUfAa+vxoufE/yc1icb87M9iXIRqAoR/2EhE/8cb3SF/+Gi0c2By1B+5Vz2e2vQtUvHiu1+63Znh+w=="],
+    "magic-string": ["magic-string@0.30.21", "", { "dependencies": { "@jridgewell/sourcemap-codec": "^1.5.5" } }, "sha512-vd2F4YUyEXKGcLHoq+TEyCjxueSeHnFxyyjNp80yg0XV4vUhnDer/lvvlqM/arB5bXQN5K2/3oinyCRyx8T2CQ=="],
 
     "markdown-exit": ["markdown-exit@2.1.3", "", { "dependencies": { "character-entities": "^2.0.2", "linkify-it": "^6.1.0", "mdurl": "^2.1.0", "punycode.js": "^2.3.1", "uc.micro": "^3.0.0" } }, "sha512-kHd0ffgNzRsjyd8ovxZX1iQsv1tkpRU9F7EGDcrMDxB6IwF5w0IMphqhIfDCSlgTh+NYSFyANaGQHsgHZU7mDw=="],
 
@@ -497,6 +531,6 @@
 
     "zod": ["zod@4.6.7", "", {}, "sha512-g8W2D2kU6a8untc053fX1uVBKzM7yqAxW/3zwk83+6RyF2+SKOuV+c0wBDhUwzV1PaGapmZH+rmcUzPf+3CGwg=="],
 
-    "svelte/magic-string": ["magic-string@0.30.21", "", { "dependencies": { "@jridgewell/sourcemap-codec": "^1.5.5" } }, "sha512-vd2F4YUyEXKGcLHoq+TEyCjxueSeHnFxyyjNp80yg0XV4vUhnDer/lvvlqM/arB5bXQN5K2/3oinyCRyx8T2CQ=="],
+    "@sveltejs/kit/magic-string": ["magic-string@1.4.5", "", { "dependencies": { "@jridgewell/sourcemap-codec": "^1.6.0" } }, "sha512-oLLC2+YvQUfAa+vxoufE/yc1icb87M9iXIRqAoR/2EhE/8cb3SF/+Gi0c2By1B+5Vz2e2vQtUvHiu1+63Znh+w=="],
   }
 }

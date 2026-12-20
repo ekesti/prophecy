@@ -3,7 +3,8 @@ import { describe, expect, it } from 'bun:test'
 import { locale_chain, localize, path_of } from '#src/i18n.ts'
 import { coverage, find_entry, resolve_site } from '#src/resolve.ts'
 import type { Site } from '#src/resolve.ts'
-import { make_site, MINIMAL, MULTI } from '#test/site.ts'
+
+import { make_site, MINIMAL, MULTI } from './site.ts'
 
 async function multi_site(): Promise<Site> {
   const root = await make_site({

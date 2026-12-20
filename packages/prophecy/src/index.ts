@@ -1,5 +1,25 @@
 export { defineConfig } from '#src/config.ts'
-export type { KitConfig, ProphecyConfig } from '#src/config.ts'
+export type {
+  KitConfig,
+  ProphecyConfig,
+  ProphecyMarkdownConfig,
+} from '#src/config.ts'
+export {
+  defineBrand,
+  definePlugin,
+  PROPHECY_PAGE_DATA_KEY,
+  PROPHECY_SLOT_NAMES,
+} from '#src/plugin.ts'
+export type {
+  LoadedBrand,
+  ProphecyBrandDefaults,
+  ProphecyBrandFonts,
+  ProphecyBrandLayer,
+  ProphecyPageDataContext,
+  ProphecyPlugin,
+  ProphecySlotName,
+  ProphecySlots,
+} from '#src/plugin.ts'
 export { staticAdapter } from '#src/engine/adapter.ts'
 export {
   run_build as runBuild,
@@ -15,7 +35,6 @@ export type {
 export {
   check_data_refs as checkDataRefs,
   collect_site_data as collectSiteData,
-  extract_data_from_source as extractDataFromSource,
 } from '#src/data/collect.ts'
 export type { DeclaredData } from '#src/data/collect.ts'
 export { data } from '#src/data/define.ts'
@@ -61,6 +80,12 @@ export type {
   SeoTwitter,
 } from '#src/seo.ts'
 export {
+  append_vary_accept as appendVaryAccept,
+  build_markdown_pages as buildMarkdownPages,
+  is_negotiable_markdown_path as isNegotiableMarkdownPath,
+  markdown_entry_key as markdownEntryKey,
+  negotiate_markdown_response as negotiateMarkdownResponse,
+  prefers_markdown as prefersMarkdown,
   render_entry_markdown as renderEntryMarkdown,
   render_llms_full_txt as renderLlmsFullTxt,
   render_llms_txt as renderLlmsTxt,
@@ -68,6 +93,7 @@ export {
   render_rss_feed as renderRssFeed,
   render_sitemap_xml as renderSitemapXml,
 } from '#src/seo-routes.ts'
+export type { NegotiateMarkdownOptions } from '#src/seo-routes.ts'
 export {
   delocalize_path as delocalizePath,
   locale_chain as localeChain,
@@ -95,7 +121,6 @@ export type {
 export {
   check_strings as checkStrings,
   collect_site_strings as collectSiteStrings,
-  extract_strings_from_source as extractStringsFromSource,
   string_coverage as stringCoverage,
 } from '#src/strings/collect.ts'
 export type {
@@ -115,22 +140,38 @@ export type {
   TemplateParams,
 } from '#src/strings/define.ts'
 export { load_spec as loadSpec } from '#src/spec/load.ts'
+export {
+  asset_mime_type as assetMimeType,
+  ASSET_EXTENSIONS,
+  resolve_relative_asset_url as resolveRelativeAssetUrl,
+  scan_content_assets as scanContentAssets,
+} from '#src/content/assets.ts'
 export { slug_of as slugOf } from '#src/content/entry.ts'
+export { read_git_last_updated as readGitLastUpdated } from '#src/content/git.ts'
 export { parse_markdown as parseMarkdown } from '#src/content/markdown.ts'
+export type { ParseMarkdownOptions } from '#src/content/markdown.ts'
+export { is_order_divider as isOrderDivider } from '#src/content/tree.ts'
+export { check_content as checkContent } from '#src/commands/check-content.ts'
+export { init_site as initSite } from '#src/commands/init.ts'
+export type { InitSiteOptions, InitSiteResult } from '#src/commands/init.ts'
 export {
   format_diagnostic as formatDiagnostic,
   has_errors as hasErrors,
 } from '#src/diagnostics.ts'
 
 export {
-  load_page_benchmarks as loadPageBenchmarks,
-  resolve_benchmark_path as resolveBenchmarkPath,
-} from '#src/docs/benchmark-data.ts'
-export type { BenchmarkDataset } from '#src/docs/components/benchmark/model.ts'
+  detectForge,
+  forgeBlobUrl,
+  forgeEditUrl,
+  forgeLabel,
+} from '#src/docs/forge.ts'
+export type { ForgeKind, ForgeRepo } from '#src/docs/forge.ts'
 export {
   parse_doc_markdown as parseDocMarkdown,
+  preprocess_markdown as preprocessMarkdown,
   rewrite_md_links as rewriteMdLinks,
   syntax_highlight as syntaxHighlight,
+  validate_mermaid as validateMermaid,
 } from '#src/docs/markdown.ts'
 export type {
   ParseDocOptions,
@@ -148,6 +189,7 @@ export {
   is_docs_entry as isDocsEntry,
   is_docs_site as isDocsSite,
   is_landing_entry as isLandingEntry,
+  is_page_entry as isPageEntry,
 } from '#src/docs/nav.ts'
 export type {
   DocsBreadcrumb,
@@ -160,12 +202,18 @@ export type {
 } from '#src/docs/nav.ts'
 export { build_search_index as buildSearchIndex } from '#src/docs/search.ts'
 export {
+  build_site_banner as buildSiteBanner,
   build_site_footer as buildSiteFooter,
   build_site_nav as buildSiteNav,
+  build_site_social as buildSiteSocial,
 } from '#src/docs/site.ts'
-export { search_docs as searchDocs } from '#src/docs/search-client.ts'
+export {
+  create_search_index as createSearchIndex,
+  search_docs as searchDocs,
+} from '#src/docs/search-client.ts'
 export type {
   SearchHit,
+  SearchIndex,
   SearchOptions,
   SearchRange,
   SearchRecord,
@@ -185,12 +233,18 @@ export type {
 export type { NavNode } from '#src/content/tree.ts'
 export type { Diagnostic, Level } from '#src/diagnostics.ts'
 export type {
+  BannerSpec,
+  BrandConfig,
   CollectionSpec,
   DocsCollectionOptions,
+  DocsGroupOptions,
   Frontmatter,
+  HeadTag,
   Icon,
   Localized,
   SeoSpec,
   SiteLogo,
+  SocialLink,
   Spec,
+  ThemeBrand,
 } from '#src/spec/schema.ts'

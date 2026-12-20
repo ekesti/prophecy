@@ -3,7 +3,8 @@ import { describe, expect, it } from 'bun:test'
 import { build_tree } from '#src/content/tree.ts'
 import type { NavNode } from '#src/content/tree.ts'
 import { resolve_site } from '#src/resolve.ts'
-import { make_site, messages, MINIMAL } from '#test/site.ts'
+
+import { make_site, messages, MINIMAL } from './site.ts'
 
 function names(node: NavNode): unknown[] {
   return node.children.map((child) =>
@@ -133,5 +134,13 @@ describe('order lists', () => {
     expect(diagnostics).toMatchObject([
       { file: 'prophecy.toml', path: 'collections.guide.order."."' },
     ])
+  })
+
+  it('accepts divider markers in order lists without flagging unknown entries', async () => {
+    const diagnostics = await diagnose(
+      '"." = ["---Getting Started---", "welcome", "------", "install", "------", "basics"]',
+    )
+
+    expect(diagnostics).toEqual([])
   })
 })

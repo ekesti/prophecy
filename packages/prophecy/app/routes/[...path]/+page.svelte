@@ -1,44 +1,45 @@
 <script lang="ts">
   import { MarkdownDocument } from '@comark/svelte'
-  import type { NavSection, PageSeo } from '@ekesti/prophecy'
+  import type { PageSeo } from '@ekesti/prophecy'
   import {
     DocsLayout,
     docsComponents,
     LandingLayout,
-    setBenchmarkContext,
+    PageLayout,
   } from '@ekesti/prophecy/docs'
   import type {
-    BenchmarkDataset,
     DocsLocaleLink,
     DocsPageMeta,
-    DocsRepoConfig,
     TocItem,
   } from '@ekesti/prophecy/docs'
-  import { strings } from '@ekesti/prophecy/runtime'
+  import { PROPHECY_PAGE_DATA_KEY, strings } from '@ekesti/prophecy/runtime'
   import { SeoHead } from '@ekesti/prophecy/ui'
+  import { setContext } from 'svelte'
   import { components as siteComponents } from 'virtual:prophecy/components'
+  import { components as pluginComponents } from 'virtual:prophecy/plugins/client'
+  import { slots } from 'virtual:prophecy/slots'
 
   interface DocData {
     readonly locale: string
-    readonly nav: readonly NavSection[]
-    readonly repo?: DocsRepoConfig
     readonly slug: string
     readonly title?: string
     readonly description?: string
-    readonly metaDescription?: string
     readonly seo: PageSeo
+    readonly lastUpdated?: string
     readonly fallback: boolean
-    readonly canonical?: string
+    readonly originalHref?: string
     readonly frontmatter: Readonly<Record<string, unknown>>
     readonly languages: readonly DocsLocaleLink[]
-    readonly alternates: readonly DocsLocaleLink[]
     readonly document: Parameters<typeof MarkdownDocument>[1]['value']
     readonly isDocs: boolean
     readonly isLanding: boolean
+    readonly isPage: boolean
     readonly toc: readonly TocItem[]
     readonly showToc: boolean
+    readonly aiActions?: boolean
+    readonly imageZoom?: boolean
     readonly docsMeta?: DocsPageMeta
-    readonly benchmarks?: Readonly<Record<string, BenchmarkDataset>>
+    readonly pluginData?: Readonly<Record<string, unknown>>
   }
 
   const t = strings('doc', {
@@ -48,11 +49,7 @@
 
   let { data }: { readonly data: DocData } = $props()
 
-  setBenchmarkContext({
-    get datasets() {
-      return data.benchmarks ?? {}
-    },
-  })
+  setContext(PROPHECY_PAGE_DATA_KEY, () => data.pluginData ?? {})
 
   const badge = $derived(
     typeof data.frontmatter.badge === 'string'
@@ -61,6 +58,7 @@
   )
   const mergedComponents = $derived({
     ...docsComponents,
+    ...pluginComponents,
     ...siteComponents,
   })
 </script>
@@ -68,12 +66,17 @@
 <SeoHead {...data.seo} icons={undefined} />
 
 {#if data.isLanding}
-  <LandingLayout>
+  <LandingLayout {slots}>
     <MarkdownDocument value={data.document} components={mergedComponents} />
   </LandingLayout>
+{:else if data.isPage}
+  <PageLayout imageZoom={data.imageZoom} {slots}>
+    <MarkdownDocument value={data.document} components={mergedComponents} />
+  </PageLayout>
 {:else if data.isDocs && data.docsMeta}
   <DocsLayout
     slug={data.slug}
+    locale={data.locale}
     title={data.title}
     description={data.description}
     cover={typeof data.frontmatter.cover === 'string'
@@ -81,17 +84,21 @@
       : undefined}
     {badge}
     fallback={data.fallback}
-    canonical={data.canonical}
+    canonical={data.originalHref}
     toc={data.toc}
     showToc={data.showToc}
+    markdownPath={data.seo.markdownPath}
+    markdownHref={data.seo.markdownHref}
+    aiActions={data.aiActions}
+    lastUpdated={data.lastUpdated}
+    imageZoom={data.imageZoom}
     meta={data.docsMeta}
-    nav={data.nav}
-    repo={data.repo}
+    {slots}
   >
     <MarkdownDocument value={data.document} components={mergedComponents} />
   </DocsLayout>
 {:else}
-  <main>
+  <main id="p-main-content" tabindex="-1">
     {#if data.languages.length > 1}
       <nav aria-label={t.languages()}>
         {#each data.languages as { locale, href } (locale)}
@@ -110,6 +117,6 @@
       <p>{t.untranslated()}</p>
     {/if}
 
-    <MarkdownDocument value={data.document} />
+    <MarkdownDocument value={data.document} components={mergedComponents} />
   </main>
 {/if}

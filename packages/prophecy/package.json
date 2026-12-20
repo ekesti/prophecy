@@ -1,6 +1,6 @@
 {
   "name": "@ekesti/prophecy",
-  "version": "0.1.16",
+  "version": "0.2.0",
   "private": true,
   "description": "Build multilingual SvelteKit sites and documentation from TOML and Markdown with Bun.",
   "keywords": [
@@ -21,21 +21,26 @@
     "prophecy": "./src/cli.ts"
   },
   "type": "module",
-  "sideEffects": false,
+  "sideEffects": [
+    "*.css"
+  ],
   "imports": {
+    "#blueprint": "@ekesti/blueprint",
     "#toml": "comark-toml",
-    "#src/*": "./src/*",
-    "#scripts/*": "./scripts/*",
-    "#test/*": "./test/*"
+    "#src/*": "./src/*"
   },
   "exports": {
     ".": "./src/index.ts",
     "./docs": "./src/docs/index.ts",
+    "./docs/styles/tokens.css": "./src/docs/styles/tokens.css",
+    "./docs/styles/prose.css": "./src/docs/styles/prose.css",
     "./runtime": "./src/client.ts",
     "./ui": "./src/ui/index.ts",
     "./ui/chrome.css": "./src/ui/chrome.css",
     "./vite": "./src/vite.ts",
-    "./virtual": "./virtual.d.ts",
+    "./virtual": {
+      "types": "./virtual.d.ts"
+    },
     "./package.json": "./package.json"
   },
   "publishConfig": {
@@ -50,6 +55,7 @@
   },
   "dependencies": {
     "@comark/svelte": "^0.10.0",
+    "@ekesti/blueprint": "workspace:*",
     "@lucide/svelte": "^1.90.0",
     "@sveltejs/kit": "^3.5.2",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",

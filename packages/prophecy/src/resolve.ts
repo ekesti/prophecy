@@ -1,7 +1,9 @@
 import { resolve as resolve_path } from 'node:path'
 
+import { scan_content_assets } from '#src/content/assets.ts'
 import { slug_of } from '#src/content/entry.ts'
 import { read_frontmatter } from '#src/content/frontmatter.ts'
+import { read_git_last_updated } from '#src/content/git.ts'
 import { check_identity } from '#src/content/identity.ts'
 import { scan_content } from '#src/content/scan.ts'
 import type { FoundFile, MountedSource } from '#src/content/scan.ts'
@@ -14,9 +16,17 @@ import { scan_data } from '#src/data/scan.ts'
 import { format_diagnostic, has_errors } from '#src/diagnostics.ts'
 import type { Diagnostic } from '#src/diagnostics.ts'
 import { locale_chain } from '#src/i18n.ts'
+import { apply_brand_defaults, load_brand_layer } from '#src/plugin.ts'
+import type { ProphecyBrandLayer } from '#src/plugin.ts'
 import { load_spec } from '#src/spec/load.ts'
+import { docs_collection_schema } from '#src/spec/schema.ts'
 import type { CollectionSpec, Frontmatter, Spec } from '#src/spec/schema.ts'
 import type { CollectionSource } from '#src/spec/validate.ts'
+
+const COLLECTION_ID = /^[a-z0-9](?:[a-z0-9-]*[a-z0-9])?$/
+const DEFAULT_DOCS_COLLECTION = docs_collection_schema.parse({
+  preset: 'docs',
+})
 
 /**
  * One Markdown file in one locale.
@@ -41,6 +51,11 @@ export interface Entry {
    */
   readonly collection?: string
   readonly frontmatter: Frontmatter
+  /**
+   * Effective last-updated timestamp from frontmatter `updated` or opt-in
+   * Git commit history (`last_updated = true`).
+   */
+  readonly lastUpdated?: Date
 }
 
 export interface Collection {
@@ -65,6 +80,21 @@ export interface Site {
   readonly entries: ReadonlyMap<string, ReadonlyMap<string, Entry>>
   readonly collections: readonly Collection[]
   readonly data: DataStore
+  /**
+   * Co-located content assets: public URL path (e.g. `"/guides/arch.png"`)
+   * mapped to absolute filesystem path.
+   */
+  readonly assets: ReadonlyMap<string, string>
+  /**
+   * Resolved `[theme].brand` or `prophecy.config.*` brand layer metadata,
+   * when configured.
+   */
+  readonly brand?: ProphecyBrandLayer
+  /**
+   * Directory containing the resolved brand module (used to resolve
+   * relative `brand.styles` paths).
+   */
+  readonly brandDir?: string
 }
 
 export interface Resolution {
@@ -84,6 +114,16 @@ export interface ResolveOptions {
    * Keep entries marked `draft = true`.
    */
   readonly drafts?: boolean
+  /**
+   * Optional brand override from `prophecy.config.ts` (specifier string or
+   * inline `ProphecyBrandLayer`).
+   */
+  readonly brand?: string | ProphecyBrandLayer
+  /**
+   * Directory used to resolve relative `styles` on an inline `brand` object
+   * (defaults to site root).
+   */
+  readonly brandDir?: string
 }
 
 function collection_of(spec: Spec, key: string): string | undefined {
@@ -176,9 +216,151 @@ function mounted_sources(
   )
 }
 
+function is_discoverable_folder(spec: Spec, folder: string): boolean {
+  return (
+    COLLECTION_ID.test(folder) &&
+    !(folder in spec.collections) &&
+    !spec.i18n.locales.includes(folder)
+  )
+}
+
+function top_level_folders(
+  spec: Spec,
+  files: readonly FoundFile[],
+): string[] {
+  const names = files
+    .filter(
+      (file) => file.locale === spec.i18n.default && file.key.includes('/'),
+    )
+    .map((file) => file.key.split('/')[0] ?? '')
+    .filter((folder) => is_discoverable_folder(spec, folder))
+
+  return [...new Set(names)].toSorted()
+}
+
+function discover_docs_collections(
+  spec: Spec,
+  files: readonly FoundFile[],
+): Spec {
+  if (spec.site.preset !== 'docs') return spec
+
+  const found = top_level_folders(spec, files)
+
+  if (found.length === 0) return spec
+
+  const collections: Record<string, CollectionSpec> = {
+    ...spec.collections,
+  }
+
+  for (const id of found) {
+    collections[id] = DEFAULT_DOCS_COLLECTION
+  }
+
+  return { ...spec, collections }
+}
+
+function last_updated_collections(spec: Spec): ReadonlySet<string> {
+  return new Set(
+    Object.entries(spec.collections)
+      .filter(
+        ([, col]) =>
+          col.preset === 'docs' &&
+          (col as { readonly last_updated?: boolean }).last_updated ===
+            true,
+      )
+      .map(([id]) => id),
+  )
+}
+
+async function attach_last_updated(
+  root: string,
+  spec: Spec,
+  entries: readonly Entry[],
+): Promise<Entry[]> {
+  const enabled = last_updated_collections(spec)
+  const targets =
+    enabled.size > 0
+      ? entries
+          .filter(
+            (entry) =>
+              entry.collection !== undefined &&
+              enabled.has(entry.collection) &&
+              entry.frontmatter.updated === undefined,
+          )
+          .map((entry) => entry.absolute)
+      : []
+  const git_dates = await read_git_last_updated(root, targets)
+
+  return entries.map((entry) => {
+    const last_updated =
+      entry.frontmatter.updated ?? git_dates.get(entry.absolute)
+
+    return last_updated ? { ...entry, lastUpdated: last_updated } : entry
+  })
+}
+
+function apply_loaded_brand(
+  spec: Spec,
+  brand: ProphecyBrandLayer,
+  brandDir: string | undefined,
+  diagnostics: readonly Diagnostic[],
+) {
+  return {
+    spec: apply_brand_defaults(spec, brand),
+    brand,
+    brandDir,
+    diagnostics,
+  }
+}
+
+function is_inline_brand(
+  brand: ResolveOptions['brand'],
+): brand is ProphecyBrandLayer {
+  return typeof brand === 'object' && brand !== null
+}
+
+async function resolve_spec_brand(
+  root: string,
+  spec: Spec,
+  input: NonNullable<Spec['theme']['brand']>,
+  config: string | undefined,
+) {
+  const loaded = await load_brand_layer(root, input, config)
+
+  return loaded.brand
+    ? apply_loaded_brand(spec, loaded.brand, loaded.dir, loaded.diagnostics)
+    : { spec, diagnostics: loaded.diagnostics }
+}
+
+async function resolve_brand(
+  root: string,
+  spec: Spec,
+  options: ResolveOptions,
+): Promise<{
+  readonly spec: Spec
+  readonly brand?: ProphecyBrandLayer
+  readonly brandDir?: string
+  readonly diagnostics: readonly Diagnostic[]
+}> {
+  if (is_inline_brand(options.brand)) {
+    return apply_loaded_brand(
+      spec,
+      options.brand,
+      options.brandDir ?? root,
+      [],
+    )
+  }
+  const input = options.brand ?? spec.theme.brand
+
+  return input
+    ? resolve_spec_brand(root, spec, input, options.config)
+    : { spec, diagnostics: [] }
+}
+
 /**
- * Resolves a site: loads its spec, reads every entry's frontmatter,
- * enforces cross-locale identity and builds ordered collections.
+ * Resolves a site: loads its spec, applies brand defaults, reads every
+ * entry's frontmatter, enforces cross-locale identity, discovers co-located
+ * assets, and builds ordered collections.
  */
 export async function resolve_site(
   dir: string,
@@ -186,22 +368,37 @@ export async function resolve_site(
 ): Promise<Resolution> {
   const root = resolve_path(dir)
   const loaded = await load_spec(root, options.config)
-  const { spec, sources } = loaded
+  const { spec: raw_spec, sources } = loaded
 
-  if (!spec) return { diagnostics: loaded.diagnostics }
+  if (!raw_spec) return { diagnostics: loaded.diagnostics }
 
-  const mounted = mounted_sources(spec, sources)
-  const [scan, data_scan] = await Promise.all([
-    scan_content(root, spec.i18n.locales, spec.i18n.default, mounted),
-    scan_data(root, spec.i18n.locales),
+  const branded = await resolve_brand(root, raw_spec, options)
+  const base_spec = branded.spec
+  const mounted = mounted_sources(base_spec, sources)
+  const [scan, data_scan, assets] = await Promise.all([
+    scan_content(
+      root,
+      base_spec.i18n.locales,
+      base_spec.i18n.default,
+      mounted,
+    ),
+    scan_data(root, base_spec.i18n.locales),
+    scan_content_assets(
+      root,
+      base_spec.i18n.locales,
+      base_spec.i18n.default,
+      mounted,
+    ),
   ])
+  const spec = discover_docs_collections(base_spec, scan.files)
   const [read, read_data] = await Promise.all([
     read_entries(spec, scan.files),
     read_data_files(data_scan.files),
   ])
-  const kept = read.entries.filter(
+  const filtered = read.entries.filter(
     (entry) => options.drafts === true || !entry.frontmatter.draft,
   )
+  const kept = await attach_last_updated(root, spec, filtered)
   const built = build_collections(spec, sources, kept)
 
   return {
@@ -211,8 +408,12 @@ export async function resolve_site(
       entries: index_entries(spec, kept),
       collections: built.collections,
       data: index_data(spec.i18n.locales, read_data.files),
+      assets,
+      ...(branded.brand ? { brand: branded.brand } : {}),
+      ...(branded.brandDir ? { brandDir: branded.brandDir } : {}),
     },
     diagnostics: [
+      ...branded.diagnostics,
       ...scan.diagnostics,
       ...read.diagnostics,
       ...check_identity(scan.files, spec.i18n.default),

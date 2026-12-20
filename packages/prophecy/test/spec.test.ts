@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'bun:test'
 
 import { load_spec } from '#src/spec/load.ts'
-import { make_site, messages, MINIMAL } from '#test/site.ts'
+
+import { make_site, messages, MINIMAL } from './site.ts'
 
 async function load(files: Record<string, string>) {
   return load_spec(await make_site(files))
@@ -282,6 +283,239 @@ describe('nav and versions', () => {
       groups: [
         { title: 'Docs', links: [{ label: 'Guides', to: '/guides' }] },
       ],
+    })
+  })
+
+  it('supports 0.2 schema fields: social, theme brand/css/grain, head, banner, vars, plugins, docs groups', async () => {
+    const { spec, diagnostics } = await load({
+      'prophecy.toml': `prophecy = 1
+plugins = ["@ekesti/prophecy-benchmark"]
+
+[site]
+id = "tiny"
+title = "Tiny"
+
+[[site.social]]
+label = "GitHub"
+icon = "github"
+href = "https://github.com/acme/docs"
+
+[theme]
+accent = "#2563eb"
+accent_dark = "#60a5fa"
+grain = false
+css = "./src/custom.css"
+brand = "@ekesti/brand/prophecy"
+
+[[head]]
+tag = "link"
+attrs = { rel = "preconnect", href = "https://fonts.example.com", crossorigin = true }
+
+[banner]
+id = "v02"
+text = "Prophecy 0.2 is out!"
+to = "/changelog"
+tone = "info"
+dismissible = true
+
+[vars]
+version = "0.2.0"
+stable = true
+port = 4179
+`,
+      'content/guides.toml': `preset = "docs"
+title = "Guides"
+last_updated = true
+ai_actions = false
+image_zoom = false
+
+[groups.basics]
+title = "Basics"
+collapsed = true
+badge = "Core"
+`,
+    })
+
+    expect(diagnostics).toEqual([])
+    if (!spec) throw new Error('expected spec')
+    expect(spec.site.social).toEqual([
+      {
+        label: 'GitHub',
+        icon: 'github',
+        href: 'https://github.com/acme/docs',
+      },
+    ])
+    expect(spec.theme).toMatchObject({
+      accent: '#2563eb',
+      accent_dark: '#60a5fa',
+      grain: false,
+      css: './src/custom.css',
+      brand: '@ekesti/brand/prophecy',
+    })
+    expect(spec.head).toEqual([
+      {
+        tag: 'link',
+        attrs: {
+          rel: 'preconnect',
+          href: 'https://fonts.example.com',
+          crossorigin: true,
+        },
+      },
+    ])
+    expect(spec.banner).toEqual({
+      id: 'v02',
+      text: 'Prophecy 0.2 is out!',
+      to: '/changelog',
+      tone: 'info',
+      dismissible: true,
+    })
+    expect(spec.vars).toEqual({
+      version: '0.2.0',
+      stable: true,
+      port: 4179,
+    })
+    expect(spec.plugins).toEqual(['@ekesti/prophecy-benchmark'])
+    expect(spec.collections.guides).toMatchObject({
+      preset: 'docs',
+      last_updated: true,
+      ai_actions: false,
+      image_zoom: false,
+      groups: {
+        basics: { title: 'Basics', collapsed: true, badge: 'Core' },
+      },
+    })
+  })
+
+  it('validates docs collections strictly and rejects unknown presets', async () => {
+    const strict_docs = await load({
+      'prophecy.toml': MINIMAL,
+      'content/guides.toml': 'preset = "docs"\nbogus_flag = true\n',
+    })
+
+    expect(strict_docs.diagnostics).toMatchObject([
+      { file: 'content/guides.toml' },
+    ])
+    expect(strict_docs.diagnostics[0]?.message).toContain('bogus_flag')
+
+    const bad_presets = await load({
+      'prophecy.toml': `${MINIMAL}preset = "unknown-site"\n[collections.docs]\npreset = "unknown-col"\n`,
+    })
+
+    expect(messages(bad_presets.diagnostics)).toEqual([
+      'Unknown site preset "unknown-site"; expected one of: docs',
+      'Unknown collection preset "unknown-col"; expected one of: docs, blog, pages',
+    ])
+  })
+
+  it('validates localized strings on footer, banner, social, and docs groups', async () => {
+    const { diagnostics } = await load({
+      'prophecy.toml': `${MINIMAL}[[site.social]]
+label = { ja = "ギットハブ" }
+href = "https://github.com/acme/docs"
+[i18n]
+locales = ["en", "ja"]
+[banner]
+id = "b1"
+text = { fr = "Bonjour" }
+[footer]
+note = { ja = "著作権" }
+[[footer.groups]]
+title = { fr = "Liens" }
+links = [{ label = { ja = "ホーム" }, to = "/" }]
+`,
+      'content/guides.toml': `preset = "docs"
+[groups.start]
+title = { ja = "開始" }
+`,
+    })
+
+    expect(diagnostics.map(({ path }) => path)).toEqual([
+      'banner.text',
+      'banner.text',
+      'site.social[0].label',
+      'footer.note',
+      'footer.groups[0].title',
+      'footer.groups[0].title',
+      'footer.groups[0].links[0].label',
+      'groups.start.title',
+    ])
+  })
+
+  it('validates [[head]] as a discriminated union and blocks unsafe attrs and void-tag content', async () => {
+    const void_content = await load({
+      'prophecy.toml': `${MINIMAL}[[head]]
+tag = "meta"
+attrs = { name = "x" }
+content = "forbidden"
+`,
+    })
+
+    expect(void_content.spec).toBeUndefined()
+    expect(void_content.diagnostics.length).toBeGreaterThan(0)
+
+    const link_content = await load({
+      'prophecy.toml': `${MINIMAL}[[head]]
+tag = "link"
+attrs = { rel = "preconnect", href = "https://example.com" }
+content = "forbidden"
+`,
+    })
+
+    expect(link_content.spec).toBeUndefined()
+
+    const bad_attr_name = await load({
+      'prophecy.toml': `${MINIMAL}[[head]]
+tag = "script"
+attrs = { "x><img" = "" }
+content = "console.log(1)"
+`,
+    })
+
+    expect(bad_attr_name.spec).toBeUndefined()
+    expect(bad_attr_name.diagnostics[0]?.message).toContain('Invalid HTML')
+
+    const event_attr = await load({
+      'prophecy.toml': `${MINIMAL}[[head]]
+tag = "link"
+attrs = { rel = "stylesheet", href = "/a.css", onLoad = "alert(1)" }
+`,
+    })
+
+    expect(event_attr.spec).toBeUndefined()
+    expect(event_attr.diagnostics[0]?.message).toContain('event handler')
+
+    const valid_script = await load({
+      'prophecy.toml': `${MINIMAL}[[head]]
+tag = "script"
+attrs = { type = "module", "data-site" = "docs", defer = true }
+content = "console.log('ok')"
+`,
+    })
+
+    expect(valid_script.diagnostics).toEqual([])
+    expect(valid_script.spec?.head).toEqual([
+      {
+        tag: 'script',
+        attrs: { 'type': 'module', 'data-site': 'docs', 'defer': true },
+        content: "console.log('ok')",
+      },
+    ])
+  })
+
+  it('supports parameterized [theme.brand] object tables with from + options', async () => {
+    const { spec, diagnostics } = await load({
+      'prophecy.toml': `${MINIMAL}[theme.brand]
+from = "@ekesti/brand/prophecy"
+accent = "forest"
+footer_note = false
+`,
+    })
+
+    expect(diagnostics).toEqual([])
+    expect(spec?.theme.brand).toEqual({
+      from: '@ekesti/brand/prophecy',
+      accent: 'forest',
+      footer_note: false,
     })
   })
 })

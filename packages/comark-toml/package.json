@@ -11,9 +11,9 @@
   "license": "MIT",
   "author": "Yu <me@iki.moe>",
   "type": "module",
+  "sideEffects": false,
   "imports": {
-    "#src/*": "./src/*",
-    "#test/*": "./test/*"
+    "#src/*": "./src/*"
   },
   "exports": {
     ".": "./src/index.ts",

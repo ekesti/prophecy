@@ -6,17 +6,18 @@ import { TomlError } from 'smol-toml'
 
 import toml_block_props from '#src/block-props.ts'
 import frontmatter_plugin from '#src/index.ts'
-import delayed_frontmatter_document from '#test/fixtures/block-props/delayed-frontmatter.toml.md' with { type: 'text' }
-import fenced_document from '#test/fixtures/block-props/fenced.toml.md' with { type: 'text' }
-import frontmatter_document from '#test/fixtures/block-props/frontmatter.toml.md' with { type: 'text' }
-import invalid_fenced_document from '#test/fixtures/block-props/invalid-fenced.toml.md' with { type: 'text' }
-import invalid_frontmatter_document from '#test/fixtures/block-props/invalid-frontmatter.toml.md' with { type: 'text' }
-import nested_document from '#test/fixtures/block-props/nested.toml.md' with { type: 'text' }
-import non_leading_delimiter_document from '#test/fixtures/block-props/non-leading-delimiter.toml.md' with { type: 'text' }
-import outside_component_document from '#test/fixtures/block-props/outside-component.toml.md' with { type: 'text' }
-import tilde_document from '#test/fixtures/block-props/tilde.toml.md' with { type: 'text' }
-import unterminated_fence_document from '#test/fixtures/block-props/unterminated-fence.toml.md' with { type: 'text' }
-import yaml_document from '#test/fixtures/block-props/yaml.md' with { type: 'text' }
+
+import delayed_frontmatter_document from './fixtures/block-props/delayed-frontmatter.toml.md' with { type: 'text' }
+import fenced_document from './fixtures/block-props/fenced.toml.md' with { type: 'text' }
+import frontmatter_document from './fixtures/block-props/frontmatter.toml.md' with { type: 'text' }
+import invalid_fenced_document from './fixtures/block-props/invalid-fenced.toml.md' with { type: 'text' }
+import invalid_frontmatter_document from './fixtures/block-props/invalid-frontmatter.toml.md' with { type: 'text' }
+import nested_document from './fixtures/block-props/nested.toml.md' with { type: 'text' }
+import non_leading_delimiter_document from './fixtures/block-props/non-leading-delimiter.toml.md' with { type: 'text' }
+import outside_component_document from './fixtures/block-props/outside-component.toml.md' with { type: 'text' }
+import tilde_document from './fixtures/block-props/tilde.toml.md' with { type: 'text' }
+import unterminated_fence_document from './fixtures/block-props/unterminated-fence.toml.md' with { type: 'text' }
+import yaml_document from './fixtures/block-props/yaml.md' with { type: 'text' }
 
 interface _BlockRuleRegistrar {
   after: (

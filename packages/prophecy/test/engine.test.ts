@@ -1,11 +1,26 @@
 import { describe, expect, it } from 'bun:test'
-import { readFile, realpath, rename, rm, writeFile } from 'node:fs/promises'
+import { existsSync } from 'node:fs'
+import {
+  mkdir,
+  readFile,
+  realpath,
+  rename,
+  rm,
+  symlink,
+  writeFile,
+} from 'node:fs/promises'
 import { join } from 'node:path'
 
-import { resolve_vite_config, run_build } from '#src/engine/run.ts'
+import { ensure_kit_link, resolve_adapter } from '#src/engine/adapter.ts'
+import {
+  build_kit_config,
+  resolve_vite_config,
+  run_build,
+} from '#src/engine/run.ts'
 import {
   prepare_workspace,
   sync_workspace_file,
+  workspace_files,
 } from '#src/engine/workspace.ts'
 
 import { make_site } from './site.ts'
@@ -115,5 +130,114 @@ describe('prophecy engine', () => {
     expect(config.cacheDir).toBe(
       join(await realpath(root), '.prophecy', 'vite'),
     )
+  })
+
+  it('builds a progressive flat single-locale site and emits co-located content assets', async () => {
+    const root = await make_site({
+      'prophecy.toml': `prophecy = 1\n\n[site]\nid = "flat"\ntitle = "Flat"\n\n[build]\nout = "dist"\n`,
+      'content/index.md':
+        '+++\ntitle = "Flat Home"\n+++\n\n# Flat Home\n\n![Arch](/guides/arch.svg)\n',
+      'content/guides/arch.svg':
+        '<svg xmlns="http://www.w3.org/2000/svg"></svg>',
+    })
+
+    await run_build({ dir: root })
+
+    const html = await readFile(join(root, 'dist', 'index.html'), 'utf8')
+    const svg = await readFile(
+      join(root, 'dist', 'guides', 'arch.svg'),
+      'utf8',
+    )
+
+    expect(html).toContain('Flat Home')
+    expect(svg).toContain('<svg')
+  }, 30_000)
+
+  it('replaces broken @sveltejs/kit symlinks and links kit even for custom config adapters', async () => {
+    const root = await make_site({
+      'prophecy.toml':
+        'prophecy = 1\n\n[site]\nid = "kit"\ntitle = "Kit"\n',
+    })
+    const kit_link = join(root, 'node_modules', '@sveltejs', 'kit')
+
+    await mkdir(join(root, 'node_modules', '@sveltejs'), {
+      recursive: true,
+    })
+    await symlink('/nonexistent/broken/sveltekit-target', kit_link, 'dir')
+
+    await ensure_kit_link(root)
+    expect(existsSync(join(kit_link, 'package.json'))).toBe(true)
+
+    const custom_root = await make_site({
+      'prophecy.toml': 'prophecy = 1\n\n[site]\nid = "c"\ntitle = "C"\n',
+    })
+    const custom_adapter = { name: 'custom-test', adapt() {} }
+
+    expect(
+      await resolve_adapter(custom_root, 'static', 'build', custom_adapter),
+    ).toBe(custom_adapter)
+    expect(
+      existsSync(
+        join(
+          custom_root,
+          'node_modules',
+          '@sveltejs',
+          'kit',
+          'package.json',
+        ),
+      ),
+    ).toBe(true)
+  })
+
+  it('preserves hooks.js extension and does not create orphan hooks.client copies in .prophecy/app', async () => {
+    const root = await make_site({
+      'prophecy.toml':
+        'prophecy = 1\n\n[site]\nid = "hooks"\ntitle = "Hooks"\n',
+      'src/hooks.js': 'export const reroute = ({ url }) => url.pathname\n',
+      'src/hooks.client.ts': 'export const handleError = () => {}\n',
+    })
+    const files = await prepare_workspace(root)
+
+    expect(files.hooks.universal).toBe(join('.prophecy', 'app', 'hooks.js'))
+    expect(files.hooks.client).toBe(join('src', 'hooks.client.ts'))
+    expect(existsSync(join(root, '.prophecy', 'app', 'hooks.js'))).toBe(
+      true,
+    )
+    expect(existsSync(join(root, '.prophecy', 'app', 'hooks.ts'))).toBe(
+      false,
+    )
+    expect(
+      existsSync(join(root, '.prophecy', 'app', 'hooks.client.ts')),
+    ).toBe(false)
+
+    await rm(join(root, 'src', 'hooks.js'))
+    await sync_workspace_file(root, 'hooks.js')
+    const restored = await workspace_files(root)
+
+    expect(restored.hooks.universal).toBe(
+      join('.prophecy', 'app', 'hooks.ts'),
+    )
+  })
+
+  it('passes site.origin to SvelteKit paths.origin when configured', async () => {
+    const root = await make_site({
+      'prophecy.toml': `prophecy = 1
+
+[site]
+id = "origin"
+title = "Origin"
+origin = "https://docs.ekesti.dev/"
+`,
+      'content/index.md': '# Origin\n',
+    })
+    const files = await prepare_workspace(root)
+    const kit = build_kit_config(
+      await resolve_adapter(root, 'static', 'build'),
+      files,
+      ['/'],
+      'https://docs.ekesti.dev/',
+    )
+
+    expect(kit.paths).toEqual({ origin: 'https://docs.ekesti.dev' })
   })
 })

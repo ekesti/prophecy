@@ -2,18 +2,47 @@ import { mkdir, writeFile } from 'node:fs/promises'
 
 import { z } from 'zod'
 
-import { collection_schema, spec_schema } from '#src/spec/schema.ts'
+import {
+  collection_schema,
+  docs_collection_schema,
+  frontmatter_schema,
+  spec_schema,
+} from '#src/spec/schema.ts'
+
+const published_collection_schema = z.union([
+  docs_collection_schema,
+  collection_schema,
+])
+
+const published_spec_schema = spec_schema.extend({
+  collections: z
+    .record(z.string(), published_collection_schema)
+    .default({}),
+})
+
+function to_json_schema(schema: z.ZodType): string {
+  const json = z.toJSONSchema(schema, {
+    io: 'input',
+    unrepresentable: 'any',
+    override(ctx) {
+      if (ctx.zodSchema instanceof z.ZodDate) {
+        ctx.jsonSchema.type = 'string'
+        ctx.jsonSchema.format = 'date-time'
+      }
+    },
+  })
+
+  return `${JSON.stringify(json, null, 2)}\n`
+}
 
 /**
  * Renders the JSON Schemas editors read through `#:schema`.
  */
 export function render_schemas(): Record<string, string> {
-  const render = (schema: z.ZodType): string =>
-    `${JSON.stringify(z.toJSONSchema(schema, { io: 'input' }), null, 2)}\n`
-
   return {
-    'prophecy.schema.json': render(spec_schema),
-    'collection.schema.json': render(collection_schema),
+    'prophecy.schema.json': to_json_schema(published_spec_schema),
+    'collection.schema.json': to_json_schema(published_collection_schema),
+    'frontmatter.schema.json': to_json_schema(frontmatter_schema),
   }
 }
 

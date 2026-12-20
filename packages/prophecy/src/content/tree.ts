@@ -132,17 +132,28 @@ function find_folder(tree: NavNode, path: string): NavNode | undefined {
     )
 }
 
+const ORDER_DIVIDER = /^---.*---$/
+
+/**
+ * Returns true when an `[order]` list item is a visual section divider
+ * marker such as `"---Getting Started---"` or `"------"`.
+ */
+export function is_order_divider(name: string): boolean {
+  return ORDER_DIVIDER.test(name)
+}
+
 function check_list(
   node: NavNode,
   names: readonly string[],
   where: Pick<Diagnostic, 'file' | 'path'>,
 ): Diagnostic[] {
+  const entries = names.filter((name) => !is_order_divider(name))
   const known = new Set(node.children.map(({ name }) => name))
-  const unknown = names.filter((name) => !known.has(name))
-  const repeated = names.filter(
-    (name, index) => names.indexOf(name) !== index,
+  const unknown = entries.filter((name) => !known.has(name))
+  const repeated = entries.filter(
+    (name, index) => entries.indexOf(name) !== index,
   )
-  const prefixes = names
+  const prefixes = entries
     .map((name) => node.children.find((child) => child.name === name))
     .map((child) => child?.prefix)
     .filter((prefix) => prefix !== undefined)

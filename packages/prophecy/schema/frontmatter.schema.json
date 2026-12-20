@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "type": "object",
+  "properties": {
+    "title": {
+      "type": "string"
+    },
+    "description": {
+      "type": "string"
+    },
+    "nav_title": {
+      "type": "string"
+    },
+    "layout": {
+      "type": "string",
+      "enum": [
+        "docs",
+        "landing",
+        "page"
+      ]
+    },
+    "draft": {
+      "default": false,
+      "type": "boolean"
+    },
+    "noindex": {
+      "default": false,
+      "type": "boolean"
+    },
+    "date": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "updated": {
+      "type": "string",
+      "format": "date-time"
+    },
+    "image": {
+      "type": "string"
+    },
+    "cover": {
+      "type": "string"
+    },
+    "author": {
+      "type": "string"
+    },
+    "badge": {
+      "type": "string"
+    },
+    "collapsed": {
+      "type": "boolean"
+    },
+    "toc": {
+      "anyOf": [
+        {
+          "type": "boolean"
+        },
+        {
+          "type": "object",
+          "properties": {
+            "depth": {
+              "default": 3,
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5
+            }
+          },
+          "additionalProperties": false
+        }
+      ]
+    },
+    "prev": {
+      "anyOf": [
+        {
+          "type": "boolean",
+          "const": false
+        },
+        {
+          "type": "string",
+          "minLength": 1
+        }
+      ]
+    },
+    "next": {
+      "anyOf": [
+        {
+          "type": "boolean",
+          "const": false
+        },
+        {
+          "type": "string",
+          "minLength": 1
+        }
+      ]
+    },
+    "edit_link": {
+      "type": "boolean"
+    }
+  },
+  "additionalProperties": {}
+}

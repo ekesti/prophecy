@@ -118,26 +118,40 @@ async function walk_markdown(
   return nested.flat()
 }
 
+function to_found_file(
+  root: string,
+  base: string,
+  locale: string,
+  name: string,
+): FoundFile {
+  const absolute = join(base, name)
+
+  return {
+    locale,
+    key: name.slice(0, -'.md'.length),
+    absolute,
+    file: relative(root, absolute),
+  }
+}
+
+async function scan_dir_as_locale(
+  root: string,
+  base: string,
+  locale: string,
+): Promise<FoundFile[]> {
+  const names = await walk_markdown(base)
+
+  return names
+    .map((name) => to_found_file(root, base, locale, name))
+    .toSorted((a, b) => a.key.localeCompare(b.key))
+}
+
 async function scan_locale(
   root: string,
   content: string,
   locale: string,
 ): Promise<FoundFile[]> {
-  const base = join(content, locale)
-  const names = await walk_markdown(base)
-
-  return names
-    .map((name) => {
-      const absolute = join(base, name)
-
-      return {
-        locale,
-        key: name.slice(0, -'.md'.length),
-        absolute,
-        file: relative(root, absolute),
-      }
-    })
-    .toSorted((a, b) => a.key.localeCompare(b.key))
+  return scan_dir_as_locale(root, join(content, locale), locale)
 }
 
 function source_path(origin: CollectionSource | undefined): string {
@@ -187,10 +201,24 @@ function stray_file(name: string, file: string): Diagnostic[] {
     : [error('Content must live in a locale folder', { file })]
 }
 
-const DATA_DIR = '_data'
+function stray_dir(
+  name: string,
+  file: string,
+  locales: readonly string[],
+): Diagnostic[] {
+  if (locales.includes(name)) return []
+  const near = locales.find(
+    (tag) => tag.toLowerCase() === name.toLowerCase(),
+  )
 
-function allowed_dir(name: string, locales: readonly string[]): boolean {
-  return name === DATA_DIR || locales.includes(name)
+  return [
+    error(
+      near
+        ? `Rename to "${near}" to match i18n.locales`
+        : `"${name}" is not a configured locale`,
+      { file },
+    ),
+  ]
 }
 
 function stray(
@@ -199,23 +227,24 @@ function stray(
   entry: Dirent,
   locales: readonly string[],
 ): Diagnostic[] {
+  if (is_ignored_name(entry.name)) return []
+
   const file = relative(root, join(content, entry.name))
 
   if (entry.isFile()) return stray_file(entry.name, file)
-  if (!entry.isDirectory() || allowed_dir(entry.name, locales)) return []
+  return entry.isDirectory() ? stray_dir(entry.name, file, locales) : []
+}
 
-  const near = locales.find(
-    (tag) => tag.toLowerCase() === entry.name.toLowerCase(),
-  )
-
-  return [
-    error(
-      near
-        ? `Rename to "${near}" to match i18n.locales`
-        : `"${entry.name}" is not a configured locale`,
-      { file },
-    ),
-  ]
+/**
+ * Returns true when a single-locale site omits `content/<default>/` and
+ * places its Markdown entries directly inside `content/`.
+ */
+export function is_flat_locale_layout(
+  locales: readonly string[],
+  base: string,
+  present_dirs: ReadonlySet<string>,
+): boolean {
+  return locales.length === 1 && !present_dirs.has(base)
 }
 
 function missing_base_diagnostics(
@@ -254,6 +283,14 @@ async function scan_content_dir(
   const present = new Set(
     entries.filter((entry) => entry.isDirectory()).map(({ name }) => name),
   )
+
+  if (is_flat_locale_layout(locales, base, present)) {
+    return {
+      files: await scan_dir_as_locale(root, content, base),
+      diagnostics: [],
+    }
+  }
+
   const found = await Promise.all(
     locales
       .filter((locale) => present.has(locale))

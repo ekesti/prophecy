@@ -12,6 +12,7 @@ export {
   get_locale as getLocale,
   href,
   lookup_string as lookupString,
+  PROPHECY_PAGE_DATA_KEY,
   register_runtime as registerRuntime,
   resolve_string as resolveString,
   with_runtime as withRuntime,
@@ -33,22 +34,3 @@ export type {
   StringTree,
   TemplateParams,
 } from '#src/strings/define.ts'
-export { search_docs as searchDocs } from '#src/docs/search-client.ts'
-export type {
-  SearchHit,
-  SearchOptions,
-  SearchRange,
-  SearchRecord,
-  SearchSection,
-} from '#src/docs/search-client.ts'
-export { docsStrings } from '#src/docs/strings.ts'
-export type { TocItem } from '#src/docs/markdown.ts'
-export type {
-  DocsBreadcrumb,
-  DocsCollectionTab,
-  DocsNavNode,
-  DocsPageLink,
-  DocsPageMeta,
-  DocsVersionLink,
-  NavSection,
-} from '#src/docs/nav.ts'

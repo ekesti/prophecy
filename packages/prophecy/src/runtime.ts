@@ -2,6 +2,13 @@ import { delocalize_path, locale_chain, path_of } from '#src/i18n.ts'
 import type { I18nSpec, Path } from '#src/i18n.ts'
 import type { Site } from '#src/resolve.ts'
 
+/**
+ * Well-known Svelte context symbol used to share server-loaded plugin page
+ * data (`Record<string, unknown>`) with plugin MDC components without
+ * coupling Prophecy's core route shell to individual plugins.
+ */
+export const PROPHECY_PAGE_DATA_KEY = Symbol.for('prophecy:page-data')
+
 export type StringTable = Readonly<Record<string, unknown>>
 export type StringCatalog = Readonly<Record<string, StringTable>>
 

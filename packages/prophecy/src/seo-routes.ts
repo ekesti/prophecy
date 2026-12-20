@@ -1,5 +1,8 @@
+import { readFile } from 'node:fs/promises'
+
 import type { NavNode } from '#src/content/tree.ts'
-import { localize, path_of } from '#src/i18n.ts'
+import { preprocess_markdown } from '#src/docs/markdown.ts'
+import { delocalize_path, locale_of, localize, path_of } from '#src/i18n.ts'
 import type { Entry, Site } from '#src/resolve.ts'
 import { absolute_url, entry_markdown_path } from '#src/seo.ts'
 
@@ -30,7 +33,8 @@ function iso_date(date: Date): string {
 }
 
 function entry_lastmod(entry: Entry): string | undefined {
-  const value = entry.frontmatter.updated ?? entry.frontmatter.date
+  const value =
+    entry.lastUpdated ?? entry.frontmatter.updated ?? entry.frontmatter.date
 
   return value ? iso_date(value) : undefined
 }
@@ -214,9 +218,86 @@ export function render_robots_txt(site: Site): string | undefined {
   return `${lines.join('\n')}\n`
 }
 
-function llms_link_line(site: Site, entry: Entry): string {
+interface _LlmsLabels {
+  readonly fullDocs: string
+  readonly pages: string
+  readonly translations: string
+  readonly home: string
+  readonly pageCount: (count: number) => string
+}
+
+const ENGLISH_LLMS_LABELS: _LlmsLabels = {
+  fullDocs: 'Full documentation (llms-full.txt)',
+  pages: 'Pages',
+  translations: 'Translations',
+  home: 'Home',
+  pageCount: (count) => `${count} pages`,
+}
+
+const LOCALIZED_LLMS_LABELS: Readonly<Record<string, _LlmsLabels>> = {
+  'en': ENGLISH_LLMS_LABELS,
+  'zh-hans': {
+    fullDocs: '完整文档 (llms-full.txt)',
+    pages: '页面',
+    translations: '翻译',
+    home: '首页',
+    pageCount: (count) => `${count} 页`,
+  },
+  'zh-hant': {
+    fullDocs: '完整文件 (llms-full.txt)',
+    pages: '頁面',
+    translations: '翻譯',
+    home: '首頁',
+    pageCount: (count) => `${count} 頁`,
+  },
+  'zh': {
+    fullDocs: '完整文档 (llms-full.txt)',
+    pages: '页面',
+    translations: '翻译',
+    home: '首页',
+    pageCount: (count) => `${count} 页`,
+  },
+  'ja': {
+    fullDocs: 'ドキュメント全文 (llms-full.txt)',
+    pages: 'ページ',
+    translations: '翻訳',
+    home: 'ホーム',
+    pageCount: (count) => `${count} ページ`,
+  },
+  'ko': {
+    fullDocs: '전체 문서 (llms-full.txt)',
+    pages: '페이지',
+    translations: '번역',
+    home: '홈',
+    pageCount: (count) => `${count} 페이지`,
+  },
+}
+
+function llms_labels(locale: string, site_title: string): _LlmsLabels {
+  const lower = locale.toLowerCase()
+  const exact = LOCALIZED_LLMS_LABELS[lower]
+
+  if (exact) return exact
+  const lang = lower.split('-')[0] ?? ''
+  const by_lang = LOCALIZED_LLMS_LABELS[lang]
+
+  if (by_lang) return by_lang
+  return {
+    fullDocs: 'llms-full.txt',
+    pages: site_title,
+    translations: 'i18n',
+    home: site_title,
+    pageCount: (count) => `${count}`,
+  }
+}
+
+function llms_link_line(
+  site: Site,
+  entry: Entry,
+  labels: _LlmsLabels,
+): string {
   const { origin } = site.spec.site
-  const title = entry.frontmatter.title ?? (entry.slug || 'Home')
+  const title = entry.frontmatter.title ?? (entry.slug || labels.home)
   const raw_path = site.spec.seo.markdown
     ? entry_markdown_path(site.spec, entry.locale, entry.slug)
     : path_of(site.spec, entry.locale, entry.slug)
@@ -231,6 +312,7 @@ function llms_link_line(site: Site, entry: Entry): string {
 function translation_summary_line(
   site: Site,
   tag: string,
+  labels: _LlmsLabels,
 ): string | undefined {
   const count = [...(site.entries.get(tag)?.values() ?? [])].filter(
     (item) => is_public_entry(item),
@@ -242,33 +324,36 @@ function translation_summary_line(
     path_of(site.spec, tag, ''),
   )
 
-  return `- [${tag}](${href}): ${count} pages`
+  return `- [${tag}](${href}): ${labels.pageCount(count)}`
 }
 
-function locale_summary_section(site: Site): string[] {
+function locale_summary_section(site: Site, labels: _LlmsLabels): string[] {
   const { locales, default: base } = site.spec.i18n
   const items = locales
     .filter((tag) => tag !== base)
     .flatMap((tag) => {
-      const line = translation_summary_line(site, tag)
+      const line = translation_summary_line(site, tag, labels)
 
       return line ? [line] : []
     })
 
-  return items.length > 0 ? ['## Translations', '', ...items, ''] : []
+  return items.length > 0
+    ? [`## ${labels.translations}`, '', ...items, '']
+    : []
 }
 
 function llms_section(
   site: Site,
   heading: string,
   entries: readonly Entry[],
+  labels: _LlmsLabels,
 ): string[] {
   if (entries.length === 0) return []
 
   return [
     `## ${heading}`,
     '',
-    ...entries.map((entry) => llms_link_line(site, entry)),
+    ...entries.map((entry) => llms_link_line(site, entry, labels)),
     '',
   ]
 }
@@ -283,13 +368,15 @@ function localized_site_description(
 }
 
 /**
- * Generates `llms.txt` following the llmstxt.org format.
+ * Generates `llms.txt` following the llmstxt.org format, localizing section
+ * labels for the site's default locale.
  */
 export function render_llms_txt(site: Site): string | undefined {
   if (!site.spec.seo.llms) return undefined
   const base = site.spec.i18n.default
   const { origin } = site.spec.site
   const title = localize(site.spec, site.spec.site.title, base)
+  const labels = llms_labels(base, title)
   const description = localized_site_description(site, base)
   const { root, groups } = grouped_default_entries(site)
   const intro = description
@@ -298,13 +385,13 @@ export function render_llms_txt(site: Site): string | undefined {
   const lines = [
     ...intro,
     '',
-    `- [Full documentation (llms-full.txt)](${absolute_url(origin, '/llms-full.txt')})`,
+    `- [${labels.fullDocs}](${absolute_url(origin, '/llms-full.txt')})`,
     '',
-    ...llms_section(site, 'Pages', root),
+    ...llms_section(site, labels.pages, root, labels),
     ...groups.flatMap((group) =>
-      llms_section(site, group.title, group.entries),
+      llms_section(site, group.title, group.entries, labels),
     ),
-    ...locale_summary_section(site),
+    ...locale_summary_section(site, labels),
   ]
 
   return `${lines.join('\n').trimEnd()}\n`
@@ -436,4 +523,261 @@ export function render_rss_feed(site: Site): string | undefined {
     '</rss>',
     '',
   ].join('\n')
+}
+
+interface _MediaRange {
+  readonly type: string
+  readonly q: number
+  readonly index: number
+}
+
+function clamp_quality(raw: string | undefined): number {
+  const value = Number(raw)
+
+  return Number.isFinite(value) && value >= 0 ? Math.min(value, 1) : 0
+}
+
+function parse_quality(params: readonly string[]): number {
+  const q_param = params
+    .map((part) => part.split('=').map((token) => token.trim()))
+    .find(([key]) => key?.toLowerCase() === 'q')
+
+  return q_param ? clamp_quality(q_param[1]) : 1
+}
+
+function parse_accept_ranges(header: string): _MediaRange[] {
+  return header
+    .split(',')
+    .map((item, index) => {
+      const [raw_type = '', ...params] = item.trim().split(';')
+
+      return {
+        type: raw_type.trim().toLowerCase(),
+        q: parse_quality(params),
+        index,
+      }
+    })
+    .filter(({ type }) => type.length > 0)
+}
+
+function best_range(
+  ranges: readonly _MediaRange[],
+  types: ReadonlySet<string>,
+): _MediaRange | undefined {
+  let best: _MediaRange | undefined
+
+  for (const range of ranges) {
+    if (!types.has(range.type)) continue
+    if (!best || range.q > best.q) best = range
+  }
+
+  return best
+}
+
+const MARKDOWN_MEDIA_TYPES = new Set(['text/markdown', 'text/x-markdown'])
+const HTML_MEDIA_TYPES = new Set(['text/html', 'application/xhtml+xml'])
+
+function beats_html(
+  md: _MediaRange,
+  html: _MediaRange | undefined,
+): boolean {
+  if (!html || html.q <= 0) return true
+  return md.q === html.q ? md.index < html.index : md.q > html.q
+}
+
+/**
+ * Returns true when an HTTP `Accept` header explicitly requests Markdown
+ * with priority over HTML (`Accept: text/markdown`).
+ */
+export function prefers_markdown(
+  accept: string | null | undefined,
+): boolean {
+  if (!accept) return false
+  const ranges = parse_accept_ranges(accept)
+  const md = best_range(ranges, MARKDOWN_MEDIA_TYPES)
+
+  return (
+    md !== undefined &&
+    md.q > 0 &&
+    beats_html(md, best_range(ranges, HTML_MEDIA_TYPES))
+  )
+}
+
+const SPECIAL_ROUTE_EXT =
+  /\.(?:md|xml|txt|json|ico|svg|png|jpe?g|webp|avif|gif|pdf|css|js)$/i
+
+function is_negotiable_path(site: Site, pathname: string): boolean {
+  if (pathname.startsWith('/_app/') || site.assets.has(pathname)) {
+    return false
+  }
+  return !SPECIAL_ROUTE_EXT.test(pathname)
+}
+
+function wants_markdown_request(
+  site: Site,
+  request: Pick<Request, 'method' | 'headers'>,
+): boolean {
+  return (
+    site.spec.seo.markdown &&
+    (request.method === 'GET' || request.method === 'HEAD') &&
+    prefers_markdown(request.headers.get('accept'))
+  )
+}
+
+/**
+ * Stable map key for pre-rendered Markdown entries (`"<locale>:<slug>"`).
+ */
+export function markdown_entry_key(locale: string, slug: string): string {
+  return `${locale}:${slug}`
+}
+
+function resolve_public_markdown_entry(
+  site: Site,
+  pathname: string,
+): Entry | undefined {
+  if (!is_negotiable_path(site, pathname)) return undefined
+  const locale = locale_of(site.spec, pathname)
+  const slug = delocalize_path(site.spec, pathname).replace(
+    /^\/+|\/+$/g,
+    '',
+  )
+  const entry = site.entries.get(locale)?.get(slug)
+
+  return is_public_entry(entry) ? entry : undefined
+}
+
+/**
+ * Returns true when `pathname` resolves to a public entry eligible for
+ * `Accept: text/markdown` content negotiation (meaning HTML responses must
+ * carry `Vary: Accept`).
+ */
+export function is_negotiable_markdown_path(
+  site: Site,
+  pathname: string,
+): boolean {
+  return (
+    site.spec.seo.markdown &&
+    resolve_public_markdown_entry(site, pathname) !== undefined
+  )
+}
+
+function vary_has_accept(header: string): boolean {
+  return header.split(',').some((token) => {
+    const value = token.trim().toLowerCase()
+
+    return value === 'accept' || value === '*'
+  })
+}
+
+/**
+ * Ensures an HTTP `Response` carries `Accept` in its `Vary` header without
+ * clobbering existing `Vary` directives or mutating immutable responses.
+ */
+export function append_vary_accept(response: Response): Response {
+  const existing = response.headers.get('vary')
+
+  if (existing && vary_has_accept(existing)) return response
+  const next_vary = existing ? `${existing}, Accept` : 'Accept'
+  const headers = new Headers(response.headers)
+
+  headers.set('vary', next_vary)
+  return new Response(response.body, {
+    status: response.status,
+    statusText: response.statusText,
+    headers,
+  })
+}
+
+async function read_preprocessed_entry(
+  site: Site,
+  entry: Entry,
+): Promise<string> {
+  const raw = await readFile(entry.absolute, 'utf8')
+  const preprocessed = await preprocess_markdown(raw, {
+    file: entry.file,
+    root: site.root,
+    vars: site.spec.vars,
+  })
+
+  return render_entry_markdown(site, entry, preprocessed)
+}
+
+/**
+ * Preprocesses and renders all public entries in `site` into an in-memory
+ * map keyed by `markdown_entry_key(locale, slug)` for zero-disk SSR
+ * `Accept: text/markdown` serving.
+ */
+export async function build_markdown_pages(
+  site: Site,
+): Promise<Map<string, string>> {
+  if (!site.spec.seo.markdown) return new Map()
+  const entries = [...site.entries.values()]
+    .flatMap((slugs) => [...slugs.values()])
+    .filter((entry) => is_public_entry(entry))
+  const rendered = await Promise.all(
+    entries.map(
+      async (entry) =>
+        [
+          markdown_entry_key(entry.locale, entry.slug),
+          await read_preprocessed_entry(site, entry),
+        ] as const,
+    ),
+  )
+
+  return new Map(rendered)
+}
+
+export interface NegotiateMarkdownOptions {
+  /**
+   * Optional build-time map of pre-rendered Markdown documents keyed by
+   * `markdown_entry_key(locale, slug)`. When provided, disk reads via
+   * `entry.absolute` are never attempted.
+   */
+  readonly markdownPages?: ReadonlyMap<string, string>
+}
+
+async function resolve_markdown_body(
+  site: Site,
+  entry: Entry,
+  options: NegotiateMarkdownOptions | undefined,
+): Promise<string | undefined> {
+  if (options?.markdownPages) {
+    return options.markdownPages.get(
+      markdown_entry_key(entry.locale, entry.slug),
+    )
+  }
+  return read_preprocessed_entry(site, entry)
+}
+
+/**
+ * Handles `Accept: text/markdown` content negotiation for public entries
+ * (exact locale match, matching `[...path].md/+server.ts`) when
+ * `seo.markdown` is enabled, returning a Markdown `Response` with `Vary:
+ * Accept` or `undefined` to continue normal HTML rendering.
+ */
+export async function negotiate_markdown_response(
+  site: Site,
+  request: Pick<Request, 'method' | 'url' | 'headers'>,
+  options?: NegotiateMarkdownOptions,
+): Promise<Response | undefined> {
+  if (!wants_markdown_request(site, request)) return undefined
+
+  const entry = resolve_public_markdown_entry(
+    site,
+    new URL(request.url).pathname,
+  )
+
+  if (!entry) return undefined
+
+  const rendered = await resolve_markdown_body(site, entry, options)
+
+  if (rendered === undefined) return undefined
+  const body = request.method === 'HEAD' ? null : rendered
+
+  return new Response(body, {
+    headers: {
+      'content-type': 'text/markdown; charset=utf-8',
+      'vary': 'Accept',
+    },
+  })
 }

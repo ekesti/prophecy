@@ -1,6 +1,15 @@
 import { error } from '#src/diagnostics.ts'
 import type { Diagnostic } from '#src/diagnostics.ts'
-import type { Localized, Spec } from '#src/spec/schema.ts'
+import {
+  KNOWN_COLLECTION_PRESETS,
+  KNOWN_SITE_PRESETS,
+} from '#src/spec/schema.ts'
+import type {
+  CollectionSpec,
+  DocsGroupOptions,
+  Localized,
+  Spec,
+} from '#src/spec/schema.ts'
 
 type _Where = Pick<Diagnostic, 'file' | 'path'>
 
@@ -109,10 +118,38 @@ function check_localized(
   ]
 }
 
+function footer_texts(spec: Spec): [Localized | undefined, string][] {
+  const { footer } = spec
+
+  if (!footer) return []
+
+  return [
+    [footer.note, 'footer.note'],
+    ...footer.groups.flatMap(
+      (group, gi): [Localized | undefined, string][] => [
+        [group.title, `footer.groups[${gi}].title`],
+        ...group.links.map(
+          ({ label }, li): [Localized | undefined, string] => [
+            label,
+            `footer.groups[${gi}].links[${li}].label`,
+          ],
+        ),
+      ],
+    ),
+  ]
+}
+
 function check_texts(spec: Spec, file: string): Diagnostic[] {
   const texts: [Localized | undefined, string][] = [
     [spec.site.title, 'site.title'],
     [spec.site.description, 'site.description'],
+    [spec.banner?.text, 'banner.text'],
+    ...spec.site.social.map(
+      ({ label }, index): [Localized | undefined, string] => [
+        label,
+        `site.social[${index}].label`,
+      ],
+    ),
     ...spec.nav.map(({ label }, index): [Localized | undefined, string] => [
       label,
       `nav[${index}].label`,
@@ -123,11 +160,30 @@ function check_texts(spec: Spec, file: string): Diagnostic[] {
         `versions[${index}].label`,
       ],
     ),
+    ...footer_texts(spec),
   ]
 
   return texts.flatMap(([text, path]) =>
     check_localized(text, spec, { file, path }),
   )
+}
+
+function check_site_preset(spec: Spec, file: string): Diagnostic[] {
+  const { preset } = spec.site
+
+  if (
+    preset === undefined ||
+    (KNOWN_SITE_PRESETS as readonly string[]).includes(preset)
+  ) {
+    return []
+  }
+
+  return [
+    error(
+      `Unknown site preset "${preset}"; expected one of: ${KNOWN_SITE_PRESETS.join(', ')}`,
+      { file, path: 'site.preset' },
+    ),
+  ]
 }
 
 /**
@@ -143,6 +199,45 @@ function sub_path(
   key: string,
 ): string {
   return source?.path === undefined ? key : `${source.path}.${key}`
+}
+
+function check_collection_preset(
+  collection: CollectionSpec,
+  source: CollectionSource | undefined,
+): Diagnostic[] {
+  if (
+    (KNOWN_COLLECTION_PRESETS as readonly string[]).includes(
+      collection.preset,
+    )
+  ) {
+    return []
+  }
+
+  return [
+    error(
+      `Unknown collection preset "${collection.preset}"; expected one of: ${KNOWN_COLLECTION_PRESETS.join(', ')}`,
+      { file: source?.file, path: sub_path(source, 'preset') },
+    ),
+  ]
+}
+
+function check_collection_groups(
+  collection: CollectionSpec,
+  spec: Spec,
+  source: CollectionSource | undefined,
+): Diagnostic[] {
+  const { groups } = collection as {
+    readonly groups?: Readonly<Record<string, DocsGroupOptions>>
+  }
+
+  if (!groups) return []
+
+  return Object.entries(groups).flatMap(([name, group]) =>
+    check_localized(group.title, spec, {
+      file: source?.file,
+      path: sub_path(source, `groups.${name}.title`),
+    }),
+  )
 }
 
 function check_collections(
@@ -162,10 +257,12 @@ function check_collections(
 
     return [
       ...named_like_locale,
+      ...check_collection_preset(collection, source),
       ...check_localized(collection.title, spec, {
         file: source?.file,
         path: sub_path(source, 'title'),
       }),
+      ...check_collection_groups(collection, spec, source),
     ]
   })
 }
@@ -210,6 +307,7 @@ export function validate_spec(
     ...Object.entries(spec.i18n.fallback).flatMap(([from, to]) =>
       check_fallback_pair(spec, from, to, file),
     ),
+    ...check_site_preset(spec, file),
     ...check_texts(spec, file),
     ...check_collections(spec, sources),
     ...check_nav(spec, file),

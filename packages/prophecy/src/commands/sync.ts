@@ -6,7 +6,7 @@ import { project } from '#src/options.ts'
 export const sync = cmd(
   {
     desc: 'Sync generated app shell and TypeScript definitions',
-    examples: ['prophecy sync', 'prophecy sync sites/ekesti'],
+    examples: ['prophecy sync', 'prophecy sync docs'],
     use: [project],
   },
   async (ctx) => {

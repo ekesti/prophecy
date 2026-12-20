@@ -1,12 +1,11 @@
-import { readFile } from 'node:fs/promises'
-
 import { cmd } from 'vertin'
 
-import { parse_markdown } from '#src/content/markdown.ts'
+import { check_content } from '#src/commands/check-content.ts'
 import { check_data_refs, collect_site_data } from '#src/data/collect.ts'
 import { data_coverage } from '#src/data/resolve.ts'
-import { error, format_diagnostic } from '#src/diagnostics.ts'
+import { format_diagnostic } from '#src/diagnostics.ts'
 import type { Diagnostic } from '#src/diagnostics.ts'
+import { is_docs_site } from '#src/docs/nav.ts'
 import { project } from '#src/options.ts'
 import { coverage, resolve_site } from '#src/resolve.ts'
 import type { Site } from '#src/resolve.ts'
@@ -16,30 +15,6 @@ import {
   string_coverage,
 } from '#src/strings/collect.ts'
 import type { DeclaredString } from '#src/strings/collect.ts'
-
-function describe(reason: unknown): string {
-  return reason instanceof Error ? reason.message : String(reason)
-}
-
-/**
- * Parses every entry body; frontmatter was already read by the resolver.
- */
-async function parse_bodies(site: Site): Promise<Diagnostic[]> {
-  const entries = [...site.entries.values()].flatMap((slugs) => [
-    ...slugs.values(),
-  ])
-  const results = await Promise.allSettled(
-    entries.map(async ({ absolute }) =>
-      parse_markdown(await readFile(absolute, 'utf8')),
-    ),
-  )
-
-  return results.flatMap((result, index) =>
-    result.status === 'rejected'
-      ? [error(describe(result.reason), { file: entries[index]?.file })]
-      : [],
-  )
-}
 
 function print_data_coverage(site: Site): void {
   for (const { locale, translated, total, missing } of data_coverage(
@@ -104,14 +79,19 @@ function report(
   ).length
 }
 
-async function check_site(site: Site): Promise<{
+async function check_site(
+  site: Site,
+  config: string,
+): Promise<{
   readonly declared: DeclaredString[]
   readonly diagnostics: Diagnostic[]
 }> {
-  const [declared, data_refs, body_issues] = await Promise.all([
-    collect_site_strings(site.root),
+  const [declared, data_refs, content_issues] = await Promise.all([
+    collect_site_strings(site.root, 'src', {
+      include_docs: is_docs_site(site),
+    }),
     collect_site_data(site.root),
-    parse_bodies(site),
+    check_content(site, config),
   ])
 
   return {
@@ -119,7 +99,7 @@ async function check_site(site: Site): Promise<{
     diagnostics: [
       ...check_strings(site, declared),
       ...check_data_refs(site, data_refs),
-      ...body_issues,
+      ...content_issues,
     ],
   }
 }
@@ -157,7 +137,7 @@ export const check = cmd(
       drafts: ctx.flags.drafts,
     })
     const extra = site
-      ? await check_site(site)
+      ? await check_site(site, ctx.flags.config)
       : { declared: [], diagnostics: [] }
     const failing = report(
       site,

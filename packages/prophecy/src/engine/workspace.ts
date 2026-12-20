@@ -157,6 +157,33 @@ async function overlay_entry(
   }
 }
 
+async function active_hook_file(
+  src_dir: string,
+  base: 'hooks' | 'hooks.server',
+): Promise<{ readonly source: string; readonly name: string }> {
+  const ts_path = join(src_dir, `${base}.ts`)
+  const js_path = join(src_dir, `${base}.js`)
+
+  if (await exists(ts_path)) return { source: ts_path, name: `${base}.ts` }
+  if (await exists(js_path)) return { source: js_path, name: `${base}.js` }
+  return { source: join(APP_DIR, `${base}.ts`), name: `${base}.ts` }
+}
+
+async function sync_hook_pair(
+  src_dir: string,
+  app_out: string,
+  base: 'hooks' | 'hooks.server',
+): Promise<void> {
+  await Promise.all([
+    rm(join(app_out, `${base}.ts`), { force: true }),
+    rm(join(app_out, `${base}.js`), { force: true }),
+  ])
+  const chosen = await active_hook_file(src_dir, base)
+
+  await mkdir(app_out, { recursive: true })
+  await materialize_file(chosen.source, join(app_out, chosen.name))
+}
+
 async function link_entry_file(
   site_candidates: readonly string[],
   fallback: string,
@@ -178,7 +205,9 @@ const ENTRY_OVERRIDES = new Set([
 /**
  * Returns true when a path relative to `<site>/src` participates in the
  * overlaid `.prophecy/app/` shell (`routes/**`, `app.html`,
- * `hooks*.{ts,js}`).
+ * `hooks.{ts,js}`, `hooks.server.{ts,js}`). Note that
+ * `hooks.client.{ts,js}` is referenced directly from `<site>/src` by
+ * SvelteKit and is not copied into `.prophecy/app/`.
  */
 export function is_app_override(rel_from_src: string): boolean {
   const normalized = rel_from_src.replaceAll('\\', '/')
@@ -186,10 +215,19 @@ export function is_app_override(rel_from_src: string): boolean {
   return normalized.startsWith('routes/') || ENTRY_OVERRIDES.has(normalized)
 }
 
-function app_dest_for(rel_from_src: string): string {
-  if (rel_from_src === 'hooks.js') return 'hooks.ts'
-  if (rel_from_src === 'hooks.server.js') return 'hooks.server.ts'
-  return rel_from_src
+function hook_base_for(
+  rel_from_src: string,
+): 'hooks' | 'hooks.server' | undefined {
+  if (rel_from_src === 'hooks.ts' || rel_from_src === 'hooks.js') {
+    return 'hooks'
+  }
+  if (
+    rel_from_src === 'hooks.server.ts' ||
+    rel_from_src === 'hooks.server.js'
+  ) {
+    return 'hooks.server'
+  }
+  return undefined
 }
 
 /**
@@ -201,10 +239,18 @@ export async function sync_workspace_file(
   root: string,
   rel_from_src: string,
 ): Promise<void> {
-  const src_file = join(root, 'src', rel_from_src)
-  const dest_rel = app_dest_for(rel_from_src)
-  const dest = join(root, '.prophecy', 'app', dest_rel)
-  const fallback = join(APP_DIR, dest_rel)
+  const src_dir = join(root, 'src')
+  const app_out = join(root, '.prophecy', 'app')
+  const hook_base = hook_base_for(rel_from_src)
+
+  if (hook_base) {
+    await sync_hook_pair(src_dir, app_out, hook_base)
+    return
+  }
+
+  const src_file = join(src_dir, rel_from_src)
+  const dest = join(app_out, rel_from_src)
+  const fallback = join(APP_DIR, rel_from_src)
 
   await rm(dest, { force: true })
   if (await exists(src_file)) {
@@ -220,24 +266,29 @@ export async function sync_workspace_file(
 
 /**
  * Resolves the SvelteKit `files` paths pointing at `<site>/.prophecy/app/`
- * without mutating the workspace.
+ * (and directly at `<site>/src/hooks.client.{ts,js}` when present) without
+ * mutating the workspace.
  */
 export async function workspace_files(
   root: string,
 ): Promise<WorkspaceFiles> {
   const src = join(root, 'src')
   const app_out = join(root, '.prophecy', 'app')
-  const client_hook = await first_existing([
-    join(src, 'hooks.client.ts'),
-    join(src, 'hooks.client.js'),
+  const [universal_hook, server_hook, client_hook] = await Promise.all([
+    active_hook_file(src, 'hooks'),
+    active_hook_file(src, 'hooks.server'),
+    first_existing([
+      join(src, 'hooks.client.ts'),
+      join(src, 'hooks.client.js'),
+    ]),
   ])
 
   return {
     appTemplate: relative(root, join(app_out, 'app.html')),
     routes: relative(root, join(app_out, 'routes')),
     hooks: {
-      universal: relative(root, join(app_out, 'hooks.ts')),
-      server: relative(root, join(app_out, 'hooks.server.ts')),
+      universal: relative(root, join(app_out, universal_hook.name)),
+      server: relative(root, join(app_out, server_hook.name)),
       ...(client_hook ? { client: relative(root, client_hook) } : {}),
     },
   }
@@ -285,16 +336,8 @@ export async function prepare_workspace(
       join(APP_DIR, 'app.html'),
       join(app_out, 'app.html'),
     ),
-    link_entry_file(
-      [join(src, 'hooks.ts'), join(src, 'hooks.js')],
-      join(APP_DIR, 'hooks.ts'),
-      join(app_out, 'hooks.ts'),
-    ),
-    link_entry_file(
-      [join(src, 'hooks.server.ts'), join(src, 'hooks.server.js')],
-      join(APP_DIR, 'hooks.server.ts'),
-      join(app_out, 'hooks.server.ts'),
-    ),
+    sync_hook_pair(src, app_out, 'hooks'),
+    sync_hook_pair(src, app_out, 'hooks.server'),
     overlay_dirs(join(APP_DIR, 'routes'), join(src, 'routes'), routes_out),
   ])
 

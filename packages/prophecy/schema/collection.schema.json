@@ -1,46 +1,181 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "type": "object",
-  "properties": {
-    "preset": {
-      "type": "string",
-      "minLength": 1
-    },
-    "title": {
-      "anyOf": [
-        {
-          "type": "string"
+  "anyOf": [
+    {
+      "type": "object",
+      "properties": {
+        "preset": {
+          "type": "string",
+          "const": "docs"
         },
-        {
+        "title": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          ]
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "order": {
           "type": "object",
           "propertyNames": {
             "type": "string"
           },
           "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
+        },
+        "toc": {
+          "default": {
+            "depth": 3
+          },
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "object",
+              "properties": {
+                "depth": {
+                  "default": 3,
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 5
+                }
+              },
+              "additionalProperties": false
+            }
+          ]
+        },
+        "edit_link": {
+          "default": true,
+          "type": "boolean"
+        },
+        "pagination": {
+          "default": true,
+          "type": "boolean"
+        },
+        "breadcrumbs": {
+          "default": true,
+          "type": "boolean"
+        },
+        "search": {
+          "default": true,
+          "type": "boolean"
+        },
+        "last_updated": {
+          "default": false,
+          "type": "boolean"
+        },
+        "ai_actions": {
+          "default": true,
+          "type": "boolean"
+        },
+        "image_zoom": {
+          "default": true,
+          "type": "boolean"
+        },
+        "groups": {
+          "default": {},
+          "type": "object",
+          "propertyNames": {
             "type": "string"
+          },
+          "additionalProperties": {
+            "type": "object",
+            "properties": {
+              "title": {
+                "anyOf": [
+                  {
+                    "type": "string"
+                  },
+                  {
+                    "type": "object",
+                    "propertyNames": {
+                      "type": "string"
+                    },
+                    "additionalProperties": {
+                      "type": "string"
+                    }
+                  }
+                ]
+              },
+              "collapsed": {
+                "default": false,
+                "type": "boolean"
+              },
+              "badge": {
+                "type": "string"
+              }
+            },
+            "additionalProperties": false
           }
         }
-      ]
-    },
-    "source": {
-      "type": "string",
-      "minLength": 1
-    },
-    "order": {
-      "type": "object",
-      "propertyNames": {
-        "type": "string"
       },
-      "additionalProperties": {
-        "type": "array",
-        "items": {
-          "type": "string"
+      "required": [
+        "preset"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "preset": {
+          "type": "string",
+          "minLength": 1
+        },
+        "title": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {
+                "type": "string"
+              }
+            }
+          ]
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1
+        },
+        "order": {
+          "type": "object",
+          "propertyNames": {
+            "type": "string"
+          },
+          "additionalProperties": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          }
         }
-      }
+      },
+      "required": [
+        "preset"
+      ],
+      "additionalProperties": {}
     }
-  },
-  "required": [
-    "preset"
-  ],
-  "additionalProperties": {}
+  ]
 }

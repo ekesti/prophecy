@@ -1,4 +1,5 @@
 import { describe, expect, test } from 'bun:test'
+import { readFile } from 'node:fs/promises'
 
 import { index_data } from '#src/data/read.ts'
 import type { Entry, Site } from '#src/resolve.ts'
@@ -14,7 +15,9 @@ import { frontmatter_schema, spec_schema } from '#src/spec/schema.ts'
 import type { Spec } from '#src/spec/schema.ts'
 
 function make_spec(overrides: Record<string, unknown> = {}): Spec {
+  const { site, i18n, ...rest } = overrides
   const raw = spec_schema.parse({
+    ...rest,
     prophecy: 1,
     site: {
       id: 'acme',
@@ -23,15 +26,13 @@ function make_spec(overrides: Record<string, unknown> = {}): Spec {
       description: 'Documentation for Acme',
       icon: { light: '/light.svg', dark: '/dark.svg' },
       twitter: '@acme',
-      ...(overrides.site as Record<string, unknown> | undefined),
+      ...(site as Record<string, unknown> | undefined),
     },
     i18n: {
       default: 'en',
       locales: ['en', 'zh-Hans'],
-      ...(overrides.i18n as Record<string, unknown> | undefined),
+      ...(i18n as Record<string, unknown> | undefined),
     },
-    ...(overrides.repo ? { repo: overrides.repo } : {}),
-    ...(overrides.seo ? { seo: overrides.seo } : {}),
   })
 
   return {
@@ -75,6 +76,7 @@ function make_site(spec: Spec, list: readonly Entry[]): Site {
     entries,
     collections: [],
     data: index_data(spec.i18n.locales, []),
+    assets: new Map(),
   }
 }
 
@@ -108,20 +110,16 @@ describe('seo helpers', () => {
     )
   })
 
-  test('resolve_icons defaults to transparent light/dark Ekesti mark', () => {
-    const [light, dark] = resolve_icons(undefined)
+  test('resolve_icons returns empty list when no icon or brand favicon is configured', () => {
+    expect(resolve_icons(undefined)).toEqual([])
+  })
 
-    expect(light).toMatchObject({
-      media: '(prefers-color-scheme: light)',
-      type: 'image/svg+xml',
-    })
-    expect(dark).toMatchObject({
-      media: '(prefers-color-scheme: dark)',
-      type: 'image/svg+xml',
-    })
-    expect(decodeURIComponent(light.href)).toContain('#171614')
-    expect(decodeURIComponent(dark.href)).toContain('#e6dfd1')
-    expect(decodeURIComponent(light.href)).not.toContain('<rect')
+  test('resolve_icons infers mime type for data URI favicons', () => {
+    const uri = 'data:image/svg+xml,%3Csvg%3E%3C/svg%3E'
+
+    expect(resolve_icons(uri)).toEqual([
+      { href: uri, type: 'image/svg+xml' },
+    ])
   })
 
   test('resolve_icons handles string, light/dark, and svg icons', () => {
@@ -258,5 +256,33 @@ describe('build_page_seo', () => {
     expect(hidden_seo.markdownHref).toBeUndefined()
     expect(hidden_seo.canonical).toBe('/hidden')
     expect(hidden_seo.rssHref).toBeUndefined()
+  })
+
+  test('emits root-relative markdownPath alongside canonical markdownHref and colorScheme from theme.scheme', () => {
+    const auto_spec = make_spec()
+    const dark_spec = make_spec({ theme: { scheme: 'dark' } })
+    const entry = make_entry('en', 'guides/intro', { title: 'Intro' })
+    const auto_seo = build_page_seo(make_site(auto_spec, [entry]), entry, {
+      locale: 'en',
+    })
+    const dark_seo = build_page_seo(make_site(dark_spec, [entry]), entry, {
+      locale: 'en',
+    })
+
+    expect(auto_seo.markdownPath).toBe('/guides/intro.md')
+    expect(auto_seo.markdownHref).toBe(
+      'https://docs.example.com/guides/intro.md',
+    )
+    expect(auto_seo.colorScheme).toBe('light dark')
+    expect(dark_seo.colorScheme).toBe('dark')
+  })
+
+  test('app.html does not hardcode a duplicate color-scheme meta tag', async () => {
+    const html = await readFile(
+      new URL('../app/app.html', import.meta.url),
+      'utf8',
+    )
+
+    expect(html).not.toMatch(/<meta\b[^>]*name=["']color-scheme["']/i)
   })
 })

@@ -1,6 +1,9 @@
 import { describe, expect, it } from 'bun:test'
+import { mkdtemp } from 'node:fs/promises'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
 
-import { make_site, MULTI } from '#test/site.ts'
+import { make_site, MINIMAL, MULTI } from './site.ts'
 
 const CLI = new URL('../src/cli.ts', import.meta.url).pathname
 
@@ -53,5 +56,100 @@ describe('prophecy check', () => {
 
     expect((await run('check', root)).code).toBe(0)
     expect((await run('check', root, '--strict')).code).toBe(1)
+  })
+
+  it('supports --config with a non-default spec file name', async () => {
+    const root = await make_site({
+      'custom.toml': `${MINIMAL}preset = "docs"\n`,
+      'content/index.md': '+++\ntitle = "Custom"\n+++\n# Custom\n',
+    })
+    const { stdout, code } = await run(
+      'check',
+      root,
+      '--config',
+      'custom.toml',
+    )
+
+    expect(code).toBe(0)
+    expect(stdout).toContain('Site is valid')
+  })
+
+  it('catches broken links, anchors, missing assets, invalid MDC, and invalid mermaid', async () => {
+    const root = await make_site({
+      'prophecy.toml': `${MINIMAL}preset = "docs"\nicon = "/missing-icon.svg"\n[[nav]]\nto = "/nope"\nlabel = "Nope"\n`,
+      'content/index.md': `+++
+title = "Home"
+prev = "missing-prev"
+image = "/missing-og.png"
++++
+
+# Home
+
+See [missing md](./ghost.md), [bad anchor](#no-such-heading), and [bad root](/unknown-page).
+![Broken](./missing-diagram.png)
+![Valid](./ok.svg)
+
+::callout{type="bogus"}
+Invalid type
+::
+
+::param-field
+Missing name
+::
+
+::unknown-widget
+Not registered
+::
+
+\`\`\`mermaid
+not-a-valid-diagram ???
+\`\`\`
+`,
+      'content/ok.svg': '<svg></svg>',
+    })
+
+    const { stderr, code } = await run('check', root)
+
+    expect(code).toBe(1)
+    expect(stderr).toContain('Broken link "./ghost.md"')
+    expect(stderr).toContain('Broken anchor "#no-such-heading"')
+    expect(stderr).toContain('Broken internal link "/unknown-page"')
+    expect(stderr).toContain('Broken internal link "/nope"')
+    expect(stderr).toContain('Broken prev target "missing-prev"')
+    expect(stderr).toContain('Asset not found: "/missing-icon.svg"')
+    expect(stderr).toContain('Asset not found: "/missing-og.png"')
+    expect(stderr).toContain('Asset not found: "./missing-diagram.png"')
+    expect(stderr).not.toContain('./ok.svg')
+    expect(stderr).toContain('Unknown ::callout type "bogus"')
+    expect(stderr).toContain(
+      '::param-field requires a non-empty "name" prop',
+    )
+    expect(stderr).toContain('Unknown MDC component "::unknown-widget"')
+    expect(stderr).toContain('Invalid Mermaid diagram')
+  })
+})
+
+describe('prophecy init', () => {
+  it('scaffolds a minimal zero-TS site that immediately passes prophecy check', async () => {
+    const target = join(
+      await mkdtemp(join(tmpdir(), 'prophecy-init-')),
+      'my-docs',
+    )
+    const created = await run('init', target, '--title', 'My Docs')
+
+    expect(created.code).toBe(0)
+    expect(created.stdout).toContain('created prophecy.toml')
+    expect(created.stdout).toContain('created content/index.md')
+    expect(created.stdout).toContain('created package.json')
+
+    const checked = await run('check', target)
+
+    expect(checked.code).toBe(0)
+    expect(checked.stdout).toContain('Site is valid')
+
+    const second = await run('init', target)
+
+    expect(second.code).toBe(1)
+    expect(second.stderr).toContain('already exists')
   })
 })

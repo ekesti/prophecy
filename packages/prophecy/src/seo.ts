@@ -1,8 +1,8 @@
-import { EKESTI_MARK } from '#src/brand.ts'
 import { localize, path_of } from '#src/i18n.ts'
 import type { I18nSpec, Path, SpecLike } from '#src/i18n.ts'
 import type { Entry, Site } from '#src/resolve.ts'
 import type { Icon } from '#src/spec/schema.ts'
+import { escapeJsonLd } from '#src/ui/seo-head.ts'
 
 export interface SeoAlternate {
   readonly hreflang: string
@@ -65,8 +65,19 @@ export interface PageSeo {
   readonly canonical: string
   readonly robots?: string
   readonly alternates: readonly SeoAlternate[]
+  /**
+   * Root-relative Markdown twin path (e.g. `"/guides.md"`), safe for
+   * same-origin `fetch()` regardless of `site.origin`.
+   */
+  readonly markdownPath?: string
+  /**
+   * Canonical Markdown twin URL (absolute when `site.origin` is set,
+   * root-relative otherwise), used for `<link rel="alternate"
+   * type="text/markdown">` and external AI prompt URLs.
+   */
   readonly markdownHref?: string
   readonly rssHref?: string
+  readonly colorScheme: string
   readonly openGraph: SeoOpenGraph
   readonly twitter: SeoTwitter
   readonly article?: SeoArticle
@@ -77,14 +88,6 @@ export interface PageSeo {
 
 const ABS_URL_RE = /^https?:\/\//i
 
-const JSON_LD_ESCAPE: Readonly<Record<string, string>> = {
-  '<': '\\u003c',
-  '>': '\\u003e',
-  '&': '\\u0026',
-  '\u2028': '\\u2028',
-  '\u2029': '\\u2029',
-}
-
 const ICON_MIME_BY_EXT: Readonly<Record<string, string>> = {
   '.svg': 'image/svg+xml',
   '.png': 'image/png',
@@ -92,11 +95,19 @@ const ICON_MIME_BY_EXT: Readonly<Record<string, string>> = {
   '.webp': 'image/webp',
 }
 
-function icon_mime_type(href: string): string | undefined {
+const DATA_URI_MIME_RE = /^data:([^;,]+)/i
+
+function ext_mime_type(href: string): string | undefined {
   const clean = href.split(/[?#]/)[0]?.toLowerCase() ?? ''
   const dot = clean.lastIndexOf('.')
 
   return dot === -1 ? undefined : ICON_MIME_BY_EXT[clean.slice(dot)]
+}
+
+function icon_mime_type(href: string): string | undefined {
+  const data_mime = DATA_URI_MIME_RE.exec(href)?.[1]
+
+  return data_mime ? data_mime.toLowerCase() : ext_mime_type(href)
 }
 
 function icon_entry(href: string, media?: string): SeoIcon {
@@ -142,32 +153,13 @@ export function entry_markdown_path(
   return `${page_path}.md`
 }
 
-function make_ekesti_icon_href(fill: string): string {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256"><path transform="translate(4 48)" fill="${fill}" fill-rule="evenodd" d="${EKESTI_MARK}"/></svg>`
-
-  return `data:image/svg+xml,${encodeURIComponent(svg)}`
-}
-
-const DEFAULT_SITE_ICONS: readonly SeoIcon[] = [
-  {
-    href: make_ekesti_icon_href('#171614'),
-    media: '(prefers-color-scheme: light)',
-    type: 'image/svg+xml',
-  },
-  {
-    href: make_ekesti_icon_href('#e6dfd1'),
-    media: '(prefers-color-scheme: dark)',
-    type: 'image/svg+xml',
-  },
-]
-
 /**
  * Normalizes a Prophecy `Icon` spec into `<link rel="icon">` descriptors.
- * Without one, every site gets the Ekesti mark, ink on light and paper on
- * dark; `[site] icon` replaces it.
+ * Returns an empty array when neither `[site].icon` nor a brand layer
+ * provides a favicon.
  */
 export function resolve_icons(icon: Icon | undefined): SeoIcon[] {
-  if (!icon) return [...DEFAULT_SITE_ICONS]
+  if (!icon) return []
   if (typeof icon === 'string') return [icon_entry(icon)]
   if ('svg' in icon) return [{ href: icon.svg, type: 'image/svg+xml' }]
 
@@ -189,10 +181,7 @@ export function normalize_og_locale(bcp47: string): string {
  * type="application/ld+json">`.
  */
 export function serialize_json_ld(data: unknown): string {
-  return JSON.stringify(data).replace(
-    /[<>&\u2028\u2029]/g,
-    (ch) => JSON_LD_ESCAPE[ch] ?? ch,
-  )
+  return escapeJsonLd(data)
 }
 
 function is_indexable_entry(entry: Entry | undefined): entry is Entry {
@@ -273,9 +262,10 @@ function optional_record<K extends string, V>(
 
 function resolve_article(entry: Entry): SeoArticle | undefined {
   const { author, date, updated } = entry.frontmatter
+  const modified = entry.lastUpdated ?? updated
   const fields: SeoArticle = {
     ...optional_record('publishedTime', date?.toISOString()),
-    ...optional_record('modifiedTime', updated?.toISOString()),
+    ...optional_record('modifiedTime', modified?.toISOString()),
     ...optional_record('author', author),
   }
 
@@ -468,18 +458,18 @@ function resolve_canonical_path(
   return options.path ?? path_of(site.spec, options.locale, entry.slug)
 }
 
-function resolve_markdown_href(
-  site: Site,
-  entry: Entry,
-  origin: string | undefined,
-): string | undefined {
+function resolve_markdown_path(site: Site, entry: Entry): Path | undefined {
   if (!site.spec.seo.markdown || !is_indexable_entry(entry)) {
     return undefined
   }
-  return absolute_url(
-    origin,
-    entry_markdown_path(site.spec, entry.locale, entry.slug),
-  )
+  return entry_markdown_path(site.spec, entry.locale, entry.slug)
+}
+
+function resolve_color_scheme(
+  scheme: Site['spec']['theme']['scheme'],
+): string {
+  if (scheme === 'light' || scheme === 'dark') return scheme
+  return 'light dark'
 }
 
 function resolve_rss_href(
@@ -603,6 +593,20 @@ function meta_json_ld(meta: _SeoMeta) {
   })
 }
 
+function resolve_markdown_fields(
+  site: Site,
+  entry: Entry,
+  origin: string | undefined,
+): Pick<PageSeo, 'markdownPath' | 'markdownHref'> {
+  const markdownPath = resolve_markdown_path(site, entry)
+
+  if (!markdownPath) return {}
+  return {
+    markdownPath,
+    markdownHref: absolute_url(origin, markdownPath),
+  }
+}
+
 /**
  * Builds complete structured SEO, social, AI-agent, and JSON-LD metadata
  * for a single resolved entry.
@@ -622,11 +626,9 @@ export function build_page_seo(
     canonical: meta.canonical,
     ...optional_record('robots', resolve_robots(site, entry, fallback)),
     alternates: build_alternates(site, entry.slug, meta.origin),
-    ...optional_record(
-      'markdownHref',
-      resolve_markdown_href(site, entry, meta.origin),
-    ),
+    ...resolve_markdown_fields(site, entry, meta.origin),
     ...optional_record('rssHref', resolve_rss_href(site, meta.origin)),
+    colorScheme: resolve_color_scheme(site.spec.theme.scheme),
     openGraph: build_open_graph({
       title: meta.title,
       description: meta.description,

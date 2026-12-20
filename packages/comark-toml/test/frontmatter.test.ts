@@ -6,17 +6,18 @@ import { TomlError } from 'smol-toml'
 
 import { parse_toml_frontmatter } from '#src/frontmatter.ts'
 import frontmatter_plugin from '#src/index.ts'
-import closing_eof_document from '#test/fixtures/frontmatter/closing-eof.toml.md' with { type: 'text' }
-import complex_toml_document from '#test/fixtures/frontmatter/complex.toml.md' with { type: 'text' }
-import empty_body_document from '#test/fixtures/frontmatter/empty-body.toml.md' with { type: 'text' }
-import invalid_duplicate_key_document from '#test/fixtures/frontmatter/invalid-duplicate-key.toml.md' with { type: 'text' }
-import invalid_unterminated_array_document from '#test/fixtures/frontmatter/invalid-unterminated-array.toml.md' with { type: 'text' }
-import invalid_toml_document from '#test/fixtures/frontmatter/invalid.toml.md' with { type: 'text' }
-import missing_closing_delimiter_document from '#test/fixtures/frontmatter/missing-closing-delimiter.md' with { type: 'text' }
-import non_leading_document from '#test/fixtures/frontmatter/non-leading.md' with { type: 'text' }
-import crlf_toml_document from '#test/fixtures/frontmatter/toml.crlf.md' with { type: 'text' }
-import toml_document from '#test/fixtures/frontmatter/toml.md' with { type: 'text' }
-import yaml_document from '#test/fixtures/frontmatter/yaml.md' with { type: 'text' }
+
+import closing_eof_document from './fixtures/frontmatter/closing-eof.toml.md' with { type: 'text' }
+import complex_toml_document from './fixtures/frontmatter/complex.toml.md' with { type: 'text' }
+import empty_body_document from './fixtures/frontmatter/empty-body.toml.md' with { type: 'text' }
+import invalid_duplicate_key_document from './fixtures/frontmatter/invalid-duplicate-key.toml.md' with { type: 'text' }
+import invalid_unterminated_array_document from './fixtures/frontmatter/invalid-unterminated-array.toml.md' with { type: 'text' }
+import invalid_toml_document from './fixtures/frontmatter/invalid.toml.md' with { type: 'text' }
+import missing_closing_delimiter_document from './fixtures/frontmatter/missing-closing-delimiter.md' with { type: 'text' }
+import non_leading_document from './fixtures/frontmatter/non-leading.md' with { type: 'text' }
+import crlf_toml_document from './fixtures/frontmatter/toml.crlf.md' with { type: 'text' }
+import toml_document from './fixtures/frontmatter/toml.md' with { type: 'text' }
+import yaml_document from './fixtures/frontmatter/yaml.md' with { type: 'text' }
 
 describe('TOML frontmatter', () => {
   it('uses a dedicated plugin name', () => {
