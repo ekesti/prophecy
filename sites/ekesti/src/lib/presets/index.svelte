@@ -27,7 +27,7 @@
   }
 </script>
 
-<nav class="preset index">
+<nav class="preset index" aria-label={label || 'Links'}>
   <span class="small">{label}</span>
   <ol>
     {#each links as entry, index (item_label(entry))}

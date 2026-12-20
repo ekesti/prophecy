@@ -7,6 +7,9 @@ title = "Ekesti"
 description = "An independent group exploring software, craft, and open systems."
 icon = "/favicon.svg"
 
+[theme]
+brand = "@ekesti/brand/prophecy"
+
 [seo]
 markdown = false
 rss = false

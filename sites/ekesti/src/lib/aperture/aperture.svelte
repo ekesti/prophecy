@@ -479,6 +479,8 @@
   style:--vermilion={frame.accent.on_paper}
   style:--vermilion-on-ink={frame.accent.on_ink}
 >
+  <a class="skip-link" href="#main-content">Skip to content</a>
+
   <Backdrop scene={frame.scene} />
 
   <div class="body" bind:this={body}>
@@ -490,7 +492,13 @@
       onchoose={(target) => void choose(target)}
     />
     <div class="frame" bind:this={hole}>
-      <main class="reel" bind:this={reel} inert={!at_gate}>
+      <main
+        class="reel"
+        id="main-content"
+        tabindex="-1"
+        bind:this={reel}
+        inert={!at_gate}
+      >
         {@render children()}
       </main>
       <!--
@@ -647,6 +655,39 @@
     transition: none;
   }
 
+  .skip-link {
+    position: fixed;
+    top: 0.75rem;
+    left: 0.75rem;
+    z-index: 100;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: 0;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+    pointer-events: none;
+  }
+
+  .skip-link:is(:focus, :focus-visible) {
+    width: auto;
+    height: auto;
+    padding: 0.5rem 0.9rem;
+    overflow: visible;
+    clip-path: none;
+    pointer-events: auto;
+    border-radius: 999px;
+    background: var(--paper);
+    color: var(--ink);
+    font: 600 0.8125rem / 1 var(--grotesk);
+    letter-spacing: 0.04em;
+    text-decoration: none;
+    outline: 2px solid var(--vermilion-on-ink);
+    outline-offset: 2px;
+    box-shadow: 0 4px 16px color-mix(in oklab, var(--ink) 45%, transparent);
+  }
+
   .site.light:not([data-film]) :global(:is(.strip, .margins)),
   .site.light:not([data-film]) .veil,
   .site.light:not([data-film])::before {
@@ -729,6 +770,10 @@
     background: var(--ink);
     color: var(--on-ink);
     will-change: transform;
+  }
+
+  .reel:focus {
+    outline: none;
   }
 
   /*

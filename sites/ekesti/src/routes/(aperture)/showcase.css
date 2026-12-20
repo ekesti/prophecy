@@ -1,6 +1,7 @@
 /* The showcase's sheet: colours and type from the third style tile. */
 @layer reset, base, prophecy.ui, tokens, materials;
 @import '@ekesti/prophecy/ui/chrome.css';
+@import '@ekesti/brand/brand.css' layer(tokens);
 
 /* Register accent tokens so per-frame accent shifts animate smoothly. */
 @property --vermilion {
@@ -19,13 +20,13 @@
   :root {
     color-scheme: dark;
 
-    --paper: #e6dfd1;
-    --ink: #171614;
+    --paper: var(--ekesti-paper);
+    --ink: var(--ekesti-ink);
     --ink-3: #5e594f;
-    --vermilion: #c8431f;
-    --vermilion-on-ink: #e07a52;
-    --on-ink: var(--paper);
-    --on-ink-2: color-mix(in oklab, var(--paper) 62%, var(--ink));
+    --vermilion: var(--ekesti-vermilion);
+    --vermilion-on-ink: var(--ekesti-signal);
+    --on-ink: var(--ekesti-on-ink);
+    --on-ink-2: var(--ekesti-on-ink-2);
 
     --grotesk: 'Archivo Variable', 'Arial Narrow', sans-serif;
 
