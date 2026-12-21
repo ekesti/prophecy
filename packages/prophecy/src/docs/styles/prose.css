@@ -405,53 +405,12 @@
     overflow-x: auto;
     overscroll-behavior-x: contain;
     scrollbar-width: none;
+    -ms-overflow-style: none;
   }
 
   .p-tabs-bar::-webkit-scrollbar,
   .p-code-group-bar::-webkit-scrollbar {
     display: none;
-  }
-
-  .p-tabs-bar[data-fade='right'],
-  .p-code-group-bar[data-fade='right'] {
-    -webkit-mask-image: linear-gradient(
-      to right,
-      #000 calc(100% - 2.25rem),
-      transparent
-    );
-    mask-image: linear-gradient(
-      to right,
-      #000 calc(100% - 2.25rem),
-      transparent
-    );
-  }
-
-  .p-tabs-bar[data-fade='left'],
-  .p-code-group-bar[data-fade='left'] {
-    -webkit-mask-image: linear-gradient(
-      to right,
-      transparent,
-      #000 2.25rem
-    );
-    mask-image: linear-gradient(to right, transparent, #000 2.25rem);
-  }
-
-  .p-tabs-bar[data-fade='both'],
-  .p-code-group-bar[data-fade='both'] {
-    -webkit-mask-image: linear-gradient(
-      to right,
-      transparent,
-      #000 2.25rem,
-      #000 calc(100% - 2.25rem),
-      transparent
-    );
-    mask-image: linear-gradient(
-      to right,
-      transparent,
-      #000 2.25rem,
-      #000 calc(100% - 2.25rem),
-      transparent
-    );
   }
 
   .p-code-group-bar {
@@ -544,23 +503,11 @@
     }
   }
 
-  /* Transparent horizontal scrollbars for in-prose scrollable components */
+  /* Scrollbar-free horizontal overflow for in-prose scrollable surfaces */
   .p-prose
     :where(.p-code-pre, .p-mermaid-stage, .p-table-wrap, .p-ft-body, pre) {
-    scrollbar-width: thin;
-    scrollbar-color: transparent transparent;
-  }
-
-  .p-prose
-    :where(
-      .p-code-pre,
-      .p-mermaid-stage,
-      .p-table-wrap,
-      .p-ft-body,
-      pre
-    ):is(:hover, :focus-within) {
-    scrollbar-color: color-mix(in oklab, var(--p-fg) 18%, transparent)
-      transparent;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
   }
 
   .p-prose
@@ -571,62 +518,7 @@
       .p-ft-body,
       pre
     )::-webkit-scrollbar {
-    width: 6px;
-    height: 6px;
-    background: transparent;
-  }
-
-  .p-prose
-    :where(
-      .p-code-pre,
-      .p-mermaid-stage,
-      .p-table-wrap,
-      .p-ft-body,
-      pre
-    )::-webkit-scrollbar-track,
-  .p-prose
-    :where(
-      .p-code-pre,
-      .p-mermaid-stage,
-      .p-table-wrap,
-      .p-ft-body,
-      pre
-    )::-webkit-scrollbar-corner {
-    background: transparent;
-  }
-
-  .p-prose
-    :where(
-      .p-code-pre,
-      .p-mermaid-stage,
-      .p-table-wrap,
-      .p-ft-body,
-      pre
-    )::-webkit-scrollbar-thumb {
-    border-radius: 999px;
-    background: transparent;
-  }
-
-  .p-prose
-    :where(
-      .p-code-pre,
-      .p-mermaid-stage,
-      .p-table-wrap,
-      .p-ft-body,
-      pre
-    ):is(:hover, :focus-within)::-webkit-scrollbar-thumb {
-    background: color-mix(in oklab, var(--p-fg) 18%, transparent);
-  }
-
-  .p-prose
-    :where(
-      .p-code-pre,
-      .p-mermaid-stage,
-      .p-table-wrap,
-      .p-ft-body,
-      pre
-    )::-webkit-scrollbar-thumb:hover {
-    background: color-mix(in oklab, var(--p-fg) 32%, transparent);
+    display: none;
   }
 
   /* Cosmofi's syntax colours: daybreak in light, starfield in dark. */

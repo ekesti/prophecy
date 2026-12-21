@@ -8,6 +8,8 @@
   import ChevronDown from '@lucide/svelte/icons/chevron-down'
   import type { Snippet } from 'svelte'
 
+  import { scrollFade } from './scroll-fade'
+
   interface _DropdownSlotProps {
     readonly open: boolean
     readonly toggle: () => void
@@ -344,6 +346,7 @@
       role="menu"
       aria-label={resolvedMenuLabel}
       onkeydown={handle_menu_keydown}
+      {@attach scrollFade(24)}
     >
       {@render menu({ close })}
     </ul>

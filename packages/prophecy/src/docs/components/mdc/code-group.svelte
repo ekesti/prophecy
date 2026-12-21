@@ -7,8 +7,9 @@
   import type { Snippet } from 'svelte'
   import { prefersReducedMotion } from 'svelte/motion'
 
+  import { scrollFade } from '#src/ui'
+
   import {
-    computeTabFade,
     makeTabRegistrar,
     nextTabIndex,
     readTabGroup,
@@ -17,7 +18,7 @@
     subscribeTabGroup,
     writeTabGroup,
   } from '../context'
-  import type { TabFadeState, TabItem } from '../context'
+  import type { TabItem } from '../context'
   import TabPanels from '../tab-panels.svelte'
 
   interface _Props {
@@ -41,7 +42,6 @@
   let selectedValue = $state<string | undefined>(undefined)
   const activeValue = $derived(selectedValue ?? defaultValue)
   let tablistEl = $state<HTMLDivElement | undefined>(undefined)
-  let fadeState = $state<TabFadeState>('none')
 
   setCodeGroupContext(
     makeTabRegistrar({
@@ -59,10 +59,6 @@
 
   function has_value(value: string): boolean {
     return items.some((item) => item.value === value)
-  }
-
-  function update_fade(): void {
-    fadeState = tablistEl ? computeTabFade(tablistEl) : 'none'
   }
 
   function select(value: string, index?: number): void {
@@ -92,19 +88,6 @@
   }
 
   $effect(() => {
-    const el = tablistEl
-
-    void items.length
-    if (!el) return
-    update_fade()
-    if (typeof ResizeObserver === 'undefined') return
-    const observer = new ResizeObserver(update_fade)
-
-    observer.observe(el)
-    return () => observer.disconnect()
-  })
-
-  $effect(() => {
     if (!group) return
     const stored = readTabGroup(group)
 
@@ -122,8 +105,7 @@
     class="p-code-group-bar"
     role="tablist"
     aria-label={label}
-    data-fade={fadeState}
-    onscroll={update_fade}
+    {@attach scrollFade(28)}
   >
     {#each items as item, idx (item.id)}
       {@const selected = is_selected(item, idx)}

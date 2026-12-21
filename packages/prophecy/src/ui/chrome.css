@@ -69,6 +69,7 @@
       0 4px 12px -4px #1414141f
     );
 
+    --p-scroll-fade: 28px;
     --p-scroll-width: 5px;
     --p-scroll-thumb: color-mix(
       in oklab,
@@ -263,5 +264,64 @@
   .p-thin-scroll:hover::-webkit-scrollbar-thumb:hover,
   .p-thin-scroll[data-scrolling='true']::-webkit-scrollbar-thumb:hover {
     background: var(--p-scroll-thumb-hover);
+  }
+
+  [data-scroll-fade] {
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+
+  [data-scroll-fade]::-webkit-scrollbar {
+    display: none;
+  }
+
+  [data-scroll-fade='left'] {
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 var(--p-scroll-fade, 28px)
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 var(--p-scroll-fade, 28px)
+    );
+  }
+
+  [data-scroll-fade='right'] {
+    -webkit-mask-image: linear-gradient(
+      to right,
+      #000 calc(100% - var(--p-scroll-fade, 28px)),
+      transparent
+    );
+    mask-image: linear-gradient(
+      to right,
+      #000 calc(100% - var(--p-scroll-fade, 28px)),
+      transparent
+    );
+  }
+
+  [data-scroll-fade='both'] {
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 var(--p-scroll-fade, 28px),
+      #000 calc(100% - var(--p-scroll-fade, 28px)),
+      transparent
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 var(--p-scroll-fade, 28px),
+      #000 calc(100% - var(--p-scroll-fade, 28px)),
+      transparent
+    );
+  }
+
+  @media print {
+    [data-scroll-fade] {
+      -webkit-mask-image: none !important;
+      mask-image: none !important;
+    }
   }
 }

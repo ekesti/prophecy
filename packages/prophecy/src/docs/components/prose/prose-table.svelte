@@ -6,6 +6,8 @@
 <script lang="ts">
   import type { Snippet } from 'svelte'
 
+  import { scrollFade } from '#src/ui'
+
   interface _Props {
     readonly class?: string
     readonly children?: Snippet
@@ -15,7 +17,7 @@
   let { class: className = '', children, ...rest }: _Props = $props()
 </script>
 
-<div class="p-table-wrap">
+<div class="p-table-wrap" {@attach scrollFade(28)}>
   <table class="p-table {className}" {...rest}>
     {@render children?.()}
   </table>

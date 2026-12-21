@@ -8,7 +8,7 @@
   import { onDestroy } from 'svelte'
   import type { Snippet } from 'svelte'
 
-  import { createClipboard } from '#src/ui'
+  import { createClipboard, scrollFade } from '#src/ui'
 
   import { docString, getCodeGroupContext, toBool } from '../context'
   import Icon from '../icon.svelte'
@@ -234,14 +234,16 @@
       {#if hasMermaidSvg}
         <TabPanels class="p-mermaid-panels" active={toggleLabel}>
           {#if showMermaidSource}
-            <pre bind:this={preEl} class="p-code-pre p-mermaid-source"><code
-                >{raw ?? ''}</code
-              ></pre>
+            <pre
+              bind:this={preEl}
+              class="p-code-pre p-mermaid-source"
+              {@attach scrollFade(32)}><code>{raw ?? ''}</code></pre>
           {:else}
             <div
               class="p-mermaid-stage"
               role="img"
               aria-label={mermaidTitle}
+              {@attach scrollFade(32)}
             >
               {@html svg}
             </div>
@@ -251,6 +253,7 @@
         <pre
           bind:this={preEl}
           class="p-code-pre p-mermaid-source {className}"
+          {@attach scrollFade(32)}
           {...rest}>{@render children?.()}</pre>
       {/if}
     </figure>
@@ -282,6 +285,7 @@
         bind:this={preEl}
         class="p-code-pre {className}"
         tabindex={hasFocusLines ? 0 : undefined}
+        {@attach scrollFade(32)}
         {...rest}>{@render children?.()}</pre>
     </div>
   {/if}

@@ -4,7 +4,6 @@ import { join } from 'node:path'
 
 import { compile } from 'svelte/compiler'
 
-import { computeTabFade } from '#src/docs/components/context'
 import { createClipboard, writeClipboard } from '#src/ui/clipboard'
 import type { ClipboardHost } from '#src/ui/clipboard'
 import {
@@ -20,6 +19,8 @@ import type {
   FocusStyleLike,
   FocusTrapHost,
 } from '#src/ui/focus-trap'
+import { computeScrollFade, scrollFade } from '#src/ui/scroll-fade'
+import type { ScrollFadeElement, ScrollFadeHost } from '#src/ui/scroll-fade'
 import { escapeJsonLd, jsonLdScriptTag } from '#src/ui/seo-head'
 
 const UI_DIR = join(import.meta.dir, '../src/ui')
@@ -365,6 +366,14 @@ describe('ui chrome.css contract', () => {
     expect(css).toContain('.p-label')
     expect(css).toContain('.p-sr-only')
     expect(css).toContain('.p-thin-scroll')
+    expect(css).toContain('--p-scroll-fade: 28px;')
+    expect(css).toContain('[data-scroll-fade]')
+    expect(css).toContain('scrollbar-width: none;')
+    expect(css).toContain('[data-scroll-fade]::-webkit-scrollbar')
+    expect(css).toContain("[data-scroll-fade='left']")
+    expect(css).toContain("[data-scroll-fade='right']")
+    expect(css).toContain("[data-scroll-fade='both']")
+    expect(css).toContain('mask-image: linear-gradient(')
   })
 })
 
@@ -423,45 +432,212 @@ describe('ui dropdown.svelte contract', () => {
   })
 })
 
-describe('docs tab rail edge fade and codeblock framing contracts', () => {
-  test('computeTabFade reports none, right, left, and both states accurately', () => {
-    expect(
-      computeTabFade({ scrollLeft: 0, clientWidth: 400, scrollWidth: 400 }),
-    ).toBe('none')
-    expect(
-      computeTabFade({ scrollLeft: 0, clientWidth: 240, scrollWidth: 420 }),
-    ).toBe('right')
-    expect(
-      computeTabFade({
-        scrollLeft: 80,
-        clientWidth: 240,
-        scrollWidth: 420,
-      }),
-    ).toBe('both')
-    expect(
-      computeTabFade({
-        scrollLeft: 180,
-        clientWidth: 240,
-        scrollWidth: 420,
-      }),
-    ).toBe('left')
-    expect(
-      computeTabFade({ scrollLeft: 1, clientWidth: 240, scrollWidth: 241 }),
-    ).toBe('none')
+interface _MockScrollSurface extends ScrollFadeElement {
+  scrollLeft: number
+  clientWidth: number
+  scrollWidth: number
+  firstElementChild: unknown
+  readonly styles: Map<string, string>
+  readonly scrollListeners: Set<() => void>
+  readonly passiveFlags: boolean[]
+  emitScroll(): void
+}
+
+function mock_scroll_surface(initial: {
+  readonly scrollLeft: number
+  readonly clientWidth: number
+  readonly scrollWidth: number
+  readonly firstElementChild?: unknown
+}): _MockScrollSurface {
+  const styles = new Map<string, string>()
+  const scrollListeners = new Set<() => void>()
+  const passiveFlags: boolean[] = []
+
+  return {
+    scrollLeft: initial.scrollLeft,
+    clientWidth: initial.clientWidth,
+    scrollWidth: initial.scrollWidth,
+    firstElementChild: initial.firstElementChild ?? null,
+    dataset: {},
+    styles,
+    scrollListeners,
+    passiveFlags,
+    style: {
+      setProperty(name: string, value: string | null): void {
+        if (value === null) {
+          styles.delete(name)
+          return
+        }
+        styles.set(name, value)
+      },
+      removeProperty(name: string): string {
+        const prev = styles.get(name) ?? ''
+
+        styles.delete(name)
+        return prev
+      },
+    },
+    addEventListener(type, listener, options): void {
+      if (type !== 'scroll') return
+      scrollListeners.add(listener)
+      passiveFlags.push(Boolean(options?.passive))
+    },
+    removeEventListener(type, listener): void {
+      if (type === 'scroll') scrollListeners.delete(listener)
+    },
+    emitScroll(): void {
+      for (const listener of scrollListeners) listener()
+    },
+  }
+}
+
+interface _ObserverHarness {
+  readonly host: ScrollFadeHost
+  readonly observedResize: Set<unknown>
+  readonly observedMutation: Set<unknown>
+  readonly disconnected: { resize: boolean; mutation: boolean }
+  triggerResize(): void
+  triggerMutation(): void
+}
+
+function mock_scroll_observers(): _ObserverHarness {
+  const observedResize = new Set<unknown>()
+  const observedMutation = new Set<unknown>()
+  const disconnected = { resize: false, mutation: false }
+  let resizeCb: (() => void) | undefined
+  let mutationCb: (() => void) | undefined
+
+  class MockResizeObserver {
+    constructor(cb: () => void) {
+      resizeCb = cb
+    }
+    observe(target: unknown): void {
+      observedResize.add(target)
+    }
+    unobserve(target: unknown): void {
+      observedResize.delete(target)
+    }
+    disconnect(): void {
+      disconnected.resize = true
+      observedResize.clear()
+    }
+  }
+
+  class MockMutationObserver {
+    constructor(cb: () => void) {
+      mutationCb = cb
+    }
+    observe(target: unknown): void {
+      observedMutation.add(target)
+    }
+    disconnect(): void {
+      disconnected.mutation = true
+      observedMutation.clear()
+    }
+  }
+
+  return {
+    host: {
+      ResizeObserver: MockResizeObserver,
+      MutationObserver: MockMutationObserver,
+    },
+    observedResize,
+    observedMutation,
+    disconnected,
+    triggerResize: () => resizeCb?.(),
+    triggerMutation: () => mutationCb?.(),
+  }
+}
+
+describe('ui scroll-fade helper and scrollable surface contracts', () => {
+  test('computeScrollFade reports none, right, left, and both states accurately', () => {
+    expect(computeScrollFade(0, 400, 400)).toBe('none')
+    expect(computeScrollFade(0, 240, 420)).toBe('right')
+    expect(computeScrollFade(80, 240, 420)).toBe('both')
+    expect(computeScrollFade(180, 240, 420)).toBe('left')
+    expect(computeScrollFade(1, 240, 241)).toBe('none')
+    expect(computeScrollFade(0, 0, 420)).toBe('none')
   })
 
-  test('code-group.svelte, tabs.svelte, prose-pre.svelte, and chapter.svelte compile cleanly and enforce scrollbar-free fade + single-frame codeblocks', async () => {
+  test('scrollFade updates reactively on mount, scroll, resize, child mutations, and cleans up', () => {
+    const firstChild = { tag: 'svg-initial' }
+    const nextChild = { tag: 'svg-hydrated' }
+    const surface = mock_scroll_surface({
+      scrollLeft: 0,
+      clientWidth: 240,
+      scrollWidth: 420,
+      firstElementChild: firstChild,
+    })
+    const harness = mock_scroll_observers()
+
+    const cleanup = scrollFade(32, harness.host)(surface)
+
+    expect(surface.styles.get('--p-scroll-fade')).toBe('32px')
+    expect(surface.dataset.scrollFade).toBe('right')
+    expect(surface.passiveFlags).toEqual([true])
+    expect(harness.observedResize.has(surface)).toBe(true)
+    expect(harness.observedResize.has(firstChild)).toBe(true)
+    expect(harness.observedMutation.has(surface)).toBe(true)
+
+    surface.scrollLeft = 90
+    surface.emitScroll()
+    expect(surface.dataset.scrollFade).toBe('both')
+
+    surface.scrollLeft = 180
+    surface.emitScroll()
+    expect(surface.dataset.scrollFade).toBe('left')
+
+    surface.scrollWidth = 240
+    surface.scrollLeft = 0
+    harness.triggerResize()
+    expect(surface.dataset.scrollFade).toBe('none')
+
+    surface.firstElementChild = nextChild
+    surface.scrollWidth = 500
+    harness.triggerMutation()
+    expect(harness.observedResize.has(firstChild)).toBe(false)
+    expect(harness.observedResize.has(nextChild)).toBe(true)
+    expect(surface.dataset.scrollFade).toBe('right')
+
+    cleanup()
+    expect(surface.scrollListeners.size).toBe(0)
+    expect(harness.disconnected).toEqual({ resize: true, mutation: true })
+    expect(surface.dataset.scrollFade).toBeUndefined()
+    expect(surface.styles.has('--p-scroll-fade')).toBe(false)
+
+    const optSurface = mock_scroll_surface({
+      scrollLeft: 0,
+      clientWidth: 300,
+      scrollWidth: 300,
+    })
+    const optCleanup = scrollFade({ size: 24 }, {})(optSurface)
+
+    expect(optSurface.styles.get('--p-scroll-fade')).toBe('24px')
+    expect(optSurface.dataset.scrollFade).toBe('none')
+    optCleanup()
+  })
+
+  test('prose-pre, prose-table, code-group, tabs, file-tree, dropdown, and chapter compile cleanly and unify on scrollFade without native horizontal scrollbars', async () => {
     const docsDir = join(import.meta.dir, '../src/docs')
     const [
       codeGroupSource,
       tabsSource,
       prosePreSource,
+      proseTableSource,
+      fileTreeSource,
+      dropdownSource,
       chapterSource,
       proseCss,
     ] = await Promise.all([
       readFile(join(docsDir, 'components/mdc/code-group.svelte'), 'utf8'),
       readFile(join(docsDir, 'components/mdc/tabs.svelte'), 'utf8'),
       readFile(join(docsDir, 'components/prose/prose-pre.svelte'), 'utf8'),
+      readFile(
+        join(docsDir, 'components/prose/prose-table.svelte'),
+        'utf8',
+      ),
+      readFile(join(docsDir, 'components/mdc/file-tree.svelte'), 'utf8'),
+      readFile(join(UI_DIR, 'dropdown.svelte'), 'utf8'),
       readFile(join(docsDir, 'components/landing/chapter.svelte'), 'utf8'),
       readFile(join(docsDir, 'styles/prose.css'), 'utf8'),
     ])
@@ -470,6 +646,9 @@ describe('docs tab rail edge fade and codeblock framing contracts', () => {
       ['code-group.svelte', codeGroupSource],
       ['tabs.svelte', tabsSource],
       ['prose-pre.svelte', prosePreSource],
+      ['prose-table.svelte', proseTableSource],
+      ['file-tree.svelte', fileTreeSource],
+      ['dropdown.svelte', dropdownSource],
       ['chapter.svelte', chapterSource],
     ] as const) {
       expect(
@@ -481,16 +660,24 @@ describe('docs tab rail edge fade and codeblock framing contracts', () => {
     }
 
     for (const source of [codeGroupSource, tabsSource]) {
-      expect(source).toContain('data-fade={fadeState}')
-      expect(source).toContain('onscroll={update_fade}')
-      expect(source).toContain('ResizeObserver')
+      expect(source).toContain('{@attach scrollFade(28)}')
       expect(source).toContain('scrollTabIntoView')
+      expect(source).not.toContain('ResizeObserver')
+      expect(source).not.toContain('computeTabFade')
+      expect(source).not.toContain('data-fade=')
     }
 
+    expect(prosePreSource).toContain('{@attach scrollFade(32)}')
+    expect(prosePreSource).toMatch(
+      /class="p-mermaid-stage"[\s\S]*\{@attach scrollFade\(32\)\}/,
+    )
+    expect(proseTableSource).toContain('{@attach scrollFade(28)}')
+    expect(fileTreeSource).toContain('{@attach scrollFade(28)}')
+    expect(dropdownSource).toContain('{@attach scrollFade(24)}')
+
     expect(proseCss).toContain('scrollbar-width: none;')
-    expect(proseCss).toContain(".p-code-group-bar[data-fade='right']")
-    expect(proseCss).toContain(".p-tabs-bar[data-fade='both']")
-    expect(proseCss).toContain('mask-image: linear-gradient(')
+    expect(proseCss).not.toContain('scrollbar-width: thin;')
+    expect(proseCss).not.toContain('data-fade=')
     expect(proseCss).toContain('.p-code pre {')
     expect(prosePreSource).toContain('.p-code .p-code-pre :global(> code)')
     expect(prosePreSource).toContain('border: 0;')

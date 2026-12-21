@@ -69,6 +69,8 @@
 <script lang="ts">
   import type { Snippet } from 'svelte'
 
+  import { scrollFade } from '#src/ui'
+
   import Icon from '../icon.svelte'
 
   interface _Props {
@@ -156,7 +158,7 @@
   {#if title}
     <figcaption class="p-ft-head">{title}</figcaption>
   {/if}
-  <div class="p-ft-body">
+  <div class="p-ft-body" {@attach scrollFade(28)}>
     {#if entries && entries.length > 0}
       {@render render_branch(entries, '')}
     {:else if children}

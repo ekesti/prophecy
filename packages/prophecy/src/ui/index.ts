@@ -9,6 +9,7 @@ import {
 import FooterShell from './footer-shell.svelte'
 import GithubIcon from './github-icon.svelte'
 import KbdChip from './kbd-chip.svelte'
+import { computeScrollFade, scrollFade } from './scroll-fade'
 import SearchTrigger from './search-trigger.svelte'
 import { escapeJsonLd, jsonLdScriptTag } from './seo-head'
 import SeoHead from './seo-head.svelte'
@@ -28,6 +29,12 @@ export type {
   FocusStyleLike,
   FocusTrapHost,
 } from './focus-trap'
+export type {
+  ScrollFadeElement,
+  ScrollFadeHost,
+  ScrollFadeOptions,
+  ScrollFadeState,
+} from './scroll-fade'
 export type {
   SeoAlternate,
   SeoArticle,
@@ -51,6 +58,7 @@ export const prophecyUi = {
 } as const
 
 export {
+  computeScrollFade,
   createClipboard,
   createFocusRestorer,
   Dropdown,
@@ -61,6 +69,7 @@ export {
   jsonLdScriptTag,
   KbdChip,
   lockBodyScroll,
+  scrollFade,
   SearchTrigger,
   SeoHead,
   TopbarShell,
