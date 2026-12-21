@@ -48,7 +48,7 @@ bun run fmt
 
 #### Release
 
-`bun run build` prepares `packages/prophecy/dist` for npm. The workspace stays private. The distribution includes the Bun and Svelte sources, app shell, JSON schemas, and the vendored `comark-toml`, `lineform`, and `@lineform/svelte` packages with their licenses.
+`bun run build` compiles `packages/prophecy/dist` via `tsdown` and `svelte2tsx`, bundling the internal `comark-toml` package while consuming `lineform` and `@lineform/svelte` as normal npm dependencies.
 
 Configure the npm trusted publisher for `@ekesti/prophecy` with GitHub owner `ekesti`, repository `prophecy`, workflow `release.yml`, no environment, and permission to publish. No npm token is needed.
 
