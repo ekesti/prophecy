@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'bun:test'
-import { join, resolve } from 'node:path'
+import { join } from 'node:path'
 
 import { check_content } from '#src/commands/check-content'
 import { is_app_override } from '#src/engine/workspace'
@@ -20,28 +20,62 @@ import {
 
 import { make_site, MINIMAL } from './site'
 
-const EKESTI_BRAND_ENTRY = resolve(
-  import.meta.dir,
-  '../../brand/src/prophecy/index.ts',
-)
+const MOCK_BRAND_SPECIFIER = './vendor/acme-brand/index.ts'
+const MOCK_BRAND_SOURCE = `const ACCENTS = {
+  vermilion: { light: '#c94a1d', dark: '#e07a52' },
+  forest: { light: '#2d6a4f', dark: '#52b788' },
+}
+
+export function createBrand(options = {}) {
+  const pair = ACCENTS[options.accent] ?? ACCENTS.vermilion
+  const footer =
+    options.footerNote === false
+      ? undefined
+      : { note: options.footerNote ?? '© Acme Labs' }
+
+  return {
+    name: '@acme/brand/prophecy',
+    styles: ['@acme/brand/prophecy/theme.css'],
+    defaults: {
+      site: {
+        icon: 'data:image/svg+xml,<svg/>',
+        logo: { svg: 'data:image/svg+xml,<svg/>', tint: 'currentColor' },
+      },
+      theme: {
+        accent: pair.light,
+        accentDark: pair.dark,
+        fonts: {
+          display: "'Archivo', sans-serif",
+          sans: "'Inter', sans-serif",
+          mono: "'IBM Plex Mono', monospace",
+        },
+      },
+      ...(footer ? { footer } : {}),
+    },
+  }
+}
+
+export default createBrand()
+`
 
 describe('brand layer & theme virtual module', () => {
   it('applies brand defaults without leaking brand accentDark over explicit user accent', async () => {
     const root = await make_site({
       'prophecy.toml': `${MINIMAL}logo = false
 [theme]
-brand = ${JSON.stringify(EKESTI_BRAND_ENTRY)}
+brand = ${JSON.stringify(MOCK_BRAND_SPECIFIER)}
 accent = "#123456"
 [theme.fonts]
 mono = "'JetBrains Mono', monospace"
 `,
+      'vendor/acme-brand/index.ts': MOCK_BRAND_SOURCE,
       'content/index.md': '# Branded\n',
       'content/_theme.css': ':root { --p-accent: #123456; }\n',
     })
 
     const site = await load_site(root)
 
-    expect(site.brand?.name).toBe('@ekesti/brand/prophecy')
+    expect(site.brand?.name).toBe('@acme/brand/prophecy')
     expect(site.spec.site.icon).toBeDefined()
     expect(site.spec.site.logo).toBe(false)
     expect(site.spec.theme.accent).toBe('#123456')
@@ -49,7 +83,7 @@ mono = "'JetBrains Mono', monospace"
     expect(site.spec.theme.accent_dark).toBeUndefined()
     expect(site.spec.theme.fonts?.mono).toBe("'JetBrains Mono', monospace")
     expect(site.spec.theme.fonts?.display).toContain('Archivo')
-    expect(site.spec.footer?.note).toBe('© Ekesti Labs')
+    expect(site.spec.footer?.note).toBe('© Acme Labs')
 
     const code = serializeTheme(site, {
       pluginStyles: [join(root, 'plugins', 'demo', 'plugin.css')],
@@ -64,20 +98,23 @@ mono = "'JetBrains Mono', monospace"
     )
     // P0 #2: plugin styles come before brand styles, and brand JS is NEVER eagerly imported
     expect(code.indexOf('plugin.css')).toBeGreaterThan(-1)
-    expect(
-      code.indexOf('@ekesti/brand/prophecy/theme.css'),
-    ).toBeGreaterThan(code.indexOf('plugin.css'))
+    expect(code.indexOf('@acme/brand/prophecy/theme.css')).toBeGreaterThan(
+      code.indexOf('plugin.css'),
+    )
     expect(code).toContain(join(root, 'content', '_theme.css'))
     expect(code).not.toContain('export const brand')
     expect(code).not.toContain('import * as _brandMod')
-    expect(code).not.toContain(`from ${JSON.stringify(EKESTI_BRAND_ENTRY)}`)
+    expect(code).not.toContain(
+      `from ${JSON.stringify(join(root, 'vendor', 'acme-brand', 'index.ts'))}`,
+    )
   })
 
   it('inherits brand accent and accentDark together when user leaves theme.accent unset', async () => {
     const root = await make_site({
       'prophecy.toml': `${MINIMAL}[theme]
-brand = ${JSON.stringify(EKESTI_BRAND_ENTRY)}
+brand = ${JSON.stringify(MOCK_BRAND_SPECIFIER)}
 `,
+      'vendor/acme-brand/index.ts': MOCK_BRAND_SOURCE,
       'content/index.md': '# Default Brand\n',
     })
     const site = await load_site(root)
@@ -89,15 +126,16 @@ brand = ${JSON.stringify(EKESTI_BRAND_ENTRY)}
   it('instantiates parameterized [theme.brand] tables via brand factory exports', async () => {
     const root = await make_site({
       'prophecy.toml': `${MINIMAL}[theme.brand]
-from = ${JSON.stringify(EKESTI_BRAND_ENTRY)}
+from = ${JSON.stringify(MOCK_BRAND_SPECIFIER)}
 accent = "forest"
 footerNote = false
 `,
+      'vendor/acme-brand/index.ts': MOCK_BRAND_SOURCE,
       'content/index.md': '# Parameterized Brand\n',
     })
     const site = await load_site(root)
 
-    expect(site.brand?.name).toBe('@ekesti/brand/prophecy')
+    expect(site.brand?.name).toBe('@acme/brand/prophecy')
     expect(site.spec.theme.accent).toBe('#2d6a4f')
     expect(site.spec.footer?.note).toBeUndefined()
   })
