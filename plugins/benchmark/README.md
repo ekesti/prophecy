@@ -13,8 +13,7 @@ npm install @ppcp/benchmark
 Register `@ppcp/benchmark` in `prophecy.toml`:
 
 ```toml
-[[plugins]]
-use = "@ppcp/benchmark"
+plugins = ["@ppcp/benchmark"]
 ```
 
 Then embed benchmark components in Markdown:
@@ -43,9 +42,9 @@ source = "benchmarks/gui-bench.json"
 
 ### Entrypoints
 
-- `@ppcp/benchmark` — full plugin object (`benchmarkPlugin`), components, state helpers, and server dataset loader
-- `@ppcp/benchmark/client` — browser-safe client plugin (`benchmarkClientPlugin`) and Svelte 5 components with zero Node.js imports
-- `@ppcp/benchmark/server` — server-only dataset loader (`benchmarkServerPlugin`, `loadPageBenchmarks`, `resolveBenchmarkPath`)
+- `@ppcp/benchmark` — default `benchmark` plugin, Svelte 5 components (`Benchmark`, `BenchmarkTable`, `BenchmarkMeta`), and `loadPageBenchmarks`
+- `@ppcp/benchmark/client` — browser-safe `client` plugin, Svelte 5 components, and `setBenchmarkContext` (zero Node.js imports)
+- `@ppcp/benchmark/server` — server-only `server` plugin and `loadPageBenchmarks`
 
 ### License
 

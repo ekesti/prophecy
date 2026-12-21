@@ -77,7 +77,7 @@ Inside any plugin Svelte component, read server-loaded page data from Svelte con
 Zero-TS sites can enable installed plugins directly in `prophecy.toml`:
 
 ```toml [prophecy.toml]
-plugins = ["@ekesti/prophecy-benchmark"]
+plugins = ["@ppcp/benchmark"]
 ```
 
 When you need inline plugins, extra Comark plugins, a custom SvelteKit adapter, or Vite configuration hooks, add an optional `prophecy.config.ts` at your site root using `config`:

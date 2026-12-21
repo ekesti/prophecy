@@ -56,13 +56,15 @@
     },
     "plugins/benchmark": {
       "name": "@ppcp/benchmark",
-      "version": "0.1.0",
+      "version": "0.1.1",
       "devDependencies": {
+        "@ekesti/prophecy": "workspace:*",
         "comark": "^0.10.0",
         "svelte": "^5.60.2",
         "svelte2tsx": "^0.7.67",
       },
       "peerDependencies": {
+        "@ekesti/prophecy": ">=0.2.0",
         "comark": "^0.10.0",
         "svelte": "^5.0.0",
       },

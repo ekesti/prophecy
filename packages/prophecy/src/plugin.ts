@@ -85,13 +85,13 @@ export interface ProphecyPlugin {
   readonly name: string
   /**
    * Optional browser-safe client module specifier (e.g.
-   * `'@ekesti/prophecy-benchmark/client'`). When set,
+   * `'@ppcp/benchmark/client'`). When set,
    * `virtual:prophecy/plugins/client` imports ONLY this entrypoint.
    */
   readonly client?: string
   /**
    * Optional server-only module specifier (e.g.
-   * `'@ekesti/prophecy-benchmark/server'`). When set,
+   * `'@ppcp/benchmark/server'`). When set,
    * `virtual:prophecy/plugins/server` imports ONLY this entrypoint.
    */
   readonly server?: string
@@ -126,14 +126,16 @@ export type ProphecyBrandLayer = Pick<
 /**
  * Type helper for authoring a Prophecy 0.2 plugin.
  */
-export function definePlugin(plugin: ProphecyPlugin): ProphecyPlugin {
+export function definePlugin<const T extends ProphecyPlugin>(plugin: T): T {
   return plugin
 }
 
 /**
  * Type helper for authoring a Prophecy 0.2 brand layer.
  */
-export function defineBrand(brand: ProphecyBrandLayer): ProphecyBrandLayer {
+export function defineBrand<const T extends ProphecyBrandLayer>(
+  brand: T,
+): T {
   return brand
 }
 

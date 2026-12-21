@@ -245,22 +245,22 @@ preset = "docs"
     const config_file = join(root, 'prophecy.config.ts')
 
     const client_code = serializePluginsClient(site, {
-      entries: ['@ekesti/prophecy-benchmark/client'],
+      entries: ['@ppcp/benchmark/client'],
     })
     const server_code = serializePluginsServer({
-      entries: ['@ekesti/prophecy-benchmark/server'],
+      entries: ['@ppcp/benchmark/server'],
       configFile: config_file,
       hasInlinePlugins: true,
       hasMarkdownComark: true,
     })
 
-    expect(client_code).toContain('@ekesti/prophecy-benchmark/client')
+    expect(client_code).toContain('@ppcp/benchmark/client')
     expect(client_code).toContain('export const components')
     expect(client_code).toContain('export const slots')
     expect(client_code).not.toContain('prophecy.config')
     expect(client_code).not.toContain('loadPluginPageData')
 
-    expect(server_code).toContain('@ekesti/prophecy-benchmark/server')
+    expect(server_code).toContain('@ppcp/benchmark/server')
     expect(server_code).toContain(config_file)
     expect(server_code).toContain(
       'export async function loadPluginPageData',

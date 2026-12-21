@@ -1,3 +1,4 @@
+import { PAGE_DATA } from '@ekesti/prophecy/runtime'
 import { getContext, setContext } from 'svelte'
 import { SvelteMap } from 'svelte/reactivity'
 
@@ -8,12 +9,6 @@ import {
 } from './model'
 
 const KEY = Symbol.for('prophecy:benchmarks')
-
-/**
- * Well-known Svelte context key where Prophecy core exposes generic plugin
- * `pageData` (keyed by each plugin's `dataKey`, e.g. `benchmarks`).
- */
-export const PROPHECY_PAGE_DATA_KEY = Symbol.for('prophecy:page-data')
 
 interface _BrowserHost {
   readonly location?: { readonly search: string }
@@ -234,7 +229,7 @@ export function get_benchmark_context(): BenchmarkStore | undefined {
   const direct = getContext<BenchmarkStore | undefined>(KEY)
 
   if (direct) return direct
-  const page_data = getContext<unknown>(PROPHECY_PAGE_DATA_KEY)
+  const page_data = getContext<unknown>(PAGE_DATA)
 
   if (is_record(page_data) || typeof page_data === 'function') {
     return store_for_page_data(page_data)

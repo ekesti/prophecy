@@ -203,7 +203,7 @@ name = "plugins"
 type = "string[]"
 default = "[]"
 +++
-Prophecy plugin package specifiers or relative module paths (e.g. `["@ekesti/prophecy-benchmark"]`). Merged with any plugins configured in `prophecy.config.ts`.
+Prophecy plugin package specifiers or relative module paths (e.g. `["@ppcp/benchmark"]`). Merged with any plugins configured in `prophecy.config.ts`.
 ::
 
 ### Footer, SEO & build (`[footer]`, `[seo]`, `[build]`)

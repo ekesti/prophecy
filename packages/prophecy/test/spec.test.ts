@@ -288,7 +288,7 @@ describe('nav and versions', () => {
   it('supports 0.2 schema fields: social, theme brand/css/grain, head, banner, vars, plugins, docs groups', async () => {
     const { spec, diagnostics } = await load({
       'prophecy.toml': `prophecy = 1
-plugins = ["@ekesti/prophecy-benchmark"]
+plugins = ["@ppcp/benchmark"]
 
 [site]
 id = "tiny"
@@ -373,7 +373,7 @@ badge = "Core"
       stable: true,
       port: 4179,
     })
-    expect(spec.plugins).toEqual(['@ekesti/prophecy-benchmark'])
+    expect(spec.plugins).toEqual(['@ppcp/benchmark'])
     expect(spec.collections.guides).toMatchObject({
       preset: 'docs',
       last_updated: true,

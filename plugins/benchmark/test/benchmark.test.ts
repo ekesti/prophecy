@@ -17,7 +17,7 @@ import {
   resolve_series_color,
   type BenchmarkDataset,
 } from '#src/model'
-import serverDefault, { benchmarkServerPlugin } from '#src/server'
+import serverDefault, { server } from '#src/server'
 import {
   create_benchmark_store,
   datasets_from_page_data,
@@ -205,11 +205,11 @@ describe('benchmark data loader', () => {
         'nsh',
         'other',
       ])
-      expect(serverDefault).toBe(benchmarkServerPlugin)
-      expect(benchmarkServerPlugin.name).toBe('@ppcp/benchmark')
-      expect(benchmarkServerPlugin.dataKey).toBe('benchmarks')
+      expect(serverDefault).toBe(server)
+      expect(server.name).toBe('@ppcp/benchmark')
+      expect(server.dataKey).toBe('benchmarks')
       expect(
-        await benchmarkServerPlugin.loadPageData({
+        await server.loadPageData({
           root: dir,
           document: doc,
         }),
@@ -254,8 +254,8 @@ describe('benchmark state & dataset resolution', () => {
   })
 })
 
-describe('benchmarkPlugin export', () => {
-  it('exposes Prophecy 0.2 plugin metadata, components, and loadPageData', async () => {
+describe('benchmark plugin export', () => {
+  it('exposes Prophecy plugin metadata, narrow export surface, components, and loadPageData', async () => {
     const stub = () => ({})
 
     void mock.module('#src/benchmark.svelte', () => ({ default: stub }))
@@ -268,28 +268,42 @@ describe('benchmarkPlugin export', () => {
 
     const clientMod = await import('#src/client')
     const mod = await import('#src')
-    const { benchmarkPlugin } = mod
+    const { benchmark } = mod
 
-    expect(clientMod.default).toBe(clientMod.benchmarkClientPlugin)
-    expect(clientMod.benchmarkClientPlugin.name).toBe('@ppcp/benchmark')
-    expect(clientMod.benchmarkClientPlugin.dataKey).toBe('benchmarks')
-    expect(
-      Object.keys(clientMod.benchmarkClientPlugin.components).sort(),
-    ).toEqual(['Benchmark', 'BenchmarkMeta', 'BenchmarkTable'])
-    expect(typeof clientMod.getBenchmarkContext).toBe('function')
-    expect(typeof clientMod.setBenchmarkContext).toBe('function')
-    expect(typeof clientMod.createBenchmarkStore).toBe('function')
-    expect(typeof clientMod.PROPHECY_PAGE_DATA_KEY).toBe('symbol')
-
-    expect(mod.default).toBe(benchmarkPlugin)
-    expect(benchmarkPlugin.name).toBe('@ppcp/benchmark')
-    expect(benchmarkPlugin.client).toBe('@ppcp/benchmark/client')
-    expect(benchmarkPlugin.server).toBe('@ppcp/benchmark/server')
-    expect(benchmarkPlugin.dataKey).toBe('benchmarks')
-    expect(Object.keys(benchmarkPlugin.components).sort()).toEqual([
+    expect(clientMod.default).toBe(clientMod.client)
+    expect(clientMod.client.name).toBe('@ppcp/benchmark')
+    expect(clientMod.client.dataKey).toBe('benchmarks')
+    expect(Object.keys(clientMod.client.components).sort()).toEqual([
       'Benchmark',
       'BenchmarkMeta',
       'BenchmarkTable',
+    ])
+    expect(Object.keys(clientMod).sort()).toEqual([
+      'Benchmark',
+      'BenchmarkMeta',
+      'BenchmarkTable',
+      'client',
+      'default',
+      'setBenchmarkContext',
+    ])
+
+    expect(mod.default).toBe(benchmark)
+    expect(benchmark.name).toBe('@ppcp/benchmark')
+    expect(benchmark.client).toBe('@ppcp/benchmark/client')
+    expect(benchmark.server).toBe('@ppcp/benchmark/server')
+    expect(benchmark.dataKey).toBe('benchmarks')
+    expect(Object.keys(benchmark.components).sort()).toEqual([
+      'Benchmark',
+      'BenchmarkMeta',
+      'BenchmarkTable',
+    ])
+    expect(Object.keys(mod).sort()).toEqual([
+      'Benchmark',
+      'BenchmarkMeta',
+      'BenchmarkTable',
+      'benchmark',
+      'default',
+      'loadPageBenchmarks',
     ])
 
     const dir = await mkdtemp(join(tmpdir(), 'prophecy-bm-plugin-'))
@@ -305,7 +319,7 @@ describe('benchmarkPlugin export', () => {
         meta: {},
         nodes: [['benchmark-meta', { source: 'benchmarks/sample.json' }]],
       }
-      const loaded = await benchmarkPlugin.loadPageData({
+      const loaded = await benchmark.loadPageData({
         root: dir,
         document,
       })
