@@ -1,8 +1,8 @@
-### @ekesti/prophecy
+## @ekesti/prophecy
 
 Build a documentation portal or multilingual site from `prophecy.toml` and Comark Markdown. Prophecy `0.2.0` ships a neutral SvelteKit shell, `docs` / `landing` / `page` layouts, typo-tolerant search, build-time Limn highlighting, Lineform schematics, and AI Markdown endpoints — add CSS layers, plugins, layout slots, or Svelte routes only when needed.
 
-#### Quickstart
+### Quickstart
 
 Install `@ekesti/prophecy` with `npm`, `pnpm`, `yarn`, or `bun` and scaffold a zero-TS site:
 
@@ -42,7 +42,7 @@ Edit `content/index.md` to start writing your site.
 
 The docs preset includes responsive sidebar navigation (with dividers and `[groups]`), floating Table of Contents, lazy per-locale typo-tolerant search, build-time Limn syntax highlighting (with `[!code ++]`, `--`, `focus`, `error`, `warning` directives), fenced ` ```lineform ` schematics (with 8 ANSI color themes, 4 style variants, walkthroughs, layers, and pan/zoom), Mermaid diagrams, `::include` partials, `<<<` snippets, `[vars]` interpolation, footnotes, emoji, `ProseImg` click-to-zoom lightbox, Page AI Actions, and `Accept: text/markdown` + `Vary: Accept` negotiation.
 
-#### Content layout & `_` conventions
+### Content layout & `_` conventions
 
 - **Progressive single-locale layout** — start with `content/index.md` and subfolders directly under `content/`. When you add locales under `[i18n]`, mirror pages under `content/<locale>/`.
 - **`_` infrastructure** — prefix non-routable content directories and files with `_`:
@@ -52,7 +52,7 @@ The docs preset includes responsive sidebar navigation (with dividers and `[grou
   - `content/_assets/`: shared media served at `/_assets/*` across locales
   - `content/_theme.css`: site stylesheet auto-loaded into `@layer prophecy.user`
 
-#### Theming & brand layers
+### Theming & brand layers
 
 Prophecy orders its 8 CSS cascade layers predictably:
 
@@ -63,12 +63,12 @@ Prophecy orders its 8 CSS cascade layers predictably:
 - **Brand layer (`@layer prophecy.brand`)** — attach a reusable brand package in `prophecy.toml`, either as a string (`[theme] brand = "@ekesti/brand/prophecy"`) or a parameterized factory table (`[theme.brand] from = "@ekesti/brand/prophecy"`), to inherit its palette, fonts, mark, and defaults without overriding explicit site settings.
 - **User overrides (`@layer prophecy.user`)** — add `content/_theme.css`, `src/theme.css`, or set `[theme] css = "..."` to override tokens or styles on top of core, plugin, and brand layers. Set `grain = false` in `[theme]` to disable the paper grain overlay.
 
-#### Search, SEO & AI endpoints
+### Search, SEO & AI endpoints
 
 - **Inverted v2 search** — per-locale chunks load lazily on first search (`/` or `Cmd/Ctrl+K`) with Damerau-Levenshtein typo tolerance, CJK bigrams, code-symbol tokenization, and collection filter pills.
 - **Discovery & AI routes** — automatic `/sitemap.xml` (with `hreflang` alternates), `/robots.txt`, `/llms.txt`, `/llms-full.txt`, `/<slug>.md` mirrors, optional `/feed.xml` (`[seo] rss = true`), Schema.org JSON-LD `@graph`, and live `Accept: text/markdown` negotiation with `Vary: Accept`.
 
-#### Commands
+### Commands
 
 Run `prophecy <command>` (via `npx`, `pnpm`, `yarn`, or `bun run`) from the site directory. Pass a directory after the command to target another site.
 
@@ -82,7 +82,7 @@ Run `prophecy <command>` (via `npx`, `pnpm`, `yarn`, or `bun run`) from the site
 | `preview`          | Serve the last production build locally.                                                                          |
 | `sync`             | Generate the SvelteKit workspace and virtual module types.                                                        |
 
-#### Extend a site
+### Extend a site
 
 - Add locales under `[i18n]` and mirror Markdown paths in `content/<locale>/`.
 - Register split client/server Prophecy plugins via `plugins = [...]` in `prophecy.toml` or `prophecy.config.ts`.
@@ -92,6 +92,8 @@ Run `prophecy <command>` (via `npx`, `pnpm`, `yarn`, or `bun run`) from the site
 
 See the [Prophecy documentation site](https://github.com/ekesti/prophecy/tree/main/sites/docs) and the [Configuration & CLI Reference](https://github.com/ekesti/prophecy/blob/main/sites/docs/content/reference/index.md).
 
-#### License
+### License
 
-[AGPL-3.0-only](https://github.com/ekesti/prophecy/blob/main/LICENSE). Bundled `lineform` and `@lineform/svelte` retain their MIT license, and the bundled `comark-toml` plugin retains its [MIT license](https://github.com/ekesti/prophecy/blob/main/packages/comark-toml/LICENSE).
+Copyright © 2026 Yu (Ekesti Labs)
+
+`@ekesti/prophecy` is licensed under [AGPL-3.0-only](https://github.com/ekesti/prophecy/blob/main/LICENSE). The bundled `comark-toml` plugin retains its [MIT license](https://github.com/ekesti/prophecy/blob/main/packages/comark-toml/LICENSE).
