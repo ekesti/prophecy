@@ -27,5 +27,6 @@
     --bp-mono: var(--p-font-mono);
     --bp-dur: var(--p-dur);
     --bp-ease: var(--p-ease);
+    --bp-radius: var(--p-radius-sm);
   }
 </style>
