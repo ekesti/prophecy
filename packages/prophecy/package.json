@@ -1,6 +1,6 @@
 {
   "name": "@ekesti/prophecy",
-  "version": "0.2.1",
+  "version": "0.2.2",
   "description": "Build multilingual SvelteKit sites and documentation from TOML and Markdown.",
   "keywords": [
     "comark",
@@ -83,14 +83,14 @@
   },
   "dependencies": {
     "@comark/svelte": "^0.10.0",
-    "@lineform/svelte": "^0.1.0",
+    "@lineform/svelte": "^0.1.1",
     "@lucide/svelte": "^1.90.0",
     "@sveltejs/kit": "^3.5.2",
     "@sveltejs/vite-plugin-svelte": "^7.3.3",
     "beautiful-mermaid": "^1.1.3",
     "comark": "^0.10.0",
     "limn-hl": "^0.9.0",
-    "lineform": "^0.1.0",
+    "lineform": "^0.1.1",
     "smol-toml": "^1.9.1",
     "svelte": "^5.60.2",
     "vertin": "^0.4.0",

@@ -28,7 +28,7 @@ accent = "#6A7038"
 accent_dark = "#A0A77B"
 
 [vars]
-version = "0.2.0"
+version = "0.2.2"
 
 [footer]
 note = "© 2026 Ekesti · Published under AGPL-3.0-only."
