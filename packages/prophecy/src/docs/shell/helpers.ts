@@ -1,10 +1,10 @@
 import type { Component } from 'svelte'
 
-import { forgeLabel } from '#src/docs/forge.ts'
-import type { DocsNavNode } from '#src/docs/nav.ts'
-import type { SearchRange } from '#src/docs/search-client.ts'
-import type { ProphecySlotName, ProphecySlots } from '#src/plugin.ts'
-import type { HeadTag, Icon } from '#src/spec/schema.ts'
+import { forgeLabel } from '#src/docs/forge'
+import type { DocsNavNode } from '#src/docs/nav'
+import type { SearchRange } from '#src/docs/search-client'
+import type { ProphecySlotName, ProphecySlots } from '#src/plugin'
+import type { HeadTag, Icon } from '#src/spec/schema'
 
 export type ThemeScheme = 'auto' | 'light' | 'dark'
 export type ResolvedTheme = 'light' | 'dark'
@@ -77,32 +77,32 @@ const SAFE_CSS_FONT = /^['"a-zA-Z0-9,\s._-]{1,160}$/
 const SAFE_ATTR_NAME = /^[a-zA-Z][a-zA-Z0-9:-]*$/
 const EDITABLE_TAGS = new Set(['INPUT', 'TEXTAREA', 'SELECT'])
 
-interface EditableLike {
+interface _EditableLike {
   readonly tagName?: string
   readonly isContentEditable?: boolean
 }
 
-interface StorageLike {
+interface _StorageLike {
   getItem(key: string): string | null
   setItem(key: string, value: string): void
 }
 
-interface MediaQueryLike {
+interface _MediaQueryLike {
   readonly matches: boolean
 }
 
-interface BrowserHost {
+interface _BrowserHost {
   readonly document?: {
     readonly documentElement: {
       readonly dataset: Record<string, string | undefined>
     }
   }
-  readonly localStorage?: StorageLike
-  matchMedia?(query: string): MediaQueryLike
+  readonly localStorage?: _StorageLike
+  matchMedia?(query: string): _MediaQueryLike
 }
 
-function browserHost(): BrowserHost {
-  return globalThis as unknown as BrowserHost
+function browser_host(): _BrowserHost {
+  return globalThis as unknown as _BrowserHost
 }
 
 /**
@@ -123,7 +123,7 @@ export function treeContainsSlug(
  */
 export function isEditableTarget(target: unknown): boolean {
   if (!target || typeof target !== 'object') return false
-  const el = target as EditableLike
+  const el = target as _EditableLike
 
   if (typeof el.tagName === 'string' && EDITABLE_TAGS.has(el.tagName)) {
     return true
@@ -131,7 +131,7 @@ export function isEditableTarget(target: unknown): boolean {
   return el.isContentEditable === true
 }
 
-function pushSlice(
+function push_slice(
   segments: SnippetSegment[],
   text: string,
   from: number,
@@ -159,12 +159,12 @@ export function sliceSnippetSegments(
     const safeStart = Math.max(cursor, Math.min(start, text.length))
     const safeEnd = Math.max(safeStart, Math.min(end, text.length))
 
-    pushSlice(segments, text, cursor, safeStart, false)
-    pushSlice(segments, text, safeStart, safeEnd, true)
+    push_slice(segments, text, cursor, safeStart, false)
+    push_slice(segments, text, safeStart, safeEnd, true)
     cursor = safeEnd
   }
 
-  pushSlice(segments, text, cursor, text.length, false)
+  push_slice(segments, text, cursor, text.length, false)
   return segments
 }
 
@@ -207,7 +207,7 @@ export function sanitizeFontFamily(
   return SAFE_CSS_FONT.test(trimmed) ? trimmed : undefined
 }
 
-function collectFontOverrides(
+function collect_font_overrides(
   fonts: DocsThemeFonts | undefined,
 ): readonly (readonly [string, string | undefined])[] {
   if (!fonts) return []
@@ -218,14 +218,14 @@ function collectFontOverrides(
   ]
 }
 
-function collectThemeOverrides(
+function collect_theme_overrides(
   theme: DocsThemeConfig | undefined,
 ): string[] {
   if (!theme) return []
   const entries: readonly (readonly [string, string | undefined])[] = [
     ['--p-user-accent', sanitizeAccentColor(theme.accent)],
     ['--p-user-accent-dark', sanitizeAccentColor(theme.accent_dark)],
-    ...collectFontOverrides(theme.fonts),
+    ...collect_font_overrides(theme.fonts),
   ]
 
   return entries
@@ -235,19 +235,19 @@ function collectThemeOverrides(
     .map(([name, value]) => `${name}:${value};`)
 }
 
-function buildThemeStyleTag(theme: DocsThemeConfig | undefined): string {
-  const decls = collectThemeOverrides(theme)
+function build_theme_style_tag(theme: DocsThemeConfig | undefined): string {
+  const decls = collect_theme_overrides(theme)
 
   return decls.length > 0 ? `<style>:root{${decls.join('')}}</style>` : ''
 }
 
-function buildGrainInit(theme: DocsThemeConfig | undefined): string {
+function build_grain_init(theme: DocsThemeConfig | undefined): string {
   return theme?.grain === false
     ? `document.documentElement.dataset.grain='off';`
     : ''
 }
 
-function buildBannerInit(bannerId: string | undefined): string {
+function build_banner_init(bannerId: string | undefined): string {
   if (!bannerId) return ''
   const key = JSON.stringify(`${BANNER_STORAGE_PREFIX}${bannerId}`)
   const id = JSON.stringify(bannerId)
@@ -269,10 +269,10 @@ export function buildThemeInitHead(
     `<script>(function(){try{var s=${mode};` +
     `var r=s==='auto'?localStorage.getItem(${key}):s;` +
     `var t=r==='light'||r==='dark'?r:(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light');` +
-    `document.documentElement.dataset.theme=t;${buildGrainInit(theme)}${buildBannerInit(bannerId)}` +
+    `document.documentElement.dataset.theme=t;${build_grain_init(theme)}${build_banner_init(bannerId)}` +
     `}catch(e){}})();</script>`
 
-  return `${script}${buildThemeStyleTag(theme)}`
+  return `${script}${build_theme_style_tag(theme)}`
 }
 
 const ATTR_ESCAPE: Readonly<Record<string, string>> = {
@@ -282,18 +282,18 @@ const ATTR_ESCAPE: Readonly<Record<string, string>> = {
   '>': '&gt;',
 }
 
-function escapeAttr(value: string): string {
+function escape_attr(value: string): string {
   return value.replace(/[&"<>]/g, (ch) => ATTR_ESCAPE[ch] ?? ch)
 }
 
-function isSafeAttrName(name: string): boolean {
+function is_safe_attr_name(name: string): boolean {
   return SAFE_ATTR_NAME.test(name) && !/^on/i.test(name)
 }
 
-function serializeAttr(name: string, value: string | boolean): string {
-  if (!isSafeAttrName(name) || value === false) return ''
+function serialize_attr(name: string, value: string | boolean): string {
+  if (!is_safe_attr_name(name) || value === false) return ''
   if (value === true) return ` ${name}`
-  return ` ${name}="${escapeAttr(value)}"`
+  return ` ${name}="${escape_attr(value)}"`
 }
 
 /**
@@ -321,7 +321,7 @@ export function resolveSlotComponent(
  */
 export function serializeHeadScript(item: HeadTag): string {
   const attrs = Object.entries(item.attrs)
-    .map(([name, value]) => serializeAttr(name, value))
+    .map(([name, value]) => serialize_attr(name, value))
     .join('')
   const body = (item.content ?? '')
     .replace(/<\/script/gi, '<\\/script')
@@ -331,7 +331,7 @@ export function serializeHeadScript(item: HeadTag): string {
   return `<script${attrs}>${body}${close}`
 }
 
-function prefersDark(host: BrowserHost): boolean {
+function prefers_dark(host: _BrowserHost): boolean {
   return host.matchMedia?.('(prefers-color-scheme: dark)').matches === true
 }
 
@@ -339,18 +339,18 @@ function prefersDark(host: BrowserHost): boolean {
  * Reads the currently active color scheme on the document root.
  */
 export function readCurrentTheme(): ResolvedTheme {
-  const host = browserHost()
+  const host = browser_host()
   const attr = host.document?.documentElement.dataset.theme
 
   if (attr === 'dark' || attr === 'light') return attr
-  return prefersDark(host) ? 'dark' : 'light'
+  return prefers_dark(host) ? 'dark' : 'light'
 }
 
 /**
  * Applies and persists the user's chosen color scheme.
  */
 export function applyThemeChoice(next: ResolvedTheme): void {
-  const host = browserHost()
+  const host = browser_host()
 
   if (!host.document) return
   host.document.documentElement.dataset.theme = next
@@ -408,7 +408,7 @@ export function repoLabel(url: string, fallback: string): string {
   }
 }
 
-interface ScrollRevealNode {
+interface _ScrollRevealNode {
   readonly dataset: Record<string, string | undefined>
   addEventListener(
     type: string,
@@ -424,12 +424,12 @@ interface ScrollRevealNode {
  * scrollbars stay hidden until needed.
  */
 export function scrollReveal(
-  node: ScrollRevealNode,
+  node: _ScrollRevealNode,
   idleMs = 900,
 ): { destroy(): void } {
   let timer: ReturnType<typeof setTimeout> | undefined
 
-  const onScroll = (): void => {
+  const on_scroll = (): void => {
     node.dataset.scrolling = 'true'
     clearTimeout(timer)
     timer = setTimeout(() => {
@@ -437,12 +437,12 @@ export function scrollReveal(
     }, idleMs)
   }
 
-  node.addEventListener('scroll', onScroll, { passive: true })
+  node.addEventListener('scroll', on_scroll, { passive: true })
 
   return {
     destroy(): void {
       clearTimeout(timer)
-      node.removeEventListener('scroll', onScroll)
+      node.removeEventListener('scroll', on_scroll)
     },
   }
 }
@@ -482,14 +482,14 @@ export interface HeaderNavMoreActive {
   readonly docs: boolean
 }
 
-function resolveMoreVisibility(count: number): HeaderNavMoreVisibility {
+function resolve_more_visibility(count: number): HeaderNavMoreVisibility {
   if (count <= HEADER_NAV_DOCS_MAX) return 'none'
   if (count <= HEADER_NAV_MEDIUM_MAX) return 'docs'
   if (count <= HEADER_NAV_WIDE_MAX) return 'medium'
   return 'always'
 }
 
-function inlineHideBelow(
+function inline_hide_below(
   index: number,
   count: number,
 ): HeaderNavHideBreakpoint {
@@ -503,7 +503,7 @@ function inlineHideBelow(
   return 'medium'
 }
 
-function overflowShowBelow(
+function overflow_show_below(
   index: number,
   count: number,
 ): HeaderNavShowBreakpoint {
@@ -535,7 +535,7 @@ export function buildHeaderNavLayout<T>(
   items: readonly T[],
 ): HeaderNavLayout<T> {
   const count = items.length
-  const moreVisibility = resolveMoreVisibility(count)
+  const moreVisibility = resolve_more_visibility(count)
   const hasMore = moreVisibility !== 'none'
   const inlineLimit =
     count > HEADER_NAV_WIDE_MAX ? HEADER_NAV_WIDE_OVERFLOW_INLINE : count
@@ -543,14 +543,14 @@ export function buildHeaderNavLayout<T>(
   const inline = items.slice(0, inlineLimit).map((item, index) => ({
     item,
     index,
-    hideBelow: inlineHideBelow(index, count),
+    hideBelow: inline_hide_below(index, count),
   }))
 
   const overflow = hasMore
     ? items.map((item, index) => ({
         item,
         index,
-        showBelow: overflowShowBelow(index, count),
+        showBelow: overflow_show_below(index, count),
       }))
     : []
 

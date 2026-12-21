@@ -1,10 +1,5 @@
-import type { Scene } from '../frames/frames.ts'
-import {
-  GLYPH_COUNT,
-  GLYPH_H,
-  GLYPH_W,
-  build_atlas,
-} from './glyph-atlas.ts'
+import type { Scene } from '../frames/frames'
+import { GLYPH_COUNT, GLYPH_H, GLYPH_W, build_atlas } from './glyph-atlas'
 
 const SCENE_ID: Record<Scene, number> = {
   none: 0,
@@ -292,7 +287,7 @@ void main() {
 }
 `
 
-interface Uniforms {
+interface _Uniforms {
   atlas: WebGLUniformLocation | null
   forest: WebGLUniformLocation | null
   dusk: WebGLUniformLocation | null
@@ -322,7 +317,7 @@ export class GlyphBackdrop {
   readonly #atlas: WebGLTexture
   readonly #forest: WebGLTexture
   readonly #dusk: WebGLTexture
-  readonly #u: Uniforms
+  readonly #u: _Uniforms
   readonly #observer: ResizeObserver
 
   #forest_size: [number, number] = [1, 1]
@@ -638,7 +633,7 @@ function create_photo_texture(gl: WebGLRenderingContext): WebGLTexture {
 function lookup_uniforms(
   gl: WebGLRenderingContext,
   program: WebGLProgram,
-): Uniforms {
+): _Uniforms {
   return {
     atlas: gl.getUniformLocation(program, 'u_atlas'),
     forest: gl.getUniformLocation(program, 'u_forest'),

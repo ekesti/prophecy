@@ -1,8 +1,8 @@
 import { describe, expect, test } from 'bun:test'
 import { readFile } from 'node:fs/promises'
 
-import { index_data } from '#src/data/read.ts'
-import type { Entry, Site } from '#src/resolve.ts'
+import { index_data } from '#src/data/read'
+import type { Entry, Site } from '#src/resolve'
 import {
   absolute_url,
   build_page_seo,
@@ -10,9 +10,9 @@ import {
   normalize_og_locale,
   resolve_icons,
   serialize_json_ld,
-} from '#src/seo.ts'
-import { frontmatter_schema, spec_schema } from '#src/spec/schema.ts'
-import type { Spec } from '#src/spec/schema.ts'
+} from '#src/seo'
+import { frontmatter_schema, spec_schema } from '#src/spec/schema'
+import type { Spec } from '#src/spec/schema'
 
 function make_spec(overrides: Record<string, unknown> = {}): Spec {
   const { site, i18n, ...rest } = overrides

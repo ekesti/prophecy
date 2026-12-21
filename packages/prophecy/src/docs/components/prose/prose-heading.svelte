@@ -8,12 +8,12 @@
   import { onDestroy } from 'svelte'
   import type { Snippet } from 'svelte'
 
-  import { createClipboard } from '#src/ui/index.ts'
+  import { createClipboard } from '#src/ui'
 
-  import { docString } from '../context.ts'
+  import { docString } from '../context'
   import Icon from '../icon.svelte'
 
-  interface Props {
+  interface _Props {
     readonly level: 2 | 3 | 4
     readonly id?: string
     readonly class?: string
@@ -27,7 +27,7 @@
     class: className = '',
     children,
     ...rest
-  }: Props = $props()
+  }: _Props = $props()
 
   let copied = $state(false)
 
@@ -50,7 +50,7 @@
 
   onDestroy(() => clipboard.destroy())
 
-  async function copyAnchor(event: MouseEvent): Promise<void> {
+  async function copy_anchor(event: MouseEvent): Promise<void> {
     if (!id) return
     event.preventDefault()
 
@@ -75,7 +75,7 @@
       class:is-copied={copied}
       href="#{id}"
       aria-label={anchorLabel}
-      onclick={(event) => void copyAnchor(event)}
+      onclick={(event) => void copy_anchor(event)}
     >
       {#if copied}
         <Icon name="check" size={14} />

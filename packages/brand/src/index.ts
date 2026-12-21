@@ -5,14 +5,14 @@ import {
   ekestiFaviconDataUri,
   ekestiLogoDataUri,
   ekestiMarkSvg,
-} from '#src/mark.ts'
-import type { EkestiMarkSvgOptions } from '#src/mark.ts'
+} from '#src/mark'
+import type { EkestiMarkSvgOptions } from '#src/mark'
 import {
   EKESTI_ACCENTS,
   EKESTI_PALETTE,
   isEkestiAccentName,
-} from '#src/palette.ts'
-import type { EkestiAccentName, EkestiAccentPair } from '#src/palette.ts'
+} from '#src/palette'
+import type { EkestiAccentName, EkestiAccentPair } from '#src/palette'
 
 /**
  * Convenience namespace aggregating Ekesti's vector mark and archival

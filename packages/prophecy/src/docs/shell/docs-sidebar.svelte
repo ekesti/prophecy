@@ -4,14 +4,14 @@
   navigation opens from the header dropdown owned by `SiteShell`.
 -->
 <script lang="ts">
-  import type { DocsCollectionTab, DocsNavNode } from '#src/docs/nav.ts'
-  import { docsStrings } from '#src/docs/strings.ts'
-  import type { ProphecySlots } from '#src/plugin.ts'
+  import type { DocsCollectionTab, DocsNavNode } from '#src/docs/nav'
+  import { docsStrings } from '#src/docs/strings'
+  import type { ProphecySlots } from '#src/plugin'
 
-  import { resolveSlotComponent, scrollReveal } from './helpers.ts'
+  import { resolveSlotComponent, scrollReveal } from './helpers'
   import SidebarTree from './sidebar-tree.svelte'
 
-  interface Props {
+  interface _Props {
     readonly home?: DocsNavNode
     readonly pages?: readonly DocsNavNode[]
     readonly tree: readonly DocsNavNode[]
@@ -29,7 +29,7 @@
     outlines,
     currentSlug,
     slots,
-  }: Props = $props()
+  }: _Props = $props()
 
   const SidebarTopSlot = $derived(resolveSlotComponent(slots, 'sidebarTop'))
   const SidebarBottomSlot = $derived(

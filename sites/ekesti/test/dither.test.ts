@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test'
 
-import { bayer } from '#lib/aperture/around/dither.ts'
+import { bayer } from '#lib/aperture/around/dither'
 
 describe('bayer', () => {
   it('orders all 64 cells of the tile once each', () => {

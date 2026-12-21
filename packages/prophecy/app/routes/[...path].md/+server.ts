@@ -11,20 +11,23 @@ import { markdownPages, site } from 'virtual:prophecy/server'
 
 export const prerender = true
 
-function isPublic(entry: Entry | undefined): entry is Entry {
+function is_public(entry: Entry | undefined): entry is Entry {
   return Boolean(
     entry && !entry.frontmatter.draft && !entry.frontmatter.noindex,
   )
 }
 
-function findPublicEntry(path: string, locale: string): Entry | undefined {
+function find_public_entry(
+  path: string,
+  locale: string,
+): Entry | undefined {
   const slug = path === 'index' ? '' : path
   const entry = site.entries.get(locale)?.get(slug)
 
-  return isPublic(entry) ? entry : undefined
+  return is_public(entry) ? entry : undefined
 }
 
-async function resolveMarkdownBody(
+async function resolve_markdown_body(
   locale: string,
   entry: Entry,
 ): Promise<string> {
@@ -43,11 +46,11 @@ export async function GET({
 }) {
   if (!site.spec.seo.markdown) error(404, 'Not found')
   const locale = getLocale()
-  const entry = findPublicEntry(params.path, locale)
+  const entry = find_public_entry(params.path, locale)
 
   if (!entry) error(404, 'Not found')
 
-  const body = await resolveMarkdownBody(locale, entry)
+  const body = await resolve_markdown_body(locale, entry)
 
   return new Response(body, {
     headers: { 'Content-Type': 'text/markdown; charset=utf-8' },

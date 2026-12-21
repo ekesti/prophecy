@@ -1,6 +1,6 @@
 import { gsap } from 'gsap'
 
-import { reduced_motion } from './motion.ts'
+import { reduced_motion } from './motion'
 
 /**
  * The frame's detail lines: every `[data-roll]` element, each keyed by its
@@ -10,15 +10,15 @@ import { reduced_motion } from './motion.ts'
 const LINES = '[data-roll]:not(.ghost)'
 const PANEL = '[data-roll-panel]:not(.ghost)'
 
-type Lines = Map<string, HTMLElement>
-type Panel = { live: HTMLElement; copy: HTMLElement }
+type _Lines = Map<string, HTMLElement>
+type _Panel = { live: HTMLElement; copy: HTMLElement }
 
 /**
  * Still copies of the frame's detail lines, taken before they change.
  */
 export interface Held {
-  lines: Lines
-  panels: Panel[]
+  lines: _Lines
+  panels: _Panel[]
 }
 
 /**
@@ -88,7 +88,7 @@ export function roll(
 
 function roll_panel(
   timeline: gsap.core.Timeline,
-  { live, copy }: Panel,
+  { live, copy }: _Panel,
   direction: number,
   motion: { duration: number; ease: string },
 ): void {
@@ -161,7 +161,7 @@ function drop(elements: Iterable<Element>): void {
  * arrive.
  */
 function pair(
-  held: Lines,
+  held: _Lines,
   fresh_lines: HTMLElement[],
 ): { leaving: HTMLElement[]; arriving: HTMLElement[] } {
   const fresh = new Map(

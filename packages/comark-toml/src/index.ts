@@ -1,8 +1,8 @@
 import type { ComarkPluginFactory, MarkdownItPlugin } from 'comark'
 import { defineComarkPlugin as define_comark_plugin } from 'comark/parse'
 
-import toml_block_props from '#src/block-props.ts'
-import { parse_toml_frontmatter } from '#src/frontmatter.ts'
+import toml_block_props from '#src/block-props'
+import { parse_toml_frontmatter } from '#src/frontmatter'
 
 // Comark currently types this hook for markdown-it despite using markdown-exit.
 const comark_toml_block_props =
@@ -39,4 +39,4 @@ const comark_toml_plugin: ComarkPluginFactory<unknown> =
   }))
 
 export default comark_toml_plugin
-export { parse_toml_frontmatter } from '#src/frontmatter.ts'
+export { parse_toml_frontmatter } from '#src/frontmatter'

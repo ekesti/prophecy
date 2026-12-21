@@ -8,13 +8,13 @@
   import { onDestroy } from 'svelte'
   import type { Snippet } from 'svelte'
 
-  import { createClipboard } from '#src/ui/index.ts'
+  import { createClipboard } from '#src/ui'
 
-  import { docString, getCodeGroupContext, toBool } from '../context.ts'
+  import { docString, getCodeGroupContext, toBool } from '../context'
   import Icon from '../icon.svelte'
   import TabPanels from '../tab-panels.svelte'
 
-  interface Props {
+  interface _Props {
     readonly language?: string
     readonly lang?: string
     readonly filename?: string
@@ -44,7 +44,7 @@
     class: className = '',
     children,
     ...rest
-  }: Props = $props()
+  }: _Props = $props()
 
   const codeGroup = getCodeGroupContext()
   const resolvedLang = $derived((language ?? lang ?? '').trim())
@@ -74,7 +74,7 @@
     'timeline': 'Timeline',
   }
 
-  function firstMermaidDirective(source: string): string {
+  function first_mermaid_directive(source: string): string {
     const line = source
       .split(/\r?\n/)
       .map((entry) => entry.trim())
@@ -84,14 +84,14 @@
     return keyword.toLowerCase()
   }
 
-  function detectMermaidLabel(source: string | undefined): string {
+  function detect_mermaid_label(source: string | undefined): string {
     if (!source) return 'Diagram'
-    return MERMAID_KINDS[firstMermaidDirective(source)] ?? 'Diagram'
+    return MERMAID_KINDS[first_mermaid_directive(source)] ?? 'Diagram'
   }
 
   const isMermaid = $derived(resolvedLang.toLowerCase() === 'mermaid')
   const hasMermaidSvg = $derived(isMermaid && Boolean(svg))
-  const mermaidTitle = $derived(resolvedName || detectMermaidLabel(raw))
+  const mermaidTitle = $derived(resolvedName || detect_mermaid_label(raw))
   const showLines = $derived(toBool(lines) || toBool(showLineNumbers))
   const hasFocusLines = $derived(rest['data-has-focus'] !== undefined)
   const isGrouped = $derived(Boolean(codeGroup && registration))
@@ -158,7 +158,7 @@
     if (codeGroup && registration) codeGroup.unregister(registration.id)
   })
 
-  async function copyCode(): Promise<void> {
+  async function copy_code(): Promise<void> {
     const source = raw ?? preEl?.textContent ?? ''
     const ok = await clipboard.copy(source)
 
@@ -172,7 +172,7 @@
   }
 </script>
 
-{#snippet copyButton(floating: boolean)}
+{#snippet copy_button(floating: boolean)}
   <button
     type="button"
     class="p-code-copy"
@@ -181,14 +181,14 @@
     class:is-failed={status === 'failed'}
     aria-label={buttonText}
     title={buttonText}
-    onclick={() => void copyCode()}
+    onclick={() => void copy_code()}
   >
     <Icon name={status === 'copied' ? 'check' : 'copy'} size={13} />
     <span class="p-code-copy-text">{buttonText}</span>
   </button>
 {/snippet}
 
-{#snippet codeBlock()}
+{#snippet code_block()}
   {#if isMermaid}
     <figure
       class="p-code p-mermaid"
@@ -225,11 +225,11 @@
             {:else}
               <span class="p-code-lang">mermaid</span>
             {/if}
-            {@render copyButton(isGrouped)}
+            {@render copy_button(isGrouped)}
           </span>
         </figcaption>
       {:else}
-        {@render copyButton(true)}
+        {@render copy_button(true)}
       {/if}
       {#if hasMermaidSvg}
         <TabPanels class="p-mermaid-panels" active={toggleLabel}>
@@ -271,11 +271,11 @@
             {#if resolvedName && resolvedLang}
               <span class="p-code-lang">{resolvedLang}</span>
             {/if}
-            {@render copyButton(false)}
+            {@render copy_button(false)}
           </span>
         </div>
       {:else}
-        {@render copyButton(true)}
+        {@render copy_button(true)}
       {/if}
       <!-- svelte-ignore a11y_no_noninteractive_tabindex -->
       <pre
@@ -295,10 +295,10 @@
     aria-labelledby={registration.id}
     hidden={!isActive}
   >
-    {@render codeBlock()}
+    {@render code_block()}
   </div>
 {:else}
-  {@render codeBlock()}
+  {@render code_block()}
 {/if}
 
 <style>

@@ -1,4 +1,4 @@
-import { createEkestiBrand, type ProphecyBrandLayer } from './index.ts'
+import { createEkestiBrand, type ProphecyBrandLayer } from '.'
 
 export const ekestiDuskBrand: ProphecyBrandLayer = createEkestiBrand({
   accent: 'dusk',

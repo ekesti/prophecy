@@ -7,9 +7,9 @@
   script never comes, the overlay lifts and the composition beneath shows.
 -->
 <script lang="ts">
-  import { FULL, LEAD, PLATE } from '#lib/brand/mark.ts'
+  import { FULL, LEAD, PLATE } from '#lib/brand/mark'
 
-  import type { IntroParts } from './play.ts'
+  import type { IntroParts } from './play'
 
   let overlay: HTMLDivElement
   let stage: SVGGElement

@@ -22,7 +22,7 @@
   let dragMaxScroll = 0
   let dragMaxTravel = 1
 
-  function scheduleHide(): void {
+  function schedule_hide(): void {
     clearTimeout(hideTimer)
     hideTimer = setTimeout(() => {
       if (!hovering && !dragging) active = false
@@ -57,14 +57,14 @@
     thumbOffset = ratio * travel
   }
 
-  function onScroll(): void {
+  function on_scroll(): void {
     measure()
     if (!visible) return
     active = true
-    scheduleHide()
+    schedule_hide()
   }
 
-  function onThumbPointerDown(event: PointerEvent): void {
+  function on_thumb_pointer_down(event: PointerEvent): void {
     if (event.button !== 0 || !trackEl) return
     event.preventDefault()
     const doc = document.documentElement
@@ -78,7 +78,7 @@
     ;(event.currentTarget as HTMLElement).setPointerCapture(event.pointerId)
   }
 
-  function onThumbPointerMove(event: PointerEvent): void {
+  function on_thumb_pointer_move(event: PointerEvent): void {
     if (!dragging || dragMaxScroll <= 0) return
     const deltaY = event.clientY - dragStartY
     const nextScroll =
@@ -86,10 +86,10 @@
     window.scrollTo({ top: nextScroll, behavior: 'instant' })
   }
 
-  function onThumbPointerUp(): void {
+  function on_thumb_pointer_up(): void {
     if (!dragging) return
     dragging = false
-    scheduleHide()
+    schedule_hide()
   }
 
   $effect(() => {
@@ -98,12 +98,12 @@
     const observer = new ResizeObserver(measure)
     observer.observe(document.documentElement)
     observer.observe(document.body)
-    window.addEventListener('scroll', onScroll, { passive: true })
+    window.addEventListener('scroll', on_scroll, { passive: true })
     window.addEventListener('resize', measure, { passive: true })
     return () => {
       clearTimeout(hideTimer)
       observer.disconnect()
-      window.removeEventListener('scroll', onScroll)
+      window.removeEventListener('scroll', on_scroll)
       window.removeEventListener('resize', measure)
     }
   })
@@ -121,7 +121,7 @@
   }}
   onpointerleave={() => {
     hovering = false
-    if (!dragging) scheduleHide()
+    if (!dragging) schedule_hide()
   }}
 >
   {#if visible}
@@ -129,10 +129,10 @@
       class="p-page-scrollbar-thumb"
       style:height={`${thumbHeight}px`}
       style:transform={`translate3d(0, ${thumbOffset}px, 0)`}
-      onpointerdown={onThumbPointerDown}
-      onpointermove={onThumbPointerMove}
-      onpointerup={onThumbPointerUp}
-      onpointercancel={onThumbPointerUp}
+      onpointerdown={on_thumb_pointer_down}
+      onpointermove={on_thumb_pointer_move}
+      onpointerup={on_thumb_pointer_up}
+      onpointercancel={on_thumb_pointer_up}
     ></div>
   {/if}
 </div>

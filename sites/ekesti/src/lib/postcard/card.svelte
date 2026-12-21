@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { LEAD } from '#lib/brand/mark.ts'
-  import { line } from '#lib/station/script.ts'
+  import { LEAD } from '#lib/brand/mark'
+  import { line } from '#lib/station/script'
 
-  import type { Plate } from './art.ts'
-  import { type Design, scenes } from './design.ts'
+  import type { Plate } from './art'
+  import { type Design, scenes } from './design'
   import Layers from './layers.svelte'
   import {
     INK,
@@ -15,15 +15,15 @@
     layout,
     palette,
     picture,
-  } from './print.ts'
+  } from './print'
 
-  interface Props {
+  interface _Props {
     design: Design
     plate: Plate
     metrics: Metrics
   }
 
-  let { design, plate, metrics }: Props = $props()
+  let { design, plate, metrics }: _Props = $props()
   const scene = $derived(scenes[design.scene])
   const page = $derived(layout(design))
   const frame = $derived(page.window)

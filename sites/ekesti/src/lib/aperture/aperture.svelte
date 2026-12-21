@@ -21,25 +21,25 @@
 
   import Around from './around/around.svelte'
   import Backdrop from './backdrop/backdrop.svelte'
-  import { scene_images } from './backdrop/scenes.ts'
+  import { scene_images } from './backdrop/scenes'
   import Margins from './controls/margins.svelte'
   import Viewfinder from './controls/viewfinder.svelte'
-  import { WheelSteps } from './controls/wheel.ts'
+  import { WheelSteps } from './controls/wheel'
   import Intro from './entrance/intro.svelte'
-  import { ready } from './entrance/ready.ts'
-  import type { Frame, Leaders } from './frames/frames.ts'
-  import type { Gate } from './frames/projector.ts'
-  import type { View } from './motion/camera.ts'
-  import type { Aperture } from './motion/controller.ts'
-  import { desktop_effects } from './motion/effects.ts'
+  import { ready } from './entrance/ready'
+  import type { Frame, Leaders } from './frames/frames'
+  import type { Gate } from './frames/projector'
+  import type { View } from './motion/camera'
+  import type { Aperture } from './motion/controller'
+  import { desktop_effects } from './motion/effects'
   import E from './plate/e.svelte'
   import Film from './plate/film.svelte'
-  import { PHONE_MARGIN } from './plate/geometry.ts'
+  import { PHONE_MARGIN } from './plate/geometry'
   import K from './plate/k.svelte'
   import Plate from './plate/plate.svelte'
-  import { type CanvasSpec, create_surface } from './surface.svelte.ts'
+  import { type CanvasSpec, create_surface } from './surface.svelte'
 
-  interface Props {
+  interface _Props {
     /**
      * The frame on screen now.
      */
@@ -60,7 +60,7 @@
     children: Snippet
   }
 
-  let { frame, frames, leaders, canvas = null, children }: Props = $props()
+  let { frame, frames, leaders, canvas = null, children }: _Props = $props()
 
   const surface = create_surface()
 
@@ -428,7 +428,7 @@
       patience,
     ])
     let gone = false
-    void import('./motion/controller.ts').then(({ Aperture }) => {
+    void import('./motion/controller').then(({ Aperture }) => {
       if (gone || !strip) {
         return
       }

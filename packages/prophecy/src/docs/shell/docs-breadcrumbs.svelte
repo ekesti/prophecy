@@ -5,15 +5,15 @@
 <script lang="ts">
   import ChevronRight from '@lucide/svelte/icons/chevron-right'
 
-  import type { DocsBreadcrumb } from '#src/docs/nav.ts'
-  import { docsStrings } from '#src/docs/strings.ts'
+  import type { DocsBreadcrumb } from '#src/docs/nav'
+  import { docsStrings } from '#src/docs/strings'
 
-  interface Props {
+  interface _Props {
     readonly items: readonly DocsBreadcrumb[]
     readonly class?: string
   }
 
-  let { items, class: className = '' }: Props = $props()
+  let { items, class: className = '' }: _Props = $props()
 </script>
 
 {#if items.length > 0}

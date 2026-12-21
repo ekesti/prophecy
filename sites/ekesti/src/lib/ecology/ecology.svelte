@@ -1,20 +1,20 @@
 <script lang="ts">
-  import type { Frame } from '#lib/aperture/frames/frames.ts'
-  import { desktop_effects } from '#lib/aperture/motion/effects.ts'
-  import { use_surface } from '#lib/aperture/surface.svelte.ts'
+  import type { Frame } from '#lib/aperture/frames/frames'
+  import { desktop_effects } from '#lib/aperture/motion/effects'
+  import { use_surface } from '#lib/aperture/surface.svelte'
   import Glyphs from '#lib/station/glyphs.svelte'
 
   import Landscape from './landscape.svelte'
+  import { type Observation, use_observations } from './observer'
   import Observer from './observer.svelte'
-  import { type Observation, use_observations } from './observer.ts'
 
-  interface Props {
+  interface _Props {
     frame: Frame
     observations?: readonly Observation[]
     hidden?: boolean
   }
 
-  let { frame, observations, hidden = false }: Props = $props()
+  let { frame, observations, hidden = false }: _Props = $props()
   const surface = use_surface()
   const fallback_observations = use_observations()
   const feed = $derived(observations ?? fallback_observations)

@@ -7,7 +7,7 @@ import type { gsap } from 'gsap'
 import type { Attachment } from 'svelte/attachments'
 import { on } from 'svelte/events'
 
-import { desktop_effects } from '#lib/aperture/motion/effects.ts'
+import { desktop_effects } from '#lib/aperture/motion/effects'
 
 export type Gsap = typeof gsap
 export type Timeline = gsap.core.Timeline

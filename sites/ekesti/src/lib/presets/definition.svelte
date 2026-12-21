@@ -7,7 +7,7 @@
 <script lang="ts">
   import './presets.css'
 
-  interface Props {
+  interface _Props {
     word: string
     /**
      * How it is said.
@@ -20,7 +20,7 @@
     senses: readonly string[]
   }
 
-  let { word, said, kind, senses }: Props = $props()
+  let { word, said, kind, senses }: _Props = $props()
 </script>
 
 <article class="preset definition">

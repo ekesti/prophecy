@@ -3,7 +3,7 @@ import { isAbsolute, relative, resolve as resolve_path } from 'node:path'
 
 import type { MarkdownDocument } from 'comark'
 
-import type { BenchmarkDataset } from './model.ts'
+import type { BenchmarkDataset } from './model'
 
 const BENCHMARK_TAGS = new Set([
   'benchmark',

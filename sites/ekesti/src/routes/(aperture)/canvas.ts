@@ -1,6 +1,6 @@
-import { PHOTOS } from '#lib/aperture/backdrop/scenes.ts'
-import type { CanvasSpec } from '#lib/aperture/index.ts'
-import type { Member } from '#lib/presets/index.ts'
+import type { CanvasSpec } from '#lib/aperture'
+import { PHOTOS } from '#lib/aperture/backdrop/scenes'
+import type { Member } from '#lib/presets'
 
 export type PhotoId = keyof typeof PHOTOS
 export type LinkRow =
@@ -21,18 +21,18 @@ export interface ResolvedChannels {
   readonly links: readonly LinkRow[]
 }
 
-interface PhotoData {
+interface _PhotoData {
   readonly photo: PhotoId
   readonly caption: string
 }
 
-interface MarqueeData {
+interface _MarqueeData {
   readonly line: string
   readonly credit: string
   readonly lines: readonly [string, string, string]
 }
 
-interface CallData {
+interface _CallData {
   readonly name: string
   readonly text: string
 }
@@ -45,11 +45,11 @@ export interface HomeCanvasInput {
       readonly kind: string
       readonly senses: readonly string[]
     }
-    readonly photo: PhotoData
-    readonly marquee: MarqueeData
+    readonly photo: _PhotoData
+    readonly marquee: _MarqueeData
     readonly stars: { readonly org: string }
     readonly geometry: { readonly label: string }
-    readonly call: CallData
+    readonly call: _CallData
     readonly members: {
       readonly label: string
       readonly footer?: readonly [string, string]
@@ -76,14 +76,14 @@ export interface ProjectsCanvasInput {
       readonly version: string
       readonly meta: string
     }
-    readonly photo: PhotoData
-    readonly marquee: MarqueeData
+    readonly photo: _PhotoData
+    readonly marquee: _MarqueeData
     readonly install: {
       readonly label: string
       readonly command: string
       readonly copied: string
     }
-    readonly call: CallData
+    readonly call: _CallData
     readonly home: ResolvedPortal
     readonly writing: ResolvedPortal
     readonly links: ResolvedChannels
@@ -99,26 +99,26 @@ export interface WritingCanvasInput {
       readonly byline: string
       readonly read: string
     }
-    readonly photo: PhotoData
-    readonly marquee: MarqueeData
+    readonly photo: _PhotoData
+    readonly marquee: _MarqueeData
     readonly principle: {
       readonly ordinal: string
       readonly statement: string
       readonly gloss: string
     }
-    readonly call: CallData
+    readonly call: _CallData
     readonly home: ResolvedPortal
     readonly projects: ResolvedPortal
     readonly links: ResolvedChannels
   }
 }
 
-type CanvasGeometry = Pick<
+type _CanvasGeometry = Pick<
   CanvasSpec,
   'layout' | 'medium' | 'compact' | 'short'
 >
 
-const HOME_GEOMETRY: CanvasGeometry = {
+const HOME_GEOMETRY: _CanvasGeometry = {
   layout: {
     above: {
       axis: 'row',
@@ -232,7 +232,7 @@ const HOME_GEOMETRY: CanvasGeometry = {
   },
 }
 
-const PROJECTS_GEOMETRY: CanvasGeometry = {
+const PROJECTS_GEOMETRY: _CanvasGeometry = {
   layout: {
     above: {
       axis: 'row',
@@ -319,7 +319,7 @@ const PROJECTS_GEOMETRY: CanvasGeometry = {
   },
 }
 
-const WRITING_GEOMETRY: CanvasGeometry = {
+const WRITING_GEOMETRY: _CanvasGeometry = {
   layout: {
     above: {
       axis: 'row',

@@ -8,20 +8,20 @@
 <script lang="ts">
   import '#src/ui/chrome.css'
   import '#src/docs/styles/tokens.css'
-  import { docsStrings } from '#src/docs/strings.ts'
+  import { docsStrings } from '#src/docs/strings'
 
   import ForgeIcon from './forge-icon.svelte'
-  import { linkAttrs, repoLabel } from './helpers.ts'
+  import { linkAttrs, repoLabel } from './helpers'
   import type {
     DocsFooterConfig,
     DocsLocaleLink,
     DocsRepoConfig,
     DocsSocialLink,
-  } from './helpers.ts'
+  } from './helpers'
   import LocaleSwitcher from './locale-switcher.svelte'
   import SheetEdge from './sheet-edge.svelte'
 
-  interface Props {
+  interface _Props {
     readonly siteTitle: string
     readonly siteDescription?: string
     readonly homeHref?: string
@@ -41,7 +41,7 @@
     footer,
     repo,
     social = [],
-  }: Props = $props()
+  }: _Props = $props()
 
   const groups = $derived(footer?.groups ?? [])
   const repoName = $derived(

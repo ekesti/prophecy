@@ -9,7 +9,7 @@
 
   import './presets.css'
 
-  interface Props {
+  interface _Props {
     kicker: string
     title: string
     standfirst: string
@@ -20,7 +20,7 @@
     read: string
   }
 
-  let { kicker, title, standfirst, byline, read }: Props = $props()
+  let { kicker, title, standfirst, byline, read }: _Props = $props()
 </script>
 
 <article class="preset essay">

@@ -7,29 +7,31 @@
 <script lang="ts">
   import { SvelteMap } from 'svelte/reactivity'
 
-  import { linkAttrs } from '#src/docs/shell/helpers.ts'
+  import { linkAttrs } from '#src/docs/shell/helpers'
 
   import Icon from '../icon.svelte'
   import {
     getCachedLandingIcon,
     hasLandingIcon,
     loadLandingIcon,
-  } from './icons.ts'
-  import type { LandingIcon } from './icons.ts'
-  import type { DirectoryItem } from './types.ts'
+  } from './icons'
+  import type { LandingIcon } from './icons'
+  import type { DirectoryItem } from './types'
 
-  interface Props {
+  interface _Props {
     readonly items?: readonly DirectoryItem[]
     readonly cols?: 2 | 3 | '2' | '3'
     readonly class?: string
   }
 
-  let { items = [], cols = 3, class: className = '' }: Props = $props()
+  let { items = [], cols = 3, class: className = '' }: _Props = $props()
 
   const columns = $derived(Number(cols) === 2 ? 2 : 3)
   const loadedIcons = new SvelteMap<string, LandingIcon>()
 
-  function resolveGlyph(name: string | undefined): LandingIcon | undefined {
+  function resolve_glyph(
+    name: string | undefined,
+  ): LandingIcon | undefined {
     if (!name) return undefined
     return loadedIcons.get(name) ?? getCachedLandingIcon(name)
   }
@@ -39,7 +41,7 @@
       .map((item) => item.icon)
       .filter(
         (name): name is string =>
-          hasLandingIcon(name) && !resolveGlyph(name),
+          hasLandingIcon(name) && !resolve_glyph(name),
       )
 
     if (missing.length === 0) return
@@ -57,7 +59,7 @@
 </script>
 
 {#snippet body(item: DirectoryItem)}
-  {@const Glyph = resolveGlyph(item.icon)}
+  {@const Glyph = resolve_glyph(item.icon)}
   <span class="p-directory-head">
     {#if hasLandingIcon(item.icon)}
       <span class="p-directory-glyph-slot" aria-hidden="true">

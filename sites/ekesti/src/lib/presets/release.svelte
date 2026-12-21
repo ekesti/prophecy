@@ -6,7 +6,7 @@
 <script lang="ts">
   import './presets.css'
 
-  interface Change {
+  interface _Change {
     /**
      * What kind of change, as a short tag.
      */
@@ -14,14 +14,14 @@
     text: string
   }
 
-  interface Props {
+  interface _Props {
     project: string
     version: string
     title: string
-    changes: readonly Change[]
+    changes: readonly _Change[]
   }
 
-  let { project, version, title, changes }: Props = $props()
+  let { project, version, title, changes }: _Props = $props()
 </script>
 
 <article class="preset release">

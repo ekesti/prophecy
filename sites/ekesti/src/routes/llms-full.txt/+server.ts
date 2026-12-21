@@ -1,9 +1,9 @@
 import { site } from 'virtual:prophecy/server'
 
-import { _frames_data } from '../(aperture)/+layout.server.ts'
-import { _home_data } from '../(aperture)/+page.server.ts'
-import { _projects_data } from '../(aperture)/projects/+page.server.ts'
-import { _writing_data } from '../(aperture)/writing/+page.server.ts'
+import { _frames_data } from '../(aperture)/+layout.server'
+import { _home_data } from '../(aperture)/+page.server'
+import { _projects_data } from '../(aperture)/projects/+page.server'
+import { _writing_data } from '../(aperture)/writing/+page.server'
 import type { RequestHandler } from './$types'
 
 export const prerender = false
@@ -16,13 +16,13 @@ function abs(origin: string, path: string): string {
   return new URL(path, origin).href
 }
 
-function factsSection(
+function facts_section(
   facts: readonly (readonly [string, string])[],
 ): string[] {
   return facts.map(([term, value]) => `- ${term}: ${value}`)
 }
 
-function formatLinks(
+function format_links(
   origin: string,
   links: readonly (string | { label: string; href: string })[],
 ): string[] {
@@ -39,7 +39,7 @@ function formatLinks(
     })
 }
 
-function listedTools(
+function listed_tools(
   items: readonly { name: string; detail?: string }[] | undefined,
 ): string[] {
   if (!items?.length) return []
@@ -53,15 +53,15 @@ function listedTools(
   ]
 }
 
-function leadLine(lead: string | undefined): string[] {
+function lead_line(lead: string | undefined): string[] {
   return lead ? [lead, ''] : []
 }
 
-function resolveOrigin(fallback: string): string {
+function resolve_origin(fallback: string): string {
   return (site.spec.site.origin ?? fallback).replace(/\/+$/, '')
 }
 
-function findFrame<T extends { section: string }>(
+function find_frame<T extends { section: string }>(
   frames: readonly T[],
   section: string,
 ): T | undefined {
@@ -69,14 +69,14 @@ function findFrame<T extends { section: string }>(
 }
 
 export const GET: RequestHandler = ({ url }) => {
-  const origin = resolveOrigin(url.origin)
+  const origin = resolve_origin(url.origin)
   const { frames } = _frames_data.load()
   const home = _home_data.load()
   const projects = _projects_data.load()
   const writing = _writing_data.load()
-  const homeFrame = findFrame(frames, '') ?? frames[0]
-  const projectsFrame = findFrame(frames, 'projects')
-  const writingFrame = findFrame(frames, 'writing')
+  const homeFrame = find_frame(frames, '') ?? frames[0]
+  const projectsFrame = find_frame(frames, 'projects')
+  const writingFrame = find_frame(frames, 'writing')
   const { definition } = home.cards
   const { featured, secondary, install } = projects.cards
   const { essay, principle } = writing.cards
@@ -98,13 +98,13 @@ export const GET: RequestHandler = ({ url }) => {
     '',
     ...definition.senses.map((sense) => `- ${sense}`),
     '',
-    ...factsSection(homeFrame.facts),
+    ...facts_section(homeFrame.facts),
     '',
     '## Projects',
     '',
     `Source: ${abs(origin, '/projects')}`,
     '',
-    ...leadLine(projectsFrame?.lead),
+    ...lead_line(projectsFrame?.lead),
     `### ${featured.name} (${featured.version}, ${featured.meta})`,
     '',
     featured.text,
@@ -117,12 +117,12 @@ export const GET: RequestHandler = ({ url }) => {
     '',
     secondary.text,
     '',
-    ...listedTools(projectsFrame?.items),
+    ...listed_tools(projectsFrame?.items),
     '## Writing',
     '',
     `Source: ${abs(origin, '/writing')}`,
     '',
-    ...leadLine(writingFrame?.lead),
+    ...lead_line(writingFrame?.lead),
     `### ${essay.title} (${essay.read})`,
     '',
     essay.standfirst,
@@ -138,7 +138,7 @@ export const GET: RequestHandler = ({ url }) => {
     '',
     '## Links',
     '',
-    ...formatLinks(origin, home.cards.channels.links),
+    ...format_links(origin, home.cards.channels.links),
     '',
   ].join('\n')
 

@@ -5,12 +5,12 @@ import DocsSearch from './docs-search.svelte'
 import DocsSidebar from './docs-sidebar.svelte'
 import DocsToc from './docs-toc.svelte'
 import ErrorPage from './error-page.svelte'
-import { serializeHeadScript } from './helpers.ts'
+import { serializeHeadScript } from './helpers'
 import LandingLayout from './landing-layout.svelte'
 import LocaleSwitcher from './locale-switcher.svelte'
 import NavRail from './nav-rail.svelte'
 import PageLayout from './page-layout.svelte'
-import { getDocsShellState, setDocsShellState } from './shell-state.ts'
+import { getDocsShellState, setDocsShellState } from './shell-state'
 import SidebarTree from './sidebar-tree.svelte'
 import SiteBanner from './site-banner.svelte'
 import SiteFooter from './site-footer.svelte'
@@ -32,8 +32,8 @@ export type {
   ResolvedTheme,
   SnippetSegment,
   ThemeScheme,
-} from './helpers.ts'
-export type { DocsShellState } from './shell-state.ts'
+} from './helpers'
+export type { DocsShellState } from './shell-state'
 
 /**
  * Prophecy Docs shell component bundle.

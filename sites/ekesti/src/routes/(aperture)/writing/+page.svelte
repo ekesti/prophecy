@@ -1,8 +1,8 @@
 <script lang="ts">
-  import { Areas, frame_in } from '#lib/aperture/index.ts'
+  import { Areas, frame_in } from '#lib/aperture'
   import Ecology from '#lib/ecology/ecology.svelte'
 
-  import { writing_canvas } from '../canvas.ts'
+  import { writing_canvas } from '../canvas'
   import type { PageProps } from './$types'
 
   let { data }: PageProps = $props()

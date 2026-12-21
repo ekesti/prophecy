@@ -18,7 +18,7 @@
   import { prefersReducedMotion } from 'svelte/motion'
 
   import Logo from '#lib/brand/logo.svelte'
-  import { type Plate, load_plate } from '#lib/postcard/art.ts'
+  import { type Plate, load_plate } from '#lib/postcard/art'
   import Card from '#lib/postcard/card.svelte'
   import {
     type Design,
@@ -30,15 +30,15 @@
     original,
     scene_ids,
     scenes,
-  } from '#lib/postcard/design.ts'
+  } from '#lib/postcard/design'
   import Layers from '#lib/postcard/layers.svelte'
-  import type { Metrics } from '#lib/postcard/print.ts'
+  import type { Metrics } from '#lib/postcard/print'
   import {
     type FileType,
     download,
     embed,
     types,
-  } from '#lib/postcard/proof.ts'
+  } from '#lib/postcard/proof'
 
   import type { PageProps } from './$types'
 

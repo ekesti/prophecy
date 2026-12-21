@@ -9,16 +9,16 @@
   import { page } from '$app/state'
   import { onDestroy, type Snippet, untrack } from 'svelte'
 
-  import { section_of } from './frames/frames.ts'
+  import { section_of } from './frames/frames'
   import {
     type CanvasSpec,
     type ExpandedContext,
     type KContext,
     type LeadContext,
     use_surface,
-  } from './surface.svelte.ts'
+  } from './surface.svelte'
 
-  interface Props {
+  interface _Props {
     /**
      * Explicit frame section key; defaults to the current route's section.
      */
@@ -46,7 +46,7 @@
     canvas?: CanvasSpec | null
   }
 
-  let { section, children, k, lead, expanded, canvas }: Props = $props()
+  let { section, children, k, lead, expanded, canvas }: _Props = $props()
 
   const surface = use_surface()
   const owner = Symbol('aperture-areas')

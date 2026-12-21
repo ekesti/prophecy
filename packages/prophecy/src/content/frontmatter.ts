@@ -2,10 +2,10 @@ import { readFile } from 'node:fs/promises'
 
 import { TomlError } from 'smol-toml'
 
-import { error, warn } from '#src/diagnostics.ts'
-import type { Diagnostic } from '#src/diagnostics.ts'
-import { frontmatter_schema } from '#src/spec/schema.ts'
-import type { Frontmatter } from '#src/spec/schema.ts'
+import { error, warn } from '#src/diagnostics'
+import type { Diagnostic } from '#src/diagnostics'
+import { frontmatter_schema } from '#src/spec/schema'
+import type { Frontmatter } from '#src/spec/schema'
 import { parse_toml_frontmatter } from '#toml'
 
 export interface ReadFrontmatter {

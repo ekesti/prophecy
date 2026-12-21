@@ -13,9 +13,9 @@
   Units are the plate's, counted from the hole box's top left (198, 12).
 -->
 <script lang="ts">
-  import type { Frame } from '../frames/frames.ts'
+  import type { Frame } from '../frames/frames'
 
-  interface Props {
+  interface _Props {
     frame: Pick<Frame, 'note' | 'title' | 'lead' | 'items'>
     /**
      * A copy for show, as on the film: no heading, no links, and hidden
@@ -24,7 +24,7 @@
     hidden?: boolean
   }
 
-  let { frame, hidden = false }: Props = $props()
+  let { frame, hidden = false }: _Props = $props()
 </script>
 
 <article class="page" aria-hidden={hidden || undefined}>

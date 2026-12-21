@@ -2,11 +2,11 @@ import { data } from '@ekesti/prophecy'
 import type { Config } from '@sveltejs/adapter-vercel'
 import { z } from 'zod'
 
-import type { FrameData, Leaders } from '#lib/aperture/frames/frames.ts'
+import type { FrameData, Leaders } from '#lib/aperture/frames/frames'
 
 import type { LayoutServerLoad } from './$types'
-import { _home_data } from './+page.server.ts'
-import { pair } from './cards.server.ts'
+import { _home_data } from './+page.server'
+import { pair } from './cards.server'
 
 const item_schema = z.object({
   name: z.string(),

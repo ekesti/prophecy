@@ -1,7 +1,7 @@
 <script lang="ts">
   import { strings } from '@ekesti/prophecy/runtime'
 
-  import type { View } from '../motion/camera.ts'
+  import type { View } from '../motion/camera'
 
   const t = strings('viewfinder', {
     toolbar: 'View',
@@ -10,12 +10,12 @@
     film: 'film',
   })
 
-  interface Props {
+  interface _Props {
     view: View
     onselect: (view: View) => void
   }
 
-  let { view, onselect }: Props = $props()
+  let { view, onselect }: _Props = $props()
 
   const views: readonly View[] = ['gate', 'canvas', 'film']
   const labels: Record<View, () => string> = {

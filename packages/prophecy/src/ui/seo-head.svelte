@@ -4,8 +4,8 @@
   shared across Prophecy docs sites and custom SvelteKit sites.
 -->
 <script lang="ts">
-  import { jsonLdScriptTag } from './seo-head.ts'
-  import type { SeoHeadProps } from './seo-head.ts'
+  import { jsonLdScriptTag } from './seo-head'
+  import type { SeoHeadProps } from './seo-head'
 
   let {
     title,

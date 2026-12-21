@@ -9,7 +9,14 @@
     "*.css"
   ],
   "imports": {
-    "#src/*": "./src/*"
+    "#src": "./src/index.ts",
+    "#src/prophecy": "./src/prophecy/index.ts",
+    "#src/*.css": "./src/*.css",
+    "#src/*": [
+      "./src/*.ts",
+      "./src/*/index.ts",
+      "./src/*"
+    ]
   },
   "exports": {
     ".": "./src/index.ts",

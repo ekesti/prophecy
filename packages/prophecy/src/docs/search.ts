@@ -6,22 +6,22 @@ import type { MarkdownDocument } from 'comark'
 import {
   github_heading_ids,
   is_breadcrumb_paragraph,
-} from '#src/docs/markdown.ts'
+} from '#src/docs/markdown'
 import {
   build_docs_page_meta,
   docs_collection_options,
   humanize_slug,
   is_docs_entry,
-} from '#src/docs/nav.ts'
-import { create_search_index } from '#src/docs/search-client.ts'
+} from '#src/docs/nav'
+import { create_search_index } from '#src/docs/search-client'
 import type {
   SearchIndex,
   SearchRecord,
   SearchSection,
-} from '#src/docs/search-client.ts'
-import { localize, path_of } from '#src/i18n.ts'
-import { find_entry } from '#src/resolve.ts'
-import type { Collection, Entry, Site } from '#src/resolve.ts'
+} from '#src/docs/search-client'
+import { localize, path_of } from '#src/i18n'
+import { find_entry } from '#src/resolve'
+import type { Collection, Entry, Site } from '#src/resolve'
 import toml from '#toml'
 
 type _Node = MarkdownDocument['nodes'][number]

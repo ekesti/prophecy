@@ -15,26 +15,26 @@
   import { setContext } from 'svelte'
   import type { Snippet } from 'svelte'
 
-  import { setTocContext } from '#src/docs/components/toc-context.ts'
-  import type { TocItem } from '#src/docs/markdown.ts'
-  import type { DocsPageMeta } from '#src/docs/nav.ts'
-  import { docsStrings } from '#src/docs/strings.ts'
-  import type { ProphecySlots } from '#src/plugin.ts'
-  import { createClipboard, Dropdown } from '#src/ui/index.ts'
+  import { setTocContext } from '#src/docs/components/toc-context'
+  import type { TocItem } from '#src/docs/markdown'
+  import type { DocsPageMeta } from '#src/docs/nav'
+  import { docsStrings } from '#src/docs/strings'
+  import type { ProphecySlots } from '#src/plugin'
+  import { createClipboard, Dropdown } from '#src/ui'
 
   import DocsBreadcrumbs from './docs-breadcrumbs.svelte'
   import DocsPagination from './docs-pagination.svelte'
   import DocsSidebar from './docs-sidebar.svelte'
   import DocsToc from './docs-toc.svelte'
-  import { isExternalHref, resolveSlotComponent } from './helpers.ts'
-  import { reveal } from './motion.ts'
+  import { isExternalHref, resolveSlotComponent } from './helpers'
+  import { reveal } from './motion'
   import PageScrollbar from './page-scrollbar.svelte'
 
   const IMAGE_ZOOM_KEY = Symbol.for('prophecy:image-zoom')
   const DATE_SENTINEL = '\u0000'
   const WIDE_TOC_QUERY = '(min-width: 88.5rem)'
 
-  interface Props {
+  interface _Props {
     readonly slug: string
     readonly locale?: string
     readonly title?: string
@@ -74,7 +74,7 @@
     meta,
     slots,
     children,
-  }: Props = $props()
+  }: _Props = $props()
 
   setTocContext(() => toc)
   setContext(IMAGE_ZOOM_KEY, () => imageZoom)
@@ -125,7 +125,7 @@
 
   const resolvePath = resolve as (pathname: string) => string
 
-  function resolveLocalMarkdownPath(
+  function resolve_local_markdown_path(
     path: string | undefined,
     href: string | undefined,
   ): string | undefined {
@@ -138,7 +138,7 @@
     return href
   }
 
-  function resolveMarkdownUrl(href: string): string {
+  function resolve_markdown_url(href: string): string {
     if (isExternalHref(href)) return href
     const origin =
       typeof window !== 'undefined'
@@ -148,13 +148,13 @@
     return new URL(href, origin).href
   }
 
-  function aiPromptUrl(base: string, href: string): string {
-    const prompt = `Read ${resolveMarkdownUrl(href)} and help me answer questions about it.`
+  function ai_prompt_url(base: string, href: string): string {
+    const prompt = `Read ${resolve_markdown_url(href)} and help me answer questions about it.`
 
     return `${base}?q=${encodeURIComponent(prompt)}`
   }
 
-  function formatUpdatedDate(iso: string, tag: string): string {
+  function format_updated_date(iso: string, tag: string): string {
     const parsed = new Date(iso)
 
     if (Number.isNaN(parsed.getTime())) return iso
@@ -168,7 +168,7 @@
     }
   }
 
-  function markCopyFailed(): void {
+  function mark_copy_failed(): void {
     copyFailedMarkdown = true
     clearTimeout(failTimer)
     failTimer = setTimeout(() => {
@@ -176,7 +176,7 @@
     }, 1800)
   }
 
-  async function fetchAndCopyMarkdown(path: string): Promise<boolean> {
+  async function fetch_and_copy_markdown(path: string): Promise<boolean> {
     try {
       const response = await fetch(path)
 
@@ -187,12 +187,14 @@
     }
   }
 
-  async function handleCopyMarkdown(): Promise<void> {
+  async function handle_copy_markdown(): Promise<void> {
     if (!localMarkdownPath || copyingMarkdown) return
     copyingMarkdown = true
     copyFailedMarkdown = false
     try {
-      if (!(await fetchAndCopyMarkdown(localMarkdownPath))) markCopyFailed()
+      if (!(await fetch_and_copy_markdown(localMarkdownPath))) {
+        mark_copy_failed()
+      }
     } finally {
       copyingMarkdown = false
     }
@@ -200,7 +202,7 @@
 
   const hasToc = $derived(showToc && toc.length > 0)
   const localMarkdownPath = $derived(
-    resolveLocalMarkdownPath(markdownPath, markdownHref),
+    resolve_local_markdown_path(markdownPath, markdownHref),
   )
   const promptMarkdownTarget = $derived(markdownHref ?? localMarkdownPath)
   const showAiActions = $derived(
@@ -208,12 +210,12 @@
   )
   const claudeHref = $derived(
     promptMarkdownTarget
-      ? aiPromptUrl('https://claude.ai/new', promptMarkdownTarget)
+      ? ai_prompt_url('https://claude.ai/new', promptMarkdownTarget)
       : '',
   )
   const chatGptHref = $derived(
     promptMarkdownTarget
-      ? aiPromptUrl('https://chatgpt.com/', promptMarkdownTarget)
+      ? ai_prompt_url('https://chatgpt.com/', promptMarkdownTarget)
       : '',
   )
   const markdownCopyStatus = $derived(
@@ -224,7 +226,7 @@
         : '',
   )
   const formattedLastUpdated = $derived(
-    lastUpdated ? formatUpdatedDate(lastUpdated, locale) : undefined,
+    lastUpdated ? format_updated_date(lastUpdated, locale) : undefined,
   )
   const lastUpdatedParts = $derived(
     docsStrings.page
@@ -241,7 +243,7 @@
   )
 </script>
 
-{#snippet pageAiControl()}
+{#snippet page_ai_control()}
   {#if showAiActions && localMarkdownPath}
     <div class="p-ai-actions">
       <button
@@ -251,7 +253,7 @@
         class:is-failed={copyFailedMarkdown}
         disabled={copyingMarkdown}
         onclick={() => {
-          void handleCopyMarkdown()
+          void handle_copy_markdown()
         }}
       >
         {#if copiedMarkdown}
@@ -360,7 +362,7 @@
                       <span class="p-page-badge">{badge}</span>
                     {/if}
                   </div>
-                  {@render pageAiControl()}
+                  {@render page_ai_control()}
                 </div>
               {/if}
               {#if title}
@@ -394,7 +396,7 @@
                 <DocsBreadcrumbs items={meta.breadcrumbs} />
               {/if}
             </div>
-            {@render pageAiControl()}
+            {@render page_ai_control()}
           </div>
         {/if}
 

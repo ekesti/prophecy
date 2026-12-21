@@ -6,12 +6,12 @@
 <script lang="ts">
   import type { Snippet } from 'svelte'
 
-  import { docsStrings } from '#src/docs/strings.ts'
+  import { docsStrings } from '#src/docs/strings'
 
-  import { toBool } from '../context.ts'
+  import { toBool } from '../context'
   import Badge from './badge.svelte'
 
-  interface Props {
+  interface _Props {
     readonly name: string
     readonly type?: string
     readonly lang?: string
@@ -32,7 +32,7 @@
     deprecated,
     class: className = '',
     children,
-  }: Props = $props()
+  }: _Props = $props()
 
   const isRequired = $derived(toBool(required, false))
   const isDeprecated = $derived(toBool(deprecated, false))

@@ -1,4 +1,4 @@
-import { PLATE } from '#lib/brand/mark.ts'
+import { PLATE } from '#lib/brand/mark'
 
 /**
  * The gate: the plate fills 7.5–92.5% of the height, centred on the K's

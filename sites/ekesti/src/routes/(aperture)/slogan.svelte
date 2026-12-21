@@ -9,20 +9,20 @@
   import { untrack } from 'svelte'
   import type { Attachment } from 'svelte/attachments'
 
-  import { Slot } from '#lib/aperture/index.ts'
+  import { Slot } from '#lib/aperture'
 
   import {
     type Slogan,
     type SloganView,
     initial_view,
     loop_slogans,
-  } from './slogan.ts'
+  } from './slogan'
 
-  interface Props {
+  interface _Props {
     slogans: readonly Slogan[]
   }
 
-  let { slogans }: Props = $props()
+  let { slogans }: _Props = $props()
 
   let view = $state<SloganView>(untrack(() => initial_view(slogans)))
 

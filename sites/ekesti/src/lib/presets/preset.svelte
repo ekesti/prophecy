@@ -5,13 +5,13 @@
 <script lang="ts">
   import type { Component } from 'svelte'
 
-  import { PRESETS, type Preset } from './index.ts'
+  import { PRESETS, type Preset } from '.'
 
-  interface Props {
+  interface _Props {
     of: Preset
   }
 
-  let { of }: Props = $props()
+  let { of }: _Props = $props()
 
   const shown = $derived.by(() => {
     const { preset, ...props } = of

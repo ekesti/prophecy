@@ -2,26 +2,26 @@ import type {
   DocsBannerConfig,
   DocsFooterConfig,
   DocsSocialLink,
-} from '#src/docs/shell/helpers.ts'
-import { localize, path_of } from '#src/i18n.ts'
-import type { Site } from '#src/resolve.ts'
+} from '#src/docs/shell/helpers'
+import { localize, path_of } from '#src/i18n'
+import type { Site } from '#src/resolve'
 
 import {
   build_docs_tree,
   collection_title,
   first_clickable_href,
   humanize_slug,
-} from './nav.ts'
-import type { NavSection } from './nav.ts'
+} from './nav'
+import type { NavSection } from './nav'
 
-type NavItem = Site['spec']['nav'][number]
+type _NavItem = Site['spec']['nav'][number]
 
 const is_external = (to: string): boolean => /^https?:\/\//i.test(to)
 
 const href_of = (site: Site, locale: string, to: string): string =>
   is_external(to) ? to : path_of(site.spec, locale, to)
 
-function nav_label(site: Site, locale: string, item: NavItem): string {
+function nav_label(site: Site, locale: string, item: _NavItem): string {
   if (item.label !== undefined) {
     return localize(site.spec, item.label, locale)
   }

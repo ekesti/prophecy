@@ -9,20 +9,20 @@
 
   import './presets.css'
 
-  type LinkEntry = string | { label: string; href: string }
+  type _LinkEntry = string | { label: string; href: string }
 
-  interface Props {
+  interface _Props {
     label: string
-    links: readonly LinkEntry[]
+    links: readonly _LinkEntry[]
   }
 
-  let { label, links }: Props = $props()
+  let { label, links }: _Props = $props()
 
-  function item_label(entry: LinkEntry): string {
+  function item_label(entry: _LinkEntry): string {
     return typeof entry === 'string' ? entry : entry.label
   }
 
-  function item_href(entry: LinkEntry): string | undefined {
+  function item_href(entry: _LinkEntry): string | undefined {
     return typeof entry === 'string' ? undefined : entry.href
   }
 </script>

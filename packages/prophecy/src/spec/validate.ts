@@ -1,15 +1,15 @@
-import { error } from '#src/diagnostics.ts'
-import type { Diagnostic } from '#src/diagnostics.ts'
+import { error } from '#src/diagnostics'
+import type { Diagnostic } from '#src/diagnostics'
 import {
   KNOWN_COLLECTION_PRESETS,
   KNOWN_SITE_PRESETS,
-} from '#src/spec/schema.ts'
+} from '#src/spec/schema'
 import type {
   CollectionSpec,
   DocsGroupOptions,
   Localized,
   Spec,
-} from '#src/spec/schema.ts'
+} from '#src/spec/schema'
 
 type _Where = Pick<Diagnostic, 'file' | 'path'>
 

@@ -6,15 +6,15 @@
   rotation monotonic, and the tracer locked onto the curve with zero jumps.
 -->
 <script lang="ts">
-  import { interaction } from './motion.ts'
+  import { interaction } from './motion'
 
   import './presets.css'
 
-  interface Props {
+  interface _Props {
     label?: string
   }
 
-  let { label = 'Lissajous' }: Props = $props()
+  let { label = 'Lissajous' }: _Props = $props()
 
   const CX = 60
   const CY = 110
@@ -31,7 +31,7 @@
     [1, 2],
   ]
 
-  interface Blend {
+  interface _Blend {
     a0: number
     b0: number
     a1: number
@@ -40,7 +40,7 @@
   }
 
   function point(
-    blend: Blend,
+    blend: _Blend,
     t: number,
     phase: number,
   ): readonly [number, number] {
@@ -56,7 +56,7 @@
     return [x, y]
   }
 
-  function lissajous_path(blend: Blend, phase: number): string {
+  function lissajous_path(blend: _Blend, phase: number): string {
     let d = ''
     for (let i = 0; i < SAMPLES; i += 1) {
       const t = (i / SAMPLES) * TWO_PI
@@ -66,7 +66,7 @@
     return `${d}Z`
   }
 
-  const STATIC_BLEND: Blend = { a0: 3, b0: 4, a1: 3, b1: 4, w: 0 }
+  const STATIC_BLEND: _Blend = { a0: 3, b0: 4, a1: 3, b1: 4, w: 0 }
   const STATIC_MAIN = lissajous_path(STATIC_BLEND, Math.PI / 4)
   const STATIC_GHOST = lissajous_path(STATIC_BLEND, Math.PI / 4 - 0.18)
 
@@ -77,7 +77,7 @@
 
   const animate = interaction<HTMLDivElement>((gsap) => {
     let index = 0
-    const blend: Blend = {
+    const blend: _Blend = {
       a0: RATIOS[0][0],
       b0: RATIOS[0][1],
       a1: RATIOS[1][0],

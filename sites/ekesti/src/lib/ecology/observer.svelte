@@ -17,13 +17,13 @@
     SCROLL_MS,
     initial_feed,
     run_observer,
-  } from './observer.ts'
+  } from './observer'
 
   const t = strings('observer', {
     log: 'Field observation log',
   })
 
-  interface Props {
+  interface _Props {
     observations: readonly Observation[]
     still?: boolean
     /**
@@ -40,7 +40,7 @@
     still = false,
     canvas = false,
     onsite,
-  }: Props = $props()
+  }: _Props = $props()
 
   let feed = $state<FeedState>(untrack(() => initial_feed(observations)))
   const paused = $derived(still || canvas || prefersReducedMotion.current)

@@ -1,20 +1,20 @@
 import { cmd } from 'vertin'
 
-import { check_content } from '#src/commands/check-content.ts'
-import { check_data_refs, collect_site_data } from '#src/data/collect.ts'
-import { data_coverage } from '#src/data/resolve.ts'
-import { format_diagnostic } from '#src/diagnostics.ts'
-import type { Diagnostic } from '#src/diagnostics.ts'
-import { is_docs_site } from '#src/docs/nav.ts'
-import { project } from '#src/options.ts'
-import { coverage, resolve_site } from '#src/resolve.ts'
-import type { Site } from '#src/resolve.ts'
+import { check_content } from '#src/commands/check-content'
+import { check_data_refs, collect_site_data } from '#src/data/collect'
+import { data_coverage } from '#src/data/resolve'
+import { format_diagnostic } from '#src/diagnostics'
+import type { Diagnostic } from '#src/diagnostics'
+import { is_docs_site } from '#src/docs/nav'
+import { project } from '#src/options'
+import { coverage, resolve_site } from '#src/resolve'
+import type { Site } from '#src/resolve'
 import {
   check_strings,
   collect_site_strings,
   string_coverage,
-} from '#src/strings/collect.ts'
-import type { DeclaredString } from '#src/strings/collect.ts'
+} from '#src/strings/collect'
+import type { DeclaredString } from '#src/strings/collect'
 
 function print_data_coverage(site: Site): void {
   for (const { locale, translated, total, missing } of data_coverage(

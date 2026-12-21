@@ -7,11 +7,11 @@ const MAX_PAGES = 5
 const TIMEOUT_MS = 4000
 const MOCK_ORG_STARS = 76
 
-interface RepoSummary {
+interface _RepoSummary {
   stargazers_count?: number
 }
 
-interface UserSummary {
+interface _UserSummary {
   login?: string
   name?: string | null
   avatar_url?: string
@@ -76,7 +76,7 @@ async function fetch_page(
   org: string,
   page: number,
   headers: HeadersInit,
-): Promise<RepoSummary[] | null> {
+): Promise<_RepoSummary[] | null> {
   const url = `https://api.github.com/orgs/${org}/repos?type=public&per_page=${PER_PAGE}&page=${page}`
   let response = await fetcher(url, {
     headers,
@@ -92,10 +92,10 @@ async function fetch_page(
     return null
   }
   const body: unknown = await response.json()
-  return Array.isArray(body) ? (body as RepoSummary[]) : null
+  return Array.isArray(body) ? (body as _RepoSummary[]) : null
 }
 
-function sum_stars(repos: readonly RepoSummary[]): number {
+function sum_stars(repos: readonly _RepoSummary[]): number {
   return repos.reduce(
     (total, repo) => total + (repo.stargazers_count ?? 0),
     0,
@@ -120,12 +120,12 @@ async function collect_stars(
   return collect_stars(fetcher, org, headers, page + 1, total)
 }
 
-function display_name(user: UserSummary, handle: string): string {
+function display_name(user: _UserSummary, handle: string): string {
   const trimmed = user.name?.trim()
   return trimmed && trimmed.length > 0 ? trimmed : (user.login ?? handle)
 }
 
-function to_member(handle: string, user: UserSummary): GithubMember {
+function to_member(handle: string, user: _UserSummary): GithubMember {
   return {
     handle: user.login ?? handle,
     name: display_name(user, handle),
@@ -150,7 +150,10 @@ async function fetch_member(
     if (!response.ok) {
       return fallback_member(handle)
     }
-    const member = to_member(handle, (await response.json()) as UserSummary)
+    const member = to_member(
+      handle,
+      (await response.json()) as _UserSummary,
+    )
     last_known_members.set(handle, member)
     return member
   } catch {

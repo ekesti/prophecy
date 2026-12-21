@@ -3,7 +3,7 @@ import { mkdtemp } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
-import { make_site, MINIMAL, MULTI } from './site.ts'
+import { make_site, MINIMAL, MULTI } from './site'
 
 const CLI = new URL('../src/cli.ts', import.meta.url).pathname
 

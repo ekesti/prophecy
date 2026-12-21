@@ -1,15 +1,15 @@
 import { gsap } from 'gsap'
 
-import { Intro, type IntroParts } from '../entrance/play.ts'
-import { FILM, pose } from '../plate/geometry.ts'
+import { Intro, type IntroParts } from '../entrance/play'
+import { FILM, pose } from '../plate/geometry'
 import {
   type Camera,
   type View,
   aim,
   fixed_canvas_reveal,
   plan,
-} from './camera.ts'
-import { desktop_effects } from './effects.ts'
+} from './camera'
+import { desktop_effects } from './effects'
 import {
   EASE,
   TIMING,
@@ -19,8 +19,8 @@ import {
   reduced_motion,
   smoothstep,
   zoom,
-} from './motion.ts'
-import { type Held, hold, release, roll } from './roll.ts'
+} from './motion'
+import { type Held, hold, release, roll } from './roll'
 
 /**
  * The parts the controller moves. The resting composition (plate, hole,

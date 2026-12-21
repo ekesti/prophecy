@@ -1,4 +1,4 @@
-import type { Scene } from '../frames/frames.ts'
+import type { Scene } from '../frames/frames'
 import dusk_print from './dusk-print.webp'
 import dusk from './dusk.webp'
 import forest_print from './forest-print.webp'

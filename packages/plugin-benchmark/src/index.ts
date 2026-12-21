@@ -29,14 +29,14 @@ import {
   type RankedRow,
   type RankResult,
   type VerdictSegment,
-} from './client.ts'
+} from './client'
 import {
   benchmarkServerPlugin,
   loadPageBenchmarks,
   resolveBenchmarkPath,
   type BenchmarkPageDataContext,
   type BenchmarkServerPlugin,
-} from './server.ts'
+} from './server'
 
 export interface BenchmarkPlugin {
   readonly name: '@ekesti/prophecy-benchmark'

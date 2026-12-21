@@ -5,7 +5,7 @@ import {
   default_size_key,
   type BenchmarkDataset,
   type BenchmarkScale,
-} from './model.ts'
+} from './model'
 
 const KEY = Symbol.for('prophecy:benchmarks')
 
@@ -15,7 +15,7 @@ const KEY = Symbol.for('prophecy:benchmarks')
  */
 export const PROPHECY_PAGE_DATA_KEY = Symbol.for('prophecy:page-data')
 
-interface BrowserHost {
+interface _BrowserHost {
   readonly location?: { readonly search: string }
   readonly history?: {
     replaceState(data: unknown, unused: string, url: string): void
@@ -61,8 +61,8 @@ export interface BenchmarkStore {
 
 const PAGE_STORES = new WeakMap<object, BenchmarkStore>()
 
-function browser_host(): BrowserHost {
-  return globalThis as unknown as BrowserHost
+function browser_host(): _BrowserHost {
+  return globalThis as unknown as _BrowserHost
 }
 
 function is_record(value: unknown): value is Record<string, unknown> {

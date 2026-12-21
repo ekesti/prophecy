@@ -1,24 +1,24 @@
-import { createClipboard, writeClipboard } from './clipboard.ts'
+import { createClipboard, writeClipboard } from './clipboard'
 import Dropdown from './dropdown.svelte'
 import {
   createFocusRestorer,
   getFocusable,
   lockBodyScroll,
   trapFocus,
-} from './focus-trap.ts'
+} from './focus-trap'
 import FooterShell from './footer-shell.svelte'
 import GithubIcon from './github-icon.svelte'
 import KbdChip from './kbd-chip.svelte'
 import SearchTrigger from './search-trigger.svelte'
+import { escapeJsonLd, jsonLdScriptTag } from './seo-head'
 import SeoHead from './seo-head.svelte'
-import { escapeJsonLd, jsonLdScriptTag } from './seo-head.ts'
 import TopbarShell from './topbar-shell.svelte'
 
 export type {
   ClipboardController,
   ClipboardHost,
   ClipboardOptions,
-} from './clipboard.ts'
+} from './clipboard'
 export type {
   FocusableElement,
   FocusBodyElement,
@@ -27,7 +27,7 @@ export type {
   FocusRestorer,
   FocusStyleLike,
   FocusTrapHost,
-} from './focus-trap.ts'
+} from './focus-trap'
 export type {
   SeoAlternate,
   SeoArticle,
@@ -35,7 +35,7 @@ export type {
   SeoIcon,
   SeoOpenGraph,
   SeoTwitter,
-} from './seo-head.ts'
+} from './seo-head'
 
 /**
  * Generic Prophecy UI primitive bundle shared by docs and custom sites.

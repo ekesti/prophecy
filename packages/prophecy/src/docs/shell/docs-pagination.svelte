@@ -2,16 +2,16 @@
   import ArrowLeft from '@lucide/svelte/icons/arrow-left'
   import ArrowRight from '@lucide/svelte/icons/arrow-right'
 
-  import type { DocsPageLink } from '#src/docs/nav.ts'
-  import { docsStrings } from '#src/docs/strings.ts'
+  import type { DocsPageLink } from '#src/docs/nav'
+  import { docsStrings } from '#src/docs/strings'
 
-  interface Props {
+  interface _Props {
     readonly prev?: DocsPageLink
     readonly next?: DocsPageLink
     readonly class?: string
   }
 
-  let { prev, next, class: className = '' }: Props = $props()
+  let { prev, next, class: className = '' }: _Props = $props()
 </script>
 
 {#if prev || next}

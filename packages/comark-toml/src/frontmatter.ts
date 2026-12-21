@@ -1,6 +1,6 @@
 import { parse as parse_toml } from 'smol-toml'
 
-import { TOML_DELIMITER } from '#src/constants.ts'
+import { TOML_DELIMITER } from '#src/constants'
 
 const TOML_FRONTMATTER_OPENING = /^\+\+\+\r?\n/
 const TOML_FRONTMATTER_CLOSING = /(?:^|\r?\n)\+\+\+(?=\r?\n|$)/m

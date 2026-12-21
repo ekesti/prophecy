@@ -13,7 +13,12 @@
   "type": "module",
   "sideEffects": false,
   "imports": {
-    "#src/*": "./src/*"
+    "#src": "./src/index.ts",
+    "#src/*": [
+      "./src/*.ts",
+      "./src/*/index.ts",
+      "./src/*"
+    ]
   },
   "exports": {
     ".": "./src/index.ts",

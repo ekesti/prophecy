@@ -1,10 +1,10 @@
 import { type Snippet, createContext } from 'svelte'
 
-import type { Preset } from '#lib/presets/index.ts'
+import type { Preset } from '#lib/presets'
 
-import type { Axis, Node, Rect } from './around/canvas.ts'
-import type { Frame } from './frames/frames.ts'
-import type { View } from './motion/camera.ts'
+import type { Axis, Node, Rect } from './around/canvas'
+import type { Frame } from './frames/frames'
+import type { View } from './motion/camera'
 
 export type CanvasLayout = Record<
   'above' | 'below' | 'left' | 'right',

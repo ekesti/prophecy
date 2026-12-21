@@ -7,13 +7,13 @@
 <script lang="ts">
   import './presets.css'
 
-  interface Props {
+  interface _Props {
     ordinal: string
     statement: string
     gloss: string
   }
 
-  let { ordinal, statement, gloss }: Props = $props()
+  let { ordinal, statement, gloss }: _Props = $props()
 </script>
 
 <article class="preset principle">

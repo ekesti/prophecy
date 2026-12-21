@@ -6,10 +6,10 @@
 <script lang="ts">
   import type { Snippet } from 'svelte'
 
-  import { parseCalloutType } from '../context.ts'
+  import { parseCalloutType } from '../context'
   import Callout from '../mdc/callout.svelte'
 
-  interface Props {
+  interface _Props {
     readonly as?: string
     readonly title?: string
     readonly class?: string
@@ -23,7 +23,7 @@
     class: className = '',
     children,
     ...rest
-  }: Props = $props()
+  }: _Props = $props()
 
   const alertType = $derived(parseCalloutType(as))
 </script>

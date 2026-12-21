@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test'
 
-import { WheelSteps } from '#lib/aperture/controls/wheel.ts'
+import { WheelSteps } from '#lib/aperture/controls/wheel'
 
 function wheel(): { steps: number[]; wheel: WheelSteps } {
   const steps: number[] = []

@@ -5,16 +5,16 @@
   closer and the crop marks close in on it.
 -->
 <script lang="ts">
-  import { hover, parts } from './motion.ts'
+  import { hover, parts } from './motion'
 
   import './presets.css'
 
-  interface Props {
+  interface _Props {
     photo: string
     caption: string
   }
 
-  let { photo, caption }: Props = $props()
+  let { photo, caption }: _Props = $props()
 </script>
 
 <figure

@@ -5,12 +5,12 @@
 <script lang="ts">
   import type { Snippet } from 'svelte'
 
-  import { isExternalHref } from '#src/docs/shell/helpers.ts'
+  import { isExternalHref } from '#src/docs/shell/helpers'
 
   import Icon from '../icon.svelte'
   import Badge from './badge.svelte'
 
-  interface Props {
+  interface _Props {
     readonly title?: string
     readonly href?: string
     readonly description?: string
@@ -30,7 +30,7 @@
     rel,
     class: className = '',
     children,
-  }: Props = $props()
+  }: _Props = $props()
 
   const isExternal = $derived(
     target === '_blank' || Boolean(href && isExternalHref(href)),
@@ -44,7 +44,7 @@
   )
 </script>
 
-{#snippet cardInner()}
+{#snippet card_inner()}
   {#if badge || href || title}
     <div class="p-card-head">
       {#if title}
@@ -81,11 +81,11 @@
     rel={resolvedRel}
     class="p-card is-link {className}"
   >
-    {@render cardInner()}
+    {@render card_inner()}
   </a>
 {:else}
   <article class="p-card {className}">
-    {@render cardInner()}
+    {@render card_inner()}
   </article>
 {/if}
 

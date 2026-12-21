@@ -10,12 +10,12 @@
   import ArrowUpRight from '@lucide/svelte/icons/arrow-up-right'
   import Search from '@lucide/svelte/icons/search'
 
-  import type { NavSection } from '#src/docs/nav.ts'
-  import { docsStrings } from '#src/docs/strings.ts'
+  import type { NavSection } from '#src/docs/nav'
+  import { docsStrings } from '#src/docs/strings'
 
-  import { isExternalHref, linkAttrs } from './helpers.ts'
+  import { isExternalHref, linkAttrs } from './helpers'
 
-  interface Props {
+  interface _Props {
     readonly status?: number
     readonly message?: string
     readonly pathname?: string
@@ -31,7 +31,7 @@
     homeHref = '/',
     nav = [],
     onSearch,
-  }: Props = $props()
+  }: _Props = $props()
 
   const isNotFound = $derived(status === 404)
   const heading = $derived(

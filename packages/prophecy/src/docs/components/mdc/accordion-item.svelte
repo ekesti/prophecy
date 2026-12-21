@@ -6,13 +6,13 @@
   animate smoothly via `grid-template-rows` with no last-frame jump.
 -->
 <script module lang="ts">
-  interface GroupEntry {
+  interface _GroupEntry {
     close(): void
   }
 
-  const GROUPS = new WeakMap<object, Map<string, Set<GroupEntry>>>()
+  const GROUPS = new WeakMap<object, Map<string, Set<_GroupEntry>>>()
 
-  function getGroup(root: object, name: string): Set<GroupEntry> {
+  function get_group(root: object, name: string): Set<_GroupEntry> {
     let byName = GROUPS.get(root)
 
     if (!byName) {
@@ -28,12 +28,12 @@
     return set
   }
 
-  function registerGroupItem(
+  function register_group_item(
     root: object,
     name: string,
-    entry: GroupEntry,
+    entry: _GroupEntry,
   ): () => void {
-    const set = getGroup(root, name)
+    const set = get_group(root, name)
 
     set.add(entry)
     return () => {
@@ -42,10 +42,10 @@
     }
   }
 
-  function closeGroupSiblings(
+  function close_group_siblings(
     root: object,
     name: string,
-    self: GroupEntry,
+    self: _GroupEntry,
   ): void {
     const set = GROUPS.get(root)?.get(name)
 
@@ -59,10 +59,10 @@
 <script lang="ts">
   import type { Snippet } from 'svelte'
 
-  import { toBool } from '../context.ts'
+  import { toBool } from '../context'
   import Icon from '../icon.svelte'
 
-  interface Props {
+  interface _Props {
     readonly title: string
     readonly open?: boolean | string
     readonly name?: string
@@ -76,7 +76,7 @@
     name,
     class: className = '',
     children,
-  }: Props = $props()
+  }: _Props = $props()
 
   const initialOpen = toBool(open, false)
   let detailsEl = $state<HTMLDetailsElement | undefined>(undefined)
@@ -86,36 +86,36 @@
   let visualOpen = $state(initialOpen)
   let rafId = 0
 
-  const selfEntry: GroupEntry = {
+  const selfEntry: _GroupEntry = {
     close() {
-      cancelFrame()
+      cancel_frame()
       if (visualOpen) {
         visualOpen = false
         return
       }
-      if (domOpen && reducedMotion()) domOpen = false
+      if (domOpen && reduced_motion()) domOpen = false
     },
   }
 
-  function reducedMotion(): boolean {
+  function reduced_motion(): boolean {
     if (typeof window === 'undefined') return false
     return window.matchMedia('(prefers-reduced-motion: reduce)').matches
   }
 
-  function cancelFrame(): void {
+  function cancel_frame(): void {
     if (rafId && typeof window !== 'undefined') {
       window.cancelAnimationFrame(rafId)
       rafId = 0
     }
   }
 
-  function closeSiblings(): void {
+  function close_siblings(): void {
     if (!name || !detailsEl) return
-    closeGroupSiblings(detailsEl.getRootNode(), name, selfEntry)
+    close_group_siblings(detailsEl.getRootNode(), name, selfEntry)
   }
 
-  function openAnimated(): void {
-    closeSiblings()
+  function open_animated(): void {
+    close_siblings()
     if (domOpen) {
       visualOpen = true
       return
@@ -129,42 +129,42 @@
     })
   }
 
-  function handleTriggerClick(event: MouseEvent): void {
-    if (typeof window === 'undefined' || reducedMotion()) return
+  function handle_trigger_click(event: MouseEvent): void {
+    if (typeof window === 'undefined' || reduced_motion()) return
     event.preventDefault()
-    cancelFrame()
+    cancel_frame()
     if (!visualOpen) {
-      openAnimated()
+      open_animated()
       return
     }
     visualOpen = false
   }
 
-  function handleTransitionEnd(event: TransitionEvent): void {
+  function handle_transition_end(event: TransitionEvent): void {
     if (event.propertyName !== 'grid-template-rows') return
     if (!visualOpen && domOpen) {
       domOpen = false
     }
   }
 
-  function syncNativeToggle(isOpen: boolean): void {
+  function sync_native_toggle(isOpen: boolean): void {
     domOpen = isOpen
     visualOpen = isOpen
-    if (isOpen) closeSiblings()
+    if (isOpen) close_siblings()
   }
 
-  function handleToggle(): void {
+  function handle_toggle(): void {
     if (!hydrated || !detailsEl || rafId) return
-    if (detailsEl.open !== domOpen) syncNativeToggle(detailsEl.open)
+    if (detailsEl.open !== domOpen) sync_native_toggle(detailsEl.open)
   }
 
   $effect(() => {
     hydrated = true
     if (!name || !detailsEl) return
-    return registerGroupItem(detailsEl.getRootNode(), name, selfEntry)
+    return register_group_item(detailsEl.getRootNode(), name, selfEntry)
   })
 
-  $effect(() => () => cancelFrame())
+  $effect(() => () => cancel_frame())
 </script>
 
 <details
@@ -173,16 +173,16 @@
   open={domOpen || undefined}
   data-state={visualOpen ? 'open' : 'closed'}
   name={hydrated ? undefined : name}
-  ontoggle={handleToggle}
+  ontoggle={handle_toggle}
 >
-  <summary class="p-accordion-trigger" onclick={handleTriggerClick}>
+  <summary class="p-accordion-trigger" onclick={handle_trigger_click}>
     <Icon name="chevron" size={15} class="p-accordion-chevron" />
     <span class="p-accordion-title">{title}</span>
   </summary>
   <div
     bind:this={panelEl}
     class="p-accordion-panel"
-    ontransitionend={handleTransitionEnd}
+    ontransitionend={handle_transition_end}
   >
     <div class="p-accordion-panel-inner">
       <div class="p-accordion-body">

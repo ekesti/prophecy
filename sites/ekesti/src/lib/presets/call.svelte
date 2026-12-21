@@ -6,16 +6,16 @@
 <script lang="ts">
   import ArrowRight from '@lucide/svelte/icons/arrow-right'
 
-  import { interaction } from './motion.ts'
+  import { interaction } from './motion'
 
   import './presets.css'
 
-  interface Props {
+  interface _Props {
     name: string
     text: string
   }
 
-  let { name, text }: Props = $props()
+  let { name, text }: _Props = $props()
 
   const follow = interaction<HTMLSpanElement>((gsap, disc) => {
     const arrow = disc.querySelector('span')

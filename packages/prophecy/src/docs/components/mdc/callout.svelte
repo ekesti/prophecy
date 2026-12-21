@@ -1,10 +1,10 @@
 <script lang="ts">
   import type { Snippet } from 'svelte'
 
-  import { calloutLabel, parseCalloutType } from '../context.ts'
+  import { calloutLabel, parseCalloutType } from '../context'
   import Icon from '../icon.svelte'
 
-  interface Props {
+  interface _Props {
     readonly type?: string
     readonly title?: string
     readonly class?: string
@@ -16,7 +16,7 @@
     title,
     class: className = '',
     children,
-  }: Props = $props()
+  }: _Props = $props()
 
   const kind = $derived(parseCalloutType(type) ?? 'note')
   const heading = $derived(title ?? calloutLabel(kind))

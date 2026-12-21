@@ -1,7 +1,7 @@
 import type { PluginSimple, StateBlock } from 'markdown-exit'
 import { parse as parse_toml } from 'smol-toml'
 
-import { TOML_DELIMITER } from '#src/constants.ts'
+import { TOML_DELIMITER } from '#src/constants'
 
 interface _Properties {
   [key: string]: unknown

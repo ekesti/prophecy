@@ -1,12 +1,12 @@
 #!/usr/bin/env bun
 import { app } from 'vertin'
 
-import { build } from '#src/commands/build.ts'
-import { check } from '#src/commands/check.ts'
-import { dev } from '#src/commands/dev.ts'
-import { init } from '#src/commands/init.ts'
-import { preview } from '#src/commands/preview.ts'
-import { sync } from '#src/commands/sync.ts'
+import { build } from '#src/commands/build'
+import { check } from '#src/commands/check'
+import { dev } from '#src/commands/dev'
+import { init } from '#src/commands/init'
+import { preview } from '#src/commands/preview'
+import { sync } from '#src/commands/sync'
 
 import manifest from '../package.json' with { type: 'json' }
 

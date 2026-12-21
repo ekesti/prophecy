@@ -15,7 +15,7 @@
     github: 'Ekesti on GitHub',
   })
 
-  interface Props {
+  interface _Props {
     /**
      * Where the brand and search links go.
      */
@@ -26,7 +26,7 @@
     actions?: Snippet
   }
 
-  let { home, actions: extraActions }: Props = $props()
+  let { home, actions: extraActions }: _Props = $props()
 </script>
 
 <!-- The masthead, collapsed to its black slab: the Lead mark, search and controls. -->

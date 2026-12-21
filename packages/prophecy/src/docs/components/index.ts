@@ -114,5 +114,5 @@ export {
   Tab,
   Tabs,
 }
-export { getTocContext, setTocContext } from './toc-context.ts'
-export type { TocContext, TocContextInput } from './toc-context.ts'
+export { getTocContext, setTocContext } from './toc-context'
+export type { TocContext, TocContextInput } from './toc-context'

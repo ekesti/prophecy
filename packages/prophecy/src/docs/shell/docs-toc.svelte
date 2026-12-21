@@ -8,13 +8,13 @@
   import ChevronRight from '@lucide/svelte/icons/chevron-right'
   import { prefersReducedMotion } from 'svelte/motion'
 
-  import type { TocItem } from '#src/docs/markdown.ts'
-  import { docsStrings } from '#src/docs/strings.ts'
-  import type { ProphecySlots } from '#src/plugin.ts'
+  import type { TocItem } from '#src/docs/markdown'
+  import { docsStrings } from '#src/docs/strings'
+  import type { ProphecySlots } from '#src/plugin'
 
-  import { resolveSlotComponent, scrollReveal } from './helpers.ts'
+  import { resolveSlotComponent, scrollReveal } from './helpers'
 
-  interface Props {
+  interface _Props {
     readonly items: readonly TocItem[]
     readonly variant?: 'rail' | 'inline'
     readonly observe?: boolean
@@ -22,7 +22,7 @@
     readonly class?: string
   }
 
-  interface FlatTocItem {
+  interface _FlatTocItem {
     readonly id: string
     readonly text: string
     readonly depth: number
@@ -34,7 +34,7 @@
     observe = true,
     slots,
     class: className = '',
-  }: Props = $props()
+  }: _Props = $props()
 
   const uid = $props.id()
   const headingId = `${uid}-toc-heading`
@@ -43,24 +43,24 @@
     resolveSlotComponent(slots, 'asideBottom'),
   )
 
-  function flattenToc(list: readonly TocItem[]): FlatTocItem[] {
-    const out: FlatTocItem[] = []
+  function flatten_toc(list: readonly TocItem[]): _FlatTocItem[] {
+    const out: _FlatTocItem[] = []
 
     for (const item of list) {
       out.push({ id: item.id, text: item.text, depth: item.depth })
-      if (item.children?.length) out.push(...flattenToc(item.children))
+      if (item.children?.length) out.push(...flatten_toc(item.children))
     }
 
     return out
   }
 
-  const flat = $derived(flattenToc(items))
+  const flat = $derived(flatten_toc(items))
   let activeId = $state<string>('')
   let detailsEl = $state<HTMLDetailsElement | undefined>(undefined)
   let railEl = $state<HTMLDivElement>()
   let listEl = $state<HTMLUListElement>()
 
-  function computeTocScrollTop(
+  function compute_toc_scroll_top(
     container: HTMLElement,
     row: Element,
   ): number | undefined {
@@ -82,8 +82,8 @@
     return undefined
   }
 
-  function keepActiveVisible(container: HTMLElement, row: Element): void {
-    const nextTop = computeTocScrollTop(container, row)
+  function keep_active_visible(container: HTMLElement, row: Element): void {
+    const nextTop = compute_toc_scroll_top(container, row)
 
     if (nextTop === undefined) return
     if (Math.abs(nextTop - container.scrollTop) < 1) return
@@ -127,7 +127,7 @@
     }
   })
 
-  function observeActiveMarker(
+  function observe_active_marker(
     list: HTMLUListElement,
     row: Element,
   ): () => void {
@@ -140,7 +140,7 @@
     }
 
     align()
-    if (railEl) keepActiveVisible(railEl, row)
+    if (railEl) keep_active_visible(railEl, row)
     const observer = new ResizeObserver(align)
     observer.observe(list)
     observer.observe(row)
@@ -152,7 +152,7 @@
     const row =
       listEl.children[flat.findIndex((item) => item.id === activeId)]
 
-    return row ? observeActiveMarker(listEl, row) : undefined
+    return row ? observe_active_marker(listEl, row) : undefined
   })
 
   function select(id: string): void {

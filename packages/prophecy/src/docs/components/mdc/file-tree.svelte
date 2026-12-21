@@ -13,7 +13,7 @@
 
   export type FileTreeEntry = string | FileTreeNode
 
-  interface NormalizedEntry {
+  interface _NormalizedEntry {
     readonly name: string
     readonly comment?: string
     readonly highlight: boolean
@@ -21,11 +21,11 @@
     readonly isDir: boolean
   }
 
-  function cleanPath(value: string): string {
+  function clean_path(value: string): string {
     return value.trim().replace(/\/+$/, '')
   }
 
-  function normalizeEntry(entry: FileTreeEntry): NormalizedEntry {
+  function normalize_entry(entry: FileTreeEntry): _NormalizedEntry {
     if (typeof entry === 'string') {
       const trimmed = entry.trim()
 
@@ -48,21 +48,21 @@
     }
   }
 
-  function joinPath(prefix: string, name: string): string {
-    const clean = cleanPath(name)
+  function join_path(prefix: string, name: string): string {
+    const clean = clean_path(name)
 
     return prefix ? `${prefix}/${clean}` : clean
   }
 
-  function extractItemLabel(li: HTMLElement): string {
+  function extract_item_label(li: HTMLElement): string {
     const code = li.querySelector(':scope > code, :scope > p > code')
 
-    if (code?.textContent) return cleanPath(code.textContent)
+    if (code?.textContent) return clean_path(code.textContent)
     const firstText = [...li.childNodes].find(
       (node) => node.nodeType === 3 && node.textContent?.trim(),
     )?.textContent
 
-    return cleanPath(firstText ?? '')
+    return clean_path(firstText ?? '')
   }
 </script>
 
@@ -71,7 +71,7 @@
 
   import Icon from '../icon.svelte'
 
-  interface Props {
+  interface _Props {
     readonly title?: string
     readonly entries?: readonly FileTreeEntry[]
     readonly highlight?: readonly string[]
@@ -85,26 +85,26 @@
     highlight = [],
     class: className = '',
     children,
-  }: Props = $props()
+  }: _Props = $props()
 
   let slotEl = $state<HTMLDivElement | undefined>(undefined)
 
   const highlightSet = $derived(
-    new Set(highlight.map((item) => cleanPath(item)).filter(Boolean)),
+    new Set(highlight.map((item) => clean_path(item)).filter(Boolean)),
   )
 
-  function isMarked(
+  function is_marked(
     fullPath: string,
     name: string,
     explicit: boolean,
   ): boolean {
     if (explicit) return true
 
-    return highlightSet.has(fullPath) || highlightSet.has(cleanPath(name))
+    return highlightSet.has(fullPath) || highlightSet.has(clean_path(name))
   }
 
-  function markItem(li: HTMLElement, set: ReadonlySet<string>): void {
-    const label = extractItemLabel(li)
+  function mark_item(li: HTMLElement, set: ReadonlySet<string>): void {
+    const label = extract_item_label(li)
 
     if (label && set.has(label)) {
       li.dataset.highlighted = 'true'
@@ -117,17 +117,17 @@
     if (!slotEl || highlightSet.size === 0) return
 
     for (const li of slotEl.querySelectorAll<HTMLElement>('li')) {
-      markItem(li, highlightSet)
+      mark_item(li, highlightSet)
     }
   })
 </script>
 
-{#snippet renderBranch(items: readonly FileTreeEntry[], prefix: string)}
+{#snippet render_branch(items: readonly FileTreeEntry[], prefix: string)}
   <ul class="p-ft-list">
     {#each items as rawEntry, idx (`${prefix}:${idx}`)}
-      {@const entry = normalizeEntry(rawEntry)}
-      {@const fullPath = joinPath(prefix, entry.name)}
-      {@const marked = isMarked(fullPath, entry.name, entry.highlight)}
+      {@const entry = normalize_entry(rawEntry)}
+      {@const fullPath = join_path(prefix, entry.name)}
+      {@const marked = is_marked(fullPath, entry.name, entry.highlight)}
       <li
         class="p-ft-item"
         class:is-dir={entry.isDir}
@@ -145,7 +145,7 @@
           {/if}
         </div>
         {#if entry.children.length > 0}
-          {@render renderBranch(entry.children, fullPath)}
+          {@render render_branch(entry.children, fullPath)}
         {/if}
       </li>
     {/each}
@@ -158,7 +158,7 @@
   {/if}
   <div class="p-ft-body">
     {#if entries && entries.length > 0}
-      {@render renderBranch(entries, '')}
+      {@render render_branch(entries, '')}
     {:else if children}
       <div bind:this={slotEl} class="p-ft-slot">
         {@render children()}

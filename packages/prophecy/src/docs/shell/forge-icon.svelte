@@ -10,10 +10,10 @@
   import Mail from '@lucide/svelte/icons/mail'
   import Rss from '@lucide/svelte/icons/rss'
 
-  import { detectForge } from '#src/docs/forge.ts'
-  import { GithubIcon } from '#src/ui/index.ts'
+  import { detectForge } from '#src/docs/forge'
+  import { GithubIcon } from '#src/ui'
 
-  interface Props {
+  interface _Props {
     readonly icon?: string
     readonly href?: string
     readonly size?: number
@@ -25,7 +25,7 @@
     href = '',
     size = 16,
     class: className = '',
-  }: Props = $props()
+  }: _Props = $props()
 
   const HOST_ICONS: readonly (readonly [string, readonly string[]])[] = [
     ['x', ['x.com', 'twitter.com']],
@@ -34,7 +34,7 @@
     ['youtube', ['youtube.com', 'youtu.be']],
   ]
 
-  function matchHostIcon(host: string): string | undefined {
+  function match_host_icon(host: string): string | undefined {
     return HOST_ICONS.find(([, domains]) =>
       domains.some(
         (domain) => host === domain || host.endsWith(`.${domain}`),
@@ -42,10 +42,10 @@
     )?.[0]
   }
 
-  function inferFromHost(url: string): string {
+  function infer_from_host(url: string): string {
     try {
       const host = new URL(url).hostname.toLowerCase()
-      const matched = matchHostIcon(host)
+      const matched = match_host_icon(host)
 
       if (matched) return matched
       const forge = detectForge(url)
@@ -56,21 +56,21 @@
     }
   }
 
-  function normalizeExplicit(explicit: string | undefined): string {
+  function normalize_explicit(explicit: string | undefined): string {
     const raw = explicit?.trim().toLowerCase() ?? ''
 
     return raw === 'twitter' ? 'x' : raw
   }
 
-  function resolveKind(explicit: string | undefined, url: string): string {
-    const raw = normalizeExplicit(explicit)
+  function resolve_kind(explicit: string | undefined, url: string): string {
+    const raw = normalize_explicit(explicit)
 
     if (raw) return raw
     if (url.startsWith('mailto:')) return 'mail'
-    return url ? inferFromHost(url) : 'git'
+    return url ? infer_from_host(url) : 'git'
   }
 
-  const kind = $derived(resolveKind(icon, href))
+  const kind = $derived(resolve_kind(icon, href))
 </script>
 
 {#if kind === 'github'}

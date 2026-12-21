@@ -4,8 +4,8 @@ import { parseMarkdown } from 'comark'
 import type { ComarkParsePreState } from 'comark'
 import { TomlError } from 'smol-toml'
 
-import { parse_toml_frontmatter } from '#src/frontmatter.ts'
-import frontmatter_plugin from '#src/index.ts'
+import frontmatter_plugin from '#src'
+import { parse_toml_frontmatter } from '#src/frontmatter'
 
 import closing_eof_document from './fixtures/frontmatter/closing-eof.toml.md' with { type: 'text' }
 import complex_toml_document from './fixtures/frontmatter/complex.toml.md' with { type: 'text' }

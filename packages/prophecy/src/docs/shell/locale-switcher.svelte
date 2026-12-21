@@ -6,13 +6,13 @@
   import Check from '@lucide/svelte/icons/check'
   import Globe from '@lucide/svelte/icons/globe'
 
-  import { docsStrings } from '#src/docs/strings.ts'
-  import { Dropdown } from '#src/ui/index.ts'
+  import { docsStrings } from '#src/docs/strings'
+  import { Dropdown } from '#src/ui'
 
-  import { localeDisplayName } from './helpers.ts'
-  import type { DocsLocaleLink } from './helpers.ts'
+  import { localeDisplayName } from './helpers'
+  import type { DocsLocaleLink } from './helpers'
 
-  interface Props {
+  interface _Props {
     readonly locale: string
     readonly languages: readonly DocsLocaleLink[]
     readonly placement?: 'bottom' | 'top'
@@ -26,7 +26,7 @@
     placement = 'bottom',
     align = 'end',
     class: className = '',
-  }: Props = $props()
+  }: _Props = $props()
 </script>
 
 {#if languages.length > 1}

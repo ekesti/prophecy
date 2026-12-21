@@ -7,9 +7,9 @@
   import { onDestroy } from 'svelte'
   import type { Snippet } from 'svelte'
 
-  import { getTabsContext } from '../context.ts'
+  import { getTabsContext } from '../context'
 
-  interface Props {
+  interface _Props {
     readonly label: string
     readonly value?: string
     readonly badge?: string
@@ -23,7 +23,7 @@
     badge,
     class: className = '',
     children,
-  }: Props = $props()
+  }: _Props = $props()
 
   const ctx = getTabsContext()
   const registration = ctx?.register({

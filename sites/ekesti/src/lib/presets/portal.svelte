@@ -7,11 +7,11 @@
 <script lang="ts">
   import ArrowUpRight from '@lucide/svelte/icons/arrow-up-right'
 
-  import { LEAD } from '#lib/brand/mark.ts'
+  import { LEAD } from '#lib/brand/mark'
 
   import './presets.css'
 
-  interface Props {
+  interface _Props {
     number: string
     name: string
     note: string
@@ -27,7 +27,7 @@
     href,
     accent,
     motif = 'blueprint',
-  }: Props = $props()
+  }: _Props = $props()
 </script>
 
 <a

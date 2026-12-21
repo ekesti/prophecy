@@ -16,7 +16,7 @@
     failed: 'Copy failed',
   })
 
-  interface Props {
+  interface _Props {
     label: string
     command: string
     /**
@@ -25,7 +25,7 @@
     copied: string
   }
 
-  let { label, command, copied }: Props = $props()
+  let { label, command, copied }: _Props = $props()
 
   let status = $state<'idle' | 'copied' | 'failed'>('idle')
   const message = $derived({

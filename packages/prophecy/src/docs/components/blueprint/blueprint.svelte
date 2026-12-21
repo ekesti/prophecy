@@ -1,6 +1,6 @@
 <script lang="ts">
   import { Blueprint, type BlueprintProps } from '#blueprint'
-  import { docsStrings } from '#src/docs/strings.ts'
+  import { docsStrings } from '#src/docs/strings'
 
   let { labels, ...rest }: BlueprintProps = $props()
 

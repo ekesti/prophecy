@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'bun:test'
 
-import { site_paths } from '#src/paths.ts'
-import { load_site } from '#src/resolve.ts'
+import { site_paths } from '#src/paths'
+import { load_site } from '#src/resolve'
 
-import { make_site, MINIMAL, MULTI } from './site.ts'
+import { make_site, MINIMAL, MULTI } from './site'
 
 describe('site_paths', () => {
   it('lists every default-locale page in every locale', async () => {

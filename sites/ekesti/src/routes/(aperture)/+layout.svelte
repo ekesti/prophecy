@@ -5,15 +5,10 @@
   import { page } from '$app/state'
   import { SeoHead } from '@ekesti/prophecy/ui'
 
-  import {
-    Aperture,
-    type Frame,
-    frame_of,
-    project,
-  } from '#lib/aperture/index.ts'
+  import { Aperture, type Frame, frame_of, project } from '#lib/aperture'
   import Ecology from '#lib/ecology/ecology.svelte'
-  import { provide_observations } from '#lib/ecology/observer.ts'
-  import { type Scene, link, original } from '#lib/postcard/design.ts'
+  import { provide_observations } from '#lib/ecology/observer'
+  import { type Scene, link, original } from '#lib/postcard/design'
 
   import type { LayoutProps } from './$types'
 
@@ -54,7 +49,7 @@
   })
   const ogImageAlt = $derived(`${frame.name} — ${frame.lead}`)
 
-  function buildJsonLd(
+  function build_json_ld(
     current: Frame,
     siteTitle: string,
     siteOrigin: string,
@@ -114,7 +109,7 @@
   }
 
   const jsonLd = $derived(
-    buildJsonLd(frame, data.siteTitle, origin, canonical, data.locale),
+    build_json_ld(frame, data.siteTitle, origin, canonical, data.locale),
   )
 
   onNavigate((navigation) => project(frames, navigation, aperture?.gate))

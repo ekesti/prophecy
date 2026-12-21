@@ -6,7 +6,7 @@
  */
 import type { Component } from 'svelte'
 
-import type { LandingIconLoader } from './icons-loaders.ts'
+import type { LandingIconLoader } from './icons-loaders'
 
 export type LandingIcon = Component<{
   'size'?: number | string
@@ -15,7 +15,7 @@ export type LandingIcon = Component<{
   'class'?: string
 }>
 
-interface IconsLoaderModule {
+interface _IconsLoaderModule {
   readonly ICON_LOADERS: Readonly<Record<string, LandingIconLoader>>
 }
 
@@ -63,10 +63,10 @@ const ICON_NAMES: ReadonlySet<string> = new Set([
 
 const iconCache = new Map<string, LandingIcon>()
 const pendingLoads = new Map<string, Promise<LandingIcon | undefined>>()
-let loadersPromise: Promise<IconsLoaderModule> | undefined
+let loadersPromise: Promise<_IconsLoaderModule> | undefined
 
-function getLoaders(): Promise<IconsLoaderModule> {
-  loadersPromise ??= import('./icons-loaders.ts')
+function get_loaders(): Promise<_IconsLoaderModule> {
+  loadersPromise ??= import('./icons-loaders')
   return loadersPromise
 }
 
@@ -80,10 +80,10 @@ export function getCachedLandingIcon(
   return name ? iconCache.get(name) : undefined
 }
 
-async function fetchLandingIcon(
+async function fetch_landing_icon(
   name: string,
 ): Promise<LandingIcon | undefined> {
-  const { ICON_LOADERS } = await getLoaders()
+  const { ICON_LOADERS } = await get_loaders()
   const loader = ICON_LOADERS[name]
 
   if (!loader) return undefined
@@ -103,7 +103,7 @@ export function loadLandingIcon(
   const inflight = pendingLoads.get(name)
 
   if (inflight) return inflight
-  const promise = fetchLandingIcon(name).finally(() => {
+  const promise = fetch_landing_icon(name).finally(() => {
     pendingLoads.delete(name)
   })
 

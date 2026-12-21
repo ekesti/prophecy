@@ -9,10 +9,10 @@
   Units are the plate's, counted from the box's top left (12, 12).
 -->
 <script lang="ts">
-  import type { Frame } from '../frames/frames.ts'
+  import type { Frame } from '../frames/frames'
   import Slot from './slot.svelte'
 
-  interface Props {
+  interface _Props {
     /**
      * The frame shown: the page's own, or the one in the gate in the index.
      */
@@ -25,7 +25,7 @@
     canvas?: boolean
   }
 
-  let { shown, canvas = false }: Props = $props()
+  let { shown, canvas = false }: _Props = $props()
 
   /**
    * Where each arm's fact box starts, 25 deep and centred on its arm.

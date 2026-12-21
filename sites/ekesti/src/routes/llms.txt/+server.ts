@@ -1,8 +1,8 @@
 import { site } from 'virtual:prophecy/server'
 
-import { _frames_data } from '../(aperture)/+layout.server.ts'
-import { _home_data } from '../(aperture)/+page.server.ts'
-import { _projects_data } from '../(aperture)/projects/+page.server.ts'
+import { _frames_data } from '../(aperture)/+layout.server'
+import { _home_data } from '../(aperture)/+page.server'
+import { _projects_data } from '../(aperture)/projects/+page.server'
 import type { RequestHandler } from './$types'
 
 export const prerender = false

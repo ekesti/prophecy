@@ -9,7 +9,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte'
 
-  interface Props {
+  interface _Props {
     readonly id?: string
     readonly title?: string
     readonly lead?: string
@@ -25,7 +25,7 @@
     columns = 1,
     class: className = '',
     children,
-  }: Props = $props()
+  }: _Props = $props()
 </script>
 
 <section {id} class="p-chapter {className}">

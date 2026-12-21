@@ -7,20 +7,20 @@
   import Sun from '@lucide/svelte/icons/sun'
   import { onMount } from 'svelte'
 
-  import { docsStrings } from '#src/docs/strings.ts'
+  import { docsStrings } from '#src/docs/strings'
 
   import {
     applyThemeChoice,
     readCurrentTheme,
     THEME_STORAGE_KEY,
-  } from './helpers.ts'
-  import type { ResolvedTheme } from './helpers.ts'
+  } from './helpers'
+  import type { ResolvedTheme } from './helpers'
 
-  interface Props {
+  interface _Props {
     readonly class?: string
   }
 
-  let { class: className = '' }: Props = $props()
+  let { class: className = '' }: _Props = $props()
 
   let current = $state<ResolvedTheme>('light')
 
@@ -44,7 +44,7 @@
   onMount(() => {
     current = readCurrentTheme()
     const media = window.matchMedia('(prefers-color-scheme: dark)')
-    const onMediaChange = (event: MediaQueryListEvent): void => {
+    const on_media_change = (event: MediaQueryListEvent): void => {
       try {
         if (window.localStorage.getItem(THEME_STORAGE_KEY)) return
       } catch {
@@ -54,9 +54,9 @@
       document.documentElement.dataset.theme = current
     }
 
-    media.addEventListener('change', onMediaChange)
+    media.addEventListener('change', on_media_change)
     return () => {
-      media.removeEventListener('change', onMediaChange)
+      media.removeEventListener('change', on_media_change)
     }
   })
 </script>

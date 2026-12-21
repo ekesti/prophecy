@@ -1,7 +1,7 @@
 import type { MarkdownDocument } from 'comark'
 
-import { loadPageBenchmarks, resolveBenchmarkPath } from './data.ts'
-import type { BenchmarkDataset } from './model.ts'
+import { loadPageBenchmarks, resolveBenchmarkPath } from './data'
+import type { BenchmarkDataset } from './model'
 
 export interface BenchmarkPageDataContext {
   readonly root: string

@@ -36,12 +36,12 @@ export {
   Steps,
   Tab,
   Tabs,
-} from '#src/docs/components/index.ts'
+} from '#src/docs/components'
 export type {
   DocsComponents,
   TocContext,
   TocContextInput,
-} from '#src/docs/components/index.ts'
+} from '#src/docs/components'
 export {
   DocsBreadcrumbs,
   DocsLayout,
@@ -64,7 +64,7 @@ export {
   SiteShell,
   ThemeToggle,
   VersionSwitcher,
-} from '#src/docs/shell/index.ts'
+} from '#src/docs/shell'
 export type {
   DocsBannerConfig,
   DocsBannerTone,
@@ -80,18 +80,18 @@ export type {
   ResolvedTheme,
   SnippetSegment,
   ThemeScheme,
-} from '#src/docs/shell/index.ts'
+} from '#src/docs/shell'
 export {
   detectForge,
   forgeBlobUrl,
   forgeEditUrl,
   forgeLabel,
-} from '#src/docs/forge.ts'
-export type { ForgeKind, ForgeRepo } from '#src/docs/forge.ts'
+} from '#src/docs/forge'
+export type { ForgeKind, ForgeRepo } from '#src/docs/forge'
 export {
   create_search_index as createSearchIndex,
   search_docs as searchDocs,
-} from '#src/docs/search-client.ts'
+} from '#src/docs/search-client'
 export type {
   SearchHit,
   SearchIndex,
@@ -99,14 +99,14 @@ export type {
   SearchRange,
   SearchRecord,
   SearchSection,
-} from '#src/docs/search-client.ts'
-export { docsStrings } from '#src/docs/strings.ts'
+} from '#src/docs/search-client'
+export { docsStrings } from '#src/docs/strings'
 export type {
   ParseDocOptions,
   ParsedDoc,
   RepoLinkConfig,
   TocItem,
-} from '#src/docs/markdown.ts'
+} from '#src/docs/markdown'
 export type {
   DocsBreadcrumb,
   DocsCollectionTab,
@@ -115,5 +115,5 @@ export type {
   DocsPageMeta,
   DocsVersionLink,
   NavSection,
-} from '#src/docs/nav.ts'
-export type { DocsCollectionOptions } from '#src/spec/schema.ts'
+} from '#src/docs/nav'
+export type { DocsCollectionOptions } from '#src/spec/schema'

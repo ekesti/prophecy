@@ -9,10 +9,10 @@ import {
   loadSite,
 } from '@ekesti/prophecy'
 
-import { _frames_data } from '../src/routes/(aperture)/+layout.server.ts'
-import { _home_data } from '../src/routes/(aperture)/+page.server.ts'
-import { _projects_data } from '../src/routes/(aperture)/projects/+page.server.ts'
-import { _writing_data } from '../src/routes/(aperture)/writing/+page.server.ts'
+import { _frames_data } from '../src/routes/(aperture)/+layout.server'
+import { _home_data } from '../src/routes/(aperture)/+page.server'
+import { _projects_data } from '../src/routes/(aperture)/projects/+page.server'
+import { _writing_data } from '../src/routes/(aperture)/writing/+page.server'
 
 const SITE_ROOT = fileURLToPath(new URL('..', import.meta.url))
 

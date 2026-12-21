@@ -18,14 +18,14 @@
     type BenchmarkDataset,
     type BenchmarkMetric,
     type BenchmarkTableSpec,
-  } from './model.ts'
+  } from './model'
   import {
     get_benchmark_context,
     resolve_benchmark_dataset,
     type BenchmarkDirectData,
-  } from './state.svelte.ts'
+  } from './state.svelte'
 
-  interface Props {
+  interface _Props {
     readonly source?: string
     readonly data?: BenchmarkDirectData
     readonly dataset?: BenchmarkDataset
@@ -45,7 +45,7 @@
     colors,
     default_size,
     class: className = '',
-  }: Props = $props()
+  }: _Props = $props()
 
   const ctx = get_benchmark_context()
   const data = $derived(
@@ -72,7 +72,7 @@
   )
   const sizeSpec = $derived(data?.sizes[activeSize])
 
-  interface RenderedTable {
+  interface _RenderedTable {
     readonly id: string
     readonly title?: string
     readonly lead?: string
@@ -83,7 +83,7 @@
   function build_headroom_tables(
     specs: readonly BenchmarkTableSpec[],
     vals: Readonly<Record<string, readonly (number | null)[]>>,
-  ): RenderedTable[] {
+  ): _RenderedTable[] {
     const filtered = tableId ? specs.filter((t) => t.id === tableId) : specs
 
     return filtered
@@ -102,7 +102,7 @@
   function tables_for(
     d: BenchmarkDataset,
     spec: NonNullable<BenchmarkDataset['sizes'][string]>,
-  ): RenderedTable[] {
+  ): _RenderedTable[] {
     if (section === 'headroom') {
       return build_headroom_tables(
         d.headroom_tables ?? [],

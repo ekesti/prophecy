@@ -8,13 +8,13 @@
 <script lang="ts">
   import './presets.css'
 
-  interface Props {
+  interface _Props {
     line: string
     lines?: readonly [string, string, string]
     credit: string
   }
 
-  let { line, lines, credit }: Props = $props()
+  let { line, lines, credit }: _Props = $props()
 
   const tracks = $derived(
     lines ?? [

@@ -1,10 +1,10 @@
 import { readdir, readFile } from 'node:fs/promises'
 import { join, relative } from 'node:path'
 
-import { DATA_DIR } from '#src/data/scan.ts'
-import { error } from '#src/diagnostics.ts'
-import type { Diagnostic } from '#src/diagnostics.ts'
-import type { Site } from '#src/resolve.ts'
+import { DATA_DIR } from '#src/data/scan'
+import { error } from '#src/diagnostics'
+import type { Diagnostic } from '#src/diagnostics'
+import type { Site } from '#src/resolve'
 
 /**
  * One `data('<key>', ...)` reference discovered in source code.

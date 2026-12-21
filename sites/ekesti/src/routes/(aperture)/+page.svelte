@@ -1,9 +1,9 @@
 <script lang="ts">
-  import { Areas, frame_in } from '#lib/aperture/index.ts'
+  import { Areas, frame_in } from '#lib/aperture'
   import Ecology from '#lib/ecology/ecology.svelte'
 
   import type { PageProps } from './$types'
-  import { home_canvas } from './canvas.ts'
+  import { home_canvas } from './canvas'
   import Discovery from './discovery.svelte'
   import Slogan from './slogan.svelte'
 

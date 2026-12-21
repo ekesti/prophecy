@@ -27,8 +27,19 @@
   "imports": {
     "#blueprint": "@ekesti/blueprint-svelte",
     "#blueprint-core": "@ekesti/blueprint-core",
-    "#toml": "comark-toml",
-    "#src/*": "./src/*"
+    "#src": "./src/index.ts",
+    "#src/docs": "./src/docs/index.ts",
+    "#src/docs/components": "./src/docs/components/index.ts",
+    "#src/docs/shell": "./src/docs/shell/index.ts",
+    "#src/ui": "./src/ui/index.ts",
+    "#src/*.css": "./src/*.css",
+    "#src/*.svelte": "./src/*.svelte",
+    "#src/*": [
+      "./src/*.ts",
+      "./src/*/index.ts",
+      "./src/*"
+    ],
+    "#toml": "comark-toml"
   },
   "exports": {
     ".": "./src/index.ts",

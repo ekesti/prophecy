@@ -12,14 +12,14 @@
     resolve_series_color,
     type BenchmarkColorMap,
     type BenchmarkDataset,
-  } from './model.ts'
+  } from './model'
   import {
     get_benchmark_context,
     resolve_benchmark_dataset,
     type BenchmarkDirectData,
-  } from './state.svelte.ts'
+  } from './state.svelte'
 
-  interface Props {
+  interface _Props {
     readonly source?: string
     readonly data?: BenchmarkDirectData
     readonly dataset?: BenchmarkDataset
@@ -33,7 +33,7 @@
     dataset,
     colors,
     class: className = '',
-  }: Props = $props()
+  }: _Props = $props()
 
   const ctx = get_benchmark_context()
   const data = $derived(

@@ -8,12 +8,12 @@
 <script lang="ts">
   import type { Snippet } from 'svelte'
 
-  import { linkAttrs } from '#src/docs/shell/helpers.ts'
+  import { linkAttrs } from '#src/docs/shell/helpers'
 
   import Icon from '../icon.svelte'
-  import type { Action } from './types.ts'
+  import type { Action } from './types'
 
-  interface Props {
+  interface _Props {
     readonly title?: string
     readonly text?: string
     readonly tag?: string
@@ -29,7 +29,7 @@
     link,
     class: className = '',
     children,
-  }: Props = $props()
+  }: _Props = $props()
 </script>
 
 <article class="p-feature {className}" class:has-art={Boolean(children)}>

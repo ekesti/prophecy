@@ -6,20 +6,20 @@ import { join } from 'node:path'
 import { defineComarkPlugin } from 'comark'
 import type { MarkdownDocument } from 'comark'
 
-import { parse_markdown } from '#src/content/markdown.ts'
+import { parse_markdown } from '#src/content/markdown'
 import {
   detectForge,
   forgeBlobUrl,
   forgeEditUrl,
   forgeLabel,
-} from '#src/docs/forge.ts'
+} from '#src/docs/forge'
 import {
   github_slugify,
   parse_doc_markdown,
   preprocess_markdown,
   validate_mermaid,
-} from '#src/docs/markdown.ts'
-import type { I18nSpec } from '#src/i18n.ts'
+} from '#src/docs/markdown'
+import type { I18nSpec } from '#src/i18n'
 
 const EN_ONLY: I18nSpec = { default: 'en', locales: ['en'], fallback: {} }
 const MULTI_I18N: I18nSpec = {
@@ -677,7 +677,7 @@ Ship fast :rocket: with footnotes[^1].
       '_partials/a.md': '::include{src="_partials/b.md"}',
       '_partials/b.md': '::include{src="_partials/a.md"}',
     }
-    const readInclude = async (src: string) => files[src]
+    const read_include = async (src: string) => files[src]
     const parsed = await parse_doc_markdown(
       '::include{src="_partials/intro.md"}\n\n::include{src="_partials/leaf.md"}',
       {
@@ -686,7 +686,7 @@ Ship fast :rocket: with footnotes[^1].
         i18n: EN_ONLY,
         highlight: false,
         vars: { pkg: 'Prophecy' },
-        readInclude,
+        readInclude: read_include,
       },
     )
     const paragraphs = find_elements(parsed.document.nodes, 'p').map(
@@ -704,7 +704,7 @@ Ship fast :rocket: with footnotes[^1].
         key: 'docs/bad',
         locale: 'en',
         i18n: EN_ONLY,
-        readInclude,
+        readInclude: read_include,
       }),
     )
     const absolute = await catch_error(() =>
@@ -712,7 +712,7 @@ Ship fast :rocket: with footnotes[^1].
         key: 'docs/abs',
         locale: 'en',
         i18n: EN_ONLY,
-        readInclude,
+        readInclude: read_include,
       }),
     )
     const cycle = await catch_error(() =>
@@ -720,7 +720,7 @@ Ship fast :rocket: with footnotes[^1].
         key: 'docs/cycle',
         locale: 'en',
         i18n: EN_ONLY,
-        readInclude,
+        readInclude: read_include,
       }),
     )
 

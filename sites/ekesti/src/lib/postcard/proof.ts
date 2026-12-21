@@ -1,7 +1,7 @@
 import archivo from '@fontsource-variable/archivo/files/archivo-latin-standard-normal.woff2'
 
-import type { Design } from './design.ts'
-import { standalone } from './print.ts'
+import type { Design } from './design'
+import { standalone } from './print'
 
 export const types = {
   PNG: 'image/png',

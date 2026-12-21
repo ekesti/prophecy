@@ -1,4 +1,4 @@
-import type { LandingIcon } from './icons.ts'
+import type { LandingIcon } from './icons'
 
 export type LandingIconLoader = () => Promise<{
   readonly default: LandingIcon

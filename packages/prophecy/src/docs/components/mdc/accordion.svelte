@@ -6,12 +6,12 @@
 <script lang="ts">
   import type { Snippet } from 'svelte'
 
-  interface Props {
+  interface _Props {
     readonly class?: string
     readonly children?: Snippet
   }
 
-  let { class: className = '', children }: Props = $props()
+  let { class: className = '', children }: _Props = $props()
 </script>
 
 <div class="p-accordion {className}">

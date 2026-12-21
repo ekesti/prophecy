@@ -12,14 +12,14 @@ import {
   ekestiFaviconDataUri,
   ekestiLogoDataUri,
   ekestiMarkSvg,
-} from '#src/index.ts'
-import duskDefault, { ekestiDuskBrand } from '#src/prophecy/dusk.ts'
-import forestDefault, { ekestiForestBrand } from '#src/prophecy/forest.ts'
+} from '#src'
 import defaultBrand, {
   createBrand,
   createEkestiBrand,
   ekestiBrand,
-} from '#src/prophecy/index.ts'
+} from '#src/prophecy'
+import duskDefault, { ekestiDuskBrand } from '#src/prophecy/dusk'
+import forestDefault, { ekestiForestBrand } from '#src/prophecy/forest'
 
 describe('Ekesti mark and palette', () => {
   test('exposes canonical dimensions, aspect ratio, and palette tokens', () => {

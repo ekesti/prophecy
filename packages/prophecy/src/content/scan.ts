@@ -2,9 +2,9 @@ import type { Dirent } from 'node:fs'
 import { readdir, realpath, stat } from 'node:fs/promises'
 import { join, relative, resolve as resolve_path } from 'node:path'
 
-import { error } from '#src/diagnostics.ts'
-import type { Diagnostic } from '#src/diagnostics.ts'
-import type { CollectionSource } from '#src/spec/validate.ts'
+import { error } from '#src/diagnostics'
+import type { Diagnostic } from '#src/diagnostics'
+import type { CollectionSource } from '#src/spec/validate'
 
 /**
  * A Markdown file found under a locale folder or mounted collection source.

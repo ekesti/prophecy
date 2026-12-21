@@ -1,4 +1,4 @@
-import type { Localized, Spec } from '#src/spec/schema.ts'
+import type { Localized, Spec } from '#src/spec/schema'
 
 export type I18nSpec = Spec['i18n']
 export type SpecLike = Spec | { readonly i18n: I18nSpec }

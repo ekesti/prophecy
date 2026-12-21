@@ -16,10 +16,10 @@ import jade from '#lib/ecology/vault-sky.webp'
 import spires from '#lib/ecology/vault-spires.webp'
 import station from '#lib/ecology/vault-station.webp'
 
-import type { Scene } from './design.ts'
+import type { Scene } from './design'
 
-type Layer = readonly [string, number, number, number, number]
-const fog: Layer = [mist, 0, 245, 820, 155]
+type _Layer = readonly [string, number, number, number, number]
+const fog: _Layer = [mist, 0, 245, 820, 155]
 
 function landscape(
   sky: string,
@@ -27,7 +27,7 @@ function landscape(
   middle: string,
   structure: string,
   foreground: string,
-): Layer[] {
+): _Layer[] {
   return [
     [sky, -12, 0, 844, 490],
     [range, -6, 164, 832, 386],
@@ -38,7 +38,7 @@ function landscape(
   ]
 }
 
-const plates: Record<Scene, Layer[]> = {
+const plates: Record<Scene, _Layer[]> = {
   outpost: [
     [horizon, -12, 0, 844, 420],
     [ridge, 0, 180, 820, 245],

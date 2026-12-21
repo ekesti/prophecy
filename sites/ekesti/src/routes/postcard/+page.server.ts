@@ -1,4 +1,4 @@
-import { link, parse_design } from '#lib/postcard/design.ts'
+import { link, parse_design } from '#lib/postcard/design'
 
 import type { PageServerLoad } from './$types'
 

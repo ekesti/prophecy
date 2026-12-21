@@ -7,7 +7,7 @@ import {
   docs_collection_schema,
   frontmatter_schema,
   spec_schema,
-} from '#src/spec/schema.ts'
+} from '#src/spec/schema'
 
 const published_collection_schema = z.union([
   docs_collection_schema,

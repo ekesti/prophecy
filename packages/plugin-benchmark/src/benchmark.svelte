@@ -18,15 +18,15 @@
     type BenchmarkColorMap,
     type BenchmarkDataset,
     type BenchmarkScale,
-  } from './model.ts'
+  } from './model'
   import {
     create_benchmark_store,
     get_benchmark_context,
     resolve_benchmark_dataset,
     type BenchmarkDirectData,
-  } from './state.svelte.ts'
+  } from './state.svelte'
 
-  interface Props {
+  interface _Props {
     readonly source?: string
     readonly data?: BenchmarkDirectData
     readonly dataset?: BenchmarkDataset
@@ -58,7 +58,7 @@
     verdict = true,
     charts = true,
     class: className = '',
-  }: Props = $props()
+  }: _Props = $props()
 
   const ctx = get_benchmark_context()
   const data = $derived(

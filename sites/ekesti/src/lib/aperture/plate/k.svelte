@@ -10,17 +10,17 @@
   Units are the plate's, counted from the box's top left (124, 12).
 -->
 <script lang="ts">
-  import type { Frame } from '../frames/frames.ts'
+  import type { Frame } from '../frames/frames'
   import Slot from './slot.svelte'
 
-  interface Props {
+  interface _Props {
     /**
      * The frame shown: the page's own, or the one in the gate in the index.
      */
     shown: Frame
   }
 
-  let { shown }: Props = $props()
+  let { shown }: _Props = $props()
 </script>
 
 <div class="card">

@@ -1,8 +1,8 @@
 <script lang="ts">
   import { prefersReducedMotion } from 'svelte/motion'
 
-  import type { Scene } from '#lib/aperture/frames/frames.ts'
-  import { desktop_effects } from '#lib/aperture/motion/effects.ts'
+  import type { Scene } from '#lib/aperture/frames/frames'
+  import { desktop_effects } from '#lib/aperture/motion/effects'
 
   import city from './arc-city.webp'
   import lookout from './arc-lookout.webp'
@@ -13,7 +13,7 @@
   import horizon from './horizon.webp'
   import mist from './mist.webp'
   import outpost from './outpost.webp'
-  import { parallax } from './parallax.ts'
+  import { parallax } from './parallax'
   import pines from './pines.webp'
   import ridge from './ridge.webp'
   import valley from './valley.webp'
@@ -23,13 +23,13 @@
   import spires from './vault-spires.webp'
   import station from './vault-station.webp'
 
-  interface Props {
+  interface _Props {
     scene: Scene
     index: number
     still: boolean
   }
 
-  let { scene, index, still }: Props = $props()
+  let { scene, index, still }: _Props = $props()
 
   const editions = {
     forest: {

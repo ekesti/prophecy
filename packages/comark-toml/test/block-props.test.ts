@@ -4,8 +4,8 @@ import { parseMarkdown } from 'comark'
 import type { MarkdownExit, RuleBlock, StateBlock } from 'markdown-exit'
 import { TomlError } from 'smol-toml'
 
-import toml_block_props from '#src/block-props.ts'
-import frontmatter_plugin from '#src/index.ts'
+import frontmatter_plugin from '#src'
+import toml_block_props from '#src/block-props'
 
 import delayed_frontmatter_document from './fixtures/block-props/delayed-frontmatter.toml.md' with { type: 'text' }
 import fenced_document from './fixtures/block-props/fenced.toml.md' with { type: 'text' }

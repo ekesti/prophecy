@@ -1,6 +1,6 @@
 import { getContext, setContext, untrack } from 'svelte'
 
-import { resolve_string } from '#src/runtime.ts'
+import { resolve_string } from '#src/runtime'
 
 export type CalloutType =
   | 'note'
@@ -192,20 +192,20 @@ export interface TabSyncDetail {
   readonly value: string
 }
 
-interface StorageLike {
+interface _StorageLike {
   getItem(key: string): string | null
   setItem(key: string, value: string): void
 }
 
-interface EventHost {
-  readonly localStorage?: StorageLike
+interface _EventHost {
+  readonly localStorage?: _StorageLike
   dispatchEvent?(event: Event): boolean
   addEventListener?(type: string, listener: (event: Event) => void): void
   removeEventListener?(type: string, listener: (event: Event) => void): void
 }
 
-function browserHost(): EventHost {
-  return globalThis as unknown as EventHost
+function browser_host(): _EventHost {
+  return globalThis as unknown as _EventHost
 }
 
 /**
@@ -213,7 +213,7 @@ function browserHost(): EventHost {
  */
 export function readTabGroup(group: string): string | undefined {
   try {
-    const stored = browserHost().localStorage?.getItem(
+    const stored = browser_host().localStorage?.getItem(
       `prophecy:tabs:${group}`,
     )
 
@@ -227,7 +227,7 @@ export function readTabGroup(group: string): string | undefined {
  * Persists a tab group selection and broadcasts it to sibling tab groups.
  */
 export function writeTabGroup(group: string, value: string): void {
-  const host = browserHost()
+  const host = browser_host()
 
   try {
     host.localStorage?.setItem(`prophecy:tabs:${group}`, value)
@@ -250,7 +250,7 @@ export function subscribeTabGroup(
   group: string,
   onChange: (value: string) => void,
 ): () => void {
-  const host = browserHost()
+  const host = browser_host()
 
   if (typeof host.addEventListener !== 'function') return () => undefined
 

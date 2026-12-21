@@ -1,10 +1,10 @@
-import { ekestiFaviconDataUri, ekestiLogoDataUri } from '#src/mark.ts'
+import { ekestiFaviconDataUri, ekestiLogoDataUri } from '#src/mark'
 import {
   EKESTI_ACCENTS,
   EKESTI_PALETTE,
   isEkestiAccentName,
-} from '#src/palette.ts'
-import type { EkestiAccentName, EkestiAccentPair } from '#src/palette.ts'
+} from '#src/palette'
+import type { EkestiAccentName, EkestiAccentPair } from '#src/palette'
 
 export type Localized = string | Readonly<Record<string, string>>
 
@@ -118,7 +118,7 @@ const DEFAULT_FOOTER_NOTE = '© Ekesti Labs'
 const BRAND_NAME = '@ekesti/brand/prophecy'
 const BRAND_STYLES = ['@ekesti/brand/prophecy/theme.css'] as const
 
-function resolveAccentPair(accent: EkestiBrandOptions['accent']): {
+function resolve_accent_pair(accent: EkestiBrandOptions['accent']): {
   readonly accent: string
   readonly accentDark?: string
 } {
@@ -139,24 +139,24 @@ function resolveAccentPair(accent: EkestiBrandOptions['accent']): {
   return { accent }
 }
 
-function resolveAccent(
+function resolve_accent(
   accent: EkestiBrandOptions['accent'],
   accentDark: string | undefined,
 ): { readonly accent: string; readonly accentDark?: string } {
-  const base = resolveAccentPair(accent)
+  const base = resolve_accent_pair(accent)
   const dark = accentDark ?? base.accentDark
 
   return dark ? { accent: base.accent, accentDark: dark } : base
 }
 
-function resolveFooter(
+function resolve_footer(
   footerNote: Localized | false | undefined,
 ): ProphecyBrandDefaults['footer'] {
   if (footerNote === false) return undefined
   return { note: footerNote ?? DEFAULT_FOOTER_NOTE }
 }
 
-function resolveExtensions(
+function resolve_extensions(
   options: EkestiBrandOptions,
 ): Pick<ProphecyBrandLayer, 'head' | 'slots' | 'components'> {
   return {
@@ -166,7 +166,7 @@ function resolveExtensions(
   }
 }
 
-function resolveSiteDefaults(
+function resolve_site_defaults(
   options: EkestiBrandOptions,
 ): NonNullable<ProphecyBrandDefaults['site']> {
   return {
@@ -178,10 +178,10 @@ function resolveSiteDefaults(
   }
 }
 
-function resolveThemeDefaults(
+function resolve_theme_defaults(
   options: EkestiBrandOptions,
 ): NonNullable<ProphecyBrandDefaults['theme']> {
-  const resolvedAccent = resolveAccent(
+  const resolvedAccent = resolve_accent(
     options.accent,
     options.accentDark ?? options.accent_dark,
   )
@@ -202,17 +202,17 @@ function resolveThemeDefaults(
 export function createEkestiBrand(
   options: EkestiBrandOptions = {},
 ): ProphecyBrandLayer {
-  const footer = resolveFooter(options.footerNote ?? options.footer_note)
+  const footer = resolve_footer(options.footerNote ?? options.footer_note)
 
   return {
     name: BRAND_NAME,
     styles: BRAND_STYLES,
     defaults: {
-      site: resolveSiteDefaults(options),
-      theme: resolveThemeDefaults(options),
+      site: resolve_site_defaults(options),
+      theme: resolve_theme_defaults(options),
       ...(footer ? { footer } : {}),
     },
-    ...resolveExtensions(options),
+    ...resolve_extensions(options),
   }
 }
 

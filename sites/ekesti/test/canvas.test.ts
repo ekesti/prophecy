@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'bun:test'
 
-import { compose, justify, type Rect } from '#lib/aperture/around/canvas.ts'
+import { compose, justify, type Rect } from '#lib/aperture/around/canvas'
 
 const close = (a: number, b: number): void => {
   expect(Math.abs(a - b)).toBeLessThan(1e-6)

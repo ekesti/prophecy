@@ -1,11 +1,11 @@
-import { type Design, formats, scenes } from './design.ts'
+import { type Design, formats, scenes } from './design'
 
 export interface Metrics {
   font: string
   measureText(text: string): { width: number }
 }
 
-type Box = { left: number; top: number; width: number; height: number }
+type _Box = { left: number; top: number; width: number; height: number }
 export const PAPER = '#e6dfd1'
 export const INK = '#171614'
 
@@ -49,7 +49,7 @@ function balance(pen: Metrics, text: string, count: number) {
   return wrap(pen, text, high)
 }
 
-export function headline(pen: Metrics, text: string, box: Box) {
+export function headline(pen: Metrics, text: string, box: _Box) {
   const title = text.trim().toUpperCase()
   pen.font = '900 100px "Archivo Variable"'
   const rows = title.includes('\n')
@@ -77,7 +77,7 @@ export function fit(pen: Metrics, text: string, width: number) {
   return Math.min(1, width / Math.max(1, pen.measureText(text).width))
 }
 
-export function description(pen: Metrics, text: string, box: Box) {
+export function description(pen: Metrics, text: string, box: _Box) {
   let size = 27
   pen.font = `480 ${size}px "Archivo Variable"`
   let rows = wrap(pen, text, box.width)
@@ -104,7 +104,7 @@ function aperture(width: number, height: number, cut: number) {
     L${cut - inset} 11 Q${cut} 0 ${cut + 9} 0Z`
 }
 
-export function picture(design: Design, box: Box) {
+export function picture(design: Design, box: _Box) {
   const { width, height } = box
   const cut = Math.min(height * 0.3, width * 0.26)
   const scale = (Math.max(width / 820, height / 555) * design.zoom) / 100

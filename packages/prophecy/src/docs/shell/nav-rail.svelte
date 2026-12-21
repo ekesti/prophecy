@@ -13,12 +13,12 @@
   import X from '@lucide/svelte/icons/x'
   import type { Snippet } from 'svelte'
 
-  import type { DocsVersionLink, NavSection } from '#src/docs/nav.ts'
-  import type { SearchIndex } from '#src/docs/search-client.ts'
-  import { docsStrings } from '#src/docs/strings.ts'
-  import type { ProphecySlots } from '#src/plugin.ts'
-  import type { Icon, SiteLogo } from '#src/spec/schema.ts'
-  import { Dropdown, SearchTrigger, TopbarShell } from '#src/ui/index.ts'
+  import type { DocsVersionLink, NavSection } from '#src/docs/nav'
+  import type { SearchIndex } from '#src/docs/search-client'
+  import { docsStrings } from '#src/docs/strings'
+  import type { ProphecySlots } from '#src/plugin'
+  import type { Icon, SiteLogo } from '#src/spec/schema'
+  import { Dropdown, SearchTrigger, TopbarShell } from '#src/ui'
 
   import DocsSearch from './docs-search.svelte'
   import ForgeIcon from './forge-icon.svelte'
@@ -31,17 +31,17 @@
     resolveHeaderNavMoreActive,
     resolveLogoSources,
     resolveSlotComponent,
-  } from './helpers.ts'
+  } from './helpers'
   import type {
     DocsRepoConfig,
     DocsSocialLink,
     DocsThemeConfig,
-  } from './helpers.ts'
-  import { getDocsShellState } from './shell-state.ts'
+  } from './helpers'
+  import { getDocsShellState } from './shell-state'
   import ThemeToggle from './theme-toggle.svelte'
   import VersionSwitcher from './version-switcher.svelte'
 
-  interface Props {
+  interface _Props {
     readonly siteTitle: string
     readonly siteLogo?: SiteLogo
     readonly siteSecondaryLogo?: Icon
@@ -75,7 +75,7 @@
     slots,
     searchEnabled = true,
     loadSearchIndex,
-  }: Props = $props()
+  }: _Props = $props()
 
   const shell = getDocsShellState()
   let localSearchOpen = $state(false)
@@ -83,7 +83,7 @@
 
   const searchOpen = $derived(shell ? shell.searchOpen : localSearchOpen)
 
-  function setSearchOpen(open: boolean): void {
+  function set_search_open(open: boolean): void {
     if (shell) {
       shell.setSearchOpen(open)
       return
@@ -91,34 +91,34 @@
     localSearchOpen = open
   }
 
-  function normalizePath(path: string): string {
+  function normalize_path(path: string): string {
     const clean = path.replace(/\/+$/, '')
 
     return clean || '/'
   }
 
-  function matchesPrefix(pathname: string, href: string): boolean {
-    const cur = normalizePath(pathname)
-    const target = normalizePath(href)
+  function matches_prefix(pathname: string, href: string): boolean {
+    const cur = normalize_path(pathname)
+    const target = normalize_path(href)
 
     if (target === '/') return cur === '/'
     return cur === target || cur.startsWith(`${target}/`)
   }
 
-  function resolveActiveHref(
+  function resolve_active_href(
     links: readonly NavSection[],
     pathname: string,
     home: string,
   ): string | undefined {
     const internal = links.filter((link) => !isExternalHref(link.href))
-    const homeNorm = normalizePath(home)
+    const homeNorm = normalize_path(home)
     const nonHome = internal
-      .filter((link) => normalizePath(link.href) !== homeNorm)
-      .filter((link) => matchesPrefix(pathname, link.href))
+      .filter((link) => normalize_path(link.href) !== homeNorm)
+      .filter((link) => matches_prefix(pathname, link.href))
       .toSorted((a, b) => b.href.length - a.href.length)
 
     if (nonHome.length > 0) return nonHome[0]?.href
-    return internal.find((link) => normalizePath(link.href) === homeNorm)
+    return internal.find((link) => normalize_path(link.href) === homeNorm)
       ?.href
   }
 
@@ -136,7 +136,7 @@
   const activeHref = $derived(
     isErrorRoute
       ? undefined
-      : resolveActiveHref(nav, page.url.pathname, homeHref),
+      : resolve_active_href(nav, page.url.pathname, homeHref),
   )
   const navLayout = $derived(buildHeaderNavLayout(nav))
   const activeIndex = $derived(
@@ -187,7 +187,7 @@
   {@html themeHeadHtml}
 </svelte:head>
 
-{#snippet renderLogoMark(
+{#snippet render_logo_mark(
   spec: Icon,
   resolved: { readonly light: string; readonly dark?: string } | undefined,
 )}
@@ -213,7 +213,7 @@
   {/if}
 {/snippet}
 
-{#snippet headerBrand()}
+{#snippet header_brand()}
   {#if shell}
     <button
       type="button"
@@ -232,7 +232,7 @@
 
   <a href={homeHref} class="p-brand">
     {#if customPrimaryLogo}
-      {@render renderLogoMark(customPrimaryLogo, logo)}
+      {@render render_logo_mark(customPrimaryLogo, logo)}
     {/if}
     {#if hasPrimaryLogo && hasSecondaryLogo}
       <span class="p-brand-sep" aria-hidden="true"></span>
@@ -241,7 +241,7 @@
       <span class="p-brand-secondary">{@render secondaryLogo()}</span>
     {:else if siteSecondaryLogo}
       <span class="p-brand-secondary">
-        {@render renderLogoMark(siteSecondaryLogo, secondaryResolved)}
+        {@render render_logo_mark(siteSecondaryLogo, secondaryResolved)}
       </span>
     {/if}
     <span class="p-brand-title">{siteTitle}</span>
@@ -252,7 +252,7 @@
   {/if}
 {/snippet}
 
-{#snippet headerNav()}
+{#snippet header_nav()}
   <nav class="p-topnav" aria-label={docsStrings.nav.primary()}>
     {#each navLayout.inline as entry (`${entry.item.href}-${entry.item.label}`)}
       {@const external = isExternalHref(entry.item.href)}
@@ -321,7 +321,7 @@
   </nav>
 {/snippet}
 
-{#snippet headerActions()}
+{#snippet header_actions()}
   {#if searchEnabled}
     <SearchTrigger
       label={docsStrings.search.button()}
@@ -330,7 +330,7 @@
       minWidth="168px"
       iconSize={14}
       onclick={() => {
-        setSearchOpen(true)
+        set_search_open(true)
       }}
       class="p-header-search"
     />
@@ -379,14 +379,14 @@
 
 <TopbarShell
   class={scrollY > 0 ? 'p-nav-rail is-scrolled' : 'p-nav-rail'}
-  brand={headerBrand}
-  nav={nav.length > 0 ? headerNav : undefined}
-  actions={headerActions}
+  brand={header_brand}
+  nav={nav.length > 0 ? header_nav : undefined}
+  actions={header_actions}
 />
 
 {#if searchEnabled}
   <DocsSearch
-    bind:open={() => searchOpen, setSearchOpen}
+    bind:open={() => searchOpen, set_search_open}
     {locale}
     loadIndex={loadSearchIndex}
   />

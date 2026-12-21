@@ -7,18 +7,15 @@
 <script lang="ts">
   import { getContext } from 'svelte'
 
-  import { docsStrings } from '#src/docs/strings.ts'
-  import {
-    createFocusRestorer,
-    lockBodyScroll,
-  } from '#src/ui/focus-trap.ts'
-  import type { FocusableElement } from '#src/ui/focus-trap.ts'
+  import { docsStrings } from '#src/docs/strings'
+  import { createFocusRestorer, lockBodyScroll } from '#src/ui/focus-trap'
+  import type { FocusableElement } from '#src/ui/focus-trap'
 
-  import { toBool } from '../context.ts'
+  import { toBool } from '../context'
 
   const IMAGE_ZOOM_KEY = Symbol.for('prophecy:image-zoom')
 
-  interface Props {
+  interface _Props {
     readonly 'src'?: string
     readonly 'alt'?: string
     readonly 'title'?: string
@@ -42,7 +39,7 @@
     'class': className = '',
     'data-no-zoom': noZoom,
     ...rest
-  }: Props = $props()
+  }: _Props = $props()
 
   let dialogEl = $state<HTMLDialogElement | undefined>(undefined)
   let triggerEl = $state<HTMLButtonElement | undefined>(undefined)
@@ -74,18 +71,18 @@
     alt || caption || docsStrings.page.expandedImage(),
   )
 
-  function canOpenZoom(): boolean {
+  function can_open_zoom(): boolean {
     if (!zoomable || !dialogEl || dialogEl.open) return false
     return !triggerEl?.closest('[data-image-zoom="off"]')
   }
 
-  function unlockScroll(): void {
+  function unlock_scroll(): void {
     releaseScroll?.()
     releaseScroll = undefined
   }
 
-  function openZoom(): void {
-    if (!canOpenZoom()) return
+  function open_zoom(): void {
+    if (!can_open_zoom()) return
     focusRestorer.capture(
       triggerEl as unknown as FocusableElement | undefined,
     )
@@ -93,23 +90,23 @@
     dialogEl?.showModal()
   }
 
-  function closeZoom(): void {
+  function close_zoom(): void {
     if (dialogEl?.open) dialogEl.close()
   }
 
-  function handleDialogClose(): void {
-    unlockScroll()
+  function handle_dialog_close(): void {
+    unlock_scroll()
     focusRestorer.restore()
   }
 
-  function handleDialogClick(event: MouseEvent): void {
-    if (event.target === dialogEl || event.target === mediaEl) closeZoom()
+  function handle_dialog_click(event: MouseEvent): void {
+    if (event.target === dialogEl || event.target === mediaEl) close_zoom()
   }
 
-  $effect(() => () => unlockScroll())
+  $effect(() => () => unlock_scroll())
 </script>
 
-{#snippet imageEl()}
+{#snippet image_el()}
   <img
     {src}
     {alt}
@@ -123,29 +120,29 @@
   />
 {/snippet}
 
-{#snippet imageControl()}
+{#snippet image_control()}
   {#if zoomable}
     <button
       bind:this={triggerEl}
       type="button"
       class="p-img-trigger"
       aria-label={zoomLabel}
-      onclick={openZoom}
+      onclick={open_zoom}
     >
-      {@render imageEl()}
+      {@render image_el()}
     </button>
   {:else}
-    {@render imageEl()}
+    {@render image_el()}
   {/if}
 {/snippet}
 
 {#if caption}
   <figure class="p-img-figure">
-    {@render imageControl()}
+    {@render image_control()}
     <figcaption class="p-img-caption">{caption}</figcaption>
   </figure>
 {:else}
-  {@render imageControl()}
+  {@render image_control()}
 {/if}
 
 {#if zoomable}
@@ -154,15 +151,15 @@
     bind:this={dialogEl}
     class="p-img-dialog"
     aria-label={dialogLabel}
-    onclose={handleDialogClose}
-    onclick={handleDialogClick}
+    onclose={handle_dialog_close}
+    onclick={handle_dialog_click}
   >
     <div class="p-img-dialog-frame">
       <button
         type="button"
         class="p-img-dialog-close"
         aria-label={docsStrings.page.closeZoom()}
-        onclick={closeZoom}
+        onclick={close_zoom}
       >
         <svg
           width="16"

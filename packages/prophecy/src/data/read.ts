@@ -2,9 +2,9 @@ import { readFile } from 'node:fs/promises'
 
 import { parse as parse_toml, TomlError } from 'smol-toml'
 
-import type { FoundDataFile } from '#src/data/scan.ts'
-import { error } from '#src/diagnostics.ts'
-import type { Diagnostic } from '#src/diagnostics.ts'
+import type { FoundDataFile } from '#src/data/scan'
+import { error } from '#src/diagnostics'
+import type { Diagnostic } from '#src/diagnostics'
 
 export type DataRecord = Readonly<Record<string, unknown>>
 

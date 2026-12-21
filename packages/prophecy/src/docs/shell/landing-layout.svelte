@@ -8,17 +8,17 @@
   import '#src/docs/styles/prose.css'
   import type { Snippet } from 'svelte'
 
-  import type { ProphecySlots } from '#src/plugin.ts'
+  import type { ProphecySlots } from '#src/plugin'
 
-  import { resolveSlotComponent } from './helpers.ts'
+  import { resolveSlotComponent } from './helpers'
   import PageScrollbar from './page-scrollbar.svelte'
 
-  interface Props {
+  interface _Props {
     readonly slots?: ProphecySlots
     readonly children?: Snippet
   }
 
-  let { slots, children }: Props = $props()
+  let { slots, children }: _Props = $props()
 
   const DocBeforeSlot = $derived(resolveSlotComponent(slots, 'docBefore'))
   const DocAfterSlot = $derived(resolveSlotComponent(slots, 'docAfter'))

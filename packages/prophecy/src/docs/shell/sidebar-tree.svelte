@@ -9,24 +9,24 @@
   import { SvelteMap } from 'svelte/reactivity'
   import { slide } from 'svelte/transition'
 
-  import type { DocsNavNode } from '#src/docs/nav.ts'
-  import { docsStrings } from '#src/docs/strings.ts'
+  import type { DocsNavNode } from '#src/docs/nav'
+  import { docsStrings } from '#src/docs/strings'
 
-  import { treeContainsSlug } from './helpers.ts'
+  import { treeContainsSlug } from './helpers'
   import SidebarTree from './sidebar-tree.svelte'
 
-  interface Props {
+  interface _Props {
     readonly nodes: readonly DocsNavNode[]
     readonly currentSlug: string
     readonly depth?: number
     readonly onNavigate?: () => void
   }
 
-  let { nodes, currentSlug, depth = 0, onNavigate }: Props = $props()
+  let { nodes, currentSlug, depth = 0, onNavigate }: _Props = $props()
 
   const toggles = new SvelteMap<string, boolean>()
 
-  function isExpanded(node: DocsNavNode): boolean {
+  function is_expanded(node: DocsNavNode): boolean {
     const manual = toggles.get(node.slug)
 
     if (manual !== undefined) return manual
@@ -34,28 +34,28 @@
     return node.collapsed !== true
   }
 
-  function toggleGroup(node: DocsNavNode): void {
-    toggles.set(node.slug, !isExpanded(node))
+  function toggle_group(node: DocsNavNode): void {
+    toggles.set(node.slug, !is_expanded(node))
   }
 
-  function nodeTitle(node: DocsNavNode): string {
+  function node_title(node: DocsNavNode): string {
     return node.badge ? `${node.title} · ${node.badge}` : node.title
   }
 
-  function isModifiedClick(event: MouseEvent): boolean {
+  function is_modified_click(event: MouseEvent): boolean {
     return event.metaKey || event.ctrlKey || event.shiftKey || event.altKey
   }
 
-  function handleBranchClick(
+  function handle_branch_click(
     event: MouseEvent,
     node: DocsNavNode,
     active: boolean,
     expanded: boolean,
   ): void {
-    if (isModifiedClick(event)) return
+    if (is_modified_click(event)) return
     if (active && expanded) {
       event.preventDefault()
-      toggleGroup(node)
+      toggle_group(node)
       return
     }
     toggles.set(node.slug, true)
@@ -79,7 +79,7 @@
     {:else}
       {@const active = node.slug === currentSlug}
       {@const hasChildren = node.children.length > 0}
-      {@const expanded = hasChildren && isExpanded(node)}
+      {@const expanded = hasChildren && is_expanded(node)}
       <li class="p-tree-item" class:is-section={depth === 0 && hasChildren}>
         {#if hasChildren && node.href}
           <div class="p-tree-branch" class:is-active={active}>
@@ -88,9 +88,9 @@
               class="p-tree-link is-branch"
               class:is-active={active}
               aria-current={active ? 'page' : undefined}
-              title={nodeTitle(node)}
+              title={node_title(node)}
               onclick={(event) =>
-                handleBranchClick(event, node, active, expanded)}
+                handle_branch_click(event, node, active, expanded)}
             >
               <span class="p-tree-label">{node.title}</span>
               {#if node.badge}
@@ -111,7 +111,7 @@
               aria-label={docsStrings.nav.toggleSection({
                 title: node.title,
               })}
-              onclick={() => toggleGroup(node)}
+              onclick={() => toggle_group(node)}
             >
               <ChevronRight
                 size={12}
@@ -126,8 +126,8 @@
             type="button"
             class="p-tree-group"
             aria-expanded={expanded}
-            title={nodeTitle(node)}
-            onclick={() => toggleGroup(node)}
+            title={node_title(node)}
+            onclick={() => toggle_group(node)}
           >
             <span class="p-tree-label">{node.title}</span>
             {#if node.badge}
@@ -146,7 +146,7 @@
             class="p-tree-link"
             class:is-active={active}
             aria-current={active ? 'page' : undefined}
-            title={nodeTitle(node)}
+            title={node_title(node)}
             onclick={onNavigate}
           >
             <span class="p-tree-label">{node.title}</span>

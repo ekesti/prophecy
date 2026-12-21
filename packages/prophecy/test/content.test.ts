@@ -1,11 +1,11 @@
 import { describe, expect, it } from 'bun:test'
 
-import { slug_of } from '#src/content/entry.ts'
-import { extract_h1_title } from '#src/content/frontmatter.ts'
-import { find_entry, resolve_site } from '#src/resolve.ts'
-import type { Site } from '#src/resolve.ts'
+import { slug_of } from '#src/content/entry'
+import { extract_h1_title } from '#src/content/frontmatter'
+import { find_entry, resolve_site } from '#src/resolve'
+import type { Site } from '#src/resolve'
 
-import { make_site, messages, MINIMAL, MULTI } from './site.ts'
+import { make_site, messages, MINIMAL, MULTI } from './site'
 
 function slugs(site: Site | undefined, locale: string): string[] {
   return [...(site?.entries.get(locale)?.keys() ?? [])].toSorted()

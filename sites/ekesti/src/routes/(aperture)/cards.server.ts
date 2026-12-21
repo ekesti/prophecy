@@ -1,7 +1,7 @@
 import type { DataContext } from '@ekesti/prophecy'
 import { z } from 'zod'
 
-import type { LinkRow, ResolvedChannels, ResolvedPortal } from './canvas.ts'
+import type { LinkRow, ResolvedChannels, ResolvedPortal } from './canvas'
 
 export const pair = z.tuple([z.string(), z.string()])
 export const photo_id = z.enum(['forest', 'dusk'])

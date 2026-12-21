@@ -17,7 +17,7 @@ import type {
   RankedRow,
   RankResult,
   VerdictSegment,
-} from './model.ts'
+} from './model'
 import {
   create_benchmark_store,
   get_benchmark_context,
@@ -29,7 +29,7 @@ import {
   type BenchmarkPageData,
   type BenchmarkStore,
   type BenchmarkViewState,
-} from './state.svelte.ts'
+} from './state.svelte'
 
 export interface BenchmarkClientPlugin {
   readonly name: '@ekesti/prophecy-benchmark'

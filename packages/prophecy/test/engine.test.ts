@@ -11,19 +11,19 @@ import {
 } from 'node:fs/promises'
 import { join } from 'node:path'
 
-import { ensure_kit_link, resolve_adapter } from '#src/engine/adapter.ts'
+import { ensure_kit_link, resolve_adapter } from '#src/engine/adapter'
 import {
   build_kit_config,
   resolve_vite_config,
   run_build,
-} from '#src/engine/run.ts'
+} from '#src/engine/run'
 import {
   prepare_workspace,
   sync_workspace_file,
   workspace_files,
-} from '#src/engine/workspace.ts'
+} from '#src/engine/workspace'
 
-import { make_site } from './site.ts'
+import { make_site } from './site'
 
 describe('prophecy engine', () => {
   it('builds a zero-code site with only prophecy.toml and markdown content', async () => {
@@ -68,7 +68,7 @@ describe('prophecy engine', () => {
       'src/lib/banner.ts':
         'export const BANNER = "Custom Landing Banner"\n',
       'src/routes/+page.svelte':
-        '<script>import { BANNER } from "../lib/banner.ts"</script><h1>{BANNER}</h1>\n',
+        '<script>import { BANNER } from "../lib/banner"</script><h1>{BANNER}</h1>\n',
       'src/routes/+page.ts': 'export const prerender = true\n',
       'src/routes/[...path]/+page.svelte':
         '<script>let { data } = $props()</script><article data-slug={data.slug} data-badge={data.frontmatter.badge}><h1>{data.title} · {data.siteTitle}</h1></article>\n',

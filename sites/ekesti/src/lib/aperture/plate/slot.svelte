@@ -9,7 +9,7 @@
   import type { Snippet } from 'svelte'
   import type { ClassValue } from 'svelte/elements'
 
-  interface Props {
+  interface _Props {
     /**
      * The line's key: the same line across frames has the same key.
      */
@@ -22,7 +22,7 @@
     children: Snippet
   }
 
-  let { key, anchor = 'start', class: classes, children }: Props = $props()
+  let { key, anchor = 'start', class: classes, children }: _Props = $props()
 </script>
 
 <span class={['slot', anchor, classes]}

@@ -15,7 +15,7 @@
   import ChevronUp from '@lucide/svelte/icons/chevron-up'
   import type { Component } from 'svelte'
 
-  import type { Frame, Leaders, Neighbour } from '../frames/frames.ts'
+  import type { Frame, Leaders, Neighbour } from '../frames/frames'
   import Slot from '../plate/slot.svelte'
 
   const t = strings('margins', {
@@ -25,7 +25,7 @@
     step: '{cue} frame: {name}',
   })
 
-  interface Props {
+  interface _Props {
     frames: readonly Frame[]
     leaders: Leaders
     /**
@@ -36,9 +36,9 @@
     onstep: (direction: 1 | -1) => void
   }
 
-  let { frames, leaders, gated, open, onstep }: Props = $props()
+  let { frames, leaders, gated, open, onstep }: _Props = $props()
 
-  interface Side {
+  interface _Side {
     side: 'before' | 'after'
     item: Neighbour
     cue: string
@@ -48,7 +48,7 @@
 
   const current = $derived(frames[gated] ?? frames[0])
 
-  const sides: Side[] = $derived([
+  const sides: _Side[] = $derived([
     {
       side: 'before',
       item: frames[gated - 1] ?? leaders.head,

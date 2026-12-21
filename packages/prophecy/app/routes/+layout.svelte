@@ -20,7 +20,7 @@
   import { loadSearchIndex } from 'virtual:prophecy/search'
   import { slots } from 'virtual:prophecy/slots'
 
-  interface Props {
+  interface _Props {
     data: {
       readonly locale: string
       readonly homeHref: string
@@ -42,7 +42,7 @@
     children: Snippet
   }
 
-  let { data, children }: Props = $props()
+  let { data, children }: _Props = $props()
 
   $effect(() => {
     document.documentElement.lang = data.locale

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'bun:test'
 import { readFile } from 'node:fs/promises'
 
-import { render_schemas } from '../scripts/schema.ts'
+import { render_schemas } from '../scripts/schema'
 
 describe('JSON Schemas', () => {
   it('match the committed files; run `bun run schema` after changes', async () => {

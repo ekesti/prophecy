@@ -5,8 +5,8 @@ import {
   aim,
   fixed_canvas_reveal,
   plan,
-} from '#lib/aperture/motion/camera.ts'
-import { band_height, pose } from '#lib/aperture/plate/geometry.ts'
+} from '#lib/aperture/motion/camera'
+import { band_height, pose } from '#lib/aperture/plate/geometry'
 
 const GATE = aim('gate')
 const CANVAS = aim('canvas')

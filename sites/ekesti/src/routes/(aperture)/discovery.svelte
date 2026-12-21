@@ -1,21 +1,21 @@
 <script lang="ts">
   import { strings } from '@ekesti/prophecy/runtime'
 
-  import { FULL, PLATE } from '#lib/brand/mark.ts'
+  import { FULL, PLATE } from '#lib/brand/mark'
 
   const t = strings('discovery', {
     explore: 'Explore the lab',
   })
 
-  interface DiscoveryCopy {
+  interface _DiscoveryCopy {
     readonly brand: string
     readonly suffix: string
     readonly identity: readonly [string, string]
     readonly philosophy: string
   }
 
-  interface Props {
-    copy: DiscoveryCopy
+  interface _Props {
+    copy: _DiscoveryCopy
     active: boolean
     /**
      * Plate is stepped back into the canvas overview: redact the small copy
@@ -25,7 +25,7 @@
     zoom: () => void
   }
 
-  let { copy, active, canvas = false, zoom }: Props = $props()
+  let { copy, active, canvas = false, zoom }: _Props = $props()
 </script>
 
 <div class={['discovery', { canvas }]} data-roll="k-discovery">

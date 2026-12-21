@@ -4,17 +4,17 @@ import { join, relative } from 'node:path'
 import { parse as parse_toml, TomlError } from 'smol-toml'
 import type { z } from 'zod'
 
-import { error } from '#src/diagnostics.ts'
-import type { Diagnostic } from '#src/diagnostics.ts'
+import { error } from '#src/diagnostics'
+import type { Diagnostic } from '#src/diagnostics'
 import {
   collection_schema,
   docs_collection_schema,
   SPEC_FORMAT,
   spec_schema,
-} from '#src/spec/schema.ts'
-import type { CollectionSpec, RawSpec, Spec } from '#src/spec/schema.ts'
-import { validate_spec } from '#src/spec/validate.ts'
-import type { CollectionSource } from '#src/spec/validate.ts'
+} from '#src/spec/schema'
+import type { CollectionSpec, RawSpec, Spec } from '#src/spec/schema'
+import { validate_spec } from '#src/spec/validate'
+import type { CollectionSource } from '#src/spec/validate'
 
 export interface LoadedSpec {
   /**

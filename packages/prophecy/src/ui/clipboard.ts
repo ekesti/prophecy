@@ -40,7 +40,7 @@ export interface ClipboardController {
 
 const DEFAULT_RESET_MS = 1600
 
-function defaultHost(): ClipboardHost {
+function default_host(): ClipboardHost {
   return globalThis as unknown as ClipboardHost
 }
 
@@ -55,7 +55,7 @@ function defaultHost(): ClipboardHost {
  */
 export async function writeClipboard(
   text: string,
-  host: ClipboardHost = defaultHost(),
+  host: ClipboardHost = default_host(),
 ): Promise<boolean> {
   const writer = host.navigator?.clipboard
 
@@ -80,32 +80,32 @@ export function createClipboard(
   options: ClipboardOptions = {},
 ): ClipboardController {
   const resetMs = options.resetMs ?? DEFAULT_RESET_MS
-  const host = options.host ?? defaultHost()
+  const host = options.host ?? default_host()
   let copied = false
   let timer: ReturnType<typeof setTimeout> | undefined
 
-  function setCopied(next: boolean): void {
+  function set_copied(next: boolean): void {
     if (copied === next) return
     copied = next
     options.onChange?.(next)
   }
 
-  function clearTimer(): void {
+  function clear_timer(): void {
     if (timer === undefined) return
     clearTimeout(timer)
     timer = undefined
   }
 
   function reset(): void {
-    clearTimer()
-    setCopied(false)
+    clear_timer()
+    set_copied(false)
   }
 
   async function copy(text: string): Promise<boolean> {
     const ok = await writeClipboard(text, host)
 
-    clearTimer()
-    setCopied(ok)
+    clear_timer()
+    set_copied(ok)
     if (ok && resetMs > 0) {
       timer = setTimeout(reset, resetMs)
     }
@@ -118,6 +118,6 @@ export function createClipboard(
     },
     copy,
     reset,
-    destroy: clearTimer,
+    destroy: clear_timer,
   }
 }

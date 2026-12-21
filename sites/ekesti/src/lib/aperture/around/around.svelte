@@ -12,13 +12,13 @@
 
   import Preset from '#lib/presets/preset.svelte'
 
-  import { desktop_effects } from '../motion/effects.ts'
-  import { band_height, portrait, pose } from '../plate/geometry.ts'
-  import type { CanvasSpec, ExpandedContext } from '../surface.svelte.ts'
-  import { type Rect, type Region, compose } from './canvas.ts'
-  import { CELL, STEPS, dither_masks } from './dither.ts'
+  import { desktop_effects } from '../motion/effects'
+  import { band_height, portrait, pose } from '../plate/geometry'
+  import type { CanvasSpec, ExpandedContext } from '../surface.svelte'
+  import { type Rect, type Region, compose } from './canvas'
+  import { CELL, STEPS, dither_masks } from './dither'
 
-  interface Props {
+  interface _Props {
     /**
      * The plate is stepped back, without the film: the expanded view is
      * live.
@@ -36,7 +36,7 @@
     canvas?: CanvasSpec | null
   }
 
-  let { shown, expanded, canvas = null }: Props = $props()
+  let { shown, expanded, canvas = null }: _Props = $props()
 
   let transform = $state('')
 

@@ -8,23 +8,23 @@
   import ArrowRight from '@lucide/svelte/icons/arrow-right'
   import X from '@lucide/svelte/icons/x'
 
-  import { docsStrings } from '#src/docs/strings.ts'
+  import { docsStrings } from '#src/docs/strings'
 
-  import { BANNER_STORAGE_PREFIX, linkAttrs } from './helpers.ts'
-  import type { DocsBannerConfig } from './helpers.ts'
+  import { BANNER_STORAGE_PREFIX, linkAttrs } from './helpers'
+  import type { DocsBannerConfig } from './helpers'
 
-  interface Props {
+  interface _Props {
     readonly banner: DocsBannerConfig
     readonly onDismiss?: () => void
   }
 
-  let { banner, onDismiss }: Props = $props()
+  let { banner, onDismiss }: _Props = $props()
 
   let dismissed = $state(false)
 
   const storageKey = $derived(`${BANNER_STORAGE_PREFIX}${banner.id}`)
 
-  function readDismissed(key: string): boolean {
+  function read_dismissed(key: string): boolean {
     if (typeof localStorage === 'undefined') return false
     try {
       return localStorage.getItem(key) === '1'
@@ -33,7 +33,7 @@
     }
   }
 
-  function persistDismissed(key: string): void {
+  function persist_dismissed(key: string): void {
     if (typeof localStorage === 'undefined') return
     try {
       localStorage.setItem(key, '1')
@@ -42,7 +42,7 @@
     }
   }
 
-  function syncRootBannerAttr(isDismissed: boolean, id: string): void {
+  function sync_root_banner_attr(isDismissed: boolean, id: string): void {
     if (typeof document === 'undefined') return
     const { dataset } = document.documentElement
 
@@ -55,16 +55,16 @@
 
   function dismiss(): void {
     dismissed = true
-    persistDismissed(storageKey)
-    syncRootBannerAttr(true, banner.id)
+    persist_dismissed(storageKey)
+    sync_root_banner_attr(true, banner.id)
     onDismiss?.()
   }
 
   $effect(() => {
-    const next = banner.dismissible ? readDismissed(storageKey) : false
+    const next = banner.dismissible ? read_dismissed(storageKey) : false
 
     dismissed = next
-    syncRootBannerAttr(next, banner.id)
+    sync_root_banner_attr(next, banner.id)
   })
 </script>
 

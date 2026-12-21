@@ -4,10 +4,10 @@ import { GlobalFonts, createCanvas, loadImage } from '@napi-rs/canvas'
 import { error } from '@sveltejs/kit'
 import { render } from 'svelte/server'
 
-import { type Plate, load_plate } from '#lib/postcard/art.ts'
+import { type Plate, load_plate } from '#lib/postcard/art'
 import Card from '#lib/postcard/card.svelte'
-import { type Scene, formats, parse_design } from '#lib/postcard/design.ts'
-import { standalone } from '#lib/postcard/print.ts'
+import { type Scene, formats, parse_design } from '#lib/postcard/design'
+import { standalone } from '#lib/postcard/print'
 
 import type { RequestHandler } from './$types'
 

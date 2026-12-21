@@ -1,4 +1,4 @@
-import { strings } from '#src/strings/define.ts'
+import { strings } from '#src/strings/define'
 
 /**
  * Built-in translatable UI chrome strings for the Prophecy docs preset.

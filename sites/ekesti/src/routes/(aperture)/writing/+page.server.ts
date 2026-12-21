@@ -9,7 +9,7 @@ import {
   portal_schema,
   resolve_channels,
   resolve_portal,
-} from '../cards.server.ts'
+} from '../cards.server'
 import type { PageServerLoad } from './$types'
 
 const writing_schema = z.object({

@@ -77,7 +77,7 @@ const CURVES = {
   settle: '0.2,0.9,0.35,1',
 } as const
 
-type Curve = keyof typeof CURVES
+type _Curve = keyof typeof CURVES
 
 /**
  * The curves by their GSAP names, once `prepare_motion` has registered
@@ -85,7 +85,7 @@ type Curve = keyof typeof CURVES
  */
 export const EASE = Object.fromEntries(
   Object.keys(CURVES).map((name) => [name, `aperture.${name}`]),
-) as Record<Curve, string>
+) as Record<_Curve, string>
 
 let prepared = false
 
@@ -99,7 +99,7 @@ export function prepare_motion(): void {
   }
   gsap.registerPlugin(CustomEase)
   for (const [name, curve] of Object.entries(CURVES)) {
-    CustomEase.create(EASE[name as Curve], curve)
+    CustomEase.create(EASE[name as _Curve], curve)
   }
   gsap.globalTimeline.timeScale(1 / read_pace())
   prepared = true

@@ -1,8 +1,8 @@
-import { find_folder_redirect, is_docs_site } from '#src/docs/nav.ts'
-import { path_of } from '#src/i18n.ts'
-import type { Path } from '#src/i18n.ts'
-import type { Site } from '#src/resolve.ts'
-import { entry_markdown_path } from '#src/seo.ts'
+import { find_folder_redirect, is_docs_site } from '#src/docs/nav'
+import { path_of } from '#src/i18n'
+import type { Path } from '#src/i18n'
+import type { Site } from '#src/resolve'
+import { entry_markdown_path } from '#src/seo'
 
 function docs_root_path(
   site: Site,

@@ -14,24 +14,24 @@
     DocsPageMeta,
     DocsVersionLink,
     NavSection,
-  } from '#src/docs/nav.ts'
-  import type { SearchIndex } from '#src/docs/search-client.ts'
-  import { docsStrings } from '#src/docs/strings.ts'
-  import type { ProphecySlots } from '#src/plugin.ts'
-  import type { Icon, SiteLogo } from '#src/spec/schema.ts'
+  } from '#src/docs/nav'
+  import type { SearchIndex } from '#src/docs/search-client'
+  import { docsStrings } from '#src/docs/strings'
+  import type { ProphecySlots } from '#src/plugin'
+  import type { Icon, SiteLogo } from '#src/spec/schema'
   import {
     createFocusRestorer,
     getFocusable,
     lockBodyScroll,
     trapFocus,
-  } from '#src/ui/focus-trap.ts'
+  } from '#src/ui/focus-trap'
 
   import ForgeIcon from './forge-icon.svelte'
   import {
     isExternalHref,
     repoLabel,
     resolveSlotComponent,
-  } from './helpers.ts'
+  } from './helpers'
   import type {
     DocsBannerConfig,
     DocsFooterConfig,
@@ -39,18 +39,18 @@
     DocsRepoConfig,
     DocsSocialLink,
     DocsThemeConfig,
-  } from './helpers.ts'
+  } from './helpers'
   import LocaleSwitcher from './locale-switcher.svelte'
-  import { reveal } from './motion.ts'
+  import { reveal } from './motion'
   import NavRail from './nav-rail.svelte'
   import SheetEdge from './sheet-edge.svelte'
-  import { setDocsShellState } from './shell-state.ts'
+  import { setDocsShellState } from './shell-state'
   import SidebarTree from './sidebar-tree.svelte'
   import SiteBanner from './site-banner.svelte'
   import SiteFooter from './site-footer.svelte'
   import VersionSwitcher from './version-switcher.svelte'
 
-  interface Props {
+  interface _Props {
     readonly locale: string
     readonly homeHref: string
     readonly siteTitle: string
@@ -78,7 +78,7 @@
     languages: propLanguages,
     slots,
     ...chrome
-  }: Props = $props()
+  }: _Props = $props()
 
   const focusRestorer = createFocusRestorer()
 
@@ -156,7 +156,7 @@
     docsGrouped && docsCollections.some((item) => item.active),
   )
 
-  function resolveDocsRoots(): readonly DocsNavNode[] {
+  function resolve_docs_roots(): readonly DocsNavNode[] {
     if (!docsMeta) return []
     const top = docsMeta.home ? [docsMeta.home, ...docsPages] : docsPages
 
@@ -164,7 +164,7 @@
     return docsHasActiveCollection ? [] : docsTree
   }
 
-  const docsRoots = $derived(resolveDocsRoots())
+  const docsRoots = $derived(resolve_docs_roots())
   const repoAriaLabel = $derived(
     chrome.repo
       ? repoLabel(chrome.repo.url, docsStrings.footer.repository())
@@ -182,35 +182,35 @@
     }
   })
 
-  function closeMenu(): void {
+  function close_menu(): void {
     menuOpen = false
   }
 
-  function normalizeNavPath(path: string): string {
+  function normalize_nav_path(path: string): string {
     return path.replace(/\/+$/, '') || '/'
   }
 
-  function isNavItemActive(href: string): boolean {
+  function is_nav_item_active(href: string): boolean {
     if (isExternalHref(href)) return false
-    const cur = normalizeNavPath(page.url.pathname)
-    const target = normalizeNavPath(href)
-    const home = normalizeNavPath(chrome.homeHref)
+    const cur = normalize_nav_path(page.url.pathname)
+    const target = normalize_nav_path(href)
+    const home = normalize_nav_path(chrome.homeHref)
 
     if (target === home) return cur === home
     return cur === target || cur.startsWith(`${target}/`)
   }
 
-  function handleWindowKeydown(event: KeyboardEvent): void {
+  function handle_window_keydown(event: KeyboardEvent): void {
     if (!menuOpen) return
     if (event.key === 'Escape') {
       event.preventDefault()
-      closeMenu()
+      close_menu()
       return
     }
     if (event.key === 'Tab' && menuEl) trapFocus(menuEl, event)
   }
 
-  function focusMenuStart(): void {
+  function focus_menu_start(): void {
     const target = menuEl ? getFocusable(menuEl)[0] : undefined
 
     if (target) target.focus()
@@ -225,23 +225,23 @@
       return
     }
     let measured = el.getBoundingClientRect().height
-    const syncOffset = (): void => {
+    const sync_offset = (): void => {
       const next = Math.max(0, Math.round(measured - window.scrollY))
 
       if (bannerOffset !== next) bannerOffset = next
     }
-    const syncHeight = (): void => {
+    const sync_height = (): void => {
       measured = el.getBoundingClientRect().height
-      syncOffset()
+      sync_offset()
     }
-    const observer = new ResizeObserver(syncHeight)
+    const observer = new ResizeObserver(sync_height)
 
     observer.observe(el)
-    syncHeight()
-    window.addEventListener('scroll', syncOffset, { passive: true })
+    sync_height()
+    window.addEventListener('scroll', sync_offset, { passive: true })
     return () => {
       observer.disconnect()
-      window.removeEventListener('scroll', syncOffset)
+      window.removeEventListener('scroll', sync_offset)
     }
   })
 
@@ -257,7 +257,7 @@
     focusRestorer.capture()
     const releaseScroll = lockBodyScroll()
 
-    void tick().then(focusMenuStart)
+    void tick().then(focus_menu_start)
     return () => {
       releaseScroll()
       focusRestorer.restore()
@@ -265,7 +265,7 @@
   })
 </script>
 
-<svelte:window onkeydown={handleWindowKeydown} />
+<svelte:window onkeydown={handle_window_keydown} />
 
 <div
   class="p-shell"
@@ -325,7 +325,7 @@
         class="p-shell-menu-backdrop"
         transition:reveal={'scrim'}
         aria-hidden="true"
-        onclick={closeMenu}
+        onclick={close_menu}
       ></div>
       <div
         bind:this={menuEl}
@@ -344,7 +344,7 @@
             <ul class="p-shell-menu-nav">
               {#each chrome.nav as item (`${item.href}-${item.label}`)}
                 {@const external = isExternalHref(item.href)}
-                {@const active = isNavItemActive(item.href)}
+                {@const active = is_nav_item_active(item.href)}
                 <li>
                   <a
                     href={item.href}
@@ -353,7 +353,7 @@
                     class="p-shell-menu-link"
                     class:is-active={active}
                     aria-current={active ? 'true' : undefined}
-                    onclick={closeMenu}
+                    onclick={close_menu}
                   >
                     {item.label}
                   </a>
@@ -369,7 +369,7 @@
                   <SidebarTree
                     nodes={docsRoots}
                     {currentSlug}
-                    onNavigate={closeMenu}
+                    onNavigate={close_menu}
                   />
                 </div>
               {/if}
@@ -385,7 +385,7 @@
                         class="p-shell-menu-group"
                         class:is-active={item.active}
                         aria-current={item.active ? 'true' : undefined}
-                        onclick={closeMenu}
+                        onclick={close_menu}
                       >
                         {item.title}
                       </a>
@@ -393,7 +393,7 @@
                         <SidebarTree
                           nodes={items}
                           {currentSlug}
-                          onNavigate={closeMenu}
+                          onNavigate={close_menu}
                         />
                       {/if}
                     </li>

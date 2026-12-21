@@ -9,20 +9,20 @@
   import { setContext } from 'svelte'
   import type { Snippet } from 'svelte'
 
-  import type { ProphecySlots } from '#src/plugin.ts'
+  import type { ProphecySlots } from '#src/plugin'
 
-  import { resolveSlotComponent } from './helpers.ts'
+  import { resolveSlotComponent } from './helpers'
   import PageScrollbar from './page-scrollbar.svelte'
 
   const IMAGE_ZOOM_KEY = Symbol.for('prophecy:image-zoom')
 
-  interface Props {
+  interface _Props {
     readonly imageZoom?: boolean
     readonly slots?: ProphecySlots
     readonly children?: Snippet
   }
 
-  let { imageZoom = true, slots, children }: Props = $props()
+  let { imageZoom = true, slots, children }: _Props = $props()
 
   setContext(IMAGE_ZOOM_KEY, () => imageZoom)
 

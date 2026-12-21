@@ -6,8 +6,8 @@ import { pathToFileURL } from 'node:url'
 
 import type { Adapter } from '@sveltejs/kit'
 
-import { PROPHECY_ROOT } from '#src/engine/workspace.ts'
-import type { Spec } from '#src/spec/schema.ts'
+import { PROPHECY_ROOT } from '#src/engine/workspace'
+import type { Spec } from '#src/spec/schema'
 
 const ADAPTER_PACKAGES: Readonly<Record<string, string>> = {
   vercel: '@sveltejs/adapter-vercel',

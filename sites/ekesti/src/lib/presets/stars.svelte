@@ -19,7 +19,7 @@
     count: '{count} {label} on {org}',
   })
 
-  interface Props {
+  interface _Props {
     /**
      * Total stars across the organization, or `null` when unavailable.
      */
@@ -34,7 +34,7 @@
     org,
     label = t.label(),
     href = `https://github.com/${org}`,
-  }: Props = $props()
+  }: _Props = $props()
 
   const formatted = $derived(
     count === null ? '—' : new Intl.NumberFormat('en-US').format(count),

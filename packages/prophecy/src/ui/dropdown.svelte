@@ -8,17 +8,17 @@
   import ChevronDown from '@lucide/svelte/icons/chevron-down'
   import type { Snippet } from 'svelte'
 
-  interface DropdownSlotProps {
+  interface _DropdownSlotProps {
     readonly open: boolean
     readonly toggle: () => void
     readonly close: () => void
   }
 
-  interface MenuSlotProps {
+  interface _MenuSlotProps {
     readonly close: () => void
   }
 
-  interface Props {
+  interface _Props {
     readonly label: string
     readonly menuLabel?: string
     readonly open?: boolean
@@ -29,8 +29,8 @@
     readonly class?: string
     readonly triggerClass?: string
     readonly menuClass?: string
-    readonly trigger: Snippet<[DropdownSlotProps]>
-    readonly menu: Snippet<[MenuSlotProps]>
+    readonly trigger: Snippet<[_DropdownSlotProps]>
+    readonly menu: Snippet<[_MenuSlotProps]>
   }
 
   const VIEWPORT_MARGIN = 12
@@ -51,7 +51,7 @@
     menuClass = '',
     trigger,
     menu,
-  }: Props = $props()
+  }: _Props = $props()
 
   let rootEl = $state<HTMLDivElement | undefined>(undefined)
   let triggerEl = $state<HTMLButtonElement | undefined>(undefined)
@@ -67,34 +67,34 @@
   const effectiveAlign = $derived(alignOverride ?? align)
   const effectivePlacement = $derived(placementOverride ?? placement)
 
-  function isElementDisabled(el: HTMLElement): boolean {
+  function is_element_disabled(el: HTMLElement): boolean {
     if (el.getAttribute('aria-disabled') === 'true') return true
     return 'disabled' in el && Boolean((el as HTMLButtonElement).disabled)
   }
 
-  function isElementVisible(el: HTMLElement): boolean {
+  function is_element_visible(el: HTMLElement): boolean {
     if (el.hidden || el.closest('[hidden], [inert]')) return false
     const { display, visibility } = getComputedStyle(el)
 
     return display !== 'none' && visibility !== 'hidden'
   }
 
-  function isFocusableMenuItem(el: HTMLElement): boolean {
-    if (isElementDisabled(el) || !isElementVisible(el)) return false
+  function is_focusable_menu_item(el: HTMLElement): boolean {
+    if (is_element_disabled(el) || !is_element_visible(el)) return false
     return (
       el.hasAttribute('tabindex') || el.matches(NATIVE_MENUITEM_SELECTOR)
     )
   }
 
-  function getMenuItems(): HTMLElement[] {
+  function get_menu_items(): HTMLElement[] {
     if (!menuEl) return []
     return [
       ...menuEl.querySelectorAll<HTMLElement>('[role="menuitem"]'),
-    ].filter(isFocusableMenuItem)
+    ].filter(is_focusable_menu_item)
   }
 
-  function focusMenuEdge(edge: 'first' | 'last'): void {
-    const items = getMenuItems()
+  function focus_menu_edge(edge: 'first' | 'last'): void {
+    const items = get_menu_items()
 
     if (items.length === 0) return
     const target = edge === 'first' ? items[0] : items.at(-1)
@@ -102,7 +102,7 @@
     target?.focus()
   }
 
-  function nextMenuIndex(
+  function next_menu_index(
     index: number,
     delta: 1 | -1,
     length: number,
@@ -111,8 +111,8 @@
     return (index + delta + length) % length
   }
 
-  function stepMenuFocus(delta: 1 | -1): void {
-    const items = getMenuItems()
+  function step_menu_focus(delta: 1 | -1): void {
+    const items = get_menu_items()
 
     if (items.length === 0) return
     const active =
@@ -121,10 +121,10 @@
         : null
     const index = active ? items.indexOf(active) : -1
 
-    items[nextMenuIndex(index, delta, items.length)]?.focus()
+    items[next_menu_index(index, delta, items.length)]?.focus()
   }
 
-  function pickAlign(
+  function pick_align(
     preferred: 'start' | 'end',
     root: DOMRect,
     width: number,
@@ -142,7 +142,7 @@
     return startOverflow < endOverflow ? 'start' : 'end'
   }
 
-  function computeMenuShift(
+  function compute_menu_shift(
     side: 'start' | 'end',
     root: DOMRect,
     width: number,
@@ -161,7 +161,7 @@
     return Math.round(clamped - naturalLeft)
   }
 
-  function pickPlacement(
+  function pick_placement(
     preferred: 'bottom' | 'top',
     root: DOMRect,
     height: number,
@@ -179,20 +179,25 @@
     return topOverflow < bottomOverflow ? 'top' : 'bottom'
   }
 
-  function updatePosition(): void {
+  function update_position(): void {
     if (!open || !rootEl || !menuEl) return
     const rootRect = rootEl.getBoundingClientRect()
     const { width, height } = menuEl.getBoundingClientRect()
-    const nextAlign = pickAlign(align, rootRect, width, window.innerWidth)
+    const nextAlign = pick_align(align, rootRect, width, window.innerWidth)
 
     alignOverride = nextAlign
-    placementOverride = pickPlacement(
+    placementOverride = pick_placement(
       placement,
       rootRect,
       height,
       window.innerHeight,
     )
-    shiftX = computeMenuShift(nextAlign, rootRect, width, window.innerWidth)
+    shiftX = compute_menu_shift(
+      nextAlign,
+      rootRect,
+      width,
+      window.innerWidth,
+    )
   }
 
   $effect(() => {
@@ -204,12 +209,12 @@
       return
     }
     if (!menuEl) return
-    updatePosition()
+    update_position()
     if (!pendingFocus) return
     const edge = pendingFocus
 
     pendingFocus = null
-    focusMenuEdge(edge)
+    focus_menu_edge(edge)
   })
 
   function toggle(): void {
@@ -220,57 +225,57 @@
     open = false
   }
 
-  function closeAndRestore(): void {
+  function close_and_restore(): void {
     open = false
     triggerEl?.focus()
   }
 
-  function openAndFocus(edge: 'first' | 'last'): void {
+  function open_and_focus(edge: 'first' | 'last'): void {
     if (open) {
-      focusMenuEdge(edge)
+      focus_menu_edge(edge)
       return
     }
     pendingFocus = edge
     open = true
   }
 
-  function handleTriggerToggleKey(event: KeyboardEvent): void {
+  function handle_trigger_toggle_key(event: KeyboardEvent): void {
     event.preventDefault()
     if (open) {
       open = false
       return
     }
-    openAndFocus('first')
+    open_and_focus('first')
   }
 
-  function handleTriggerKeydown(event: KeyboardEvent): void {
+  function handle_trigger_keydown(event: KeyboardEvent): void {
     if (event.key === 'ArrowDown') {
       event.preventDefault()
-      openAndFocus('first')
+      open_and_focus('first')
       return
     }
     if (event.key === 'ArrowUp') {
       event.preventDefault()
-      openAndFocus('last')
+      open_and_focus('last')
       return
     }
     if (TRIGGER_TOGGLE_KEYS.has(event.key)) {
-      handleTriggerToggleKey(event)
+      handle_trigger_toggle_key(event)
     }
   }
 
   const MENU_NAV_ACTIONS: Readonly<Record<string, () => void>> = {
-    ArrowDown: () => stepMenuFocus(1),
-    ArrowUp: () => stepMenuFocus(-1),
-    Home: () => focusMenuEdge('first'),
-    End: () => focusMenuEdge('last'),
+    ArrowDown: () => step_menu_focus(1),
+    ArrowUp: () => step_menu_focus(-1),
+    Home: () => focus_menu_edge('first'),
+    End: () => focus_menu_edge('last'),
   }
 
-  function handleMenuKeydown(event: KeyboardEvent): void {
+  function handle_menu_keydown(event: KeyboardEvent): void {
     if (event.key === 'Escape') {
       event.preventDefault()
       event.stopPropagation()
-      closeAndRestore()
+      close_and_restore()
       return
     }
     if (event.key === 'Tab') {
@@ -285,22 +290,22 @@
     action()
   }
 
-  function handleWindowClick(event: MouseEvent): void {
+  function handle_window_click(event: MouseEvent): void {
     if (!open || !rootEl) return
     if (!rootEl.contains(event.target as Node | null)) open = false
   }
 
-  function handleWindowKeydown(event: KeyboardEvent): void {
+  function handle_window_keydown(event: KeyboardEvent): void {
     if (!open || event.key !== 'Escape') return
     event.preventDefault()
-    closeAndRestore()
+    close_and_restore()
   }
 </script>
 
 <svelte:window
-  onclick={handleWindowClick}
-  onkeydown={handleWindowKeydown}
-  onresize={updatePosition}
+  onclick={handle_window_click}
+  onkeydown={handle_window_keydown}
+  onresize={update_position}
 />
 
 <div
@@ -317,7 +322,7 @@
     aria-haspopup="menu"
     aria-controls={open ? menuId : undefined}
     onclick={toggle}
-    onkeydown={handleTriggerKeydown}
+    onkeydown={handle_trigger_keydown}
   >
     {@render trigger({ open, toggle, close })}
     {#if showChevron}
@@ -338,7 +343,7 @@
       style:--p-menu-shift="{shiftX}px"
       role="menu"
       aria-label={resolvedMenuLabel}
-      onkeydown={handleMenuKeydown}
+      onkeydown={handle_menu_keydown}
     >
       {@render menu({ close })}
     </ul>

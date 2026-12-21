@@ -10,9 +10,9 @@
   hole stays clear.
 -->
 <script lang="ts">
-  import { FULL, PLATE } from '#lib/brand/mark.ts'
+  import { FULL, PLATE } from '#lib/brand/mark'
 
-  interface Props {
+  interface _Props {
     /**
      * The frost is in place under the fill: in the index, or for a scene.
      */
@@ -24,7 +24,7 @@
     onzoom?: () => void
   }
 
-  let { glazed, clear, onzoom }: Props = $props()
+  let { glazed, clear, onzoom }: _Props = $props()
 </script>
 
 <div class={['glaze', 'e', 'frost', { glazed }]} aria-hidden="true"></div>

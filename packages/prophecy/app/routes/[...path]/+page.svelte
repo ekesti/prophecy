@@ -19,7 +19,7 @@
   import { components as pluginComponents } from 'virtual:prophecy/plugins/client'
   import { slots } from 'virtual:prophecy/slots'
 
-  interface DocData {
+  interface _DocData {
     readonly locale: string
     readonly slug: string
     readonly title?: string
@@ -47,7 +47,7 @@
     untranslated: 'This page is not available in your language yet.',
   })
 
-  let { data }: { readonly data: DocData } = $props()
+  let { data }: { readonly data: _DocData } = $props()
 
   setContext(PROPHECY_PAGE_DATA_KEY, () => data.pluginData ?? {})
 

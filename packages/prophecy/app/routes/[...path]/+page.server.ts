@@ -25,11 +25,11 @@ import { site } from 'virtual:prophecy/server'
 
 export const prerender = true
 
-function tocDepthOf(toc: boolean | { readonly depth: number }): number {
+function toc_depth_of(toc: boolean | { readonly depth: number }): number {
   return typeof toc === 'object' ? toc.depth : 3
 }
 
-function basePayload(slug: string, entry: Entry, fallback: boolean) {
+function base_payload(slug: string, entry: Entry, fallback: boolean) {
   const { locales } = site.spec.i18n
 
   return {
@@ -47,17 +47,17 @@ function basePayload(slug: string, entry: Entry, fallback: boolean) {
   }
 }
 
-function findCollection(id: string | undefined) {
+function find_collection(id: string | undefined) {
   return id ? site.collections.find((item) => item.id === id) : undefined
 }
 
-function siteHasSlug(): ((slug: string) => boolean) | undefined {
+function site_has_slug(): ((slug: string) => boolean) | undefined {
   const baseEntries = site.entries.get(site.spec.i18n.default)
 
   return baseEntries ? (target) => baseEntries.has(target) : undefined
 }
 
-function assetResolver(
+function asset_resolver(
   entry: Entry,
   locale: string,
 ): (rel: string) => string | undefined {
@@ -71,18 +71,18 @@ function assetResolver(
     )
 }
 
-function shouldShowToc(entry: Entry, collectionToc: unknown): boolean {
+function should_show_toc(entry: Entry, collectionToc: unknown): boolean {
   return entry.frontmatter.toc !== false && collectionToc !== false
 }
 
-function imageOf(entry: Entry): string | undefined {
+function image_of(entry: Entry): string | undefined {
   const { image, cover } = entry.frontmatter
 
   if (typeof image === 'string') return image
   return typeof cover === 'string' ? cover : undefined
 }
 
-function pageSeo(
+function page_seo(
   entry: Entry,
   locale: string,
   fallback: boolean,
@@ -96,29 +96,29 @@ function pageSeo(
     fallback,
     title,
     description,
-    image: imageOf(entry),
+    image: image_of(entry),
     breadcrumbs,
     isDocs,
   })
 }
 
-function resolvedTocDepth(
+function resolved_toc_depth(
   entry: Entry,
   collectionToc: boolean | { readonly depth: number },
 ): number {
-  return tocDepthOf(entry.frontmatter.toc ?? collectionToc)
+  return toc_depth_of(entry.frontmatter.toc ?? collectionToc)
 }
 
-async function loadDocsPage(
+async function load_docs_page(
   slug: string,
   entry: Entry,
   fallback: boolean,
   locale: string,
   raw: string,
 ) {
-  const collection = findCollection(entry.collection)
+  const collection = find_collection(entry.collection)
   const docsOptions = docsCollectionOptions(collection)
-  const showToc = shouldShowToc(entry, docsOptions.toc)
+  const showToc = should_show_toc(entry, docsOptions.toc)
   const parsed = await parseDocMarkdown(raw, {
     key: entry.key,
     collection: entry.collection,
@@ -127,13 +127,13 @@ async function loadDocsPage(
     locale,
     i18n: site.spec.i18n,
     repo: site.spec.repo,
-    hasSlug: siteHasSlug(),
-    tocDepth: resolvedTocDepth(entry, docsOptions.toc),
+    hasSlug: site_has_slug(),
+    tocDepth: resolved_toc_depth(entry, docsOptions.toc),
     stripLeadingH1: true,
     vars: site.spec.vars,
     root: site.root,
     comarkPlugins,
-    resolveAsset: assetResolver(entry, locale),
+    resolveAsset: asset_resolver(entry, locale),
   })
   const docsMeta = buildDocsPageMeta(site, entry, locale)
   const pluginData = await loadPluginPageData({
@@ -146,7 +146,7 @@ async function loadDocsPage(
   const title = entry.frontmatter.title ?? parsed.title
   const metaDescription =
     entry.frontmatter.description ?? parsed.description
-  const seo = pageSeo(
+  const seo = page_seo(
     entry,
     locale,
     fallback,
@@ -157,7 +157,7 @@ async function loadDocsPage(
   )
 
   return {
-    ...basePayload(slug, entry, fallback),
+    ...base_payload(slug, entry, fallback),
     document: parsed.document,
     title,
     description: entry.frontmatter.description,
@@ -175,7 +175,7 @@ async function loadDocsPage(
   }
 }
 
-async function loadStandalonePage(
+async function load_standalone_page(
   slug: string,
   entry: Entry,
   fallback: boolean,
@@ -191,18 +191,18 @@ async function loadStandalonePage(
     locale,
     i18n: site.spec.i18n,
     repo: site.spec.repo,
-    hasSlug: siteHasSlug(),
+    hasSlug: site_has_slug(),
     tocDepth: kind === 'page' ? 3 : 2,
     stripLeadingH1: false,
     vars: site.spec.vars,
     root: site.root,
     comarkPlugins,
-    resolveAsset: assetResolver(entry, locale),
+    resolveAsset: asset_resolver(entry, locale),
   })
   const title = entry.frontmatter.title ?? parsed.title
   const metaDescription =
     entry.frontmatter.description ?? parsed.description
-  const seo = pageSeo(
+  const seo = page_seo(
     entry,
     locale,
     fallback,
@@ -219,7 +219,7 @@ async function loadStandalonePage(
   })
 
   return {
-    ...basePayload(slug, entry, fallback),
+    ...base_payload(slug, entry, fallback),
     document: parsed.document,
     title,
     description: entry.frontmatter.description,
@@ -237,7 +237,7 @@ async function loadStandalonePage(
   }
 }
 
-async function loadPlainPage(
+async function load_plain_page(
   slug: string,
   entry: Entry,
   fallback: boolean,
@@ -245,7 +245,7 @@ async function loadPlainPage(
   raw: string,
 ) {
   const document = await parseMarkdown(raw, { plugins: comarkPlugins })
-  const seo = pageSeo(
+  const seo = page_seo(
     entry,
     locale,
     fallback,
@@ -262,7 +262,7 @@ async function loadPlainPage(
   })
 
   return {
-    ...basePayload(slug, entry, fallback),
+    ...base_payload(slug, entry, fallback),
     document,
     title: entry.frontmatter.title,
     description: entry.frontmatter.description,
@@ -280,7 +280,7 @@ async function loadPlainPage(
   }
 }
 
-async function renderEntry(
+async function render_entry(
   slug: string,
   entry: Entry,
   fallback: boolean,
@@ -289,15 +289,22 @@ async function renderEntry(
   const raw = await readFile(entry.absolute, 'utf8')
 
   if (isLandingEntry(entry)) {
-    return loadStandalonePage(slug, entry, fallback, locale, raw, 'landing')
+    return load_standalone_page(
+      slug,
+      entry,
+      fallback,
+      locale,
+      raw,
+      'landing',
+    )
   }
   if (isPageEntry(entry)) {
-    return loadStandalonePage(slug, entry, fallback, locale, raw, 'page')
+    return load_standalone_page(slug, entry, fallback, locale, raw, 'page')
   }
   if (isDocsEntry(site, entry)) {
-    return loadDocsPage(slug, entry, fallback, locale, raw)
+    return load_docs_page(slug, entry, fallback, locale, raw)
   }
-  return loadPlainPage(slug, entry, fallback, locale, raw)
+  return load_plain_page(slug, entry, fallback, locale, raw)
 }
 
 export async function load({
@@ -316,5 +323,5 @@ export async function load({
     error(404, 'Not found')
   }
 
-  return renderEntry(slug, found.entry, found.fallback, locale)
+  return render_entry(slug, found.entry, found.fallback, locale)
 }

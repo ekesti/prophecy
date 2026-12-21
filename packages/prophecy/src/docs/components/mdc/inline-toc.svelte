@@ -5,22 +5,22 @@
   `items` override, and renders `<DocsToc variant="inline" />`.
 -->
 <script lang="ts">
-  import type { TocItem } from '#src/docs/markdown.ts'
+  import type { TocItem } from '#src/docs/markdown'
   import DocsToc from '#src/docs/shell/docs-toc.svelte'
 
-  import { getTocContext } from '../toc-context.ts'
+  import { getTocContext } from '../toc-context'
 
-  interface Props {
+  interface _Props {
     readonly items?: readonly TocItem[]
     readonly depth?: number | string
     readonly class?: string
   }
 
-  let { items, depth, class: className = '' }: Props = $props()
+  let { items, depth, class: className = '' }: _Props = $props()
 
   const tocContext = getTocContext()
 
-  function parseMaxDepth(value: number | string | undefined): number {
+  function parse_max_depth(value: number | string | undefined): number {
     if (value === undefined) return 6
     const num = typeof value === 'number' ? value : Number(value)
 
@@ -28,9 +28,9 @@
     return Math.min(6, Math.max(1, Math.trunc(num)))
   }
 
-  function filterItem(item: TocItem, maxDepth: number): TocItem {
+  function filter_item(item: TocItem, maxDepth: number): TocItem {
     const children = item.children?.length
-      ? filterByDepth(item.children, maxDepth)
+      ? filter_by_depth(item.children, maxDepth)
       : []
 
     return children.length > 0
@@ -38,18 +38,18 @@
       : { id: item.id, text: item.text, depth: item.depth }
   }
 
-  function filterByDepth(
+  function filter_by_depth(
     list: readonly TocItem[],
     maxDepth: number,
   ): TocItem[] {
     return list
       .filter((item) => item.depth <= maxDepth)
-      .map((item) => filterItem(item, maxDepth))
+      .map((item) => filter_item(item, maxDepth))
   }
 
-  const maxDepth = $derived(parseMaxDepth(depth))
+  const maxDepth = $derived(parse_max_depth(depth))
   const resolvedItems = $derived(
-    filterByDepth(items ?? tocContext?.items ?? [], maxDepth),
+    filter_by_depth(items ?? tocContext?.items ?? [], maxDepth),
   )
 </script>
 

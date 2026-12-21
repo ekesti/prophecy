@@ -2,9 +2,9 @@ import type { Dirent } from 'node:fs'
 import { readdir, realpath, stat } from 'node:fs/promises'
 import { extname, join, posix, resolve as resolve_path } from 'node:path'
 
-import { parse_segment } from '#src/content/entry.ts'
-import { is_flat_locale_layout } from '#src/content/scan.ts'
-import type { MountedSource } from '#src/content/scan.ts'
+import { parse_segment } from '#src/content/entry'
+import { is_flat_locale_layout } from '#src/content/scan'
+import type { MountedSource } from '#src/content/scan'
 
 const ASSETS_DIR = '_assets'
 

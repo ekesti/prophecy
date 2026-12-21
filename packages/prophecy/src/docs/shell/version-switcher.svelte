@@ -6,18 +6,18 @@
   import Check from '@lucide/svelte/icons/check'
   import ExternalLink from '@lucide/svelte/icons/external-link'
 
-  import type { DocsVersionLink } from '#src/docs/nav.ts'
-  import { docsStrings } from '#src/docs/strings.ts'
-  import { Dropdown } from '#src/ui/index.ts'
+  import type { DocsVersionLink } from '#src/docs/nav'
+  import { docsStrings } from '#src/docs/strings'
+  import { Dropdown } from '#src/ui'
 
-  import { isExternalHref } from './helpers.ts'
+  import { isExternalHref } from './helpers'
 
-  interface Props {
+  interface _Props {
     readonly versions: readonly DocsVersionLink[]
     readonly class?: string
   }
 
-  let { versions, class: className = '' }: Props = $props()
+  let { versions, class: className = '' }: _Props = $props()
 
   const active = $derived(
     versions.find((item) => item.current) ?? versions[0],

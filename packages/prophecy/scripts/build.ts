@@ -26,16 +26,16 @@ const blueprint_core_manifest = JSON.parse(
   await readFile(join(blueprint_core_src, 'package.json'), 'utf8'),
 ) as {
   readonly type: string
-  readonly imports: { readonly '#src/*': string }
+  readonly imports: Readonly<Record<string, unknown>>
 }
 
 const vendored_toml = {
   type: plugin.type,
-  imports: { '#src/*': plugin.imports['#src/*'] },
+  imports: plugin.imports,
 }
 const vendored_blueprint_core = {
   type: blueprint_core_manifest.type,
-  imports: { '#src/*': blueprint_core_manifest.imports['#src/*'] },
+  imports: blueprint_core_manifest.imports,
 }
 
 const {
@@ -53,7 +53,7 @@ const {
 const published = {
   ...metadata,
   imports: {
-    '#src/*': manifest.imports['#src/*'],
+    ...manifest.imports,
     '#toml': './vendor/comark-toml/src/index.ts',
     '#blueprint': './vendor/blueprint-svelte/src/index.ts',
     '#blueprint-core': './vendor/blueprint-core/src/index.ts',

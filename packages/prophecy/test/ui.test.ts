@@ -4,26 +4,26 @@ import { join } from 'node:path'
 
 import { compile } from 'svelte/compiler'
 
-import { createClipboard, writeClipboard } from '#src/ui/clipboard.ts'
-import type { ClipboardHost } from '#src/ui/clipboard.ts'
+import { createClipboard, writeClipboard } from '#src/ui/clipboard'
+import type { ClipboardHost } from '#src/ui/clipboard'
 import {
   createFocusRestorer,
   getFocusable,
   lockBodyScroll,
   trapFocus,
-} from '#src/ui/focus-trap.ts'
+} from '#src/ui/focus-trap'
 import type {
   FocusableElement,
   FocusContainer,
   FocusKeyEvent,
   FocusStyleLike,
   FocusTrapHost,
-} from '#src/ui/focus-trap.ts'
-import { escapeJsonLd, jsonLdScriptTag } from '#src/ui/seo-head.ts'
+} from '#src/ui/focus-trap'
+import { escapeJsonLd, jsonLdScriptTag } from '#src/ui/seo-head'
 
 const UI_DIR = join(import.meta.dir, '../src/ui')
 
-interface MockFocusableOptions {
+interface _MockFocusableOptions {
   readonly id: string
   readonly isConnected?: boolean
   readonly tabIndex?: number
@@ -35,17 +35,17 @@ interface MockFocusableOptions {
   readonly rectCount?: number
 }
 
-interface MockFocusable extends FocusableElement {
+interface _MockFocusable extends FocusableElement {
   readonly id: string
   isConnected: boolean
   focusCount: number
 }
 
-function mockFocusable(opts: MockFocusableOptions): MockFocusable {
+function mock_focusable(opts: _MockFocusableOptions): _MockFocusable {
   const attrs = opts.attrs ?? {}
   const matches = new Set(opts.closestMatches ?? [])
   const rectCount = opts.rectCount ?? 1
-  const el: MockFocusable = {
+  const el: _MockFocusable = {
     id: opts.id,
     isConnected: opts.isConnected ?? true,
     tabIndex: opts.tabIndex,
@@ -75,7 +75,7 @@ function mockFocusable(opts: MockFocusableOptions): MockFocusable {
   return el
 }
 
-function mockContainer(nodes: readonly unknown[]): FocusContainer {
+function mock_container(nodes: readonly unknown[]): FocusContainer {
   const set = new Set(nodes)
 
   return {
@@ -88,7 +88,7 @@ function mockContainer(nodes: readonly unknown[]): FocusContainer {
   }
 }
 
-function mockKeyEvent(
+function mock_key_event(
   key: string,
   shiftKey = false,
 ): FocusKeyEvent & { prevented: boolean } {
@@ -104,7 +104,7 @@ function mockKeyEvent(
   return event
 }
 
-function mockHost(impl: (text: string) => Promise<void>): ClipboardHost {
+function mock_host(impl: (text: string) => Promise<void>): ClipboardHost {
   return {
     navigator: {
       clipboard: {
@@ -119,7 +119,7 @@ describe('ui clipboard helpers', () => {
     const written: string[] = []
     const ok = await writeClipboard(
       'hello',
-      mockHost(async (text) => {
+      mock_host(async (text) => {
         written.push(text)
       }),
     )
@@ -133,7 +133,7 @@ describe('ui clipboard helpers', () => {
     expect(
       await writeClipboard(
         'x',
-        mockHost(async () => {
+        mock_host(async () => {
           throw new Error('denied')
         }),
       ),
@@ -145,7 +145,7 @@ describe('ui clipboard helpers', () => {
     const ctrl = createClipboard({
       resetMs: 25,
       onChange: (next) => events.push(next),
-      host: mockHost(async () => {}),
+      host: mock_host(async () => {}),
     })
 
     expect(ctrl.copied).toBe(false)
@@ -162,7 +162,7 @@ describe('ui clipboard helpers', () => {
     let fail = false
     const ctrl = createClipboard({
       resetMs: 20,
-      host: mockHost(async () => {
+      host: mock_host(async () => {
         if (fail) throw new Error('blocked')
       }),
     })
@@ -179,29 +179,29 @@ describe('ui clipboard helpers', () => {
 
 describe('ui focus-trap helpers', () => {
   test('getFocusable returns visible, enabled focusable elements only', () => {
-    const first = mockFocusable({ id: 'first', tabIndex: 0 })
-    const disabled = mockFocusable({ id: 'disabled', disabled: true })
-    const ariaDisabled = mockFocusable({
+    const first = mock_focusable({ id: 'first', tabIndex: 0 })
+    const disabled = mock_focusable({ id: 'disabled', disabled: true })
+    const ariaDisabled = mock_focusable({
       id: 'aria-disabled',
       attrs: { 'aria-disabled': 'true' },
     })
-    const inertChild = mockFocusable({
+    const inertChild = mock_focusable({
       id: 'inert',
       closestMatches: ['[inert]'],
     })
-    const negTab = mockFocusable({ id: 'neg', tabIndex: -1 })
-    const hiddenProp = mockFocusable({ id: 'hidden-prop', hidden: true })
-    const hiddenCss = mockFocusable({
+    const negTab = mock_focusable({ id: 'neg', tabIndex: -1 })
+    const hiddenProp = mock_focusable({ id: 'hidden-prop', hidden: true })
+    const hiddenCss = mock_focusable({
       id: 'hidden-css',
       style: { display: 'none' },
     })
-    const invisible = mockFocusable({
+    const invisible = mock_focusable({
       id: 'invisible',
       style: { visibility: 'hidden' },
     })
-    const zeroRect = mockFocusable({ id: 'zero-rect', rectCount: 0 })
-    const second = mockFocusable({ id: 'second' })
-    const container = mockContainer([
+    const zeroRect = mock_focusable({ id: 'zero-rect', rectCount: 0 })
+    const second = mock_focusable({ id: 'second' })
+    const container = mock_container([
       first,
       disabled,
       ariaDisabled,
@@ -222,71 +222,71 @@ describe('ui focus-trap helpers', () => {
   })
 
   test('trapFocus wraps forward and backward on boundary items', () => {
-    const first = mockFocusable({ id: 'first' })
-    const middle = mockFocusable({ id: 'middle' })
-    const last = mockFocusable({ id: 'last' })
-    const container = mockContainer([first, middle, last])
+    const first = mock_focusable({ id: 'first' })
+    const middle = mock_focusable({ id: 'middle' })
+    const last = mock_focusable({ id: 'last' })
+    const container = mock_container([first, middle, last])
     const doc = { activeElement: last as unknown }
     const host: FocusTrapHost = { document: doc }
 
-    const forward = mockKeyEvent('Tab', false)
+    const forward = mock_key_event('Tab', false)
 
     trapFocus(container, forward, host)
     expect(forward.prevented).toBe(true)
     expect(first.focusCount).toBe(1)
 
     doc.activeElement = first
-    const backward = mockKeyEvent('Tab', true)
+    const backward = mock_key_event('Tab', true)
 
     trapFocus(container, backward, host)
     expect(backward.prevented).toBe(true)
     expect(last.focusCount).toBe(1)
 
     doc.activeElement = middle
-    const innerTab = mockKeyEvent('Tab', false)
+    const innerTab = mock_key_event('Tab', false)
 
     trapFocus(container, innerTab, host)
     expect(innerTab.prevented).toBe(false)
 
-    const nonTab = mockKeyEvent('Enter', false)
+    const nonTab = mock_key_event('Enter', false)
 
     trapFocus(container, nonTab, host)
     expect(nonTab.prevented).toBe(false)
   })
 
   test('trapFocus handles outside focus, container focus, and empty containers', () => {
-    const first = mockFocusable({ id: 'first' })
-    const last = mockFocusable({ id: 'last' })
-    const outside = mockFocusable({ id: 'outside' })
-    const container = mockContainer([first, last])
+    const first = mock_focusable({ id: 'first' })
+    const last = mock_focusable({ id: 'last' })
+    const outside = mock_focusable({ id: 'outside' })
+    const container = mock_container([first, last])
     const doc = { activeElement: outside as unknown }
     const host: FocusTrapHost = { document: doc }
 
-    const tabFromOutside = mockKeyEvent('Tab', false)
+    const tabFromOutside = mock_key_event('Tab', false)
 
     trapFocus(container, tabFromOutside, host)
     expect(tabFromOutside.prevented).toBe(true)
     expect(first.focusCount).toBe(1)
 
     doc.activeElement = container
-    const shiftTabFromContainer = mockKeyEvent('Tab', true)
+    const shiftTabFromContainer = mock_key_event('Tab', true)
 
     trapFocus(container, shiftTabFromContainer, host)
     expect(shiftTabFromContainer.prevented).toBe(true)
     expect(last.focusCount).toBe(1)
 
-    const empty = mockContainer([])
-    const tabEmpty = mockKeyEvent('Tab', false)
+    const empty = mock_container([])
+    const tabEmpty = mock_key_event('Tab', false)
 
     trapFocus(empty, tabEmpty, host)
     expect(tabEmpty.prevented).toBe(true)
 
-    const solo = mockFocusable({ id: 'solo' })
-    const soloContainer = mockContainer([solo])
+    const solo = mock_focusable({ id: 'solo' })
+    const soloContainer = mock_container([solo])
 
     doc.activeElement = solo
-    const soloTab = mockKeyEvent('Tab', false)
-    const soloShiftTab = mockKeyEvent('Tab', true)
+    const soloTab = mock_key_event('Tab', false)
+    const soloShiftTab = mock_key_event('Tab', true)
 
     trapFocus(soloContainer, soloTab, host)
     trapFocus(soloContainer, soloShiftTab, host)
@@ -296,8 +296,8 @@ describe('ui focus-trap helpers', () => {
   })
 
   test('createFocusRestorer captures, restores, and ignores disconnected elements', () => {
-    const trigger = mockFocusable({ id: 'trigger' })
-    const other = mockFocusable({ id: 'other' })
+    const trigger = mock_focusable({ id: 'trigger' })
+    const other = mock_focusable({ id: 'other' })
     const doc = { activeElement: trigger as unknown }
     const host: FocusTrapHost = { document: doc }
     const restorer = createFocusRestorer(host)
@@ -398,7 +398,7 @@ describe('ui dropdown.svelte contract', () => {
     expect(source).toContain('.p-dropdown-menu.is-top')
     expect(source).toContain('bottom: calc(100% + 0.5rem);')
     expect(source).toContain('top: auto;')
-    expect(source).toContain('pickPlacement')
+    expect(source).toContain('pick_placement')
     expect(source).toMatch(
       /@media \(prefers-reduced-motion: reduce\)[\s\S]*\.p-dropdown-caret[\s\S]*transition:\s*none;/,
     )

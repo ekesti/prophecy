@@ -11,33 +11,33 @@
   import X from '@lucide/svelte/icons/x'
   import { tick } from 'svelte'
 
-  import { search_docs as searchDocs } from '#src/docs/search-client.ts'
-  import type { SearchIndex } from '#src/docs/search-client.ts'
-  import { docsStrings } from '#src/docs/strings.ts'
+  import { search_docs as searchDocs } from '#src/docs/search-client'
+  import type { SearchIndex } from '#src/docs/search-client'
+  import { docsStrings } from '#src/docs/strings'
+  import { KbdChip } from '#src/ui'
   import {
     createFocusRestorer,
     lockBodyScroll,
     trapFocus,
-  } from '#src/ui/focus-trap.ts'
-  import { KbdChip } from '#src/ui/index.ts'
+  } from '#src/ui/focus-trap'
 
-  import { isEditableTarget, sliceSnippetSegments } from './helpers.ts'
-  import { reveal } from './motion.ts'
+  import { isEditableTarget, sliceSnippetSegments } from './helpers'
+  import { reveal } from './motion'
 
-  type SearchLoader = (locale: string) => Promise<SearchIndex>
+  type _SearchLoader = (locale: string) => Promise<SearchIndex>
 
-  interface CollectionOption {
+  interface _CollectionOption {
     readonly id: string
     readonly title: string
   }
 
-  interface HotModuleLike {
+  interface _HotModuleLike {
     readonly dispose?: (cb: () => void) => void
     readonly on?: (event: string, cb: () => void) => void
   }
 
   const indexCache = new Map<string, SearchIndex>()
-  const { hot } = import.meta as { readonly hot?: HotModuleLike }
+  const { hot } = import.meta as { readonly hot?: _HotModuleLike }
 
   if (hot) {
     hot.dispose?.(() => {
@@ -48,9 +48,9 @@
     })
   }
 
-  function addCollection(
+  function add_collection(
     seen: Set<string>,
-    out: CollectionOption[],
+    out: _CollectionOption[],
     id: string | undefined,
     title: string | undefined,
   ): void {
@@ -59,23 +59,23 @@
     out.push({ id, title: title ?? id })
   }
 
-  function extractCollections(
+  function extract_collections(
     input: SearchIndex | undefined,
-  ): readonly CollectionOption[] {
+  ): readonly _CollectionOption[] {
     if (!input) return []
     const seen = new Set<string>()
-    const out: CollectionOption[] = []
+    const out: _CollectionOption[] = []
 
     for (const record of input.records) {
-      addCollection(seen, out, record.collection, record.collectionTitle)
+      add_collection(seen, out, record.collection, record.collectionTitle)
     }
     return out
   }
 
-  interface Props {
+  interface _Props {
     open?: boolean
     readonly locale: string
-    readonly loadIndex?: SearchLoader
+    readonly loadIndex?: _SearchLoader
     readonly onClose?: () => void
   }
 
@@ -84,7 +84,7 @@
     locale,
     loadIndex,
     onClose,
-  }: Props = $props()
+  }: _Props = $props()
 
   const uid = $props.id()
   const listboxId = `${uid}-listbox`
@@ -101,7 +101,7 @@
   let listEl = $state<HTMLUListElement | undefined>(undefined)
 
   const trimmed = $derived(query.trim())
-  const collections = $derived(extractCollections(searchData))
+  const collections = $derived(extract_collections(searchData))
   const hasRecords = $derived((searchData?.records.length ?? 0) > 0)
   const hits = $derived(
     trimmed && searchData
@@ -117,7 +117,7 @@
   const activeOptionId = $derived(
     hits.length > 0 ? `${uid}-opt-${activeIndex}` : undefined,
   )
-  function queryStatusText(term: string, count: number): string {
+  function query_status_text(term: string, count: number): string {
     if (!term) return ''
     if (count === 0) return docsStrings.search.noResults({ query: term })
     return docsStrings.search.resultsCount({ count: String(count) })
@@ -126,7 +126,7 @@
   const liveStatus = $derived.by(() => {
     if (loadError) return docsStrings.search.loadError()
     if (loading && !hasRecords) return docsStrings.search.loading()
-    return queryStatusText(trimmed, hits.length)
+    return query_status_text(trimmed, hits.length)
   })
 
   function close(): void {
@@ -134,12 +134,12 @@
     onClose?.()
   }
 
-  function openModal(): void {
+  function open_modal(): void {
     open = true
   }
 
-  async function fetchIndex(
-    loader: SearchLoader,
+  async function fetch_index(
+    loader: _SearchLoader,
     targetLocale: string,
   ): Promise<void> {
     loading = true
@@ -156,7 +156,7 @@
     }
   }
 
-  async function ensureIndex(
+  async function ensure_index(
     targetLocale: string,
     force = false,
   ): Promise<void> {
@@ -167,10 +167,10 @@
       loadError = false
       return
     }
-    if (loadIndex) await fetchIndex(loadIndex, targetLocale)
+    if (loadIndex) await fetch_index(loadIndex, targetLocale)
   }
 
-  function scrollActiveIntoView(): void {
+  function scroll_active_into_view(): void {
     const el = listEl?.querySelector<HTMLElement>(
       `a[data-hit-index="${activeIndex}"]`,
     )
@@ -178,13 +178,13 @@
     el?.scrollIntoView({ block: 'nearest' })
   }
 
-  function setActiveIndex(next: number): void {
+  function set_active_index(next: number): void {
     if (hits.length === 0) return
     activeIndex = (next + hits.length) % hits.length
-    scrollActiveIntoView()
+    scroll_active_into_view()
   }
 
-  function activateCurrent(): void {
+  function activate_current(): void {
     const link = listEl?.querySelector<HTMLAnchorElement>(
       `a[data-hit-index="${activeIndex}"]`,
     )
@@ -194,13 +194,13 @@
     close()
   }
 
-  function isPaletteShortcut(event: KeyboardEvent): boolean {
+  function is_palette_shortcut(event: KeyboardEvent): boolean {
     return (
       (event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k'
     )
   }
 
-  function isSlashShortcut(event: KeyboardEvent): boolean {
+  function is_slash_shortcut(event: KeyboardEvent): boolean {
     return (
       event.key === '/' &&
       !event.metaKey &&
@@ -210,18 +210,18 @@
     )
   }
 
-  function toggleModal(): void {
+  function toggle_modal(): void {
     if (open) close()
-    else openModal()
+    else open_modal()
   }
 
-  function handleClosedKeydown(event: KeyboardEvent): void {
-    if (!isSlashShortcut(event)) return
+  function handle_closed_keydown(event: KeyboardEvent): void {
+    if (!is_slash_shortcut(event)) return
     event.preventDefault()
-    openModal()
+    open_modal()
   }
 
-  function handleOpenKeydown(event: KeyboardEvent): void {
+  function handle_open_keydown(event: KeyboardEvent): void {
     if (event.key === 'Escape') {
       event.preventDefault()
       close()
@@ -230,17 +230,17 @@
     if (event.key === 'Tab' && dialogEl) trapFocus(dialogEl, event)
   }
 
-  function handleWindowKeydown(event: KeyboardEvent): void {
-    if (isPaletteShortcut(event)) {
+  function handle_window_keydown(event: KeyboardEvent): void {
+    if (is_palette_shortcut(event)) {
       event.preventDefault()
-      toggleModal()
+      toggle_modal()
       return
     }
-    if (open) handleOpenKeydown(event)
-    else handleClosedKeydown(event)
+    if (open) handle_open_keydown(event)
+    else handle_closed_keydown(event)
   }
 
-  function resolveInputMove(key: string): number | undefined {
+  function resolve_input_move(key: string): number | undefined {
     if (key === 'ArrowDown') return activeIndex + 1
     if (key === 'ArrowUp') return activeIndex - 1
     if (key === 'Home') return 0
@@ -248,18 +248,18 @@
     return undefined
   }
 
-  function handleInputKeydown(event: KeyboardEvent): void {
+  function handle_input_keydown(event: KeyboardEvent): void {
     if (event.key === 'Enter') {
       event.preventDefault()
-      activateCurrent()
+      activate_current()
       return
     }
     if (hits.length === 0) return
-    const next = resolveInputMove(event.key)
+    const next = resolve_input_move(event.key)
 
     if (next === undefined) return
     event.preventDefault()
-    setActiveIndex(next)
+    set_active_index(next)
   }
 
   $effect(() => {
@@ -268,7 +268,7 @@
     const releaseScroll = lockBodyScroll()
     const currentLocale = locale
 
-    void ensureIndex(currentLocale)
+    void ensure_index(currentLocale)
     void tick().then(() => {
       inputEl?.focus()
       inputEl?.select()
@@ -291,7 +291,7 @@
   })
 </script>
 
-<svelte:window onkeydown={handleWindowKeydown} />
+<svelte:window onkeydown={handle_window_keydown} />
 
 {#if open}
   <div class="p-search-backdrop">
@@ -335,7 +335,7 @@
           aria-label={docsStrings.search.placeholder()}
           autocomplete="off"
           spellcheck="false"
-          onkeydown={handleInputKeydown}
+          onkeydown={handle_input_keydown}
         />
         {#if query}
           <button
@@ -401,7 +401,7 @@
               type="button"
               class="p-search-retry"
               onclick={() => {
-                void ensureIndex(locale, true)
+                void ensure_index(locale, true)
               }}
             >
               {docsStrings.search.retry()}

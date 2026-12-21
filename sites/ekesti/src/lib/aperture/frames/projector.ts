@@ -1,8 +1,8 @@
 import type { onNavigate } from '$app/navigation'
 
-import { type Frame, section_of } from './frames.ts'
+import { type Frame, section_of } from './frames'
 
-type Navigation = Parameters<Parameters<typeof onNavigate>[0]>[0]
+type _Navigation = Parameters<Parameters<typeof onNavigate>[0]>[0]
 
 /**
  * The frame a URL belongs to, by its first path segment: the root is the
@@ -37,7 +37,7 @@ export interface Gate {
  */
 export function project(
   frames: readonly Frame[],
-  navigation: Navigation,
+  navigation: _Navigation,
   gate: Gate | undefined,
 ): Promise<void> | void {
   const travel = crossing(frames, navigation)
@@ -59,7 +59,7 @@ export function project(
  */
 function crossing(
   frames: readonly Frame[],
-  navigation: Navigation,
+  navigation: _Navigation,
 ): [Frame, Frame] | undefined {
   const [from, to] = [navigation.from, navigation.to].map((end) =>
     frame_of(frames, end?.url),

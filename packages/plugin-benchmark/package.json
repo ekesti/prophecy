@@ -7,7 +7,14 @@
   "type": "module",
   "sideEffects": false,
   "imports": {
-    "#src/*": "./src/*"
+    "#src": "./src/index.ts",
+    "#src/state.svelte": "./src/state.svelte.ts",
+    "#src/*.svelte": "./src/*.svelte",
+    "#src/*": [
+      "./src/*.ts",
+      "./src/*/index.ts",
+      "./src/*"
+    ]
   },
   "exports": {
     ".": "./src/index.ts",

@@ -10,7 +10,7 @@
 
   import './presets.css'
 
-  interface Props {
+  interface _Props {
     code: string
     name: string
     text: string
@@ -21,7 +21,7 @@
     meta: string
   }
 
-  let { code, name, text, version, meta }: Props = $props()
+  let { code, name, text, version, meta }: _Props = $props()
 </script>
 
 <article class="preset repo">

@@ -1,16 +1,9 @@
 import { gsap } from 'gsap'
 
-import { HOLE, PLATE } from '#lib/brand/mark.ts'
+import { HOLE, PLATE } from '#lib/brand/mark'
 
-import {
-  EASE,
-  TIMING,
-  finished,
-  lerp,
-  wait,
-  zoom,
-} from '../motion/motion.ts'
-import { pose } from '../plate/geometry.ts'
+import { EASE, TIMING, finished, lerp, wait, zoom } from '../motion/motion'
+import { pose } from '../plate/geometry'
 
 /**
  * The intro overlay's parts, drawn by intro.svelte: a cover in the ground's

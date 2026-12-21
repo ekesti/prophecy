@@ -1,7 +1,7 @@
-import { slug_of } from '#src/content/entry.ts'
-import type { FoundFile } from '#src/content/scan.ts'
-import { error } from '#src/diagnostics.ts'
-import type { Diagnostic } from '#src/diagnostics.ts'
+import { slug_of } from '#src/content/entry'
+import type { FoundFile } from '#src/content/scan'
+import { error } from '#src/diagnostics'
+import type { Diagnostic } from '#src/diagnostics'
 
 function group_by_locale(
   files: readonly FoundFile[],

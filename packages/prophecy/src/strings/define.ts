@@ -1,4 +1,4 @@
-import { resolve_string } from '#src/runtime.ts'
+import { resolve_string } from '#src/runtime'
 
 /**
  * Extracts `{param}` placeholder names from a template literal type.

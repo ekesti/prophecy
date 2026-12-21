@@ -1,12 +1,12 @@
 import { describe, expect, it, mock } from 'bun:test'
-import { readFileSync } from 'node:fs'
+import { existsSync, readFileSync } from 'node:fs'
 import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 
 import type { MarkdownDocument } from 'comark'
 
-import { loadPageBenchmarks, resolveBenchmarkPath } from '#src/data.ts'
+import { loadPageBenchmarks, resolveBenchmarkPath } from '#src/data'
 import {
   build_bar_rows,
   compute_verdict,
@@ -16,13 +16,13 @@ import {
   rank_of,
   resolve_series_color,
   type BenchmarkDataset,
-} from '#src/model.ts'
-import serverDefault, { benchmarkServerPlugin } from '#src/server.ts'
+} from '#src/model'
+import serverDefault, { benchmarkServerPlugin } from '#src/server'
 import {
   create_benchmark_store,
   datasets_from_page_data,
   resolve_benchmark_dataset,
-} from '#src/state.svelte.ts'
+} from '#src/state.svelte'
 
 const SAMPLE: BenchmarkDataset = {
   frameworks: ['etch', 'nsh', 'other'],
@@ -266,8 +266,8 @@ describe('benchmarkPlugin export', () => {
       default: stub,
     }))
 
-    const clientMod = await import('#src/client.ts')
-    const mod = await import('#src/index.ts')
+    const clientMod = await import('#src/client')
+    const mod = await import('#src')
     const { benchmarkPlugin } = mod
 
     expect(clientMod.default).toBe(clientMod.benchmarkClientPlugin)
@@ -339,10 +339,14 @@ describe('benchmarkPlugin export', () => {
   it('keeps src/client.ts and its transitive module graph 100% browser-pure (zero node:* imports)', () => {
     const srcDir = join(import.meta.dir, '..', 'src')
     const visited = new Set<string>()
+    const resolve_local = (rel: string): string =>
+      existsSync(join(srcDir, rel)) ? rel : `${rel}.ts`
     const visit = (rel: string): void => {
-      if (visited.has(rel)) return
-      visited.add(rel)
-      const source = readFileSync(join(srcDir, rel), 'utf8')
+      const target = resolve_local(rel)
+
+      if (visited.has(target)) return
+      visited.add(target)
+      const source = readFileSync(join(srcDir, target), 'utf8')
 
       expect(source).not.toMatch(/['"]node:[^'"]+['"]/)
       for (const match of source.matchAll(/from\s+['"](\.\/[^'"]+)['"]/g)) {

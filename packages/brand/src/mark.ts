@@ -1,4 +1,4 @@
-import { EKESTI_PALETTE } from '#src/palette.ts'
+import { EKESTI_PALETTE } from '#src/palette'
 
 /**
  * The Ekesti mark from the source vectors: the E with the K cut as a notch,
@@ -59,11 +59,11 @@ export interface EkestiMarkSvgOptions {
   readonly square?: boolean
 }
 
-function encodeSvgDataUri(svg: string): string {
+function encode_svg_data_uri(svg: string): string {
   return `data:image/svg+xml,${encodeURIComponent(svg)}`
 }
 
-function resolveStroke(options: EkestiMarkSvgOptions): {
+function resolve_stroke(options: EkestiMarkSvgOptions): {
   readonly attr: string
   readonly width: number
 } {
@@ -76,13 +76,13 @@ function resolveStroke(options: EkestiMarkSvgOptions): {
   }
 }
 
-function buildBadgeRect(
+function build_badge_rect(
   width: number,
   height: number,
   options: EkestiMarkSvgOptions,
 ): string {
   if (!options.bg) return ''
-  const stroke = resolveStroke(options)
+  const stroke = resolve_stroke(options)
   const inset = stroke.width / 2
   const radius = options.radius ?? DEFAULT_BADGE_RADIUS
   const rectW = width - stroke.width
@@ -91,14 +91,14 @@ function buildBadgeRect(
   return `<rect x="${inset}" y="${inset}" width="${rectW}" height="${rectH}" rx="${radius}" fill="${options.bg}"${stroke.attr}/>`
 }
 
-function buildMarkPath(tx: number, ty: number, fill: string): string {
+function build_mark_path(tx: number, ty: number, fill: string): string {
   const transform =
     tx !== 0 || ty !== 0 ? ` transform="translate(${tx} ${ty})"` : ''
 
   return `<path${transform} fill="${fill}" fill-rule="evenodd" d="${EKESTI_MARK}"/>`
 }
 
-function resolveViewBox(options: EkestiMarkSvgOptions): {
+function resolve_view_box(options: EkestiMarkSvgOptions): {
   readonly width: number
   readonly height: number
 } {
@@ -117,11 +117,11 @@ function resolveViewBox(options: EkestiMarkSvgOptions): {
  * optionally framed inside a rounded ink badge.
  */
 export function ekestiMarkSvg(options: EkestiMarkSvgOptions = {}): string {
-  const { width, height } = resolveViewBox(options)
+  const { width, height } = resolve_view_box(options)
   const tx = (width - EKESTI_MARK_SIZE.width) / 2
   const ty = (height - EKESTI_MARK_SIZE.height) / 2
-  const badge = buildBadgeRect(width, height, options)
-  const path = buildMarkPath(tx, ty, options.fill ?? 'currentColor')
+  const badge = build_badge_rect(width, height, options)
+  const path = build_mark_path(tx, ty, options.fill ?? 'currentColor')
 
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${width} ${height}">${badge}${path}</svg>`
 }
@@ -145,7 +145,7 @@ export function ekestiFaviconDataUri(
     ...options,
   })
 
-  return encodeSvgDataUri(svg)
+  return encode_svg_data_uri(svg)
 }
 
 /**
@@ -160,5 +160,5 @@ export function ekestiLogoDataUri(
     ...options,
   })
 
-  return encodeSvgDataUri(svg)
+  return encode_svg_data_uri(svg)
 }

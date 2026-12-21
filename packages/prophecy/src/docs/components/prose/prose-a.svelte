@@ -8,7 +8,7 @@
 
   import Icon from '../icon.svelte'
 
-  interface Props {
+  interface _Props {
     readonly href?: string
     readonly target?: string
     readonly rel?: string
@@ -24,7 +24,7 @@
     class: className = '',
     children,
     ...rest
-  }: Props = $props()
+  }: _Props = $props()
 
   const isExternal = $derived(target === '_blank')
   const resolvedRel = $derived(

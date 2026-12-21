@@ -9,15 +9,15 @@
 <script lang="ts">
   import { strings } from '@ekesti/prophecy/runtime'
 
-  import type { Frame } from '../frames/frames.ts'
-  import { FILM } from './geometry.ts'
+  import type { Frame } from '../frames/frames'
+  import { FILM } from './geometry'
   import Page from './page.svelte'
 
   const t = strings('film', {
     nav: 'Frames',
   })
 
-  interface Props {
+  interface _Props {
     frames: readonly Frame[]
     /**
      * The page's own frame, in the gate when the film is at rest.
@@ -37,7 +37,7 @@
     open,
     onchoose,
     element = $bindable(),
-  }: Props = $props()
+  }: _Props = $props()
 </script>
 
 {#snippet leader(mark: 'Start' | 'End', stock: string)}

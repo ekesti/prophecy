@@ -22,13 +22,13 @@
     | 'diagram'
     | 'code'
 
-  interface Props {
+  interface _Props {
     readonly name: IconName
     readonly size?: number
     readonly class?: string
   }
 
-  let { name, size = 15, class: className = '' }: Props = $props()
+  let { name, size = 15, class: className = '' }: _Props = $props()
 </script>
 
 <svg

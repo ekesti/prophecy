@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'bun:test'
 import { join, resolve } from 'node:path'
 
-import { check_content } from '#src/commands/check-content.ts'
-import { is_app_override } from '#src/engine/workspace.ts'
-import { load_site, resolve_site } from '#src/resolve.ts'
+import { check_content } from '#src/commands/check-content'
+import { is_app_override } from '#src/engine/workspace'
+import { load_site, resolve_site } from '#src/resolve'
 import {
   prophecy,
   serializePluginsClient,
@@ -16,9 +16,9 @@ import {
   VIRTUAL_PLUGINS_SERVER_ID,
   VIRTUAL_SLOTS_ID,
   VIRTUAL_THEME_ID,
-} from '#src/vite.ts'
+} from '#src/vite'
 
-import { make_site, MINIMAL } from './site.ts'
+import { make_site, MINIMAL } from './site'
 
 const EKESTI_BRAND_ENTRY = resolve(
   import.meta.dir,

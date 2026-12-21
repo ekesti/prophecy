@@ -8,23 +8,23 @@
   import type { Attachment } from 'svelte/attachments'
   import { prefersReducedMotion } from 'svelte/motion'
 
-  import type { Scene } from '../frames/frames.ts'
-  import { desktop_effects } from '../motion/effects.ts'
-  import type { GlyphBackdrop } from './renderer.ts'
-  import { PHOTOS, PRINTS } from './scenes.ts'
+  import type { Scene } from '../frames/frames'
+  import { desktop_effects } from '../motion/effects'
+  import type { GlyphBackdrop } from './renderer'
+  import { PHOTOS, PRINTS } from './scenes'
 
-  interface Props {
+  interface _Props {
     scene: Scene
   }
 
-  let { scene }: Props = $props()
+  let { scene }: _Props = $props()
 
   let renderer = $state.raw<GlyphBackdrop>()
   let fallback = $state(false)
 
   const mount: Attachment<HTMLCanvasElement> = (canvas) => {
     let gone = false
-    void import('./renderer.ts').then(({ GlyphBackdrop }) => {
+    void import('./renderer').then(({ GlyphBackdrop }) => {
       if (gone) {
         return
       }

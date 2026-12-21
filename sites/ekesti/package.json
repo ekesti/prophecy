@@ -4,7 +4,17 @@
   "license": "AGPL-3.0-only",
   "type": "module",
   "imports": {
-    "#lib/*": "./src/lib/*"
+    "#lib/aperture": "./src/lib/aperture/index.ts",
+    "#lib/aperture/surface.svelte": "./src/lib/aperture/surface.svelte.ts",
+    "#lib/presets": "./src/lib/presets/index.ts",
+    "#lib/*.css": "./src/lib/*.css",
+    "#lib/*.svelte": "./src/lib/*.svelte",
+    "#lib/*.webp": "./src/lib/*.webp",
+    "#lib/*": [
+      "./src/lib/*.ts",
+      "./src/lib/*/index.ts",
+      "./src/lib/*"
+    ]
   },
   "scripts": {
     "dev": "prophecy dev",

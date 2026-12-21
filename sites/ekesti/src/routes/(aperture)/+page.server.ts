@@ -1,7 +1,7 @@
 import { data } from '@ekesti/prophecy'
 import { z } from 'zod'
 
-import { fetch_members, fetch_org_stars } from '#lib/server/github.ts'
+import { fetch_members, fetch_org_stars } from '#lib/server/github'
 
 import type { PageServerLoad } from './$types'
 import {
@@ -13,7 +13,7 @@ import {
   portal_schema,
   resolve_channels,
   resolve_portal,
-} from './cards.server.ts'
+} from './cards.server'
 
 const observation_schema = z.object({
   site: z.union([z.literal(0), z.literal(1), z.literal(2)]),

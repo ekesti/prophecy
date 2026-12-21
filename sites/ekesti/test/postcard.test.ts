@@ -9,14 +9,9 @@ import {
   link,
   original,
   parse_design,
-} from '#lib/postcard/design.ts'
-import type { Design } from '#lib/postcard/design.ts'
-import {
-  headline,
-  layout,
-  picture,
-  standalone,
-} from '#lib/postcard/print.ts'
+} from '#lib/postcard/design'
+import type { Design } from '#lib/postcard/design'
+import { headline, layout, picture, standalone } from '#lib/postcard/print'
 
 describe('postcard links', () => {
   it('keeps default URLs short and preserves empty and multiline fields', () => {

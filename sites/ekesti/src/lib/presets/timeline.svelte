@@ -7,12 +7,12 @@
 <script lang="ts">
   import './presets.css'
 
-  interface Props {
+  interface _Props {
     label: string
     entries: readonly (readonly [string, string])[]
   }
 
-  let { label, entries }: Props = $props()
+  let { label, entries }: _Props = $props()
 </script>
 
 <article class="preset timeline">

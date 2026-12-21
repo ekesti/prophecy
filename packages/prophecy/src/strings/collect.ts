@@ -2,14 +2,14 @@ import { readdir, readFile } from 'node:fs/promises'
 import { join, relative } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-import type { DataFile, DataRecord } from '#src/data/read.ts'
-import { error, warn } from '#src/diagnostics.ts'
-import type { Diagnostic } from '#src/diagnostics.ts'
-import { is_docs_site } from '#src/docs/nav.ts'
-import { APP_DIR } from '#src/engine/workspace.ts'
-import { resolve_site } from '#src/resolve.ts'
-import type { Site } from '#src/resolve.ts'
-import { extract_placeholders } from '#src/strings/define.ts'
+import type { DataFile, DataRecord } from '#src/data/read'
+import { error, warn } from '#src/diagnostics'
+import type { Diagnostic } from '#src/diagnostics'
+import { is_docs_site } from '#src/docs/nav'
+import { APP_DIR } from '#src/engine/workspace'
+import { resolve_site } from '#src/resolve'
+import type { Site } from '#src/resolve'
+import { extract_placeholders } from '#src/strings/define'
 
 /**
  * One string or `{param}` template discovered from a `strings(...)` call in

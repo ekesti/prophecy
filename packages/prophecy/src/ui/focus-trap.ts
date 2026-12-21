@@ -82,7 +82,7 @@ export interface FocusRestorer {
   restore(): boolean
 }
 
-interface ScrollLockState {
+interface _ScrollLockState {
   count: number
   readonly previousOverflow: string
 }
@@ -104,13 +104,13 @@ const FOCUSABLE_SELECTOR = [
   '[tabindex]:not([tabindex="-1"])',
 ].join(', ')
 
-const scrollLocks = new WeakMap<object, ScrollLockState>()
+const scrollLocks = new WeakMap<object, _ScrollLockState>()
 
-function defaultHost(): FocusTrapHost {
+function default_host(): FocusTrapHost {
   return globalThis as unknown as FocusTrapHost
 }
 
-function isFocusableCandidate(value: unknown): value is FocusableElement {
+function is_focusable_candidate(value: unknown): value is FocusableElement {
   return (
     typeof value === 'object' &&
     value !== null &&
@@ -118,25 +118,25 @@ function isFocusableCandidate(value: unknown): value is FocusableElement {
   )
 }
 
-function readAttr(el: FocusableElement, name: string): string | null {
+function read_attr(el: FocusableElement, name: string): string | null {
   return el.getAttribute ? el.getAttribute(name) : null
 }
 
-function isDisabled(el: FocusableElement): boolean {
-  if (el.disabled === true || readAttr(el, 'aria-disabled') === 'true') {
+function is_disabled(el: FocusableElement): boolean {
+  if (el.disabled === true || read_attr(el, 'aria-disabled') === 'true') {
     return true
   }
   return Boolean(el.closest?.('fieldset[disabled], [inert]'))
 }
 
-function hasNegativeTabIndex(el: FocusableElement): boolean {
+function has_negative_tab_index(el: FocusableElement): boolean {
   if (typeof el.tabIndex === 'number' && el.tabIndex < 0) return true
-  const raw = readAttr(el, 'tabindex')
+  const raw = read_attr(el, 'tabindex')
 
   return raw !== null && Number(raw) < 0
 }
 
-function isStyleHidden(style: FocusStyleLike | undefined): boolean {
+function is_style_hidden(style: FocusStyleLike | undefined): boolean {
   if (!style) return false
   return (
     style.display === 'none' ||
@@ -145,31 +145,34 @@ function isStyleHidden(style: FocusStyleLike | undefined): boolean {
   )
 }
 
-function hasZeroClientRects(el: FocusableElement): boolean {
+function has_zero_client_rects(el: FocusableElement): boolean {
   const rects = el.getClientRects?.()
 
   return rects !== undefined && rects.length === 0
 }
 
-function isHiddenByCss(el: FocusableElement, host: FocusTrapHost): boolean {
-  const computed = host.getComputedStyle?.(el)
-
-  if (isStyleHidden(computed ?? el.style)) return true
-  return hasZeroClientRects(el)
-}
-
-function isHiddenAttribute(el: FocusableElement): boolean {
-  if (el.hidden === true || readAttr(el, 'hidden') !== null) return true
-  return Boolean(el.closest?.('[hidden]'))
-}
-
-function isVisibleFocusable(
+function is_hidden_by_css(
   el: FocusableElement,
   host: FocusTrapHost,
 ): boolean {
-  if (isDisabled(el) || hasNegativeTabIndex(el)) return false
-  if (isHiddenAttribute(el)) return false
-  return !isHiddenByCss(el, host)
+  const computed = host.getComputedStyle?.(el)
+
+  if (is_style_hidden(computed ?? el.style)) return true
+  return has_zero_client_rects(el)
+}
+
+function is_hidden_attribute(el: FocusableElement): boolean {
+  if (el.hidden === true || read_attr(el, 'hidden') !== null) return true
+  return Boolean(el.closest?.('[hidden]'))
+}
+
+function is_visible_focusable(
+  el: FocusableElement,
+  host: FocusTrapHost,
+): boolean {
+  if (is_disabled(el) || has_negative_tab_index(el)) return false
+  if (is_hidden_attribute(el)) return false
+  return !is_hidden_by_css(el, host)
 }
 
 /**
@@ -183,19 +186,19 @@ function isVisibleFocusable(
  */
 export function getFocusable<T extends FocusableElement = FocusableElement>(
   container: FocusContainer,
-  host: FocusTrapHost = defaultHost(),
+  host: FocusTrapHost = default_host(),
 ): T[] {
   const result: T[] = []
 
   for (const node of container.querySelectorAll(FOCUSABLE_SELECTOR)) {
-    if (isFocusableCandidate(node) && isVisibleFocusable(node, host)) {
+    if (is_focusable_candidate(node) && is_visible_focusable(node, host)) {
       result.push(node as T)
     }
   }
   return result
 }
 
-function isOutsideOrSelf(
+function is_outside_or_self(
   container: FocusContainer,
   active: unknown,
 ): boolean {
@@ -205,7 +208,7 @@ function isOutsideOrSelf(
   return container.contains ? !container.contains(active) : false
 }
 
-function resolveTrapTarget(
+function resolve_trap_target(
   items: readonly FocusableElement[],
   container: FocusContainer,
   active: unknown,
@@ -216,16 +219,16 @@ function resolveTrapTarget(
     : [items.at(-1), items[0]]
 
   if (active === boundary) return target
-  return isOutsideOrSelf(container, active) ? target : undefined
+  return is_outside_or_self(container, active) ? target : undefined
 }
 
-function trapIntoItems(
+function trap_into_items(
   items: readonly FocusableElement[],
   container: FocusContainer,
   event: FocusKeyEvent,
   host: FocusTrapHost,
 ): void {
-  const target = resolveTrapTarget(
+  const target = resolve_trap_target(
     items,
     container,
     host.document?.activeElement,
@@ -248,7 +251,7 @@ function trapIntoItems(
 export function trapFocus(
   container: FocusContainer,
   event: FocusKeyEvent,
-  host: FocusTrapHost = defaultHost(),
+  host: FocusTrapHost = default_host(),
 ): void {
   if (event.key !== 'Tab') return
   const items = getFocusable(container, host)
@@ -257,13 +260,15 @@ export function trapFocus(
     event.preventDefault()
     return
   }
-  trapIntoItems(items, container, event, host)
+  trap_into_items(items, container, event, host)
 }
 
-function readActiveFocusable(host: FocusTrapHost): FocusableElement | null {
+function read_active_focusable(
+  host: FocusTrapHost,
+): FocusableElement | null {
   const active = host.document?.activeElement
 
-  return isFocusableCandidate(active) ? active : null
+  return is_focusable_candidate(active) ? active : null
 }
 
 /**
@@ -276,12 +281,12 @@ function readActiveFocusable(host: FocusTrapHost): FocusableElement | null {
  * @returns Focus restorer with `capture()` and `restore()`.
  */
 export function createFocusRestorer(
-  host: FocusTrapHost = defaultHost(),
+  host: FocusTrapHost = default_host(),
 ): FocusRestorer {
-  let saved: FocusableElement | null = readActiveFocusable(host)
+  let saved: FocusableElement | null = read_active_focusable(host)
 
   function capture(target?: FocusableElement | null): void {
-    saved = target === undefined ? readActiveFocusable(host) : target
+    saved = target === undefined ? read_active_focusable(host) : target
   }
 
   function restore(): boolean {
@@ -296,7 +301,7 @@ export function createFocusRestorer(
   return { capture, restore }
 }
 
-function releaseBodyScroll(body: FocusBodyElement): void {
+function release_body_scroll(body: FocusBodyElement): void {
   const state = scrollLocks.get(body)
 
   if (!state) return
@@ -316,7 +321,7 @@ function releaseBodyScroll(body: FocusBodyElement): void {
  * @returns Idempotent cleanup callback that releases this lock.
  */
 export function lockBodyScroll(
-  host: FocusTrapHost = defaultHost(),
+  host: FocusTrapHost = default_host(),
 ): () => void {
   const body = host.document?.body
 
@@ -338,6 +343,6 @@ export function lockBodyScroll(
   return () => {
     if (released) return
     released = true
-    releaseBodyScroll(body)
+    release_body_scroll(body)
   }
 }

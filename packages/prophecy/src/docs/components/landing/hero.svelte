@@ -11,14 +11,14 @@
   import Copy from '@lucide/svelte/icons/copy'
   import type { Snippet } from 'svelte'
 
-  import { linkAttrs } from '#src/docs/shell/helpers.ts'
-  import { docsStrings } from '#src/docs/strings.ts'
-  import { createClipboard } from '#src/ui/clipboard.ts'
+  import { linkAttrs } from '#src/docs/shell/helpers'
+  import { docsStrings } from '#src/docs/strings'
+  import { createClipboard } from '#src/ui/clipboard'
 
   import Icon from '../icon.svelte'
-  import type { Action } from './types.ts'
+  import type { Action } from './types'
 
-  interface Props {
+  interface _Props {
     readonly title?: string
     readonly lead?: string
     readonly actions?: readonly Action[]
@@ -34,7 +34,7 @@
     install,
     class: className = '',
     children,
-  }: Props = $props()
+  }: _Props = $props()
 
   let copied = $state(false)
   const clipboard = createClipboard({

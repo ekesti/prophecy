@@ -14,13 +14,13 @@
     href?: string
   }
 
-  interface Props {
+  interface _Props {
     label: string
     members: readonly Member[]
     footer?: readonly [string, string]
   }
 
-  let { label, members, footer }: Props = $props()
+  let { label, members, footer }: _Props = $props()
 </script>
 
 <section class="preset members">

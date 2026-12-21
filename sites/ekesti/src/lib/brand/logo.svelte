@@ -1,9 +1,9 @@
 <script lang="ts">
   import type { ClassValue } from 'svelte/elements'
 
-  import { LEAD, PLATE } from './mark.ts'
+  import { LEAD, PLATE } from './mark'
 
-  interface Props {
+  interface _Props {
     /**
      * Accessible name; pass an empty string when the logo is decorative.
      */
@@ -11,7 +11,7 @@
     class?: ClassValue
   }
 
-  let { label = 'Ekesti', class: classes }: Props = $props()
+  let { label = 'Ekesti', class: classes }: _Props = $props()
 </script>
 
 <!--

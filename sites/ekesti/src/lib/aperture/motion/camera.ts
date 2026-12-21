@@ -5,7 +5,7 @@
  */
 import type { gsap } from 'gsap'
 
-import { EASE, TIMING, smoothstep } from './motion.ts'
+import { EASE, TIMING, smoothstep } from './motion'
 
 /**
  * How long the second of the step back and the film waits on the first, in
@@ -37,7 +37,7 @@ export interface Camera {
 /**
  * When each dial sets off in a run, in seconds from its start.
  */
-type Starts = Record<keyof Camera, number>
+type _Starts = Record<keyof Camera, number>
 
 /**
  * One dial's tween in a run, and when it sets off.
@@ -90,7 +90,7 @@ export function plan(from: Camera, target: Camera): Leg[] {
  * goes at once, as the plate moves, and comes in just after the plate sets
  * off, scaling with it.
  */
-function schedule(from: Camera, target: Camera): Starts {
+function schedule(from: Camera, target: Camera): _Starts {
   const leaving = target.f < from.f
   const p = leaving ? STAGGER : 0
   const f = !leaving && moving(from, target) ? STAGGER : 0
@@ -107,7 +107,11 @@ function moving(from: Camera, target: Camera): boolean {
 /**
  * When what is around sets off to come in: just after the plate's move.
  */
-function arrival(from: Camera, target: Camera, p: number): Partial<Starts> {
+function arrival(
+  from: Camera,
+  target: Camera,
+  p: number,
+): Partial<_Starts> {
   if (target.a <= from.a) {
     return {}
   }

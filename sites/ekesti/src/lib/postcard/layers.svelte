@@ -1,7 +1,7 @@
 <svelte:options namespace="svg" />
 
 <script lang="ts">
-  import type { Plate } from './art.ts'
+  import type { Plate } from './art'
 
   let { plate }: { plate: Plate } = $props()
 </script>

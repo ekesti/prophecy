@@ -19,20 +19,20 @@ import {
 } from 'vite'
 import type { InlineConfig, Plugin, UserConfig } from 'vite'
 
-import type { ProphecyConfig } from '#src/config.ts'
-import { resolve_adapter } from '#src/engine/adapter.ts'
+import type { ProphecyConfig } from '#src/config'
+import { resolve_adapter } from '#src/engine/adapter'
 import {
   is_app_override,
   prepare_workspace,
   PROPHECY_ROOT,
   sync_workspace_file,
   workspace_files,
-} from '#src/engine/workspace.ts'
-import { discovery_paths, site_paths } from '#src/paths.ts'
-import { brand_specifier, resolve_from_module_dir } from '#src/plugin.ts'
-import type { ProphecyPlugin } from '#src/plugin.ts'
-import { load_site } from '#src/resolve.ts'
-import { prophecy } from '#src/vite.ts'
+} from '#src/engine/workspace'
+import { discovery_paths, site_paths } from '#src/paths'
+import { brand_specifier, resolve_from_module_dir } from '#src/plugin'
+import type { ProphecyPlugin } from '#src/plugin'
+import { load_site } from '#src/resolve'
+import { prophecy } from '#src/vite'
 
 export interface EngineOptions {
   readonly dir: string

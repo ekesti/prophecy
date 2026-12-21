@@ -5,10 +5,10 @@ import { fileURLToPath, pathToFileURL } from 'node:url'
 
 import type { ComarkPlugin, MarkdownDocument } from 'comark'
 
-import { error } from '#src/diagnostics.ts'
-import type { Diagnostic } from '#src/diagnostics.ts'
-import type { Entry, Site } from '#src/resolve.ts'
-import { PROPHECY_PAGE_DATA_KEY } from '#src/runtime.ts'
+import { error } from '#src/diagnostics'
+import type { Diagnostic } from '#src/diagnostics'
+import type { Entry, Site } from '#src/resolve'
+import { PROPHECY_PAGE_DATA_KEY } from '#src/runtime'
 import type {
   BrandConfig,
   HeadTag,
@@ -17,7 +17,7 @@ import type {
   SiteLogo,
   Spec,
   ThemeBrand,
-} from '#src/spec/schema.ts'
+} from '#src/spec/schema'
 
 export { PROPHECY_PAGE_DATA_KEY }
 

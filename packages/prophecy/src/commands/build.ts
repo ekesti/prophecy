@@ -1,7 +1,7 @@
 import { cmd } from 'vertin'
 
-import { run_build } from '#src/engine/run.ts'
-import { project } from '#src/options.ts'
+import { run_build } from '#src/engine/run'
+import { project } from '#src/options'
 
 export const build = cmd(
   {

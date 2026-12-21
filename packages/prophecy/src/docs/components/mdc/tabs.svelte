@@ -14,11 +14,11 @@
     setTabsContext,
     subscribeTabGroup,
     writeTabGroup,
-  } from '../context.ts'
-  import type { TabItem } from '../context.ts'
+  } from '../context'
+  import type { TabItem } from '../context'
   import TabPanels from '../tab-panels.svelte'
 
-  interface Props {
+  interface _Props {
     readonly defaultValue?: string
     readonly group?: string
     readonly label?: string
@@ -32,7 +32,7 @@
     label = 'Tabs',
     class: className = '',
     children,
-  }: Props = $props()
+  }: _Props = $props()
 
   const uid = $props.id()
   const items = $state<TabItem[]>([])
@@ -48,13 +48,13 @@
     }),
   )
 
-  function isSelected(item: TabItem, index: number): boolean {
+  function is_selected(item: TabItem, index: number): boolean {
     if (activeValue === undefined) return index === 0
 
     return activeValue === item.value
   }
 
-  function hasValue(value: string): boolean {
+  function has_value(value: string): boolean {
     return items.some((item) => item.value === value)
   }
 
@@ -63,7 +63,7 @@
     if (group) writeTabGroup(group, value)
   }
 
-  function focusTab(index: number): void {
+  function focus_tab(index: number): void {
     if (!tablistEl) return
     const buttons =
       tablistEl.querySelectorAll<HTMLButtonElement>('[role="tab"]')
@@ -71,24 +71,24 @@
     buttons[index]?.focus()
   }
 
-  function onKeydown(event: KeyboardEvent, index: number): void {
+  function on_keydown(event: KeyboardEvent, index: number): void {
     const next = nextTabIndex(event.key, index, items.length)
     const target = next === undefined ? undefined : items[next]
 
     if (!target || next === undefined) return
     event.preventDefault()
     select(target.value)
-    focusTab(next)
+    focus_tab(next)
   }
 
   $effect(() => {
     if (!group) return
     const stored = readTabGroup(group)
 
-    if (stored && hasValue(stored)) selectedValue = stored
+    if (stored && has_value(stored)) selectedValue = stored
 
     return subscribeTabGroup(group, (value) => {
-      if (hasValue(value)) selectedValue = value
+      if (has_value(value)) selectedValue = value
     })
   })
 </script>
@@ -101,7 +101,7 @@
     aria-label={label}
   >
     {#each items as item, idx (item.id)}
-      {@const selected = isSelected(item, idx)}
+      {@const selected = is_selected(item, idx)}
       <button
         type="button"
         role="tab"
@@ -112,7 +112,7 @@
         aria-controls={item.panelId}
         tabindex={selected ? 0 : -1}
         onclick={() => select(item.value)}
-        onkeydown={(event) => onKeydown(event, idx)}
+        onkeydown={(event) => on_keydown(event, idx)}
       >
         <span>{item.label}</span>
         {#if item.badge}
