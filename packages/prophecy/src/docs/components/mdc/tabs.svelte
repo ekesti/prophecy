@@ -5,6 +5,7 @@
   sync across sibling instances and `localStorage`.
 -->
 <script lang="ts">
+  import { untrack } from 'svelte'
   import type { Snippet } from 'svelte'
   import { prefersReducedMotion } from 'svelte/motion'
 
@@ -15,17 +16,19 @@
     nextTabIndex,
     readTabGroup,
     scrollTabIntoView,
+    seedTabItems,
     setTabsContext,
     subscribeTabGroup,
     writeTabGroup,
   } from '../context'
-  import type { TabItem } from '../context'
+  import type { TabItem, TabSeed } from '../context'
   import TabPanels from '../tab-panels.svelte'
 
   export interface Props {
     readonly defaultValue?: string
     readonly group?: string
     readonly label?: string
+    readonly tabs?: readonly TabSeed[]
     readonly class?: string
     readonly children?: Snippet
   }
@@ -34,19 +37,21 @@
     defaultValue,
     group,
     label = 'Tabs',
+    tabs,
     class: className = '',
     children,
   }: Props = $props()
 
   const uid = $props.id()
-  const items = $state<TabItem[]>([])
+  const prefix = `p-tabs-${uid}`
+  const items = $state<TabItem[]>(untrack(() => seedTabItems(prefix, tabs)))
   let selectedValue = $state<string | undefined>(undefined)
   const activeValue = $derived(selectedValue ?? defaultValue)
   let tablistEl = $state<HTMLDivElement | undefined>(undefined)
 
   setTabsContext(
     makeTabRegistrar({
-      prefix: `p-tabs-${uid}`,
+      prefix,
       getItems: () => items,
       getActive: () => activeValue,
     }),

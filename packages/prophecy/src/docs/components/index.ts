@@ -114,5 +114,6 @@ export {
   Tab,
   Tabs,
 }
+export type { TabSeed } from './context'
 export { getTocContext, setTocContext } from './toc-context'
 export type { TocContext, TocContextInput } from './toc-context'

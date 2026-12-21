@@ -4,6 +4,7 @@
   blocks register themselves automatically using `filename || language`.
 -->
 <script lang="ts">
+  import { untrack } from 'svelte'
   import type { Snippet } from 'svelte'
   import { prefersReducedMotion } from 'svelte/motion'
 
@@ -14,17 +15,19 @@
     nextTabIndex,
     readTabGroup,
     scrollTabIntoView,
+    seedTabItems,
     setCodeGroupContext,
     subscribeTabGroup,
     writeTabGroup,
   } from '../context'
-  import type { TabItem } from '../context'
+  import type { TabItem, TabSeed } from '../context'
   import TabPanels from '../tab-panels.svelte'
 
   export interface Props {
     readonly defaultValue?: string
     readonly group?: string
     readonly label?: string
+    readonly tabs?: readonly TabSeed[]
     readonly class?: string
     readonly children?: Snippet
   }
@@ -33,19 +36,21 @@
     defaultValue,
     group,
     label = 'Code examples',
+    tabs,
     class: className = '',
     children,
   }: Props = $props()
 
   const uid = $props.id()
-  const items = $state<TabItem[]>([])
+  const prefix = `p-cg-${uid}`
+  const items = $state<TabItem[]>(untrack(() => seedTabItems(prefix, tabs)))
   let selectedValue = $state<string | undefined>(undefined)
   const activeValue = $derived(selectedValue ?? defaultValue)
   let tablistEl = $state<HTMLDivElement | undefined>(undefined)
 
   setCodeGroupContext(
     makeTabRegistrar({
-      prefix: `p-cg-${uid}`,
+      prefix,
       getItems: () => items,
       getActive: () => activeValue,
     }),

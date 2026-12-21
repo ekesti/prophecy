@@ -11,12 +11,37 @@ export type CalloutType =
   | 'caution'
   | 'danger'
 
+export interface TabSeed {
+  readonly label: string
+  readonly value?: string
+  readonly badge?: string
+}
+
 export interface TabItem {
   readonly id: string
   readonly panelId: string
   readonly label: string
   readonly value: string
   readonly badge?: string
+}
+
+/**
+ * Builds initial SSR-ready tab descriptors from optional pre-seeded tab
+ * metadata so tablists render buttons on the server with zero layout
+ * shift.
+ */
+export function seedTabItems(
+  prefix: string,
+  seeds: readonly TabSeed[] | undefined,
+): TabItem[] {
+  if (!seeds?.length) return []
+  return seeds.map((seed, index) => ({
+    id: `${prefix}-tab-${index}`,
+    panelId: `${prefix}-panel-${index}`,
+    label: seed.label,
+    value: seed.value ?? seed.label,
+    badge: seed.badge,
+  }))
 }
 
 export interface TabsRegistration {
@@ -142,8 +167,7 @@ export function makeTabRegistrar(options: {
         seq += 1
         const id = `${options.prefix}-tab-${index}`
         const panelId = `${options.prefix}-panel-${index}`
-
-        items.push({
+        const entry: TabItem = {
           id,
           panelId,
           get label() {
@@ -155,7 +179,11 @@ export function makeTabRegistrar(options: {
           get badge() {
             return input.badge
           },
-        })
+        }
+        const existing = items.findIndex((item) => item.id === id)
+
+        if (existing >= 0) items[existing] = entry
+        else items.push(entry)
 
         return {
           index,

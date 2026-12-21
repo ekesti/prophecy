@@ -1257,4 +1257,43 @@ describe('forge helpers', () => {
     expect(pre?.[1].raw).toBe('export const n = 1')
     expect(pre_lines(pre)).toHaveLength(1)
   })
+
+  it('seeds SSR tab headers on :::tabs and :::code-group containers', async () => {
+    const md = [
+      ':::tabs',
+      '::tab{label="npm" value="npm" badge="default"}',
+      'npm i lineform',
+      '::',
+      '::tab{label="bun"}',
+      'bun add lineform',
+      '::',
+      ':::',
+      '',
+      ':::code-group',
+      '```lineform [stack.lf]',
+      'row { a: box "A" }',
+      '```',
+      '```ts [app.ts]',
+      'export const ok = true',
+      '```',
+      ':::',
+    ].join('\n')
+
+    const parsed = await parse_doc_markdown(md, {
+      key: 'docs/ssr-tabs',
+      locale: 'en',
+      i18n: EN_ONLY,
+    })
+    const [tabsEl] = find_elements(parsed.document.nodes, 'tabs')
+    const [cgEl] = find_elements(parsed.document.nodes, 'code-group')
+
+    expect(tabsEl?.[1].tabs).toEqual([
+      { label: 'npm', value: 'npm', badge: 'default' },
+      { label: 'bun' },
+    ])
+    expect(cgEl?.[1].tabs).toEqual([
+      { label: 'stack.lf', badge: 'lineform' },
+      { label: 'app.ts', badge: 'ts' },
+    ])
+  })
 })

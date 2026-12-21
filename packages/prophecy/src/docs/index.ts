@@ -39,6 +39,7 @@ export {
 } from '#src/docs/components'
 export type {
   DocsComponents,
+  TabSeed,
   TocContext,
   TocContextInput,
 } from '#src/docs/components'

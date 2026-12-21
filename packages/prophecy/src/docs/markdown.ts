@@ -1658,6 +1658,104 @@ export function lineform_blocks() {
   }))()
 }
 
+interface _TabSeed {
+  readonly label: string
+  readonly value?: string
+  readonly badge?: string
+}
+
+function trimmed_attr(
+  attrs: Readonly<Record<string, unknown>>,
+  key: string,
+): string {
+  const value = attrs[key]
+
+  return typeof value === 'string' ? value.trim() : ''
+}
+
+function seed_from_tab(el: _Element): _TabSeed | undefined {
+  const [, attrs] = el
+  const label = trimmed_attr(attrs, 'label')
+
+  if (!label) return undefined
+  const value = trimmed_attr(attrs, 'value')
+  const badge = trimmed_attr(attrs, 'badge')
+
+  return {
+    label,
+    ...(value ? { value } : {}),
+    ...(badge ? { badge } : {}),
+  }
+}
+
+function first_attr(
+  attrs: Readonly<Record<string, unknown>>,
+  keys: readonly string[],
+): string {
+  for (const key of keys) {
+    const found = trimmed_attr(attrs, key)
+
+    if (found) return found
+  }
+  return ''
+}
+
+function seed_from_pre(el: _Element): _TabSeed {
+  const [, attrs] = el
+  const lang = first_attr(attrs, ['language', 'lang'])
+  const name = first_attr(attrs, ['filename', 'title'])
+
+  if (name && lang) return { label: name, badge: lang }
+  return { label: name || lang || 'Code' }
+}
+
+function collect_tab_seeds(
+  el: _Element,
+  kind: 'tabs' | 'code-group',
+): _TabSeed[] {
+  const children = (el.slice(2) as _Node[]).filter(is_element)
+
+  if (kind === 'tabs') {
+    return children
+      .filter((child) => child[0].toLowerCase() === 'tab')
+      .map(seed_from_tab)
+      .filter((seed): seed is _TabSeed => seed !== undefined)
+  }
+  return children.filter((child) => child[0] === 'pre').map(seed_from_pre)
+}
+
+function normalize_tab_container(
+  tag: string,
+): 'tabs' | 'code-group' | undefined {
+  const kebab = tag.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase()
+
+  if (kebab === 'tabs') return 'tabs'
+  return kebab === 'code-group' ? 'code-group' : undefined
+}
+
+function seed_tab_container(el: _Element): void {
+  const kind = normalize_tab_container(el[0])
+
+  if (!kind || Array.isArray(el[1].tabs)) return
+  const seeds = collect_tab_seeds(el, kind)
+
+  if (seeds.length > 0) el[1].tabs = seeds
+}
+
+/**
+ * Comark post-plugin that attaches pre-computed `tabs` metadata to `tabs`
+ * and `code-group` elements so their tab buttons render during SSR with
+ * zero layout shift and accessible DOM order.
+ */
+export function tab_headers() {
+  return defineComarkPlugin(() => ({
+    name: 'prophecy-tab-headers',
+    post(state) {
+      walk_elements(state.tree.nodes, seed_tab_container)
+    },
+  }))()
+}
+
 export function syntax_highlight(options: SyntaxHighlightOptions = {}) {
   return defineComarkPlugin(() => ({
     name: 'prophecy-syntax-highlight',
@@ -1846,6 +1944,7 @@ export async function parse_doc_markdown(
     ...(options.highlight === false
       ? []
       : [syntax_highlight({ onMermaidError: options.onMermaidError })]),
+    tab_headers(),
   ]
   const document = await parseMarkdown(preprocessed, {
     autoClose: false,
