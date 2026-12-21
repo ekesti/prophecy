@@ -2,13 +2,100 @@
 cover = "/relay.webp"
 title = "Blueprint Diagrams"
 nav_title = "Blueprint"
-description = "Live interactive showcase of Blueprint technical schematics: composable layouts, isometric stacks, timelines, sequence diagrams, state machines, schemas, layers, walkthroughs, and style variants."
+description = "Live interactive showcase of 14 Blueprint technical schematics plus a complete DSL quick reference for layouts, shapes, wires, themes, walkthroughs, and diagnostics."
 badge = "Interactive"
 +++
 
 # Blueprint Diagrams
 
-Write interactive, SSR-complete technical schematics directly in Markdown using fenced ` ```blueprint ` (or ` ```bp `) code blocks. Every diagram below is live: hover any part or wire to preview connections, click a part to pin and inspect its upstream/downstream trace (`Esc` clears), step through walkthroughs with `←`/`→`, toggle architecture layers, or open the fullscreen pan/zoom modal.
+Write interactive, SSR-complete technical schematics directly in Markdown using fenced ` ```blueprint ` (or ` ```bp `) code blocks. Every diagram below is live: hover any part or wire to preview connections, click a part to pin and inspect its upstream/downstream trace (:kbd[Esc] clears), step through walkthroughs with :kbd[←] / :kbd[→], toggle architecture layers, or open the fullscreen pan/zoom modal.
+
+::inline-toc{depth=2}
+::
+
+## DSL Quick Reference
+
+Use the tabs below as a concise cheatsheet when authoring Blueprint diagrams. Every directive is validated statically during `prophecy check --strict`.
+
+:::tabs{group="bp-ref" label="Blueprint DSL reference"}
+::tab{label="Containers & Layouts" value="containers" badge="10"}
+
+| Container  | Key attributes                                | Purpose                                                                                                      |
+| ---------- | --------------------------------------------- | ------------------------------------------------------------------------------------------------------------ |
+| `row`      | `gap`, `align`, `justify`, `wrap`             | Horizontal flexbox-like layout (`align`: `start`, `center`, `end`, `stretch`)                                |
+| `col`      | `gap`, `align`, `justify`                     | Vertical column stack                                                                                        |
+| `grid`     | `cols`, `gap`, `align`                        | Multi-column grid; children accept `colSpan` and `rowSpan`                                                   |
+| `group`    | `id`, `"Label"`, `badge`, `border`, `padding` | Framed subsystem box (`border`: `dashed`, `solid`, `none`); prefixes child IDs as `group.child`              |
+| `auto`     | `dir` (`lr`, `tb`, `rl`, `bt`), `gap`         | Layered DAG auto-layout for graphs and state machines                                                        |
+| `manual`   | —                                             | Coordinate canvas with `at=[x, y]` and relative anchors (`right_of`, `left_of`, `above`, `below`, `between`) |
+| `stack`    | `dz`                                          | Isometric elevation stack (`projection iso`) projecting nested `plate` planes                                |
+| `lanes`    | `ticks=[...]`                                 | Calibrated horizontal timeline hosting `lane "Name" { bar ... }` spans                                       |
+| `sequence` | —                                             | Sequence diagram with `participant` lifelines and `alt` / `else` / `loop` / `opt` frames                     |
+
+::
+
+::tab{label="Shapes & Fills" value="shapes" badge="13"}
+
+Declare shapes with `id: kind "Label" ...attrs`:
+
+- **Core nodes**: `box`, `store` (cylinder/database), `bus` (queue/channel), `chip` (compact pill), `circle`, `diamond`, `cards`, `label`, `region`
+- **State markers**: `start` (filled initial dot) and `end` (terminal double ring)
+- **Structured nodes**: `record` (`fields=["col: type", ...]`, auto per-field ports) and `packet` (`fields=["magic:16", "len:32", ...]`, proportional bitfield header)
+- **Specialized**: `plate` (isometric slab with optional nested children & `size=[w, h]`), `bar` (`from=0 to=25` inside `lane`), `participant` (lifeline inside `sequence`)
+- **Fill patterns**: `fill=none | hatch | dots | grid | solid | accent`
+- **Common metadata**: `detail="Inspector copy"`, `href="/docs/path"`, `badge="TAG"`, `layer=id`, `ports=[in, out]`
+
+::
+
+::tab{label="Wires, Ports & Annotations" value="wires"}
+
+```text
+# Wires: orthogonal (default) or smooth Bézier curves
+a -> b "HTTPS" style=line curve=ortho arrow=end color=cyan
+b -> c "async" style=dashed curve=smooth
+top.web -> bottom.pg at=[2.0, 3.0] style=signal   # Isometric vertical riser
+
+# Named ports & explicit side anchors (n, e, s, w)
+api: box "API" ports=[in, db, err]
+edge.auth -> api.in "JWT"
+hdr.s -> scene.n "payload"
+
+# Callout notes, engineering dimensions, and construction marks
+note api side=n "Primary handler" n=1
+dim client.w .. api.e "request path" offset=1.2
+mark target at=api
+```
+
+::
+
+::tab{label="Themes & Variants" value="themes"}
+
+Select style variants and ANSI color palettes either on the opening code fence or inside the DSL:
+
+- **Fence options**: ` ```blueprint sketch `, ` ```blueprint variant=technical theme=nord accent=cyan `
+- **DSL directives**: `variant draft | sketch | technical | minimal`, `theme <name>`, `accent <color>`, `seed <n>` (deterministic hand-drawn wobble for `sketch`)
+- **8 built-in ANSI themes**: `cosmofi` (default adaptive Daybreak/Starfield), `catppuccin`, `tokyo-night`, `nord`, `gruvbox`, `rose-pine`, `dracula`, `solarized`
+- **Color values**: 8 ANSI names (`black`, `red`, `green`, `yellow`, `blue`, `magenta`, `cyan`, `white`), `accent` (or bare flag `accent`), friendly aliases (`orange`, `teal`, `purple`, `emerald`, `crimson`, `slate`), or safe CSS literals (`#hex`, `rgb()`, `oklch()`, `var(--token)`)
+
+::
+
+::tab{label="Steps, Layers & Diagnostics" value="interactive"}
+
+```text
+# Toggleable visibility layers (visible=false starts hidden)
+layer control "Control Plane"
+layer telemetry "Telemetry" visible=false
+
+# Guided walkthrough stepper (keyboard ← / → supported)
+step "Ingress" focus=[client, waf] wires=[client->waf] caption="TLS termination at edge"
+step "Telemetry" layers=[telemetry] focus=[traces] caption="Enable OTLP spans"
+```
+
+- **Build-time validation**: `prophecy check --strict` runs `compileBlueprint` on every fenced `blueprint` / `bp` block and `::blueprint` component.
+- **Caret diagnostics**: unknown node IDs, undefined layers, invalid color literals, or malformed syntax report exact line/column spans with caret underlines and fix suggestions instead of broken SVGs in production.
+
+::
+:::
 
 ## 1. Request Lifecycle & Walkthrough
 
