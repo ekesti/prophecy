@@ -147,14 +147,13 @@
       : -1,
   )
   const moreActive = $derived(
-    resolveHeaderNavMoreActive(nav.length, activeIndex),
+    resolveHeaderNavMoreActive(navLayout.counts, nav.length, activeIndex),
   )
   const moreClass = $derived(
-    navLayout.moreVisibility === 'docs'
-      ? 'p-nav-more p-nav-more-from-docs'
-      : navLayout.moreVisibility === 'medium'
-        ? 'p-nav-more p-nav-more-from-medium'
-        : 'p-nav-more',
+    navLayout.moreVisibility === 'always' ||
+      navLayout.moreVisibility === 'none'
+      ? 'p-nav-more'
+      : `p-nav-more p-nav-more-from-${navLayout.moreVisibility}`,
   )
   const moreTriggerClass = $derived(
     [
@@ -162,7 +161,7 @@
       'p-topnav-more',
       moreActive.wide ? 'is-active-wide' : '',
       moreActive.medium ? 'is-active-medium' : '',
-      moreActive.docs ? 'is-active-docs' : '',
+      moreActive.compact ? 'is-active-compact' : '',
     ]
       .filter(Boolean)
       .join(' '),
@@ -264,7 +263,7 @@
         class="p-topnav-link"
         class:is-active={active}
         class:p-nav-hide-medium={entry.hideBelow === 'medium'}
-        class:p-nav-hide-docs={entry.hideBelow === 'docs'}
+        class:p-nav-hide-compact={entry.hideBelow === 'compact'}
         aria-current={active ? 'true' : undefined}
       >
         {entry.item.label}
@@ -292,7 +291,7 @@
             <li
               role="none"
               class:p-nav-menu-medium-only={entry.showBelow === 'medium'}
-              class:p-nav-menu-docs-only={entry.showBelow === 'docs'}
+              class:p-nav-menu-compact-only={entry.showBelow === 'compact'}
             >
               <a
                 href={entry.item.href}
@@ -465,6 +464,7 @@
     flex: 1 1 0;
     height: 100%;
     min-width: 0;
+    container: p-nav / inline-size;
   }
 
   :global(.p-nav-rail .p-topbar-actions) {
@@ -562,14 +562,14 @@
   }
 
   :global(header.p-nav-rail .p-nav-more.p-nav-more-from-medium),
-  :global(header.p-nav-rail .p-nav-more.p-nav-more-from-docs) {
+  :global(header.p-nav-rail .p-nav-more.p-nav-more-from-compact) {
     display: none;
   }
 
   .p-nav-menu-medium-only,
   .p-nav-menu-medium-only > .p-nav-more-item,
-  .p-nav-menu-docs-only,
-  .p-nav-menu-docs-only > .p-nav-more-item {
+  .p-nav-menu-compact-only,
+  .p-nav-menu-compact-only > .p-nav-more-item {
     display: none;
   }
 
@@ -688,10 +688,11 @@
     display: none;
   }
 
-  /* Pure-CSS progressive overflow so SSR and hydration lay out identically
-     with zero post-mount measurement or layout shift, while keeping the 832px
-     docs header airy with full-size Search and a clean More dropdown. */
-  @container p-bar (width < 68rem) {
+  /* Pure-CSS progressive overflow measured against `.p-topbar-nav`'s own
+     inline-size (`p-nav`) so SSR and hydration lay out identically with zero
+     post-mount measurement while utilizing the actual space between the
+     brand and actions. */
+  @container p-nav (width < 26rem) {
     .p-nav-hide-medium {
       display: none;
     }
@@ -721,28 +722,28 @@
     }
   }
 
-  @container p-bar (width < 60rem) {
-    .p-nav-hide-docs {
+  @container p-nav (width < 18rem) {
+    .p-nav-hide-compact {
       display: none;
     }
 
-    :global(header.p-nav-rail .p-nav-more.p-nav-more-from-docs) {
+    :global(header.p-nav-rail .p-nav-more.p-nav-more-from-compact) {
       display: inline-flex;
     }
 
-    .p-nav-menu-docs-only {
+    .p-nav-menu-compact-only {
       display: list-item;
     }
 
-    .p-nav-menu-docs-only > .p-nav-more-item {
+    .p-nav-menu-compact-only > .p-nav-more-item {
       display: grid;
     }
 
-    :global(.p-nav-rail .p-topnav-more.is-active-docs) {
+    :global(.p-nav-rail .p-topnav-more.is-active-compact) {
       color: var(--p-bar-fg);
     }
 
-    :global(.p-nav-rail .p-topnav-more.is-active-docs::after) {
+    :global(.p-nav-rail .p-topnav-more.is-active-compact::after) {
       content: '';
       position: absolute;
       inset: auto 0.75rem calc((var(--p-header-h) - 2rem) / -2);

@@ -447,15 +447,53 @@ export function scrollReveal(
   }
 }
 
-export const HEADER_NAV_WIDE_MAX = 4
-export const HEADER_NAV_WIDE_OVERFLOW_INLINE = 3
-export const HEADER_NAV_MEDIUM_MAX = 3
-export const HEADER_NAV_MEDIUM_OVERFLOW_INLINE = 2
-export const HEADER_NAV_DOCS_MAX = 2
+export const HEADER_NAV_WIDE_REM = 25.5
+export const HEADER_NAV_MEDIUM_REM = 17.5
+export const HEADER_NAV_COMPACT_REM = 13.5
 
-export type HeaderNavHideBreakpoint = 'none' | 'docs' | 'medium'
-export type HeaderNavShowBreakpoint = 'always' | 'docs' | 'medium'
-export type HeaderNavMoreVisibility = 'none' | 'docs' | 'medium' | 'always'
+const NAV_LINK_PAD_REM = 1.5
+const NAV_LINK_GAP_REM = 0.25
+const NAV_MORE_REM = 4.9
+
+const NARROW_LABEL_CHARS: ReadonlySet<string> = new Set([
+  ' ',
+  '.',
+  ',',
+  '-',
+  ':',
+  ';',
+  '!',
+  'i',
+  'j',
+  'l',
+  't',
+  'f',
+  'r',
+  'I',
+])
+
+const WIDE_LABEL_CHARS: ReadonlySet<string> = new Set([
+  'M',
+  'W',
+  'm',
+  'w',
+  '@',
+  '%',
+])
+
+export type HeaderNavHideBreakpoint = 'none' | 'compact' | 'medium'
+export type HeaderNavShowBreakpoint = 'always' | 'medium' | 'compact'
+export type HeaderNavMoreVisibility =
+  | 'none'
+  | 'compact'
+  | 'medium'
+  | 'always'
+
+export interface HeaderNavTierCounts {
+  readonly wide: number
+  readonly medium: number
+  readonly compact: number
+}
 
 export interface HeaderNavInlineEntry<T> {
   readonly item: T
@@ -472,6 +510,7 @@ export interface HeaderNavOverflowEntry<T> {
 export interface HeaderNavLayout<T> {
   readonly hasMore: boolean
   readonly moreVisibility: HeaderNavMoreVisibility
+  readonly counts: HeaderNavTierCounts
   readonly inline: readonly HeaderNavInlineEntry<T>[]
   readonly overflow: readonly HeaderNavOverflowEntry<T>[]
 }
@@ -479,102 +518,176 @@ export interface HeaderNavLayout<T> {
 export interface HeaderNavMoreActive {
   readonly wide: boolean
   readonly medium: boolean
-  readonly docs: boolean
+  readonly compact: boolean
 }
 
-function resolve_more_visibility(count: number): HeaderNavMoreVisibility {
-  if (count <= HEADER_NAV_DOCS_MAX) return 'none'
-  if (count <= HEADER_NAV_MEDIUM_MAX) return 'docs'
-  if (count <= HEADER_NAV_WIDE_MAX) return 'medium'
-  return 'always'
+function is_wide_script(ch: string): boolean {
+  return (ch.codePointAt(0) ?? 0) > 0x2e7f
+}
+
+function is_upper_ascii(ch: string): boolean {
+  return ch >= 'A' && ch <= 'Z'
+}
+
+function estimate_char_rem(ch: string): number {
+  if (is_wide_script(ch)) return 0.9
+  if (WIDE_LABEL_CHARS.has(ch)) return 0.66
+  if (NARROW_LABEL_CHARS.has(ch)) return 0.34
+  return is_upper_ascii(ch) ? 0.58 : 0.5
+}
+
+/**
+ * Deterministic SSR-safe width estimate (in `rem`) for a single header nav
+ * link (`font-size: 0.875rem`, `padding-inline: 0.75rem`).
+ */
+export function estimateNavLabelRem(label: string): number {
+  let width = NAV_LINK_PAD_REM
+
+  for (const ch of label) {
+    width += estimate_char_rem(ch)
+  }
+  return width
+}
+
+function label_of_nav_item<T>(item: T): string {
+  if (typeof item === 'string') return item
+  if (!item || typeof item !== 'object') return ''
+  const label = Reflect.get(item, 'label') as unknown
+
+  return typeof label === 'string' ? label : ''
+}
+
+function total_nav_width_rem(widths: readonly number[]): number {
+  if (widths.length === 0) return 0
+  let total = (widths.length - 1) * NAV_LINK_GAP_REM
+
+  for (const width of widths) total += width
+  return total
+}
+
+function fit_nav_inline_count(
+  widths: readonly number[],
+  budget: number,
+): number {
+  if (total_nav_width_rem(widths) <= budget) return widths.length
+  let used = NAV_MORE_REM
+  let count = 0
+
+  for (const width of widths) {
+    const next = used + width + NAV_LINK_GAP_REM
+
+    if (next > budget) break
+    used = next
+    count += 1
+  }
+  return count
+}
+
+function resolve_tier_counts(
+  widths: readonly number[],
+): HeaderNavTierCounts {
+  const wide = fit_nav_inline_count(widths, HEADER_NAV_WIDE_REM)
+  const medium = Math.min(
+    wide,
+    fit_nav_inline_count(widths, HEADER_NAV_MEDIUM_REM),
+  )
+  const compact = Math.min(
+    medium,
+    fit_nav_inline_count(widths, HEADER_NAV_COMPACT_REM),
+  )
+
+  return { wide, medium, compact }
+}
+
+function resolve_more_visibility(
+  count: number,
+  tiers: HeaderNavTierCounts,
+): HeaderNavMoreVisibility {
+  if (tiers.compact >= count) return 'none'
+  if (tiers.medium >= count) return 'compact'
+  return tiers.wide >= count ? 'medium' : 'always'
 }
 
 function inline_hide_below(
   index: number,
-  count: number,
+  tiers: HeaderNavTierCounts,
 ): HeaderNavHideBreakpoint {
-  if (count <= HEADER_NAV_DOCS_MAX) return 'none'
-  if (
-    count <= HEADER_NAV_MEDIUM_MAX ||
-    index < HEADER_NAV_MEDIUM_OVERFLOW_INLINE
-  ) {
-    return 'docs'
-  }
-  return 'medium'
+  if (index < tiers.compact) return 'none'
+  return index < tiers.medium ? 'compact' : 'medium'
 }
 
 function overflow_show_below(
   index: number,
-  count: number,
+  tiers: HeaderNavTierCounts,
 ): HeaderNavShowBreakpoint {
-  if (
-    count <= HEADER_NAV_MEDIUM_MAX ||
-    index < HEADER_NAV_MEDIUM_OVERFLOW_INLINE
-  ) {
-    return 'docs'
-  }
-  if (
-    count <= HEADER_NAV_WIDE_MAX ||
-    index < HEADER_NAV_WIDE_OVERFLOW_INLINE
-  ) {
-    return 'medium'
-  }
-  return 'always'
+  if (index >= tiers.wide) return 'always'
+  return index >= tiers.medium ? 'medium' : 'compact'
 }
 
 /**
  * Partitions header nav links into deterministic CSS container-query tiers
- * so SSR and client hydration match with zero post-mount layout shift
- * (CLS):
+ * measured against the actual `.p-topbar-nav` inline-size (`p-nav`) and
+ * each item's SSR-estimated label width, ensuring zero post-mount
+ * measurement and zero layout shift (CLS):
  *
- * - Wide (`>= 68rem`): up to 4 inline; 5+ -> 3 inline + More.
- * - Medium (`60rem..68rem`): up to 3 inline; 4+ -> 2 inline + More.
- * - Narrow docs (`< 60rem`): up to 2 inline; 3+ -> all links inside More.
+ * - Wide (`p-nav >= 26rem`)
+ * - Medium (`18rem <= p-nav < 26rem`)
+ * - Compact (`p-nav < 18rem`, while `< 1024px` switches to the mobile drawer)
  */
 export function buildHeaderNavLayout<T>(
   items: readonly T[],
 ): HeaderNavLayout<T> {
   const count = items.length
-  const moreVisibility = resolve_more_visibility(count)
+  const widths = items.map((item) =>
+    estimateNavLabelRem(label_of_nav_item(item)),
+  )
+  const counts = resolve_tier_counts(widths)
+  const moreVisibility = resolve_more_visibility(count, counts)
   const hasMore = moreVisibility !== 'none'
-  const inlineLimit =
-    count > HEADER_NAV_WIDE_MAX ? HEADER_NAV_WIDE_OVERFLOW_INLINE : count
 
-  const inline = items.slice(0, inlineLimit).map((item, index) => ({
+  const inline = items.slice(0, counts.wide).map((item, index) => ({
     item,
     index,
-    hideBelow: inline_hide_below(index, count),
+    hideBelow: inline_hide_below(index, counts),
   }))
 
   const overflow = hasMore
-    ? items.map((item, index) => ({
-        item,
-        index,
-        showBelow: overflow_show_below(index, count),
-      }))
+    ? items
+        .map((item, index) => ({ item, index }))
+        .filter(({ index }) => index >= counts.compact)
+        .map(({ item, index }) => ({
+          item,
+          index,
+          showBelow: overflow_show_below(index, counts),
+        }))
     : []
 
-  return { hasMore, moreVisibility, inline, overflow }
+  return { hasMore, moreVisibility, counts, inline, overflow }
+}
+
+function is_overflow_active(
+  visible: number,
+  total: number,
+  activeIndex: number,
+): boolean {
+  return visible < total && activeIndex >= visible
 }
 
 /**
- * Resolves which container-query tiers should highlight the "More" trigger
- * when the active nav item sits inside the overflow partition.
+ * Resolves which `p-nav` container-query tiers should highlight the "More"
+ * trigger when the active nav item sits inside the overflow partition.
  */
 export function resolveHeaderNavMoreActive(
-  count: number,
+  counts: HeaderNavTierCounts,
+  total: number,
   activeIndex: number,
 ): HeaderNavMoreActive {
-  if (count <= HEADER_NAV_DOCS_MAX || activeIndex < 0) {
-    return { wide: false, medium: false, docs: false }
+  if (activeIndex < 0 || activeIndex >= total) {
+    return { wide: false, medium: false, compact: false }
   }
   return {
-    wide:
-      count > HEADER_NAV_WIDE_MAX &&
-      activeIndex >= HEADER_NAV_WIDE_OVERFLOW_INLINE,
-    medium:
-      count > HEADER_NAV_MEDIUM_MAX &&
-      activeIndex >= HEADER_NAV_MEDIUM_OVERFLOW_INLINE,
-    docs: true,
+    wide: is_overflow_active(counts.wide, total, activeIndex),
+    medium: is_overflow_active(counts.medium, total, activeIndex),
+    compact: is_overflow_active(counts.compact, total, activeIndex),
   }
 }
