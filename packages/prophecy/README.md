@@ -1,16 +1,16 @@
 ### @ekesti/prophecy
 
-Build a production documentation portal or multilingual site from TOML and Comark Markdown. Prophecy `0.2.0` ships a neutral, de-branded SvelteKit shell, `docs` / `landing` / `page` layouts, typo-tolerant inverted search, build-time Limn syntax highlighting, live interactive Blueprint schematics, and AI-native Markdown endpoints out of the box — add custom CSS layers, split plugins, layout slots, or Svelte routes only when you need them.
+Build a documentation portal or multilingual site from `prophecy.toml` and Comark Markdown. Prophecy `0.2.0` ships a neutral SvelteKit shell, `docs` / `landing` / `page` layouts, typo-tolerant search, build-time Limn highlighting, Blueprint schematics, and AI Markdown endpoints — add CSS layers, plugins, layout slots, or Svelte routes only when needed.
 
 #### Quickstart
 
-Use [Bun](https://bun.sh/) 1.4.2 or later. Scaffold a minimal zero-TS site in a new directory:
+Install `@ekesti/prophecy` with `npm`, `pnpm`, `yarn`, or `bun` and scaffold a zero-TS site:
 
 ```sh
 mkdir my-docs && cd my-docs
-bun add -d @ekesti/prophecy
-bun run prophecy init --title "Field Notes"
-bun run dev
+npm install -D @ekesti/prophecy
+npx prophecy init --title "Field Notes"
+npm run dev
 ```
 
 `prophecy init` creates `prophecy.toml`, `content/index.md`, and `package.json`:
@@ -70,7 +70,7 @@ Prophecy orders its 8 CSS cascade layers predictably:
 
 #### Commands
 
-Run `bun run prophecy <command>` from the site directory. Pass a directory after the command to work on another site.
+Run `prophecy <command>` (via `npx`, `pnpm`, `yarn`, or `bun run`) from the site directory. Pass a directory after the command to target another site.
 
 | Command            | Purpose                                                                                                            |
 | ------------------ | ------------------------------------------------------------------------------------------------------------------ |

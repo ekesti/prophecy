@@ -2,13 +2,13 @@
 cover = "/vault.webp"
 title = "Plugins & Layout Slots"
 nav_title = "Plugins & Slots"
-description = "Extend Prophecy with split client/server plugins, custom Comark MDC components, loadPageData hooks, prophecy.config.ts, and all 11 named layout slots."
+description = "Split client/server plugins, custom MDC components, page data loaders, and all 11 layout slots."
 badge = "Extend"
 +++
 
 # Plugins & Layout Slots
 
-Prophecy keeps zero-code sites simple while giving teams clean, typed escape hatches when a documentation site needs interactive widgets, build-time datasets, custom Markdown transforms, or injected shell chrome. You can register plugins declaratively in `prophecy.toml` or programmatically in `prophecy.config.ts`.
+Keep simple sites zero-code, and add typed escape hatches when you need custom widgets, build-time datasets, Markdown transforms, or shell chrome. Register plugins in `prophecy.toml` or `prophecy.config.ts`.
 
 ## Strict browser/server plugin split
 

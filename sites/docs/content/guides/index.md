@@ -2,20 +2,20 @@
 cover = "/vault.webp"
 title = "Getting Started"
 nav_title = "Getting Started"
-description = "Install Prophecy, scaffold a zero-TS documentation site, run validation and builds, and deploy with static or server adapters."
+description = "Install Prophecy, scaffold a zero-TS site, validate with the CLI, and deploy static or SSR."
 badge = "Start"
 +++
 
 # Getting Started
 
-Prophecy turns a declarative `prophecy.toml` specification and Comark Markdown files into a production documentation portal with **zero application code**. When you set `[site].preset = "docs"`, configure a collection with `preset = "docs"`, or mark a page with `layout = "docs"`, Prophecy synthesizes the full SvelteKit shell — complete with responsive sidebar navigation, floating Table of Contents, lazy search, build-time Limn highlighting, Blueprint SVG diagrams, and AI-native Markdown endpoints.
+Prophecy turns `prophecy.toml` and Comark Markdown into a documentation portal with **zero application code**. Enable `docs` on `[site]`, a collection, or a single page to get sidebar navigation, Table of Contents, lazy search, Limn highlighting, Blueprint diagrams, and AI Markdown endpoints.
 
 ::callout
 +++
 type = "note"
 title = "Prerequisites"
 +++
-Prophecy requires **Bun >= 1.4.2**. Every core dependency — SvelteKit, Vite, Comark, `comark-toml`, Limn, `beautiful-mermaid`, and Blueprint — ships inside `@ekesti/prophecy`.
+Works with Node or Bun via `npm`, `pnpm`, `yarn`, or `bun`. SvelteKit, Vite, Comark, Limn, Mermaid, and Blueprint all ship inside `@ekesti/prophecy`.
 ::
 
 ## Scaffold with `prophecy init`
@@ -24,7 +24,7 @@ The fastest way to start a new standalone site is `prophecy init`, which creates
 
 :::steps
 ::step{title="Create a directory and install Prophecy"}
-Initialize an empty folder and install `@ekesti/prophecy` as a dev dependency:
+Initialize an empty folder and install `@ekesti/prophecy` as a dev dependency (with `npm`, `pnpm`, `yarn`, or `bun`):
 
 ```bash
 mkdir field-notes && cd field-notes
@@ -144,7 +144,7 @@ Choose whichever invocation style fits your repository setup — scripts inside 
 
 :::tabs{group="workflow" label="CLI workflow"}
 ::tab{label="Package scripts" value="scripts" badge="Recommended"}
-Run scripts from inside your site folder or via Bun workspace filters:
+Run scripts from inside your site folder using `npm`, `pnpm`, `yarn`, or `bun`:
 
 ```bash
 bun run dev        # Live reload at http://localhost:4179

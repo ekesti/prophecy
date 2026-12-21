@@ -1,6 +1,6 @@
 ### Prophecy
 
-A zero-code documentation and static site framework (`0.2.0`) built on TOML, Comark Markdown, SvelteKit, and Bun — neutral by default, themeable through an 8-layer CSS cascade, and extensible with split client/server plugins and 11 named layout slots.
+A zero-code documentation and static site framework (`0.2.0`) built on TOML, Comark Markdown, and SvelteKit — neutral by default, themeable through an 8-layer CSS cascade, and extensible with split client/server plugins and 11 layout slots.
 
 #### Highlights
 

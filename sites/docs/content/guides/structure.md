@@ -2,13 +2,13 @@
 cover = "/vault.webp"
 title = "Collections, Navigation & i18n"
 nav_title = "Structure & i18n"
-description = "Organize collections, pick between docs, landing, and page layouts, configure sidebar groups and dividers, manage _ infrastructure, and scale to multilingual BCP 47 i18n."
+description = "Collections, docs/landing/page layouts, sidebar dividers, _ infrastructure, and BCP 47 i18n."
 badge = "Structure"
 +++
 
 # Collections, Navigation & i18n
 
-Prophecy models your documentation as typed **collections** discovered from `content/` and resolved into a deterministic navigation tree. Single-locale sites start flat with zero locale folders; multilingual sites layer canonical BCP 47 locales, fallback chains, and statically checked UI strings on top without changing a single URL slug.
+Prophecy discovers typed **collections** from `content/` and builds a deterministic navigation tree. Single-locale sites stay flat; multilingual sites layer BCP 47 locales, fallback chains, and checked UI strings without changing URL slugs.
 
 ```blueprint
 title "Content Scan, Route Tree & Locale Fallback Pipeline"

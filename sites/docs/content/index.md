@@ -1,13 +1,13 @@
 +++
 layout = "landing"
 title = "Prophecy"
-description = "Zero-code Comark documentation and static site framework powered by TOML, SvelteKit, and Bun."
+description = "Zero-code Comark documentation framework powered by TOML and SvelteKit."
 +++
 
 ::hero
 +++
 title = "Documentation,\nwithout the plumbing."
-lead = "Turn a prophecy.toml spec and a folder of Comark Markdown into a static documentation portal — complete with build-time Limn highlighting, live Blueprint schematics, typo-tolerant search, and AI-native Markdown endpoints."
+lead = "Turn prophecy.toml and Comark Markdown into static docs — with build-time highlighting, Blueprint diagrams, search, and AI Markdown endpoints."
 install = "bun add -d @ekesti/prophecy"
 actions = [
 { label = "Get Started", to = "/guides" },
@@ -16,17 +16,25 @@ actions = [
 +++
 
 ```blueprint
-title "Prophecy Stack"
-projection iso
+title "Prophecy Workspace"
 
-stack dz=3.2 {
-  author: plate "TOML + Comark" size=[8, 6] fill=solid detail="prophecy.toml, collections, and Comark Markdown"
-  engine: plate "Compiler + Shell" size=[8, 6] accent detail="Limn highlighting, Blueprint SVG, search index & SvelteKit shell"
-  output: plate "HTML + AI Twins" size=[8, 6] fill=hatch detail="Static HTML, per-page .md mirrors, llms.txt & sitemap.xml"
+col gap=2.4 align=center {
+  row gap=1.8 align=stretch {
+    spec: record "prophecy.toml" color=blue badge="SPEC v1" fields=["site: title, nav", "theme: accent, brand", "vars: version", "seo: llms, markdown"] detail="Single declarative spec for metadata, navigation, theming, and discovery"
+    docs: record "content/" color=cyan badge="COMARK" fields=["index: landing", "guides: docs", "_partials: includes", "_theme: user CSS"] detail="Flat single-locale Markdown with typed +++ props and underscore infrastructure"
+  }
+  group out "Compiled Site" badge="ZERO TS" {
+    row gap=1.2 align=center {
+      html: box "Static HTML" accent detail="Prerendered SvelteKit sheets, sidebar, ToC, Limn & Blueprint SVG"
+      search: box "Search Chunks" color=yellow detail="Lazy per-locale inverted index with typo tolerance"
+      ai: store "AI & SEO" fill=hatch color=green detail="Per-page .md mirrors, llms.txt & sitemap.xml"
+    }
+  }
 }
 
-author -> engine at=[2.2, 3.0] style=signal
-engine -> output at=[5.8, 3.0] style=signal
+spec.s -> out.html.n "shell"
+docs.s -> out.search.n "index"
+docs.s -> out.ai.n "mirrors"
 ```
 
 ::
@@ -34,7 +42,7 @@ engine -> output at=[5.8, 3.0] style=signal
 ::chapter
 +++
 title = "One pipeline from source to browser and agent"
-lead = "Author structured TOML and Comark once. Prophecy compiles, validates, and emits both human-readable static pages and machine-readable Markdown endpoints in a single pass."
+lead = "Write TOML and Comark once. Prophecy compiles static HTML and clean Markdown twins in one pass."
 +++
 
 ```blueprint
@@ -49,7 +57,7 @@ row gap=2 align=center {
       ext: box "Plugins & Brands" color=magenta detail="Optional split client/server plugins and brand layers"
     }
   }
-  group compiler "Build Pipeline" badge="v0.2" {
+  group compiler "Build Pipeline" badge="CHECK" {
     auto dir=tb gap=1 {
       parse: box "Comark + Limn" accent detail="TOML props, link rewriting, code highlighting, and partials"
       bp: box "Blueprint + Mermaid" color=yellow detail="Build-time SSR SVG compilation and caret diagnostics"
@@ -77,7 +85,7 @@ compiler.parse -> outputs.disco "index"
 
 step "1. Author" focus=[inputs.spec, inputs.docs, inputs.ext] wires=[inputs.spec->compiler.parse, inputs.docs->compiler.parse, inputs.ext->compiler.parse] caption="Start with prophecy.toml and Markdown — zero src/, vite.config.ts, or tsconfig.json required"
 step "2. Compile & Check" focus=[compiler.parse, compiler.bp, compiler.idx] wires=[compiler.parse->compiler.bp, compiler.bp->compiler.idx] caption="Comark parses TOML props, Limn tokenizes code, Blueprint compiles interactive SVG, and search builds an inverted index"
-step "3. Emit Static & AI" focus=[outputs.html, outputs.md, outputs.disco] wires=[compiler.bp->outputs.html, compiler.idx->outputs.html, compiler.parse->outputs.md, compiler.parse->outputs.disco] caption="Output serves fast prerendered HTML to browsers and clean Markdown endpoints to AI agents"
+step "3. Emit Static & AI" focus=[outputs.html, outputs.md, outputs.disco] wires=[compiler.bp->outputs.html, compiler.idx->outputs.html, compiler.parse->outputs.md, compiler.parse->outputs.disco] caption="Serve fast prerendered HTML to browsers and clean Markdown endpoints to AI agents"
 ```
 
 ::
@@ -85,19 +93,19 @@ step "3. Emit Static & AI" focus=[outputs.html, outputs.md, outputs.disco] wires
 ::chapter
 +++
 title = "Engineered for editorial clarity"
-lead = "Every subsystem is neutral by default, statically validated before build, and customizable without ejecting from the framework."
+lead = "Neutral defaults, strict pre-build checks, and clean extension hooks."
 +++
 
 ::directory
 +++
 cols = 3
 items = [
-{ title = "Zero-TS Data-First Workflow", tag = "SPEC v1", icon = "rocket", to = "/guides", text = "Ship a full documentation portal from prophecy.toml and Markdown alone. Progressive flat content/ starts single-locale and scales to BCP 47 i18n on demand." },
-{ title = "Comark MDC + TOML Props", tag = "COMARK", icon = "code", to = "/guides/authoring", text = "Pass typed arrays, booleans, and nested tables via +++ blocks. Includes Limn build-time highlighting, line directives, snippets, variables, and 13+ built-ins." },
-{ title = "Interactive Blueprint Schematics", tag = "SVG", icon = "blocks", to = "/reference/blueprint", text = "Author live, SSR-complete architecture, sequence, state, packet, and isometric stack diagrams in fenced blueprint blocks with pan/zoom and walkthroughs." },
-{ title = "Frontier SEO & AI Endpoints", tag = "AI-NATIVE", icon = "bot", to = "/guides/seo-and-ai", text = "Automatic sitemap.xml, robots.txt, JSON-LD graphs, llms.txt, llms-full.txt, per-page .md mirrors, and Accept: text/markdown negotiation." },
-{ title = "8-Layer CSS Cascade & Brands", tag = "LAYERS", icon = "palette", to = "/guides/theming", text = "Deterministic CSS @layer ordering lets brand presets and content/_theme.css override tokens cleanly with zero !important battles." },
-{ title = "Split Plugins & 11 Layout Slots", tag = "EXTEND", icon = "puzzle", to = "/guides/plugins", text = "Register browser-safe client components, server page-data loaders, Comark plugins, and 11 named layout slots with strict client/server isolation." },
+{ title = "Zero-TS Workflow", tag = "SPEC v1", icon = "rocket", to = "/guides", text = "Ship docs from prophecy.toml and Markdown alone. Start flat under content/ and add locales on demand." },
+{ title = "Comark + TOML Props", tag = "COMARK", icon = "code", to = "/guides/authoring", text = "Typed +++ props, build-time Limn highlighting, line directives, partials, snippets, and 13+ built-ins." },
+{ title = "Blueprint Schematics", tag = "SVG", icon = "blocks", to = "/reference/blueprint", text = "Interactive, SSR-complete architecture, sequence, state, and packet diagrams inside fenced blueprint blocks." },
+{ title = "SEO & AI Endpoints", tag = "AI-NATIVE", icon = "bot", to = "/guides/seo-and-ai", text = "Automatic sitemap.xml, robots.txt, JSON-LD, llms.txt, per-page .md mirrors, and Markdown negotiation." },
+{ title = "8-Layer CSS & Brands", tag = "LAYERS", icon = "palette", to = "/guides/theming", text = "Ordered @layer rules let brand packages and content/_theme.css override tokens without specificity battles." },
+{ title = "Plugins & 11 Slots", tag = "EXTEND", icon = "puzzle", to = "/guides/plugins", text = "Isolated client/server plugins, custom MDC components, page data loaders, and 11 named layout slots." },
 ]
 +++
 ::
@@ -107,13 +115,13 @@ items = [
 ::chapter
 +++
 title = "Quickstart in three files"
-lead = "Scaffold a site with prophecy init or wire three minimal files by hand — Bun >= 1.4.2 and @ekesti/prophecy are the only requirements."
+lead = "Run prophecy init or write three files by hand. Works with npm, pnpm, yarn, or bun."
 columns = 2
 +++
 
 :::steps
 ::step{title="Install and scaffold"}
-Create a directory, install `@ekesti/prophecy`, and scaffold `prophecy.toml`, `content/index.md`, and `package.json`:
+Create a folder, install `@ekesti/prophecy`, and scaffold `prophecy.toml`, `content/index.md`, and `package.json`:
 
 ```bash
 mkdir my-docs && cd my-docs
@@ -124,7 +132,7 @@ bun run prophecy init --title "My Docs"
 ::
 
 ::step{title="Validate strictly"}
-Run `prophecy check --strict` to verify your TOML schemas, navigation order, internal links, `#anchors`, assets, MDC tags, Mermaid graphs, and Blueprint schematics before building:
+Check TOML schemas, nav order, links, `#anchors`, assets, MDC tags, and diagrams before building:
 
 ```bash
 bun run prophecy check --strict
@@ -133,7 +141,7 @@ bun run prophecy check --strict
 ::
 
 ::step{title="Develop and ship"}
-Start the local dev server with granular Markdown HMR, or build production static HTML into `build/`:
+Start the local dev server with Markdown HMR, or build production static HTML into `build/`:
 
 ```bash
 bun run dev
@@ -193,7 +201,7 @@ title = "Guides"
 ::chapter
 +++
 title = "Clean, predictable project layout"
-lead = "Single-locale sites place Markdown directly under content/. Non-routable infrastructure uses a universal underscore prefix."
+lead = "Markdown lives directly under content/. Non-routable files use an underscore prefix."
 columns = 2
 +++
 
@@ -225,7 +233,7 @@ children = [
 type = "tip"
 title = "Zero generated boilerplate to maintain"
 +++
-Prophecy synthesizes its SvelteKit shell inside `.prophecy/` on demand during `dev`, `build`, and `sync`. Keep `.prophecy/` and `.svelte-kit/` out of Git — your repository only tracks your TOML spec, Markdown content, static media, and any optional overrides.
+Prophecy generates its SvelteKit shell inside `.prophecy/` on demand. Keep `.prophecy/` and `.svelte-kit/` in `.gitignore` — commit only your TOML spec, Markdown, and media.
 ::
 
 ::
@@ -233,27 +241,27 @@ Prophecy synthesizes its SvelteKit shell inside `.prophecy/` on demand during `d
 ::chapter
 +++
 title = "Explore the documentation"
-lead = "Start with the step-by-step guides or jump directly into the exhaustive configuration, component, and Blueprint references."
+lead = "Read the guides or jump straight to the spec, component, and Blueprint references."
 +++
 
 :::cards{cols=3}
-::card{title="Getting Started" href="/guides" badge="Start" description="Scaffold a zero-TS site, run dev/check/build/preview, and deploy with static or SSR adapters."}
+::card{title="Getting Started" href="/guides" badge="Start" description="Scaffold a zero-TS site, run the CLI, and deploy static or SSR."}
 ::
-::card{title="Authoring & Comark" href="/guides/authoring" description="TOML frontmatter, block props, code annotations, includes, [vars], ProseImg, and Blueprint blocks."}
+::card{title="Authoring & Comark" href="/guides/authoring" description="TOML frontmatter, block props, code annotations, includes, vars, and images."}
 ::
-::card{title="Structure & i18n" href="/guides/structure" description="Collections, 3 page layouts, sidebar dividers, _ infrastructure, BCP 47 fallback chains, and versions."}
+::card{title="Structure & i18n" href="/guides/structure" description="Collections, layouts, sidebar groups, _ folders, and BCP 47 i18n."}
 ::
-::card{title="Theming & Brands" href="/guides/theming" description="Theme options, zero-TS brand layers, the 8-layer CSS cascade, and the full --p-* token system."}
+::card{title="Theming & Brands" href="/guides/theming" description="Theme tokens, zero-TS brand packages, and the 8-layer CSS cascade."}
 ::
-::card{title="Plugins & Layout Slots" href="/guides/plugins" description="Split client/server plugins, custom MDC components, loadPageData hooks, and all 11 layout slots."}
+::card{title="Plugins & Layout Slots" href="/guides/plugins" description="Split client/server plugins, custom MDC components, and 11 layout slots."}
 ::
-::card{title="Search, SEO & AI" href="/guides/seo-and-ai" description="Typo-tolerant inverted search, JSON-LD, sitemap.xml, llms.txt, and Accept: text/markdown."}
+::card{title="Search, SEO & AI" href="/guides/seo-and-ai" description="Inverted search, JSON-LD, sitemaps, llms.txt, and Markdown negotiation."}
 ::
-::card{title="Configuration & CLI" href="/reference" badge="Reference" description="Exhaustive param-field spec for prophecy.toml, collections, frontmatter, schemas, and CLI flags."}
+::card{title="Configuration & CLI" href="/reference" badge="Reference" description="Complete reference for prophecy.toml, collections, frontmatter, and CLI flags."}
 ::
-::card{title="Built-in Components" href="/reference/components" badge="13+ Built-ins" description="Live interactive showcase and prop tables for every bundled Comark MDC component and prose override."}
+::card{title="Built-in Components" href="/reference/components" badge="13+ Built-ins" description="Live examples and prop tables for every bundled MDC component."}
 ::
-::card{title="Blueprint Diagrams" href="/reference/blueprint" badge="Interactive" description="14 live schematics plus a complete Blueprint DSL quick reference for layouts, themes, and walkthroughs."}
+::card{title="Blueprint Diagrams" href="/reference/blueprint" badge="Interactive" description="14 interactive schematics and a complete Blueprint DSL quick reference."}
 ::
 :::
 

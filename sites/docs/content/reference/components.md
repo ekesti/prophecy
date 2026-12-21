@@ -2,13 +2,13 @@
 cover = "/relay.webp"
 title = "Built-in Components"
 nav_title = "Components"
-description = "Live interactive showcase and prop reference for every built-in Comark MDC component, landing primitive, figure, and prose override shipped with Prophecy."
+description = "Live showcase and prop reference for every built-in Comark MDC component and prose override."
 badge = "Built-ins"
 +++
 
 # Built-in Components
 
-Prophecy automatically registers its full `docsComponents` catalog in Comark — covering **13 core documentation MDC components & figures**, **4 landing layout primitives**, and **8 prose overrides** (`pre`, `blockquote`, `table`, `h2`–`h4`, `a`, `img`). Every component accepts inline `{key="value"}` attributes or typed `+++` TOML block props and renders with zero client hydration flash.
+Prophecy registers its `docsComponents` catalog automatically — **13 core MDC components & figures**, **4 landing primitives**, and **8 prose overrides**. Every component accepts inline `{key="value"}` props or typed `+++` TOML blocks with zero hydration flash.
 
 ::inline-toc{depth=2}
 ::
@@ -51,20 +51,29 @@ Optional heading override. Falls back to the localized callout label when omitte
 Accessible ARIA `tablist` with arrow-key / `Home` / `End` navigation, zero-flash SSR (tab 0 active on initial HTML), and cross-page `localStorage` sync via `group`.
 
 :::tabs{group="pkg-manager" label="Package manager"}
-::tab{label="Bun" value="bun" badge="Default"}
+::tab{label="npm" value="npm"}
 
 ```bash
-bun install
-bun run build
+npm install -D @ekesti/prophecy
+npx prophecy build
 ```
 
 ::
 
-::tab{label="Nix + Bun" value="nix"}
+::tab{label="pnpm" value="pnpm"}
 
 ```bash
-nix develop -c bun run check
-nix develop -c bun run build
+pnpm add -D @ekesti/prophecy
+pnpm prophecy build
+```
+
+::
+
+::tab{label="Bun" value="bun"}
+
+```bash
+bun add -d @ekesti/prophecy
+bun run prophecy build
 ```
 
 ::

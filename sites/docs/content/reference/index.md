@@ -2,13 +2,13 @@
 cover = "/relay.webp"
 title = "Configuration & CLI Reference"
 nav_title = "Configuration & CLI"
-description = "Exhaustive reference for prophecy.toml, collection TOML files, Markdown frontmatter, JSON Schemas, and every Prophecy CLI command and flag."
+description = "Reference for prophecy.toml, collection specs, frontmatter, JSON Schemas, and CLI commands."
 badge = "Reference"
 +++
 
 # Configuration & CLI Reference
 
-Prophecy validates `prophecy.toml`, every `content/<id>.toml`, every Markdown frontmatter block, and every page body before building. Run `prophecy check --strict` at any time to validate your site without producing build output.
+Prophecy validates `prophecy.toml`, collection specs, frontmatter, and page bodies before building. Run `prophecy check --strict` anytime to verify a site without emitting output.
 
 ::inline-toc{depth=2}
 ::

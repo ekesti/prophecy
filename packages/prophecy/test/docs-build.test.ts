@@ -865,6 +865,8 @@ Wide standalone page without docs sidebar.
 
       expect(header).toContain('>Prophecy</span>')
       expect(header).not.toContain('Prophecy Docs')
+      expect(header).not.toContain('p-version-pill')
+      expect(header).not.toContain('v0.2')
       expect(header).not.toContain('p-locale-trigger')
       expect(header).not.toContain('p-nav-more')
       expect(header).toContain('p-repo-link')
@@ -876,10 +878,14 @@ Wide standalone page without docs sidebar.
       expect(footer).toContain('Resources')
       expect(footer).toContain('© 2026 Ekesti')
       expect(footer).not.toContain('p-locale-trigger')
+      expect(html).not.toContain('1.4.2')
       expect(html).not.toContain('href="/zh-Hans')
       expect(html).not.toContain('hreflang="zh-Hans"')
       expect(html).not.toContain('bp-diag')
     }
+
+    expect(pages[0]).toContain('Prophecy Workspace')
+    expect(pages[0]).not.toContain('Prophecy Stack')
   }, 45_000)
 })
 

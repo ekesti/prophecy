@@ -2,13 +2,13 @@
 cover = "/vault.webp"
 title = "Search, SEO & AI Endpoints"
 nav_title = "Search, SEO & AI"
-description = "Understand Prophecy's typo-tolerant inverted search index, structured SEO and JSON-LD head tags, generated discovery files, and AI-native Markdown negotiation."
+description = "Typo-tolerant search, structured SEO and JSON-LD, sitemaps, llms.txt, and Markdown negotiation."
 badge = "Production"
 +++
 
 # Search, SEO & AI Endpoints
 
-Prophecy treats **human readers, search crawlers, and AI coding agents** as first-class consumers of the same Markdown source. Every docs build automatically emits a per-locale inverted search index, complete social and JSON-LD metadata, XML sitemaps, `llms.txt` discovery indexes, and clean per-page Markdown twins.
+Prophecy serves **human readers, search crawlers, and AI agents** from the same Markdown source. Every build emits a per-locale inverted search index, JSON-LD metadata, XML sitemaps, `llms.txt`, and clean per-page `.md` twins.
 
 ## Built-in typo-tolerant search
 

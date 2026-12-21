@@ -2,13 +2,13 @@
 cover = "/vault.webp"
 title = "Theming, Brand Layers & CSS Cascade"
 nav_title = "Theming & Brands"
-description = "Customize color schemes, accents, typography, zero-TS brand layers, the 8-layer CSS cascade, and Prophecy's --p-* and --bp-* design tokens."
+description = "Color schemes, accents, fonts, zero-TS brand layers, the 8-layer CSS cascade, and --p-* tokens."
 badge = "Design"
 +++
 
 # Theming, Brand Layers & CSS Cascade
 
-Prophecy ships with a neutral archival sheet aesthetic — warm light paper, deep starfield dark mode, subtle paper grain, and dual-theme syntax highlighting — designed to be branded without fighting specificity. Every built-in stylesheet is organized into an explicit **8-layer CSS cascade** so plugins, reusable brand packages, and site overrides stack in deterministic order.
+Prophecy ships a neutral archival aesthetic — warm light paper, dark mode, subtle grain, and dual-theme syntax colors. Every stylesheet lives inside an **8-layer CSS cascade** so plugins, brand packages, and site overrides stack cleanly.
 
 ## Configuring `[theme]` in `prophecy.toml`
 

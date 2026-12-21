@@ -2,13 +2,13 @@
 cover = "/relay.webp"
 title = "Blueprint Diagrams"
 nav_title = "Blueprint"
-description = "Live interactive showcase of 14 Blueprint technical schematics plus a complete DSL quick reference for layouts, shapes, wires, themes, walkthroughs, and diagnostics."
+description = "14 live Blueprint schematics and a DSL quick reference for layouts, shapes, themes, and walkthroughs."
 badge = "Interactive"
 +++
 
 # Blueprint Diagrams
 
-Write interactive, SSR-complete technical schematics directly in Markdown using fenced ` ```blueprint ` (or ` ```bp `) code blocks. Every diagram below is live: hover any part or wire to preview connections, click a part to pin and inspect its upstream/downstream trace (:kbd[Esc] clears), step through walkthroughs with :kbd[←] / :kbd[→], toggle architecture layers, or open the fullscreen pan/zoom modal.
+Author interactive, SSR-complete technical schematics in fenced ` ```blueprint ` (or ` ```bp `) blocks. Hover any node or wire to trace paths, click to pin (:kbd[Esc] clears), step walkthroughs with :kbd[←] / :kbd[→], toggle layers, or open fullscreen pan/zoom.
 
 ::inline-toc{depth=2}
 ::

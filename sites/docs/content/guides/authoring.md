@@ -2,13 +2,13 @@
 cover = "/vault.webp"
 title = "Authoring & Comark"
 nav_title = "Authoring & Comark"
-description = "Master TOML frontmatter, Comark MDC inline and block syntax, Limn code annotations, includes, [vars], ProseImg, and Blueprint diagrams."
+description = "TOML frontmatter, Comark MDC syntax, Limn annotations, includes, vars, ProseImg, and Blueprint blocks."
 badge = "Comark"
 +++
 
 # Authoring & Comark
 
-Every Markdown document in Prophecy is parsed by [Comark](https://comark.dev/) with `comark-toml` and `autoClose: false`. That combination gives technical writers typed **TOML frontmatter** (`+++`), structured **TOML block props** on any MDC component, build-time **Limn** syntax highlighting, reusable includes and code snippets, template variables, and interactive **Blueprint** schematics — all verified strictly by `prophecy check`.
+Every Markdown page is parsed by [Comark](https://comark.dev/) with `comark-toml` and `autoClose: false`. You get typed **TOML frontmatter** (`+++`), structured component block props, build-time **Limn** highlighting, partials, snippets, variables, and **Blueprint** diagrams — all checked by `prophecy check`.
 
 ```blueprint
 title "Comark Authoring & Compilation Pipeline"
@@ -234,7 +234,7 @@ Define site-wide constants under `[vars]` in `prophecy.toml` (strings, numbers, 
 ```toml [prophecy.toml]
 [vars]
 version = "0.2.0"
-min_bun = "1.4.2"
+product = "Prophecy"
 ```
 
 In Markdown prose, `{{version}}` expands to **{{version}}** at build time (and in generated `.md` mirrors and `llms-full.txt`). To render literal double braces in prose, escape with a leading backslash (`\{{version}}` renders as \{{version}}). Inline code (`` `{{version}}` ``) and fenced code blocks stay untouched unless you opt in with a standalone `vars` token on the opening fence:

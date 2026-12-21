@@ -5,7 +5,7 @@ prophecy = 1
 id = "prophecy-docs"
 logo = { svg = "/ekesti.svg", tint = "currentColor" }
 title = "Prophecy"
-description = "Zero-code Comark documentation and static site framework powered by TOML, SvelteKit, and Bun."
+description = "Zero-code Comark documentation framework powered by TOML and SvelteKit."
 
 [[site.social]]
 label = "Ekesti"
@@ -29,14 +29,6 @@ accent_dark = "#A0A77B"
 
 [vars]
 version = "0.2.0"
-
-[[versions]]
-label = "v0.2"
-current = true
-
-[[versions]]
-label = "Spec v1"
-url = "https://github.com/ekesti/prophecy/tree/main/packages/prophecy"
 
 [footer]
 note = "© 2026 Ekesti · Published under AGPL-3.0-only."
