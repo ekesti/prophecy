@@ -73,6 +73,7 @@ export default defineConfig({
   copy: [
     { from: 'src/**/*.svelte', to: 'dist', flatten: false },
     { from: 'src/**/*.css', to: 'dist', flatten: false },
+    { from: 'src/**/*.webp', to: 'dist', flatten: false },
   ],
   async onSuccess() {
     await emitDts({
