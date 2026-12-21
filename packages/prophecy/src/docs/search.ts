@@ -174,8 +174,12 @@ function is_code_element(el: _Element): boolean {
   return el[0] === 'pre' || el[0] === 'code'
 }
 
+function is_searchable_code_host(node: _Node): node is _Element {
+  return is_element(node) && node[0] !== 'lineform'
+}
+
 function collect_code_sources(node: _Node, out: string[]): void {
-  if (!is_element(node)) return
+  if (!is_searchable_code_host(node)) return
   if (is_code_element(node)) {
     const text = raw_text(node)
 

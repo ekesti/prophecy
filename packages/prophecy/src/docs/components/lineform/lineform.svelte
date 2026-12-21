@@ -1,9 +1,14 @@
 <script lang="ts">
   import { Lineform, type LineformProps } from '@lineform/svelte'
+  import type { Snippet } from 'svelte'
 
   import { docsStrings } from '#src/docs/strings'
 
-  let { labels, ...rest }: LineformProps = $props()
+  export interface Props extends LineformProps {
+    readonly children?: Snippet
+  }
+
+  let { labels, children: _children, ...rest }: Props = $props()
 
   const resolvedLabels = $derived({
     dialog: docsStrings.page.viewDiagram(),

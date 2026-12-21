@@ -427,7 +427,12 @@ export function serializeComponents(file: string | undefined): string {
   if (!file) {
     return 'export const components = {};\nexport default components;\n'
   }
-  return `import * as userComponents from ${JSON.stringify(file)};\nexport const components = userComponents.components ?? userComponents.default ?? {};\nexport default components;\n`
+  return [
+    `import * as userComponents from ${JSON.stringify(file)};`,
+    "export const components = Reflect.get(userComponents, 'components') ?? Reflect.get(userComponents, 'default') ?? {};",
+    'export default components;',
+    '',
+  ].join('\n')
 }
 
 /**

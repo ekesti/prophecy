@@ -1626,11 +1626,18 @@ function transform_lineform_pre(
 
   if (!LINEFORM_LANGS.has(lang)) return
   if (is_raw_lineform_fence(attrs, in_code_group)) return
+  const source_pre: _Element = [
+    'pre',
+    { language: lang, raw: true },
+    ['code', { class: `language-${lang}` }, found.raw],
+  ]
+
   el.splice(
     0,
     el.length,
     'lineform',
     lineform_fence_attrs(found.raw, attrs),
+    source_pre,
   )
 }
 

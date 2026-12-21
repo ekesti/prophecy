@@ -1106,10 +1106,19 @@ describe('forge helpers', () => {
       i18n: EN_ONLY,
     })
     const lineforms = find_elements(parsed.document.nodes, 'lineform')
-    const pres = find_elements(parsed.document.nodes, 'pre')
+    const top_pres = parsed.document.nodes.filter(
+      (node): node is _El => Array.isArray(node) && node[0] === 'pre',
+    )
 
     expect(lineforms).toHaveLength(5)
-    expect(pres).toHaveLength(1)
+    expect(top_pres).toHaveLength(1)
+    // Each transformed lineform node preserves its highlighted source <pre> as child
+    for (const lf of lineforms) {
+      const child = lf[2] as _El
+      expect(child[0]).toBe('pre')
+      expect(child[1].class).toBe('p-highlight')
+      expect(child[1].raw).toBe(lf[1].source)
+    }
     expect(lineforms.map(([, attrs]) => attrs)).toEqual([
       {
         source: 'row {\n  a: box "Alpha"\n  b: box "Beta"\n}\na -> b',
@@ -1185,7 +1194,10 @@ describe('forge helpers', () => {
       i18n: EN_ONLY,
     })
     const lineforms = find_elements(parsed.document.nodes, 'lineform')
-    const pres = find_elements(parsed.document.nodes, 'pre')
+    const non_lineform_nodes = parsed.document.nodes.filter(
+      (node) => !(Array.isArray(node) && node[0] === 'lineform'),
+    )
+    const pres = find_elements(non_lineform_nodes, 'pre')
 
     expect(lineforms.map(([, attrs]) => attrs)).toEqual([
       { source: 'row { live: box "Live" }' },
