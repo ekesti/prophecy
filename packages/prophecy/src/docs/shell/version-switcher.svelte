@@ -119,12 +119,13 @@
     width: max-content;
     min-width: max(100%, 10rem);
     max-width: min(22rem, calc(100vw - 1.5rem));
-    padding: 0.375rem;
+    padding: 0.25rem;
     font-family: var(--p-font-sans);
-    background: var(--p-bg);
-    color: var(--p-fg);
-    border: 1px solid var(--p-border-strong);
-    box-shadow: var(--p-elevation);
+    background: var(--p-menu-bg);
+    color: var(--p-menu-fg, var(--p-fg));
+    border: 1px solid var(--p-menu-border);
+    border-radius: var(--p-radius-sm);
+    box-shadow: var(--p-menu-shadow);
     --p-focus-ring: var(--p-accent);
   }
 
@@ -133,8 +134,8 @@
     grid-template-columns: minmax(0, 1fr) 1rem;
     align-items: center;
     gap: 0.75rem;
-    padding: 0.5625rem 0.75rem;
-    border-radius: var(--p-radius-sm);
+    padding: 0.5rem 0.625rem;
+    border-radius: var(--p-radius-xs);
     color: var(--p-fg-muted);
     font-family: var(--p-font-mono);
     font-size: 0.78rem;
@@ -160,8 +161,13 @@
 
   a.p-version-item:hover,
   a.p-version-item:focus-visible {
-    background: var(--p-surface);
+    background: var(--p-hover);
     color: var(--p-fg);
+  }
+
+  a.p-version-item:focus-visible {
+    outline: 2px solid var(--p-focus-ring);
+    outline-offset: -2px;
   }
 
   .p-version-item.is-current {

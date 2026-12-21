@@ -617,12 +617,14 @@
 
   :global(.p-ai-menu) {
     min-width: 11.5rem;
-    padding: 0.375rem;
+    padding: 0.25rem;
     font-family: var(--p-font-sans);
-    background: var(--p-bg);
-    color: var(--p-fg);
-    border: 1px solid var(--p-border-strong);
-    box-shadow: var(--p-elevation);
+    background: var(--p-menu-bg);
+    color: var(--p-menu-fg, var(--p-fg));
+    border: 1px solid var(--p-menu-border);
+    border-radius: var(--p-radius-sm);
+    box-shadow: var(--p-menu-shadow);
+    --p-focus-ring: var(--p-accent);
   }
 
   .p-ai-menu-item {
@@ -643,8 +645,13 @@
 
   .p-ai-menu-item:hover,
   .p-ai-menu-item:focus-visible {
-    background: var(--p-surface);
+    background: var(--p-hover);
     color: var(--p-fg);
+  }
+
+  .p-ai-menu-item:focus-visible {
+    outline: 2px solid var(--p-focus-ring);
+    outline-offset: -2px;
   }
 
   .p-page-title {

@@ -4,6 +4,7 @@ import { join } from 'node:path'
 
 import { compile } from 'svelte/compiler'
 
+import { computeTabFade } from '#src/docs/components/context'
 import { createClipboard, writeClipboard } from '#src/ui/clipboard'
 import type { ClipboardHost } from '#src/ui/clipboard'
 import {
@@ -399,12 +400,103 @@ describe('ui dropdown.svelte contract', () => {
     expect(source).toContain('bottom: calc(100% + 0.5rem);')
     expect(source).toContain('top: auto;')
     expect(source).toContain('pick_placement')
+    expect(source).toContain('border-radius: var(--p-radius-sm, 8px);')
+    expect(source).not.toContain('0 16px 40px')
     expect(source).toMatch(
       /@media \(prefers-reduced-motion: reduce\)[\s\S]*\.p-dropdown-caret[\s\S]*transition:\s*none;/,
     )
     expect(source).toMatch(
       /@media \(prefers-reduced-motion: reduce\)[\s\S]*\.p-dropdown-menu[\s\S]*animation:\s*none;[\s\S]*transition:\s*none;/,
     )
+  })
+
+  test('tokens.css defines crisp hairline dropdown elevation without muddy shadows', async () => {
+    const tokens = await readFile(
+      join(import.meta.dir, '../src/docs/styles/tokens.css'),
+      'utf8',
+    )
+
+    expect(tokens).toContain('--p-menu-bg: var(--p-raised);')
+    expect(tokens).toContain('--p-menu-border: var(--p-border-strong);')
+    expect(tokens).not.toContain('0 10px 28px')
+    expect(tokens).not.toContain('#00000066')
+  })
+})
+
+describe('docs tab rail edge fade and codeblock framing contracts', () => {
+  test('computeTabFade reports none, right, left, and both states accurately', () => {
+    expect(
+      computeTabFade({ scrollLeft: 0, clientWidth: 400, scrollWidth: 400 }),
+    ).toBe('none')
+    expect(
+      computeTabFade({ scrollLeft: 0, clientWidth: 240, scrollWidth: 420 }),
+    ).toBe('right')
+    expect(
+      computeTabFade({
+        scrollLeft: 80,
+        clientWidth: 240,
+        scrollWidth: 420,
+      }),
+    ).toBe('both')
+    expect(
+      computeTabFade({
+        scrollLeft: 180,
+        clientWidth: 240,
+        scrollWidth: 420,
+      }),
+    ).toBe('left')
+    expect(
+      computeTabFade({ scrollLeft: 1, clientWidth: 240, scrollWidth: 241 }),
+    ).toBe('none')
+  })
+
+  test('code-group.svelte, tabs.svelte, prose-pre.svelte, and chapter.svelte compile cleanly and enforce scrollbar-free fade + single-frame codeblocks', async () => {
+    const docsDir = join(import.meta.dir, '../src/docs')
+    const [
+      codeGroupSource,
+      tabsSource,
+      prosePreSource,
+      chapterSource,
+      proseCss,
+    ] = await Promise.all([
+      readFile(join(docsDir, 'components/mdc/code-group.svelte'), 'utf8'),
+      readFile(join(docsDir, 'components/mdc/tabs.svelte'), 'utf8'),
+      readFile(join(docsDir, 'components/prose/prose-pre.svelte'), 'utf8'),
+      readFile(join(docsDir, 'components/landing/chapter.svelte'), 'utf8'),
+      readFile(join(docsDir, 'styles/prose.css'), 'utf8'),
+    ])
+
+    for (const [filename, source] of [
+      ['code-group.svelte', codeGroupSource],
+      ['tabs.svelte', tabsSource],
+      ['prose-pre.svelte', prosePreSource],
+      ['chapter.svelte', chapterSource],
+    ] as const) {
+      expect(
+        compile(source, { generate: 'client', filename }).warnings,
+      ).toEqual([])
+      expect(
+        compile(source, { generate: 'server', filename }).warnings,
+      ).toEqual([])
+    }
+
+    for (const source of [codeGroupSource, tabsSource]) {
+      expect(source).toContain('data-fade={fadeState}')
+      expect(source).toContain('onscroll={update_fade}')
+      expect(source).toContain('ResizeObserver')
+      expect(source).toContain('scrollTabIntoView')
+    }
+
+    expect(proseCss).toContain('scrollbar-width: none;')
+    expect(proseCss).toContain(".p-code-group-bar[data-fade='right']")
+    expect(proseCss).toContain(".p-tabs-bar[data-fade='both']")
+    expect(proseCss).toContain('mask-image: linear-gradient(')
+    expect(proseCss).toContain('.p-code pre {')
+    expect(prosePreSource).toContain('.p-code .p-code-pre :global(> code)')
+    expect(prosePreSource).toContain('border: 0;')
+    expect(prosePreSource).toContain('box-shadow: none;')
+    expect(chapterSource).toContain(':where(:not(pre)) > code')
+    expect(chapterSource).not.toContain(':global(> :is(p, ul, ol) code)')
   })
 })
 

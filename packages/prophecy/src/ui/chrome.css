@@ -57,7 +57,7 @@
 
     --p-focus-ring: var(--p-accent, #2563eb);
 
-    --p-menu-bg: var(--p-bg, var(--p-surface, #141414));
+    --p-menu-bg: var(--p-raised, var(--p-bg, var(--p-surface, #141414)));
     --p-menu-fg: var(--p-fg, #f5f5f5);
     --p-menu-border: var(
       --p-border-strong,
@@ -65,8 +65,8 @@
     );
     --p-menu-shadow: var(
       --p-elevation,
-      0 4px 12px #1414141f,
-      0 16px 40px #14141438
+      0 1px 2px #14141414,
+      0 4px 12px -4px #1414141f
     );
 
     --p-scroll-width: 5px;

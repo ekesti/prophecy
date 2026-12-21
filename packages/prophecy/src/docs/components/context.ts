@@ -289,3 +289,61 @@ export function nextTabIndex(
 
   return move ? move(current, total) : undefined
 }
+
+export type TabFadeState = 'none' | 'left' | 'right' | 'both'
+
+export interface TabScrollMetrics {
+  readonly scrollLeft: number
+  readonly clientWidth: number
+  readonly scrollWidth: number
+}
+
+const TAB_FADE_STATES: readonly TabFadeState[] = [
+  'none',
+  'left',
+  'right',
+  'both',
+]
+
+/**
+ * Computes which horizontal edges of a scrollable tab rail currently
+ * overflow.
+ */
+export function computeTabFade(metrics: TabScrollMetrics): TabFadeState {
+  const left = metrics.scrollLeft > 1 ? 1 : 0
+  const right =
+    metrics.scrollLeft + metrics.clientWidth < metrics.scrollWidth - 1
+      ? 2
+      : 0
+
+  return TAB_FADE_STATES[left + right] ?? 'none'
+}
+
+interface _TabButtonLike {
+  scrollIntoView(options?: {
+    readonly behavior?: 'auto' | 'instant' | 'smooth'
+    readonly block?: 'start' | 'center' | 'end' | 'nearest'
+    readonly inline?: 'start' | 'center' | 'end' | 'nearest'
+  }): void
+}
+
+export interface TabListLike {
+  querySelectorAll(selector: string): ArrayLike<_TabButtonLike>
+}
+
+/**
+ * Scrolls a tab button into view inside a horizontally scrollable tab rail.
+ */
+export function scrollTabIntoView(
+  tablist: TabListLike | undefined,
+  index: number,
+  reducedMotion: boolean,
+): void {
+  const target = tablist?.querySelectorAll('[role="tab"]')[index]
+
+  target?.scrollIntoView({
+    behavior: reducedMotion ? 'instant' : 'smooth',
+    block: 'nearest',
+    inline: 'nearest',
+  })
+}

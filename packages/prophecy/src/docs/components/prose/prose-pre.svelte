@@ -411,9 +411,12 @@
 
   .p-code-pre {
     margin: 0;
-    padding: 1.125rem 0;
+    padding: 1rem 0;
     overflow-x: auto;
+    border: 0;
+    border-radius: 0;
     background: transparent;
+    box-shadow: none;
     color: var(--p-fg);
     font-family: var(--p-font-mono);
     font-size: 0.875rem;
@@ -424,23 +427,27 @@
     text-size-adjust: 100%;
   }
 
-  .p-code-pre :global(> code) {
+  .p-code .p-code-pre :global(> code) {
     display: block;
     min-width: 100%;
     width: max-content;
+    margin: 0;
     padding: 0;
+    border: 0;
+    border-radius: 0;
     background: transparent;
     box-shadow: none;
+    color: inherit;
     font-family: inherit;
     font-size: inherit;
     line-height: inherit;
   }
 
-  .p-code-pre:not(:has(:global(.line))) :global(> code) {
+  .p-code .p-code-pre:not(:has(:global(.line))) :global(> code) {
     padding-inline: 1.125rem;
   }
 
-  .p-code-pre:not(:has(> code)) {
+  .p-code .p-code-pre:not(:has(> code)) {
     padding-inline: 1.125rem;
   }
 

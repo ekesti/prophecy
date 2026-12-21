@@ -403,16 +403,63 @@
     gap: 1.375rem;
     min-height: 2.75rem;
     overflow-x: auto;
-    scrollbar-width: thin;
-    border-bottom: 1px solid var(--p-border);
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+  }
+
+  .p-tabs-bar::-webkit-scrollbar,
+  .p-code-group-bar::-webkit-scrollbar {
+    display: none;
+  }
+
+  .p-tabs-bar[data-fade='right'],
+  .p-code-group-bar[data-fade='right'] {
+    -webkit-mask-image: linear-gradient(
+      to right,
+      #000 calc(100% - 2.25rem),
+      transparent
+    );
+    mask-image: linear-gradient(
+      to right,
+      #000 calc(100% - 2.25rem),
+      transparent
+    );
+  }
+
+  .p-tabs-bar[data-fade='left'],
+  .p-code-group-bar[data-fade='left'] {
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 2.25rem
+    );
+    mask-image: linear-gradient(to right, transparent, #000 2.25rem);
+  }
+
+  .p-tabs-bar[data-fade='both'],
+  .p-code-group-bar[data-fade='both'] {
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 2.25rem,
+      #000 calc(100% - 2.25rem),
+      transparent
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent,
+      #000 2.25rem,
+      #000 calc(100% - 2.25rem),
+      transparent
+    );
   }
 
   .p-code-group-bar {
     margin-right: 2.875rem;
     padding-inline: 1.125rem;
-    border-bottom: none;
   }
 
+  .p-tabs-panels,
   .p-code-group-panels {
     border-top: 1px solid var(--p-border);
   }
@@ -499,15 +546,7 @@
 
   /* Transparent horizontal scrollbars for in-prose scrollable components */
   .p-prose
-    :where(
-      .p-code-pre,
-      .p-mermaid-stage,
-      .p-table-wrap,
-      .p-ft-body,
-      .p-tabs-bar,
-      .p-code-group-bar,
-      pre
-    ) {
+    :where(.p-code-pre, .p-mermaid-stage, .p-table-wrap, .p-ft-body, pre) {
     scrollbar-width: thin;
     scrollbar-color: transparent transparent;
   }
@@ -518,8 +557,6 @@
       .p-mermaid-stage,
       .p-table-wrap,
       .p-ft-body,
-      .p-tabs-bar,
-      .p-code-group-bar,
       pre
     ):is(:hover, :focus-within) {
     scrollbar-color: color-mix(in oklab, var(--p-fg) 18%, transparent)
@@ -532,8 +569,6 @@
       .p-mermaid-stage,
       .p-table-wrap,
       .p-ft-body,
-      .p-tabs-bar,
-      .p-code-group-bar,
       pre
     )::-webkit-scrollbar {
     width: 6px;
@@ -547,8 +582,6 @@
       .p-mermaid-stage,
       .p-table-wrap,
       .p-ft-body,
-      .p-tabs-bar,
-      .p-code-group-bar,
       pre
     )::-webkit-scrollbar-track,
   .p-prose
@@ -557,8 +590,6 @@
       .p-mermaid-stage,
       .p-table-wrap,
       .p-ft-body,
-      .p-tabs-bar,
-      .p-code-group-bar,
       pre
     )::-webkit-scrollbar-corner {
     background: transparent;
@@ -570,8 +601,6 @@
       .p-mermaid-stage,
       .p-table-wrap,
       .p-ft-body,
-      .p-tabs-bar,
-      .p-code-group-bar,
       pre
     )::-webkit-scrollbar-thumb {
     border-radius: 999px;
@@ -584,8 +613,6 @@
       .p-mermaid-stage,
       .p-table-wrap,
       .p-ft-body,
-      .p-tabs-bar,
-      .p-code-group-bar,
       pre
     ):is(:hover, :focus-within)::-webkit-scrollbar-thumb {
     background: color-mix(in oklab, var(--p-fg) 18%, transparent);
@@ -597,8 +624,6 @@
       .p-mermaid-stage,
       .p-table-wrap,
       .p-ft-body,
-      .p-tabs-bar,
-      .p-code-group-bar,
       pre
     )::-webkit-scrollbar-thumb:hover {
     background: color-mix(in oklab, var(--p-fg) 32%, transparent);
@@ -650,10 +675,23 @@
   }
 
   /* Code lines, highlights & optional line numbers */
+  .p-code pre {
+    margin-block: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
+  }
+
   .p-code pre code {
     display: block;
     min-width: 100%;
     width: max-content;
+    padding: 0;
+    border: 0;
+    border-radius: 0;
+    background: transparent;
+    box-shadow: none;
   }
 
   .p-code pre code .line {

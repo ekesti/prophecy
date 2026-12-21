@@ -126,7 +126,9 @@
     font-weight: 620;
   }
 
-  .p-chapter-body :global(> :is(p, ul, ol) code) {
+  .p-chapter-body :global(> :is(p, ul, ol) > code),
+  .p-chapter-body
+    :global(> :is(p, ul, ol, .p-callout) :where(:not(pre)) > code) {
     padding: 0.08em 0.3em;
     border-radius: var(--p-radius-xs);
     background: var(--p-surface);

@@ -71,6 +71,14 @@
     color: var(--p-fg);
   }
 
+  .p-step-body :global(> p) {
+    margin: 0 0 0.75rem;
+  }
+
+  .p-step-body :global(> .p-code) {
+    margin: 0.875rem 0;
+  }
+
   .p-step-body :global(> :first-child) {
     margin-top: 0;
   }

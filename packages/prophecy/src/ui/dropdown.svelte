@@ -385,17 +385,20 @@
     min-width: max(100%, 10rem);
     max-width: min(22rem, calc(100vw - 1.5rem));
     margin: 0;
-    padding: 0.375rem;
+    padding: 0.25rem;
     overflow-x: auto;
     list-style: none;
     border: 1px solid
       var(--p-menu-border, var(--p-border-strong, var(--p-key-ring)));
-    border-radius: var(--p-radius-md, 8px);
-    background: var(--p-menu-bg, var(--p-bg, var(--p-bar-bg)));
+    border-radius: var(--p-radius-sm, 8px);
+    background: var(
+      --p-menu-bg,
+      var(--p-raised, var(--p-bg, var(--p-bar-bg)))
+    );
     color: var(--p-menu-fg, var(--p-fg, var(--p-bar-fg)));
     box-shadow: var(
       --p-menu-shadow,
-      var(--p-elevation, 0 4px 12px #1716141f, 0 16px 40px #17161438)
+      var(--p-elevation, 0 1px 2px #1716140f, 0 4px 12px -4px #1716141a)
     );
     --p-dropdown-enter-y: -4px;
     transform: translateX(var(--p-menu-shift, 0px));
