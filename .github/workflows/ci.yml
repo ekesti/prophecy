@@ -34,11 +34,17 @@ jobs:
       - run: bun run check
       - run: bun run test
 
-      - name: Pack the npm distribution
+      - name: Pack @ekesti/prophecy
         working-directory: packages/prophecy
         run: |
           tarball=$(npm pack --silent --pack-destination "$RUNNER_TEMP")
           mv "$RUNNER_TEMP/$tarball" "$RUNNER_TEMP/prophecy.tgz"
+
+      - name: Pack @ppcp/benchmark
+        working-directory: plugins/benchmark
+        run: |
+          tarball=$(npm pack --silent --pack-destination "$RUNNER_TEMP")
+          mv "$RUNNER_TEMP/$tarball" "$RUNNER_TEMP/ppcp-benchmark.tgz"
 
       - name: Build the docs outside the workspace with the packed CLI
         run: |
@@ -57,5 +63,13 @@ jobs:
         with:
           name: prophecy
           path: ${{ runner.temp }}/prophecy.tgz
+          if-no-files-found: error
+          retention-days: 7
+
+      - uses: actions/upload-artifact@v7.0.2
+        if: startsWith(github.ref, 'refs/tags/@ppcp/benchmark@')
+        with:
+          name: ppcp-benchmark
+          path: ${{ runner.temp }}/ppcp-benchmark.tgz
           if-no-files-found: error
           retention-days: 7

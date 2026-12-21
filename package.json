@@ -4,11 +4,12 @@
   "license": "AGPL-3.0-only",
   "workspaces": [
     "packages/*",
+    "plugins/*",
     "sites/*"
   ],
   "type": "module",
   "scripts": {
-    "build": "bun run --filter @ekesti/prophecy build",
+    "build": "bun run --filter @ekesti/prophecy build && bun run --filter '@ppcp/*' build",
     "check": "bun run --filter '*' check",
     "test": "bun run --filter '*' test",
     "fmt": "oxfmt",

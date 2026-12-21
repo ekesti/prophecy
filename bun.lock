@@ -29,7 +29,7 @@
     },
     "packages/prophecy": {
       "name": "@ekesti/prophecy",
-      "version": "0.2.0",
+      "version": "0.2.1",
       "bin": {
         "prophecy": "./bin/prophecy.js",
       },
@@ -52,6 +52,19 @@
       "devDependencies": {
         "comark-toml": "workspace:*",
         "svelte2tsx": "^0.7.67",
+      },
+    },
+    "plugins/benchmark": {
+      "name": "@ppcp/benchmark",
+      "version": "0.1.0",
+      "devDependencies": {
+        "comark": "^0.10.0",
+        "svelte": "^5.60.2",
+        "svelte2tsx": "^0.7.67",
+      },
+      "peerDependencies": {
+        "comark": "^0.10.0",
+        "svelte": "^5.0.0",
       },
     },
     "sites/docs": {
@@ -176,6 +189,8 @@
     "@oxlint/binding-win32-x64-msvc": ["@oxlint/binding-win32-x64-msvc@1.97.0", "", { "os": "win32", "cpu": "x64" }, "sha512-zLJxu29XS+qosbfcKiwCap8tuHmSpGAWY3HYKSg60rd4xaEOucVqqlJaU6Ee60zPivahQGOHrfKxro5n5p59ww=="],
 
     "@polka/url": ["@polka/url@1.0.0-next.29", "", {}, "sha512-wwQAWhWSuHaag8c4q/KN/vCoeOJYshAIvMQwD4GpSb3OiZklFfvAgmj0VCBBImRpuF/aFgIRzllXlVX93Jevww=="],
+
+    "@ppcp/benchmark": ["@ppcp/benchmark@workspace:plugins/benchmark"],
 
     "@quansync/fs": ["@quansync/fs@1.1.0", "", { "dependencies": { "quansync": "^1.0.0" } }, "sha512-qAPG/t3HqML1TlN7sY/pTbEjzFVAKsMjNNMGheyDosro+kT4iw2KCUoHcVdmliwWjorm4elZbgNQyU2eD97eDg=="],
 

@@ -14,6 +14,7 @@ A zero-code documentation and static site framework (`0.2.0`) built on TOML, Com
 
 - [packages/prophecy](packages/prophecy): the `@ekesti/prophecy` CLI, default SvelteKit shell, docs/landing/page layouts, search, SEO/AI routes, and runtime toolkit
 - `packages/comark-toml`: TOML frontmatter and block props for Comark, vendored from [caelyreth/comark-toml](https://github.com/caelyreth/comark-toml)
+- [plugins/benchmark](plugins/benchmark): `@ppcp/benchmark` — interactive benchmark charts, linked tables, and host/run specification cards
 - `sites/docs`: the official single-language Prophecy documentation site (landing page, 6 guides, configuration/CLI/components/Lineform references)
 
 ### Conventions
@@ -48,11 +49,14 @@ bun run fmt
 
 ### Release
 
-`bun run build` compiles `packages/prophecy/dist` via `tsdown` and `svelte2tsx`, bundling the internal `comark-toml` package while consuming `lineform` and `@lineform/svelte` as normal npm dependencies.
+`bun run build` compiles `packages/prophecy/dist` and `plugins/*/dist` via `tsdown` and `svelte2tsx`, bundling the internal `comark-toml` package while consuming `lineform` and `@lineform/svelte` as normal npm dependencies.
 
-Configure the npm trusted publisher for `@ekesti/prophecy` with GitHub owner `ekesti`, repository `prophecy`, workflow `release.yml`, no environment, and permission to publish. No npm token is needed.
+Configure npm trusted publishing for `@ekesti/prophecy` and `@ppcp/benchmark` with GitHub owner `ekesti`, repository `prophecy`, workflow `release.yml`, no environment, and permission to publish. No npm token is needed.
 
-Update the version in `packages/prophecy/package.json`, run `bun install`, and commit the manifest and lockfile. Push a matching `v<version>` tag to run CI, install the packed CLI in a clean directory, build the docs, publish that tarball, and create a GitHub release. Prereleases use `next` instead of `latest`. npm adds provenance automatically for public repositories only.
+- **Core (`@ekesti/prophecy`)**: update the version in `packages/prophecy/package.json`, run `bun install`, commit, and push a matching `v<version>` tag.
+- **Plugins (`@ppcp/*`)**: update the version in `plugins/<name>/package.json`, run `bun install`, commit, and push a matching `@ppcp/<name>@<version>` tag (for example `@ppcp/benchmark@0.1.0`).
+
+Prereleases use `next` instead of `latest`. npm adds provenance automatically for public repositories only.
 
 ### License
 

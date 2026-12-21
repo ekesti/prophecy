@@ -1,0 +1,71 @@
+{
+  "name": "@ppcp/benchmark",
+  "version": "0.1.0",
+  "description": "Prophecy plugin providing interactive benchmark charts, tables, and run metadata components.",
+  "keywords": [
+    "benchmark",
+    "comark",
+    "prophecy",
+    "prophecy-plugin",
+    "svelte"
+  ],
+  "homepage": "https://github.com/ekesti/prophecy/tree/main/plugins/benchmark#readme",
+  "license": "AGPL-3.0-only",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ekesti/prophecy.git",
+    "directory": "plugins/benchmark"
+  },
+  "files": [
+    "dist",
+    "LICENSE",
+    "README.md"
+  ],
+  "type": "module",
+  "sideEffects": false,
+  "imports": {
+    "#src": "./src/index.ts",
+    "#src/state.svelte": "./src/state.svelte.ts",
+    "#src/*.svelte": "./src/*.svelte",
+    "#src/*": [
+      "./src/*.ts",
+      "./src/*/index.ts",
+      "./src/*"
+    ]
+  },
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "svelte": "./dist/index.js",
+      "default": "./dist/index.js"
+    },
+    "./client": {
+      "types": "./dist/client.d.ts",
+      "svelte": "./dist/client.js",
+      "default": "./dist/client.js"
+    },
+    "./server": {
+      "types": "./dist/server.d.ts",
+      "default": "./dist/server.js"
+    },
+    "./package.json": "./package.json"
+  },
+  "publishConfig": {
+    "access": "public",
+    "registry": "https://registry.npmjs.org/"
+  },
+  "scripts": {
+    "build": "tsdown",
+    "check": "tsc --noEmit",
+    "test": "bun test"
+  },
+  "devDependencies": {
+    "comark": "^0.10.0",
+    "svelte": "^5.60.2",
+    "svelte2tsx": "^0.7.67"
+  },
+  "peerDependencies": {
+    "comark": "^0.10.0",
+    "svelte": "^5.0.0"
+  }
+}
