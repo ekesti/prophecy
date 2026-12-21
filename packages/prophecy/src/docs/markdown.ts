@@ -1443,6 +1443,10 @@ const BLUEPRINT_THEME_KV_RE =
   /(?:^|\s)theme=(?:"([^"]+)"|'([^']+)'|([a-zA-Z0-9_-]+))(?=\s|$)/i
 const BLUEPRINT_ACCENT_KV_RE =
   /(?:^|\s)accent=(?:"([^"]+)"|'([^']+)'|([^\s"']+))(?=\s|$)/i
+const BLUEPRINT_INSPECTOR_KV_RE =
+  /(?:^|\s)(?:showInspector|inspector)=(?:"(true|false)"|'(true|false)'|(true|false))(?=\s|$)/i
+const BLUEPRINT_INSPECTOR_BARE_RE =
+  /(?:^|\s)(?:showInspector|inspector)(?=\s|$)/i
 
 function normalize_meta_value(value: string, lowercase: boolean): string {
   const trimmed = value.trim()
@@ -1491,6 +1495,22 @@ function blueprint_fence_variant(
   return BLUEPRINT_VARIANT_BARE_RE.exec(attrs.meta)?.[1]?.toLowerCase()
 }
 
+function parse_inspector_meta(meta: string): boolean | undefined {
+  const kv = blueprint_kv_from_meta(meta, BLUEPRINT_INSPECTOR_KV_RE, true)
+  if (kv !== undefined) return kv === 'true'
+  return BLUEPRINT_INSPECTOR_BARE_RE.test(meta) ? true : undefined
+}
+
+function blueprint_fence_inspector(
+  attrs: Record<string, unknown>,
+): boolean | undefined {
+  const direct = attrs.showInspector ?? attrs.inspector
+  if (typeof direct === 'boolean') return direct
+  return typeof attrs.meta === 'string'
+    ? parse_inspector_meta(attrs.meta)
+    : undefined
+}
+
 function blueprint_fence_attrs(
   source: string,
   attrs: Record<string, unknown>,
@@ -1508,11 +1528,13 @@ function blueprint_fence_attrs(
     BLUEPRINT_ACCENT_KV_RE,
     false,
   )
+  const showInspector = blueprint_fence_inspector(attrs)
   const next: Record<string, unknown> = { source }
 
   if (variant) next.variant = variant
   if (theme) next.theme = theme
   if (accent) next.accent = accent
+  if (showInspector !== undefined) next.showInspector = showInspector
   return next
 }
 
