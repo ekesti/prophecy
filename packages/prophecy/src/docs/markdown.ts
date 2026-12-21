@@ -896,6 +896,77 @@ function walk_elements(
   }
 }
 
+const RAW_FENCE_META_RE = /(?:^|\s)raw(?=\s|$)/i
+
+function is_code_group_tag(tag: string): boolean {
+  return (
+    tag.replace(/([a-z0-9])([A-Z])/g, '$1-$2').toLowerCase() ===
+    'code-group'
+  )
+}
+
+function has_fence_filename(
+  attrs: Readonly<Record<string, unknown>>,
+): boolean {
+  return (
+    typeof attrs.filename === 'string' && attrs.filename.trim().length > 0
+  )
+}
+
+function has_raw_fence_meta(
+  attrs: Readonly<Record<string, unknown>>,
+): boolean {
+  if (attrs.raw === true) return true
+  return (
+    typeof attrs.meta === 'string' && RAW_FENCE_META_RE.test(attrs.meta)
+  )
+}
+
+/**
+ * Returns true when a fenced `lineform` or `lf` block should remain a plain
+ * source code block instead of compiling into an interactive diagram:
+ * inside `:::code-group`, when given a `[filename]` label, or with explicit
+ * `raw` fence metadata.
+ */
+export function is_raw_lineform_fence(
+  attrs: Readonly<Record<string, unknown>>,
+  in_code_group: boolean,
+): boolean {
+  return (
+    in_code_group || has_raw_fence_meta(attrs) || has_fence_filename(attrs)
+  )
+}
+
+/**
+ * Returns true when a fenced `mermaid` block should remain a plain source
+ * code block instead of rendering a diagram: inside `:::code-group` or with
+ * explicit `raw` fence metadata.
+ */
+export function is_raw_mermaid_fence(
+  attrs: Readonly<Record<string, unknown>>,
+  in_code_group: boolean,
+): boolean {
+  return in_code_group || has_raw_fence_meta(attrs)
+}
+
+function walk_elements_in_code_group(
+  nodes: readonly _Node[],
+  visit: (el: _Element, in_code_group: boolean) => void,
+  in_code_group = false,
+): void {
+  for (const node of nodes) {
+    if (!is_element(node)) continue
+    visit(node, in_code_group)
+    const next_in_group = in_code_group || is_code_group_tag(node[0])
+
+    walk_elements_in_code_group(
+      node.slice(2) as _Node[],
+      visit,
+      next_in_group,
+    )
+  }
+}
+
 function children_of(
   element: _Element | undefined,
   tag: string,
@@ -1379,6 +1450,7 @@ function highlight_code_pre(
 
 function highlight_pre(
   pre: _Element,
+  in_code_group: boolean,
   on_mermaid_error?: (source: string, message: string) => void,
 ): void {
   const found = code_child(pre)
@@ -1390,9 +1462,13 @@ function highlight_pre(
 
   if (has_line_numbers(attrs)) attrs.lines = true
   if (lang === 'mermaid') {
-    attrs.raw = raw
-    attach_mermaid_svg(attrs, raw, on_mermaid_error)
-    return
+    if (is_raw_mermaid_fence(attrs, in_code_group)) {
+      attrs['data-raw'] = ''
+    } else {
+      attrs.raw = raw
+      attach_mermaid_svg(attrs, raw, on_mermaid_error)
+      return
+    }
   }
   highlight_code_pre(pre, code, raw, lang)
 }
@@ -1538,7 +1614,10 @@ function lineform_fence_attrs(
   return next
 }
 
-function transform_lineform_pre(el: _Element): void {
+function transform_lineform_pre(
+  el: _Element,
+  in_code_group: boolean,
+): void {
   const found = code_child(el)
 
   if (!found) return
@@ -1546,6 +1625,7 @@ function transform_lineform_pre(el: _Element): void {
   const lang = pre_language(attrs)
 
   if (!LINEFORM_LANGS.has(lang)) return
+  if (is_raw_lineform_fence(attrs, in_code_group)) return
   el.splice(
     0,
     el.length,
@@ -1557,14 +1637,15 @@ function transform_lineform_pre(el: _Element): void {
 /**
  * Comark post-plugin that transforms fenced `lineform` and `lf` code blocks
  * into `lineform` component nodes with `{ source, variant?, theme?, accent?
- * }`.
+ * }`. Blocks inside `:::code-group`, with a `[filename]` label, or with
+ * explicit `raw` metadata stay as source code blocks.
  */
 export function lineform_blocks() {
   return defineComarkPlugin(() => ({
     name: 'prophecy-lineform-blocks',
     post(state) {
-      walk_elements(state.tree.nodes, (el) => {
-        if (el[0] === 'pre') transform_lineform_pre(el)
+      walk_elements_in_code_group(state.tree.nodes, (el, in_code_group) => {
+        if (el[0] === 'pre') transform_lineform_pre(el, in_code_group)
       })
     },
   }))()
@@ -1574,9 +1655,9 @@ export function syntax_highlight(options: SyntaxHighlightOptions = {}) {
   return defineComarkPlugin(() => ({
     name: 'prophecy-syntax-highlight',
     post(state) {
-      walk_elements(state.tree.nodes, (el) => {
+      walk_elements_in_code_group(state.tree.nodes, (el, in_code_group) => {
         if (el[0] === 'pre') {
-          highlight_pre(el, options.onMermaidError)
+          highlight_pre(el, in_code_group, options.onMermaidError)
         } else {
           const lang = type_expression_lang(el)
           if (lang) highlight_type(el, lang)

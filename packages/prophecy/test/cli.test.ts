@@ -178,6 +178,41 @@ not-a-valid-diagram ???
     expect(bad.stderr).toContain("did you mean 'technical'?")
     expect(bad.stderr).toContain('fix:')
     expect(bad.stderr).toContain('--> 1:9')
+
+    const raw_root = await make_site({
+      'prophecy.toml': `${MINIMAL}preset = "docs"\n`,
+      'content/index.md': [
+        '+++',
+        'title = "Raw Examples"',
+        '+++',
+        '',
+        '# Raw Examples',
+        '',
+        ':::code-group',
+        '',
+        '```lineform [broken.lf]',
+        'variant technicl',
+        '```',
+        '',
+        '```mermaid [broken.mmd]',
+        'not-a-valid-diagram ???',
+        '```',
+        '',
+        ':::',
+        '',
+        '```lineform raw',
+        'variant technicl',
+        '```',
+        '',
+        '```mermaid raw',
+        'not-a-valid-diagram ???',
+        '```',
+      ].join('\n'),
+    })
+    const raw_ok = await run('check', raw_root, '--strict')
+
+    expect(raw_ok.code).toBe(0)
+    expect(raw_ok.stdout).toContain('Site is valid')
   })
 })
 

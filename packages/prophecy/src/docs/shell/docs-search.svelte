@@ -533,8 +533,11 @@
     cursor: default;
   }
 
-  /* The same language as the header: tinted keys, inverted key chips. */
+  /* Theme-matched surface keycap badges inside the search modal. */
   .p-search-dialog {
+    --p-kbd-bg: var(--p-surface-2);
+    --p-kbd-fg: var(--p-fg-muted);
+    --p-kbd-ring: var(--p-border-strong);
     position: relative;
     z-index: 1;
     display: flex;
@@ -632,8 +635,9 @@
 
   .p-search-esc:hover :global(.p-kbd),
   .p-search-esc:focus-visible :global(.p-kbd) {
-    --p-kbd-bg: var(--p-accent);
-    --p-kbd-fg: var(--p-accent-fg);
+    --p-kbd-bg: var(--p-accent-soft);
+    --p-kbd-fg: var(--p-accent-text, var(--p-accent));
+    --p-kbd-ring: var(--p-accent);
   }
 
   .p-search-filters {

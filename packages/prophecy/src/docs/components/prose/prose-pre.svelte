@@ -89,7 +89,10 @@
     return MERMAID_KINDS[first_mermaid_directive(source)] ?? 'Diagram'
   }
 
-  const isMermaid = $derived(resolvedLang.toLowerCase() === 'mermaid')
+  const isMermaid = $derived(
+    resolvedLang.toLowerCase() === 'mermaid' &&
+      rest['data-raw'] === undefined,
+  )
   const hasMermaidSvg = $derived(isMermaid && Boolean(svg))
   const mermaidTitle = $derived(resolvedName || detect_mermaid_label(raw))
   const showLines = $derived(toBool(lines) || toBool(showLineNumbers))

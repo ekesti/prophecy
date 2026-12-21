@@ -17,7 +17,12 @@ import { resolve_relative_asset_url } from '#src/content/assets'
 import { slug_of } from '#src/content/entry'
 import { error, warn } from '#src/diagnostics'
 import type { Diagnostic } from '#src/diagnostics'
-import { github_heading_ids, validate_mermaid } from '#src/docs/markdown'
+import {
+  github_heading_ids,
+  is_raw_lineform_fence,
+  is_raw_mermaid_fence,
+  validate_mermaid,
+} from '#src/docs/markdown'
 import { find_folder_redirect } from '#src/docs/nav'
 import { delocalize_path, locale_of } from '#src/i18n'
 import { discovery_paths } from '#src/paths'
@@ -266,14 +271,17 @@ function child_code_class(el: _Element): string {
   return attr_string(code_attrs.className) || attr_string(code_attrs.class)
 }
 
-function mermaid_source(el: _Element): string | undefined {
+function mermaid_source(
+  el: _Element,
+  in_code_group: boolean,
+): string | undefined {
   const [tag, attrs] = el
 
-  if (tag !== 'pre') return undefined
+  if (tag !== 'pre' || is_raw_mermaid_fence(attrs, in_code_group)) {
+    return undefined
+  }
   if (attr_string(attrs.language).toLowerCase() === 'mermaid') {
-    return typeof attrs.code === 'string'
-      ? attrs.code
-      : flatten_text(el.slice(2) as _Node[])
+    return pre_code_text(el, attrs)
   }
   return child_code_class(el).includes('language-mermaid')
     ? flatten_text(el.slice(2) as _Node[])
@@ -303,8 +311,15 @@ function is_lineform_fence(el: _Element): boolean {
   return cls.includes('language-lineform') || cls.includes('language-lf')
 }
 
-function lineform_source(el: _Element): string | undefined {
-  if (is_lineform_fence(el)) return pre_code_text(el, el[1])
+function lineform_source(
+  el: _Element,
+  in_code_group: boolean,
+): string | undefined {
+  if (is_lineform_fence(el)) {
+    return is_raw_lineform_fence(el[1], in_code_group)
+      ? undefined
+      : pre_code_text(el, el[1])
+  }
   const [raw_tag, attrs] = el
 
   if (
@@ -349,15 +364,19 @@ function record_refs(
   record_image_ref(tag, attrs, out)
 }
 
-function record_element(el: _Element, out: _CollectedAst): void {
+function record_element(
+  el: _Element,
+  out: _CollectedAst,
+  in_code_group: boolean,
+): void {
   const [raw_tag, attrs] = el
   const tag = normalize_tag(raw_tag)
 
   record_refs(tag, attrs, out)
-  const mmd = mermaid_source(el)
+  const mmd = mermaid_source(el, in_code_group)
 
   if (mmd !== undefined) out.mermaid.push(mmd)
-  const lf = lineform_source(el)
+  const lf = lineform_source(el, in_code_group)
 
   if (lf !== undefined) out.lineform.push(lf)
   if (!HTML_TAGS.has(tag)) {
@@ -365,11 +384,21 @@ function record_element(el: _Element, out: _CollectedAst): void {
   }
 }
 
-function walk_ast(nodes: readonly _Node[], out: _CollectedAst): void {
+function walk_ast(
+  nodes: readonly _Node[],
+  out: _CollectedAst,
+  in_code_group = false,
+): void {
   for (const node of nodes) {
     if (!is_element(node)) continue
-    record_element(node, out)
-    walk_ast(node.slice(2) as _Node[], out)
+    const tag = normalize_tag(node[0])
+
+    record_element(node, out, in_code_group)
+    walk_ast(
+      node.slice(2) as _Node[],
+      out,
+      in_code_group || tag === 'code-group',
+    )
   }
 }
 

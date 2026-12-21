@@ -1136,4 +1136,88 @@ describe('forge helpers', () => {
       },
     ])
   })
+
+  it('keeps lineform and mermaid fences as source code blocks when raw, inside code-group, or named with [filename]', async () => {
+    const md = [
+      ':::code-group',
+      '',
+      '```lineform [stack.lf]',
+      'row { a: box "Tab" }',
+      '```',
+      '',
+      '```mermaid [flow.mmd]',
+      'graph TD',
+      '  A --> B',
+      '```',
+      '',
+      '```ts [app.ts]',
+      'export const x = 1',
+      '```',
+      '',
+      ':::',
+      '',
+      '```lineform [standalone.lf]',
+      'row { b: box "Named" }',
+      '```',
+      '',
+      '```lf raw',
+      'row { c: box "Raw" }',
+      '```',
+      '',
+      '```mermaid raw',
+      'graph LR',
+      '  X --> Y',
+      '```',
+      '',
+      '```mermaid [Titled Diagram]',
+      'graph TD',
+      '  M --> N',
+      '```',
+      '',
+      '```lineform',
+      'row { live: box "Live" }',
+      '```',
+    ].join('\n')
+
+    const parsed = await parse_doc_markdown(md, {
+      key: 'docs/raw-fences',
+      locale: 'en',
+      i18n: EN_ONLY,
+    })
+    const lineforms = find_elements(parsed.document.nodes, 'lineform')
+    const pres = find_elements(parsed.document.nodes, 'pre')
+
+    expect(lineforms.map(([, attrs]) => attrs)).toEqual([
+      { source: 'row { live: box "Live" }' },
+    ])
+
+    expect(pres).toHaveLength(7)
+    expect(
+      pres.map(([, attrs]) => attrs.filename ?? attrs.language),
+    ).toEqual([
+      'stack.lf',
+      'flow.mmd',
+      'app.ts',
+      'standalone.lf',
+      'lf',
+      'mermaid',
+      'Titled Diagram',
+    ])
+    const mermaid_states = [pres[1], pres[5], pres[6]].map((el) => {
+      const svg = el?.[1].svg
+
+      return {
+        raw: el?.[1]['data-raw'],
+        hasSvg:
+          typeof svg === 'string' &&
+          svg.includes('<svg class="p-mermaid-svg"'),
+      }
+    })
+
+    expect(mermaid_states).toEqual([
+      { raw: '', hasSvg: false },
+      { raw: '', hasSvg: false },
+      { raw: undefined, hasSvg: true },
+    ])
+  })
 })
