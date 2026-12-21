@@ -17,10 +17,11 @@
     "directory": "packages/prophecy"
   },
   "bin": {
-    "prophecy": "./dist/cli.js"
+    "prophecy": "./bin/prophecy.js"
   },
   "files": [
     "app",
+    "bin",
     "dist",
     "LICENSE",
     "README.md",
