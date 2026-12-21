@@ -436,13 +436,13 @@ dismissible = true
 })
 
 describe('header nav overflow', () => {
-  it('keeps 0–4 links inline without a More dropdown on desktop', () => {
-    for (const count of [0, 1, 2, 3, 4]) {
+  it('keeps 0–1 links inline at every width without a More dropdown', () => {
+    for (const count of [0, 1]) {
       const items = Array.from({ length: count }, (_, i) => `item-${i}`)
       const layout = buildHeaderNavLayout(items)
 
       expect(layout.hasMore).toBe(false)
-      expect(layout.moreFromMediumOnly).toBe(false)
+      expect(layout.moreVisibility).toBe('none')
       expect(
         layout.inline.map(({ item, hideBelow }) => [item, hideBelow]),
       ).toEqual(items.map((item) => [item, 'none']))
@@ -455,82 +455,108 @@ describe('header nav overflow', () => {
     }
   })
 
-  it('partitions 5 links across wide, medium, and docs container tiers with zero overlap', () => {
-    const items = ['Guides', 'Reference', 'API', 'Examples', 'GitHub']
+  it('keeps 2–3 links inline on wide/medium bars and collapses all into More on narrow docs bars', () => {
+    const items = ['Guides', 'Reference', 'GitHub']
     const layout = buildHeaderNavLayout(items)
 
     expect(layout.hasMore).toBe(true)
-    expect(layout.moreFromMediumOnly).toBe(true)
+    expect(layout.moreVisibility).toBe('docs')
     expect(
       layout.inline.map(({ item, hideBelow }) => [item, hideBelow]),
     ).toEqual([
-      ['Guides', 'none'],
-      ['Reference', 'none'],
-      ['API', 'docs'],
-      ['Examples', 'medium'],
+      ['Guides', 'docs'],
+      ['Reference', 'docs'],
+      ['GitHub', 'docs'],
+    ])
+    expect(
+      layout.overflow.map(({ item, showBelow }) => [item, showBelow]),
+    ).toEqual([
+      ['Guides', 'docs'],
+      ['Reference', 'docs'],
+      ['GitHub', 'docs'],
+    ])
+
+    expect(resolveHeaderNavMoreActive(3, 0)).toEqual({
+      wide: false,
+      medium: false,
+      docs: true,
+    })
+    expect(resolveHeaderNavMoreActive(3, -1)).toEqual({
+      wide: false,
+      medium: false,
+      docs: false,
+    })
+  })
+
+  it('keeps 4 links inline on wide bars, 2 + More on medium, and all in More on narrow docs bars', () => {
+    const items = ['Guides', 'Reference', 'API', 'GitHub']
+    const layout = buildHeaderNavLayout(items)
+
+    expect(layout.hasMore).toBe(true)
+    expect(layout.moreVisibility).toBe('medium')
+    expect(
+      layout.inline.map(({ item, hideBelow }) => [item, hideBelow]),
+    ).toEqual([
+      ['Guides', 'docs'],
+      ['Reference', 'docs'],
+      ['API', 'medium'],
       ['GitHub', 'medium'],
     ])
     expect(
       layout.overflow.map(({ item, showBelow }) => [item, showBelow]),
     ).toEqual([
-      ['API', 'docs'],
-      ['Examples', 'medium'],
+      ['Guides', 'docs'],
+      ['Reference', 'docs'],
+      ['API', 'medium'],
       ['GitHub', 'medium'],
     ])
 
-    expect(resolveHeaderNavMoreActive(5, 1)).toEqual({
-      wide: false,
-      medium: false,
-      docs: false,
-    })
-    expect(resolveHeaderNavMoreActive(5, 2)).toEqual({
+    expect(resolveHeaderNavMoreActive(4, 1)).toEqual({
       wide: false,
       medium: false,
       docs: true,
     })
-    expect(resolveHeaderNavMoreActive(5, 4)).toEqual({
+    expect(resolveHeaderNavMoreActive(4, 2)).toEqual({
       wide: false,
       medium: true,
       docs: true,
     })
   })
 
-  it('partitions 6+ links with a persistent More menu and accurate active-tier flags', () => {
-    const items = [
-      'Guides',
-      'Reference',
-      'API',
-      'Examples',
-      'Blog',
-      'GitHub',
-    ]
+  it('partitions 5+ links across wide (3 + More), medium (2 + More), and docs (all in More)', () => {
+    const items = ['Guides', 'Reference', 'API', 'Examples', 'GitHub']
     const layout = buildHeaderNavLayout(items)
 
     expect(layout.hasMore).toBe(true)
-    expect(layout.moreFromMediumOnly).toBe(false)
+    expect(layout.moreVisibility).toBe('always')
     expect(
       layout.inline.map(({ item, hideBelow }) => [item, hideBelow]),
     ).toEqual([
-      ['Guides', 'none'],
-      ['Reference', 'none'],
-      ['API', 'docs'],
-      ['Examples', 'medium'],
+      ['Guides', 'docs'],
+      ['Reference', 'docs'],
+      ['API', 'medium'],
     ])
     expect(
       layout.overflow.map(({ item, showBelow }) => [item, showBelow]),
     ).toEqual([
-      ['API', 'docs'],
-      ['Examples', 'medium'],
-      ['Blog', 'always'],
+      ['Guides', 'docs'],
+      ['Reference', 'docs'],
+      ['API', 'medium'],
+      ['Examples', 'always'],
       ['GitHub', 'always'],
     ])
 
-    expect(resolveHeaderNavMoreActive(6, 3)).toEqual({
+    expect(resolveHeaderNavMoreActive(5, 1)).toEqual({
+      wide: false,
+      medium: false,
+      docs: true,
+    })
+    expect(resolveHeaderNavMoreActive(5, 2)).toEqual({
       wide: false,
       medium: true,
       docs: true,
     })
-    expect(resolveHeaderNavMoreActive(6, 4)).toEqual({
+    expect(resolveHeaderNavMoreActive(5, 3)).toEqual({
       wide: true,
       medium: true,
       docs: true,

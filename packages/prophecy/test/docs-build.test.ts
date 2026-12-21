@@ -247,7 +247,7 @@ describe('docs preset E2E build', () => {
     // Theme anti-FOUC script, accent token, versions, and locale switcher
     expect(gettingStarted).toContain('dataset.theme')
     expect(gettingStarted).not.toContain('p-topnav-probe')
-    expect(gettingStarted).not.toContain('p-nav-more')
+    expect(gettingStarted).toContain('p-nav-more-from-docs')
     expect(gettingStarted).toContain('p-site-footer')
     expect(gettingStarted).toContain('--p-user-accent:#b83a1b')
     expect(gettingStarted).toContain(
@@ -395,6 +395,7 @@ First page in docs.
     expect(rootRedirectHtml).toContain('/docs/intro')
     expect(redirectHtml).toContain('/docs/intro')
     expect(introHtml).toContain('Introduction')
+    expect(introHtml).not.toContain('p-nav-more')
   }, 45_000)
 
   it('supports overriding built-in Comark components via src/components.ts', async () => {

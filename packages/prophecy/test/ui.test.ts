@@ -427,9 +427,9 @@ describe('docs nav-rail.svelte zero-CLS contract', () => {
     expect(source).toContain('@container p-bar (width < 68rem)')
     expect(source).toContain('@container p-bar (width < 60rem)')
     expect(source).toContain('@container p-bar (width < 48rem)')
-    expect(source).toContain(
-      ':global(header.p-nav-rail .p-header-search.p-key-field)',
-    )
+    expect(source).toContain('p-nav-more-from-docs')
+    expect(source).toContain('p-nav-more-from-medium')
+    expect(source).not.toContain('--p-key-field-gap')
   })
 })
 

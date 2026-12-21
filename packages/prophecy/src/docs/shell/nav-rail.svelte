@@ -153,6 +153,13 @@
   const moreActive = $derived(
     resolveHeaderNavMoreActive(nav.length, activeIndex),
   )
+  const moreClass = $derived(
+    navLayout.moreVisibility === 'docs'
+      ? 'p-nav-more p-nav-more-from-docs'
+      : navLayout.moreVisibility === 'medium'
+        ? 'p-nav-more p-nav-more-from-medium'
+        : 'p-nav-more',
+  )
   const moreTriggerClass = $derived(
     [
       'p-topnav-link',
@@ -274,9 +281,7 @@
         menuLabel={docsStrings.nav.collections()}
         align="start"
         chevronSize={13}
-        class={navLayout.moreFromMediumOnly
-          ? 'p-nav-more p-nav-more-from-medium'
-          : 'p-nav-more'}
+        class={moreClass}
         triggerClass={moreTriggerClass}
         menuClass="p-nav-more-menu"
       >
@@ -448,8 +453,8 @@
   :global(.p-nav-rail .p-bar-slab) {
     height: 100%;
     width: 100%;
-    gap: clamp(0.875rem, 2cqi, 1.5rem);
-    padding-inline: clamp(1.25rem, 3cqi, 2.25rem);
+    gap: clamp(0.875rem, 2vw, 1.5rem);
+    padding-inline: clamp(1.25rem, 3vw, 2.25rem);
     border: 0;
     border-radius: 0;
     background: none;
@@ -564,7 +569,8 @@
     min-width: 0;
   }
 
-  :global(header.p-nav-rail .p-nav-more.p-nav-more-from-medium) {
+  :global(header.p-nav-rail .p-nav-more.p-nav-more-from-medium),
+  :global(header.p-nav-rail .p-nav-more.p-nav-more-from-docs) {
     display: none;
   }
 
@@ -684,8 +690,9 @@
     display: none;
   }
 
-  /* Pure-CSS progressive overflow for 5+ link headers so SSR and hydration
-     lay out identically with zero post-mount measurement or layout shift. */
+  /* Pure-CSS progressive overflow so SSR and hydration lay out identically
+     with zero post-mount measurement or layout shift, while keeping the 832px
+     docs header airy with full-size Search and a clean More dropdown. */
   @container p-bar (width < 68rem) {
     .p-nav-hide-medium {
       display: none;
@@ -716,37 +723,13 @@
     }
   }
 
-  /* On the narrow docs frame the header tightens: padding, gaps, and search
-     trim down so 1–4 links fit cleanly alongside search while search keeps its
-     label until the bar is truly tight. */
   @container p-bar (width < 60rem) {
-    :global(.p-nav-rail .p-bar-slab) {
-      padding-inline: 1.25rem;
-      gap: 0.75rem;
-    }
-
-    :global(.p-nav-rail .p-topbar-actions) {
-      gap: 6px;
-    }
-
-    :global(header.p-nav-rail .p-header-search.p-key-field) {
-      min-width: 0;
-      --p-key-field-gap: 0.75rem;
-    }
-
-    .p-topnav-link,
-    :global(.p-nav-rail .p-topnav-more) {
-      padding-inline: 0.5rem;
-    }
-
-    .p-topnav-link.is-active::after,
-    :global(.p-nav-rail .p-topnav-more.is-active-wide::after),
-    :global(.p-nav-rail .p-topnav-more.is-active-medium::after) {
-      inset-inline: 0.5rem;
-    }
-
     .p-nav-hide-docs {
       display: none;
+    }
+
+    :global(header.p-nav-rail .p-nav-more.p-nav-more-from-docs) {
+      display: inline-flex;
     }
 
     .p-nav-menu-docs-only {
@@ -764,30 +747,15 @@
     :global(.p-nav-rail .p-topnav-more.is-active-docs::after) {
       content: '';
       position: absolute;
-      inset: auto 0.5rem calc((var(--p-header-h) - 2rem) / -2);
+      inset: auto 0.75rem calc((var(--p-header-h) - 2rem) / -2);
       height: 2px;
       background: var(--p-accent);
     }
   }
 
   @container p-bar (width < 48rem) {
-    :global(.p-nav-rail .p-bar-slab) {
-      gap: 0.625rem;
-    }
-
-    .p-topnav-link,
-    :global(.p-nav-rail .p-topnav-more) {
-      padding-inline: 0.375rem;
-    }
-
-    .p-topnav-link.is-active::after,
-    :global(.p-nav-rail .p-topnav-more.is-active-wide::after),
-    :global(.p-nav-rail .p-topnav-more.is-active-medium::after),
-    :global(.p-nav-rail .p-topnav-more.is-active-docs::after) {
-      inset-inline: 0.375rem;
-    }
-
     :global(header.p-nav-rail .p-header-search.p-key-field) {
+      min-width: 0;
       width: var(--p-key-h);
       height: var(--p-key-h);
       justify-content: center;

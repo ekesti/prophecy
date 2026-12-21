@@ -447,13 +447,15 @@ export function scrollReveal(
   }
 }
 
-export const HEADER_NAV_INLINE_MAX = 4
-export const HEADER_NAV_WIDE_MAX = 5
-export const HEADER_NAV_MEDIUM_INLINE = 3
-export const HEADER_NAV_DOCS_INLINE = 2
+export const HEADER_NAV_WIDE_MAX = 4
+export const HEADER_NAV_WIDE_OVERFLOW_INLINE = 3
+export const HEADER_NAV_MEDIUM_MAX = 3
+export const HEADER_NAV_MEDIUM_OVERFLOW_INLINE = 2
+export const HEADER_NAV_DOCS_MAX = 1
 
 export type HeaderNavHideBreakpoint = 'none' | 'docs' | 'medium'
 export type HeaderNavShowBreakpoint = 'always' | 'docs' | 'medium'
+export type HeaderNavMoreVisibility = 'none' | 'docs' | 'medium' | 'always'
 
 export interface HeaderNavInlineEntry<T> {
   readonly item: T
@@ -469,7 +471,7 @@ export interface HeaderNavOverflowEntry<T> {
 
 export interface HeaderNavLayout<T> {
   readonly hasMore: boolean
-  readonly moreFromMediumOnly: boolean
+  readonly moreVisibility: HeaderNavMoreVisibility
   readonly inline: readonly HeaderNavInlineEntry<T>[]
   readonly overflow: readonly HeaderNavOverflowEntry<T>[]
 }
@@ -480,20 +482,41 @@ export interface HeaderNavMoreActive {
   readonly docs: boolean
 }
 
+function resolveMoreVisibility(count: number): HeaderNavMoreVisibility {
+  if (count <= HEADER_NAV_DOCS_MAX) return 'none'
+  if (count <= HEADER_NAV_MEDIUM_MAX) return 'docs'
+  if (count <= HEADER_NAV_WIDE_MAX) return 'medium'
+  return 'always'
+}
+
 function inlineHideBelow(
   index: number,
-  hasMore: boolean,
+  count: number,
 ): HeaderNavHideBreakpoint {
-  if (!hasMore || index < HEADER_NAV_DOCS_INLINE) return 'none'
-  return index < HEADER_NAV_MEDIUM_INLINE ? 'docs' : 'medium'
+  if (count <= HEADER_NAV_DOCS_MAX) return 'none'
+  if (
+    count <= HEADER_NAV_MEDIUM_MAX ||
+    index < HEADER_NAV_MEDIUM_OVERFLOW_INLINE
+  ) {
+    return 'docs'
+  }
+  return 'medium'
 }
 
 function overflowShowBelow(
   index: number,
   count: number,
 ): HeaderNavShowBreakpoint {
-  if (index < HEADER_NAV_MEDIUM_INLINE) return 'docs'
-  if (count <= HEADER_NAV_WIDE_MAX || index < HEADER_NAV_INLINE_MAX) {
+  if (
+    count <= HEADER_NAV_MEDIUM_MAX ||
+    index < HEADER_NAV_MEDIUM_OVERFLOW_INLINE
+  ) {
+    return 'docs'
+  }
+  if (
+    count <= HEADER_NAV_WIDE_MAX ||
+    index < HEADER_NAV_WIDE_OVERFLOW_INLINE
+  ) {
     return 'medium'
   }
   return 'always'
@@ -502,36 +525,36 @@ function overflowShowBelow(
 /**
  * Partitions header nav links into deterministic CSS container-query tiers
  * so SSR and client hydration match with zero post-mount layout shift
- * (CLS). Common 1–4 link headers always stay inline without a "More" menu.
+ * (CLS):
+ *
+ * - Wide (`>= 68rem`): up to 4 inline; 5+ -> 3 inline + More.
+ * - Medium (`60rem..68rem`): up to 3 inline; 4+ -> 2 inline + More.
+ * - Narrow docs (`< 60rem`): 1 link inline; 2+ -> all links inside More.
  */
 export function buildHeaderNavLayout<T>(
   items: readonly T[],
 ): HeaderNavLayout<T> {
   const count = items.length
-  const hasMore = count > HEADER_NAV_INLINE_MAX
-  const moreFromMediumOnly = hasMore && count <= HEADER_NAV_WIDE_MAX
+  const moreVisibility = resolveMoreVisibility(count)
+  const hasMore = moreVisibility !== 'none'
   const inlineLimit =
-    count > HEADER_NAV_WIDE_MAX ? HEADER_NAV_INLINE_MAX : count
+    count > HEADER_NAV_WIDE_MAX ? HEADER_NAV_WIDE_OVERFLOW_INLINE : count
 
   const inline = items.slice(0, inlineLimit).map((item, index) => ({
     item,
     index,
-    hideBelow: inlineHideBelow(index, hasMore),
+    hideBelow: inlineHideBelow(index, count),
   }))
 
   const overflow = hasMore
-    ? items.slice(HEADER_NAV_DOCS_INLINE).map((item, offset) => {
-        const index = HEADER_NAV_DOCS_INLINE + offset
-
-        return {
-          item,
-          index,
-          showBelow: overflowShowBelow(index, count),
-        }
-      })
+    ? items.map((item, index) => ({
+        item,
+        index,
+        showBelow: overflowShowBelow(index, count),
+      }))
     : []
 
-  return { hasMore, moreFromMediumOnly, inline, overflow }
+  return { hasMore, moreVisibility, inline, overflow }
 }
 
 /**
@@ -542,16 +565,16 @@ export function resolveHeaderNavMoreActive(
   count: number,
   activeIndex: number,
 ): HeaderNavMoreActive {
-  if (
-    count <= HEADER_NAV_INLINE_MAX ||
-    activeIndex < HEADER_NAV_DOCS_INLINE
-  ) {
+  if (count <= HEADER_NAV_DOCS_MAX || activeIndex < 0) {
     return { wide: false, medium: false, docs: false }
   }
   return {
     wide:
-      count > HEADER_NAV_WIDE_MAX && activeIndex >= HEADER_NAV_INLINE_MAX,
-    medium: activeIndex >= HEADER_NAV_MEDIUM_INLINE,
-    docs: activeIndex >= HEADER_NAV_DOCS_INLINE,
+      count > HEADER_NAV_WIDE_MAX &&
+      activeIndex >= HEADER_NAV_WIDE_OVERFLOW_INLINE,
+    medium:
+      count > HEADER_NAV_MEDIUM_MAX &&
+      activeIndex >= HEADER_NAV_MEDIUM_OVERFLOW_INLINE,
+    docs: true,
   }
 }
