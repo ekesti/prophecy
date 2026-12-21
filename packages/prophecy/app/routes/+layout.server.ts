@@ -1,14 +1,16 @@
 import {
+  locale as getLocale,
+  localize,
+  path as pathOf,
+} from '@ekesti/prophecy'
+import {
   buildSiteBanner,
   buildSiteFooter,
   buildSiteNav,
   buildSiteSocial,
-  getLocale,
   isDocsSite,
-  localize,
-  pathOf,
   resolveIcons,
-} from '@ekesti/prophecy'
+} from '@ekesti/prophecy/internal'
 import { site } from 'virtual:prophecy/server'
 
 export const load = () => {

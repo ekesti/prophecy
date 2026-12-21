@@ -191,6 +191,8 @@ function fallback_importer(
 const PROPHECY_OPTIMIZE_EXCLUDE = [
   '@ekesti/prophecy',
   '@ekesti/prophecy/docs',
+  '@ekesti/prophecy/internal',
+  '@ekesti/prophecy/internal/runtime',
   '@ekesti/prophecy/runtime',
   '@ekesti/prophecy/ui',
   '@ekesti/prophecy/vite',

@@ -1,4 +1,4 @@
-import { renderLlmsTxt } from '@ekesti/prophecy'
+import { renderLlmsTxt } from '@ekesti/prophecy/internal'
 import { error } from '@sveltejs/kit'
 import { site } from 'virtual:prophecy/server'
 

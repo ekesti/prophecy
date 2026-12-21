@@ -56,9 +56,9 @@ declare module 'virtual:prophecy/components' {
 }
 
 declare module 'virtual:prophecy/slots' {
-  import type { ProphecySlots } from '@ekesti/prophecy'
+  import type { Slots } from '@ekesti/prophecy'
 
-  export const slots: ProphecySlots
+  export const slots: Slots
   export default slots
 }
 
@@ -70,25 +70,22 @@ declare module 'virtual:prophecy/theme' {
 }
 
 declare module 'virtual:prophecy/plugins/client' {
-  import type { ProphecyPlugin, ProphecySlots } from '@ekesti/prophecy'
+  import type { Plugin, Slots } from '@ekesti/prophecy'
 
-  export const plugins: readonly ProphecyPlugin[]
+  export const plugins: readonly Plugin[]
   export const components: Readonly<Record<string, unknown>>
-  export const slots: ProphecySlots
+  export const slots: Slots
   export default plugins
 }
 
 declare module 'virtual:prophecy/plugins/server' {
-  import type {
-    ProphecyPageDataContext,
-    ProphecyPlugin,
-  } from '@ekesti/prophecy'
+  import type { PageDataContext, Plugin } from '@ekesti/prophecy'
   import type { ComarkPlugin } from 'comark'
 
-  export const plugins: readonly ProphecyPlugin[]
+  export const plugins: readonly Plugin[]
   export const comarkPlugins: readonly ComarkPlugin[]
   export function loadPluginPageData(
-    context: ProphecyPageDataContext,
+    context: PageDataContext,
   ): Promise<Readonly<Record<string, unknown>>>
   export default plugins
 }

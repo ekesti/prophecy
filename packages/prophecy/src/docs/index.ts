@@ -56,7 +56,6 @@ export {
   LocaleSwitcher,
   NavRail,
   PageLayout,
-  serializeHeadScript,
   setDocsShellState,
   SidebarTree,
   SiteBanner,
@@ -100,7 +99,6 @@ export type {
   SearchRecord,
   SearchSection,
 } from '#src/docs/search-client'
-export { docsStrings } from '#src/docs/strings'
 export type {
   ParseDocOptions,
   ParsedDoc,

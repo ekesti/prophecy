@@ -35,7 +35,7 @@ mono = "'JetBrains Mono', ui-monospace, monospace"
 
 ## Zero-TS brand layers vs `_theme.css`
 
-When maintaining multiple documentation sites under one visual identity, package your palette, favicon, logo, font stacks, default footer note, and `@layer prophecy.brand` stylesheet into a **Brand Layer** (`defineBrand`) and reference it straight from `prophecy.toml`:
+When maintaining multiple documentation sites under one visual identity, package your palette, favicon, logo, font stacks, default footer note, and `@layer prophecy.brand` stylesheet into a **Brand Layer** (`brand`) and reference it straight from `prophecy.toml`:
 
 :::tabs{group="brand-mode" label="Brand configuration forms"}
 ::tab{label="Package preset" value="preset" badge="Zero-TS"}

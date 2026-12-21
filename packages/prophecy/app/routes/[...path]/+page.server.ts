@@ -1,21 +1,23 @@
 import { readFile } from 'node:fs/promises'
 
 import {
+  entry as findEntry,
+  locale as getLocale,
+  path as pathOf,
+} from '@ekesti/prophecy'
+import type { Entry, SeoBreadcrumb, TocItem } from '@ekesti/prophecy'
+import {
   buildDocsPageMeta,
   buildPageSeo,
   docsCollectionOptions,
-  findEntry,
   findFolderRedirect,
-  getLocale,
   isDocsEntry,
   isLandingEntry,
   isPageEntry,
   parseDocMarkdown,
   parseMarkdown,
-  pathOf,
   resolveRelativeAssetUrl,
-} from '@ekesti/prophecy'
-import type { Entry, SeoBreadcrumb, TocItem } from '@ekesti/prophecy'
+} from '@ekesti/prophecy/internal'
 import { error, redirect } from '@sveltejs/kit'
 import {
   comarkPlugins,

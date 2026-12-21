@@ -7,7 +7,7 @@
     SeoIcon,
     SiteLogo,
   } from '@ekesti/prophecy'
-  import { serializeHeadScript, SiteShell } from '@ekesti/prophecy/docs'
+  import { SiteShell } from '@ekesti/prophecy/docs'
   import type {
     DocsBannerConfig,
     DocsFooterConfig,
@@ -16,6 +16,7 @@
     DocsThemeConfig,
     DocsVersionLink,
   } from '@ekesti/prophecy/docs'
+  import { serializeHeadScript } from '@ekesti/prophecy/internal/runtime'
   import type { Snippet } from 'svelte'
   import { loadSearchIndex } from 'virtual:prophecy/search'
   import { slots } from 'virtual:prophecy/slots'

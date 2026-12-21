@@ -12,7 +12,7 @@
     DocsPageMeta,
     TocItem,
   } from '@ekesti/prophecy/docs'
-  import { PROPHECY_PAGE_DATA_KEY, strings } from '@ekesti/prophecy/runtime'
+  import { PAGE_DATA, strings } from '@ekesti/prophecy/runtime'
   import { SeoHead } from '@ekesti/prophecy/ui'
   import { setContext } from 'svelte'
   import { components as siteComponents } from 'virtual:prophecy/components'
@@ -49,7 +49,7 @@
 
   let { data }: { readonly data: _DocData } = $props()
 
-  setContext(PROPHECY_PAGE_DATA_KEY, () => data.pluginData ?? {})
+  setContext(PAGE_DATA, () => data.pluginData ?? {})
 
   const badge = $derived(
     typeof data.frontmatter.badge === 'string'

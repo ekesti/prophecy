@@ -58,6 +58,14 @@
     },
     "./docs/styles/tokens.css": "./dist/docs/styles/tokens.css",
     "./docs/styles/prose.css": "./dist/docs/styles/prose.css",
+    "./internal": {
+      "types": "./dist/internal.d.ts",
+      "default": "./dist/internal.js"
+    },
+    "./internal/runtime": {
+      "types": "./dist/internal-runtime.d.ts",
+      "default": "./dist/internal-runtime.js"
+    },
     "./runtime": {
       "types": "./dist/client.d.ts",
       "default": "./dist/client.js"

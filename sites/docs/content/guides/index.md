@@ -212,10 +212,10 @@ adapter = "vercel" # or "node" | "auto"
 Pass any SvelteKit adapter (such as `@sveltejs/adapter-cloudflare` or `@sveltejs/adapter-netlify`) through `prophecy.config.ts`:
 
 ```ts [prophecy.config.ts]
-import { defineConfig } from '@ekesti/prophecy'
+import { config } from '@ekesti/prophecy'
 import adapter from '@sveltejs/adapter-cloudflare'
 
-export default defineConfig({
+export default config({
   adapter: adapter(),
 })
 ```

@@ -1,4 +1,4 @@
-import { renderSitemapXml } from '@ekesti/prophecy'
+import { renderSitemapXml } from '@ekesti/prophecy/internal'
 import { error } from '@sveltejs/kit'
 import { site } from 'virtual:prophecy/server'
 

@@ -1,4 +1,4 @@
-import { renderRobotsTxt } from '@ekesti/prophecy'
+import { renderRobotsTxt } from '@ekesti/prophecy/internal'
 import { error } from '@sveltejs/kit'
 import { site } from 'virtual:prophecy/server'
 

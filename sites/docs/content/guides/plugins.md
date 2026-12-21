@@ -12,7 +12,7 @@ Keep simple sites zero-code, and add typed escape hatches when you need custom w
 
 ## Strict browser/server plugin split
 
-A Prophecy plugin (`definePlugin`) can bundle browser-side Svelte components, layout slots, and CSS alongside Node/Bun server-only `loadPageData` loaders and `comarkPlugins`. To guarantee server code (`node:fs`, database clients, build scripts) **never leaks into the browser bundle**, Prophecy compiles plugins into two separate virtual modules:
+A Prophecy plugin (`plugin`) can bundle browser-side Svelte components, layout slots, and CSS alongside Node/Bun server-only `loadPageData` loaders and `comarkPlugins`. To guarantee server code (`node:fs`, database clients, build scripts) **never leaks into the browser bundle**, Prophecy compiles plugins into two separate virtual modules:
 
 - **`virtual:prophecy/plugins/client`** — imports **only** each plugin's `client` entrypoint (or `<pkg>/client` subpath export), collecting `components`, `slots`, and `styles` (`@layer prophecy.plugins`).
 - **`virtual:prophecy/plugins/server`** — imports **only** each plugin's `server` entrypoint (or `<pkg>/server` subpath export), collecting `comarkPlugins` and `loadPageData` hooks.
@@ -20,12 +20,12 @@ A Prophecy plugin (`definePlugin`) can bundle browser-side Svelte components, la
 ::code-group
 
 ```ts [my-plugin/index.ts]
-import { definePlugin } from '@ekesti/prophecy'
+import { plugin } from '@ekesti/prophecy'
 
 import clientPlugin from './client'
 import serverPlugin from './server'
 
-export default definePlugin({
+export default plugin({
   name: '@acme/prophecy-metrics',
   client: '@acme/prophecy-metrics/client',
   server: '@acme/prophecy-metrics/server',
@@ -38,12 +38,12 @@ export default definePlugin({
 ```
 
 ```ts [my-plugin/client.ts]
-import { definePlugin } from '@ekesti/prophecy'
+import { plugin } from '@ekesti/prophecy'
 
 import MetricCard from './metric-card.svelte'
 import StatusBadge from './status-badge.svelte'
 
-export default definePlugin({
+export default plugin({
   name: '@acme/prophecy-metrics',
   dataKey: 'metrics',
   components: { MetricCard },
@@ -56,9 +56,9 @@ export default definePlugin({
 import { readFile } from 'node:fs/promises'
 import { join } from 'node:path'
 
-import { definePlugin } from '@ekesti/prophecy'
+import { plugin } from '@ekesti/prophecy'
 
-export default definePlugin({
+export default plugin({
   name: '@acme/prophecy-metrics',
   dataKey: 'metrics',
   async loadPageData({ root, entry }) {
@@ -70,7 +70,7 @@ export default definePlugin({
 
 ::
 
-Inside any plugin Svelte component, read server-loaded page data from Svelte context using the exported `PROPHECY_PAGE_DATA_KEY` symbol (`getContext(PROPHECY_PAGE_DATA_KEY)`), keyed by your plugin's `dataKey`.
+Inside any plugin Svelte component, read server-loaded page data from Svelte context using the exported `PAGE_DATA` symbol (`import { PAGE_DATA } from '@ekesti/prophecy/runtime'`, `getContext(PAGE_DATA)`), keyed by your plugin's `dataKey`.
 
 ## Registering plugins & `prophecy.config.ts`
 
@@ -80,14 +80,14 @@ Zero-TS sites can enable installed plugins directly in `prophecy.toml`:
 plugins = ["@ekesti/prophecy-benchmark"]
 ```
 
-When you need inline plugins, extra Comark plugins, a custom SvelteKit adapter, or Vite configuration hooks, add an optional `prophecy.config.ts` at your site root using `defineConfig`:
+When you need inline plugins, extra Comark plugins, a custom SvelteKit adapter, or Vite configuration hooks, add an optional `prophecy.config.ts` at your site root using `config`:
 
 ```ts [prophecy.config.ts]
-import { defineConfig } from '@ekesti/prophecy'
+import { config } from '@ekesti/prophecy'
 
 import myPlugin from './plugins/my-plugin'
 
-export default defineConfig({
+export default config({
   drafts: process.env.PREVIEW === '1',
   plugins: [myPlugin],
   markdown: {

@@ -1,11 +1,11 @@
 import { readFile } from 'node:fs/promises'
 
+import { locale as getLocale } from '@ekesti/prophecy'
+import type { Entry } from '@ekesti/prophecy'
 import {
-  getLocale,
   markdownEntryKey,
   renderEntryMarkdown,
-} from '@ekesti/prophecy'
-import type { Entry } from '@ekesti/prophecy'
+} from '@ekesti/prophecy/internal'
 import { error } from '@sveltejs/kit'
 import { markdownPages, site } from 'virtual:prophecy/server'
 

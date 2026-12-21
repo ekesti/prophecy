@@ -281,7 +281,7 @@ export function serializeRuntime(site: Site): string {
   lookupString,
   pathOf as buildPath,
   registerRuntime,
-} from '@ekesti/prophecy/runtime'
+} from '@ekesti/prophecy/internal/runtime'
 
 export const i18n = ${i18n}
 export const catalog = ${strings}
@@ -331,7 +331,7 @@ import {
   lookupString,
   negotiateMarkdownResponse,
   registerRuntime,
-} from '@ekesti/prophecy'
+} from '@ekesti/prophecy/internal'
 
 ${serializeSite(site)}
 export const markdownPages = ${serialized_markdown}

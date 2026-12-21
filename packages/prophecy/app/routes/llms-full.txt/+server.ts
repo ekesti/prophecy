@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 
-import { renderLlmsFullTxt } from '@ekesti/prophecy'
+import { renderLlmsFullTxt } from '@ekesti/prophecy/internal'
 import { error } from '@sveltejs/kit'
 import { site } from 'virtual:prophecy/server'
 

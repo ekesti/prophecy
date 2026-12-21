@@ -177,9 +177,9 @@ Fenced code info strings support:
 - **Inline TypeScript types** — append `{.ts-type}` after inline code, e.g. `Record<string, boolean>`{.ts-type}.
 
 ```ts [src/config.ts] {1,5} lines
-import { defineConfig } from '@ekesti/prophecy'
+import { config } from '@ekesti/prophecy'
 
-export default defineConfig({
+export default config({
   drafts: false, // [!code --]
   drafts: process.env.PREVIEW === '1', // [!code ++]
   markdown: {

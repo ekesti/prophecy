@@ -662,10 +662,10 @@ export default {
 }
 `,
       'src/demo-widget.svelte': `<script lang="ts">
-  import { PROPHECY_PAGE_DATA_KEY } from '@ekesti/prophecy/runtime'
+  import { PAGE_DATA } from '@ekesti/prophecy/runtime'
   import { getContext } from 'svelte'
 
-  const getPageData = getContext<() => Readonly<Record<string, { readonly tag?: string }>>>(PROPHECY_PAGE_DATA_KEY)
+  const getPageData = getContext<() => Readonly<Record<string, { readonly tag?: string }>>>(PAGE_DATA)
   const tag = $derived(getPageData?.().demo?.tag ?? 'missing')
 </script>
 <div class="demo-plugin-box" data-plugin-tag={tag}>{tag}</div>
