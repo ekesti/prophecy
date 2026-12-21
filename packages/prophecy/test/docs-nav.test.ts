@@ -9,7 +9,10 @@ import {
   is_landing_entry,
   is_page_entry,
 } from '#src/docs/nav.ts'
-import { computeVisibleNavCount } from '#src/docs/shell/helpers.ts'
+import {
+  buildHeaderNavLayout,
+  resolveHeaderNavMoreActive,
+} from '#src/docs/shell/helpers.ts'
 import { build_site_banner, build_site_social } from '#src/docs/site.ts'
 import { find_entry, load_site } from '#src/resolve.ts'
 import type { Entry, Site } from '#src/resolve.ts'
@@ -433,31 +436,104 @@ dismissible = true
 })
 
 describe('header nav overflow', () => {
-  it('keeps all links inline when they fit with the safety buffer', () => {
-    // 5 items totaling 420px + 16px gaps = 436px; 464px - 28px buffer = 436px
-    expect(
-      computeVisibleNavCount(464, [80, 70, 90, 95, 85], 76, 4, 28),
-    ).toBe(5)
+  it('keeps 0–4 links inline without a More dropdown on desktop', () => {
+    for (const count of [0, 1, 2, 3, 4]) {
+      const items = Array.from({ length: count }, (_, i) => `item-${i}`)
+      const layout = buildHeaderNavLayout(items)
+
+      expect(layout.hasMore).toBe(false)
+      expect(layout.moreFromMediumOnly).toBe(false)
+      expect(
+        layout.inline.map(({ item, hideBelow }) => [item, hideBelow]),
+      ).toEqual(items.map((item) => [item, 'none']))
+      expect(layout.overflow).toEqual([])
+      expect(resolveHeaderNavMoreActive(count, count - 1)).toEqual({
+        wide: false,
+        medium: false,
+        docs: false,
+      })
+    }
   })
 
-  it('moves overflowing links into the dropdown early before crowding search', () => {
-    // 460px - 28px buffer = 432px < 436px, so overflow kicks in early.
-    // With More (76px), budget for inline items is 356px:
-    // 80+4=84, +74=158, +94=252, +99=351 <= 356 -> 4 inline, 1 in dropdown.
-    expect(
-      computeVisibleNavCount(460, [80, 70, 90, 95, 85], 76, 4, 28),
-    ).toBe(4)
+  it('partitions 5 links across wide, medium, and docs container tiers with zero overlap', () => {
+    const items = ['Guides', 'Reference', 'API', 'Examples', 'GitHub']
+    const layout = buildHeaderNavLayout(items)
 
-    // Narrower docs header: 360px - 28px = 332px; minus 76px More = 256px
-    // 80+4=84, +74=158, +94=252 <= 256 -> 3 inline, 2 in dropdown.
+    expect(layout.hasMore).toBe(true)
+    expect(layout.moreFromMediumOnly).toBe(true)
     expect(
-      computeVisibleNavCount(360, [80, 70, 90, 95, 85], 76, 4, 28),
-    ).toBe(3)
+      layout.inline.map(({ item, hideBelow }) => [item, hideBelow]),
+    ).toEqual([
+      ['Guides', 'none'],
+      ['Reference', 'none'],
+      ['API', 'docs'],
+      ['Examples', 'medium'],
+      ['GitHub', 'medium'],
+    ])
+    expect(
+      layout.overflow.map(({ item, showBelow }) => [item, showBelow]),
+    ).toEqual([
+      ['API', 'docs'],
+      ['Examples', 'medium'],
+      ['GitHub', 'medium'],
+    ])
+
+    expect(resolveHeaderNavMoreActive(5, 1)).toEqual({
+      wide: false,
+      medium: false,
+      docs: false,
+    })
+    expect(resolveHeaderNavMoreActive(5, 2)).toEqual({
+      wide: false,
+      medium: false,
+      docs: true,
+    })
+    expect(resolveHeaderNavMoreActive(5, 4)).toEqual({
+      wide: false,
+      medium: true,
+      docs: true,
+    })
   })
 
-  it('collapses all items into the dropdown when space is tight', () => {
-    expect(computeVisibleNavCount(110, [80, 70, 90], 76, 4, 28)).toBe(0)
-    expect(computeVisibleNavCount(0, [80, 70], 76, 4, 28)).toBe(0)
-    expect(computeVisibleNavCount(500, [], 76, 4, 28)).toBe(0)
+  it('partitions 6+ links with a persistent More menu and accurate active-tier flags', () => {
+    const items = [
+      'Guides',
+      'Reference',
+      'API',
+      'Examples',
+      'Blog',
+      'GitHub',
+    ]
+    const layout = buildHeaderNavLayout(items)
+
+    expect(layout.hasMore).toBe(true)
+    expect(layout.moreFromMediumOnly).toBe(false)
+    expect(
+      layout.inline.map(({ item, hideBelow }) => [item, hideBelow]),
+    ).toEqual([
+      ['Guides', 'none'],
+      ['Reference', 'none'],
+      ['API', 'docs'],
+      ['Examples', 'medium'],
+    ])
+    expect(
+      layout.overflow.map(({ item, showBelow }) => [item, showBelow]),
+    ).toEqual([
+      ['API', 'docs'],
+      ['Examples', 'medium'],
+      ['Blog', 'always'],
+      ['GitHub', 'always'],
+    ])
+
+    expect(resolveHeaderNavMoreActive(6, 3)).toEqual({
+      wide: false,
+      medium: true,
+      docs: true,
+    })
+    expect(resolveHeaderNavMoreActive(6, 4)).toEqual({
+      wide: true,
+      medium: true,
+      docs: true,
+    })
   })
 })

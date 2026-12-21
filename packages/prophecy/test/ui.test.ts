@@ -402,6 +402,37 @@ describe('ui dropdown.svelte contract', () => {
   })
 })
 
+describe('docs nav-rail.svelte zero-CLS contract', () => {
+  test('compiles cleanly with zero warnings and uses pure CSS container queries without post-mount DOM measurement', async () => {
+    const source = await readFile(
+      join(import.meta.dir, '../src/docs/shell/nav-rail.svelte'),
+      'utf8',
+    )
+    const clientResult = compile(source, {
+      generate: 'client',
+      filename: 'nav-rail.svelte',
+    })
+    const serverResult = compile(source, {
+      generate: 'server',
+      filename: 'nav-rail.svelte',
+    })
+
+    expect(clientResult.warnings).toEqual([])
+    expect(serverResult.warnings).toEqual([])
+    expect(source).not.toContain('ResizeObserver')
+    expect(source).not.toContain('getBoundingClientRect')
+    expect(source).not.toContain('p-topnav-probe')
+    expect(source).not.toContain('visibleCount')
+    expect(source).toContain('buildHeaderNavLayout')
+    expect(source).toContain('@container p-bar (width < 68rem)')
+    expect(source).toContain('@container p-bar (width < 60rem)')
+    expect(source).toContain('@container p-bar (width < 48rem)')
+    expect(source).toContain(
+      ':global(header.p-nav-rail .p-header-search.p-key-field)',
+    )
+  })
+})
+
 describe('ui seo-head helpers', () => {
   test('escapeJsonLd escapes script-breaking and line-separator characters', () => {
     const out = escapeJsonLd({

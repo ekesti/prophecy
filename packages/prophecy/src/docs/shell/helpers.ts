@@ -447,43 +447,111 @@ export function scrollReveal(
   }
 }
 
-function fitWithMore(
-  itemWidths: readonly number[],
-  budget: number,
-  gap: number,
-): number {
-  let used = 0
-  let kept = 0
+export const HEADER_NAV_INLINE_MAX = 4
+export const HEADER_NAV_WIDE_MAX = 5
+export const HEADER_NAV_MEDIUM_INLINE = 3
+export const HEADER_NAV_DOCS_INLINE = 2
 
-  for (const width of itemWidths) {
-    const next = used + width + gap
+export type HeaderNavHideBreakpoint = 'none' | 'docs' | 'medium'
+export type HeaderNavShowBreakpoint = 'always' | 'docs' | 'medium'
 
-    if (next > budget) break
-    used = next
-    kept += 1
+export interface HeaderNavInlineEntry<T> {
+  readonly item: T
+  readonly index: number
+  readonly hideBelow: HeaderNavHideBreakpoint
+}
+
+export interface HeaderNavOverflowEntry<T> {
+  readonly item: T
+  readonly index: number
+  readonly showBelow: HeaderNavShowBreakpoint
+}
+
+export interface HeaderNavLayout<T> {
+  readonly hasMore: boolean
+  readonly moreFromMediumOnly: boolean
+  readonly inline: readonly HeaderNavInlineEntry<T>[]
+  readonly overflow: readonly HeaderNavOverflowEntry<T>[]
+}
+
+export interface HeaderNavMoreActive {
+  readonly wide: boolean
+  readonly medium: boolean
+  readonly docs: boolean
+}
+
+function inlineHideBelow(
+  index: number,
+  hasMore: boolean,
+): HeaderNavHideBreakpoint {
+  if (!hasMore || index < HEADER_NAV_DOCS_INLINE) return 'none'
+  return index < HEADER_NAV_MEDIUM_INLINE ? 'docs' : 'medium'
+}
+
+function overflowShowBelow(
+  index: number,
+  count: number,
+): HeaderNavShowBreakpoint {
+  if (index < HEADER_NAV_MEDIUM_INLINE) return 'docs'
+  if (count <= HEADER_NAV_WIDE_MAX || index < HEADER_NAV_INLINE_MAX) {
+    return 'medium'
   }
-  return kept
+  return 'always'
 }
 
 /**
- * Computes how many leading header nav links fit inline before moving the
- * remainder into an overflow dropdown. Reserves `buffer` pixels early so
- * links never crowd or overlap adjacent header controls.
+ * Partitions header nav links into deterministic CSS container-query tiers
+ * so SSR and client hydration match with zero post-mount layout shift
+ * (CLS). Common 1–4 link headers always stay inline without a "More" menu.
  */
-export function computeVisibleNavCount(
-  availableWidth: number,
-  itemWidths: readonly number[],
-  moreWidth: number,
-  gap = 4,
-  buffer = 28,
-): number {
-  const count = itemWidths.length
+export function buildHeaderNavLayout<T>(
+  items: readonly T[],
+): HeaderNavLayout<T> {
+  const count = items.length
+  const hasMore = count > HEADER_NAV_INLINE_MAX
+  const moreFromMediumOnly = hasMore && count <= HEADER_NAV_WIDE_MAX
+  const inlineLimit =
+    count > HEADER_NAV_WIDE_MAX ? HEADER_NAV_INLINE_MAX : count
 
-  if (count === 0) return 0
-  const budget = availableWidth - buffer
-  const total =
-    itemWidths.reduce((sum, width) => sum + width, 0) + gap * (count - 1)
+  const inline = items.slice(0, inlineLimit).map((item, index) => ({
+    item,
+    index,
+    hideBelow: inlineHideBelow(index, hasMore),
+  }))
 
-  if (total <= budget) return count
-  return fitWithMore(itemWidths, budget - moreWidth, gap)
+  const overflow = hasMore
+    ? items.slice(HEADER_NAV_DOCS_INLINE).map((item, offset) => {
+        const index = HEADER_NAV_DOCS_INLINE + offset
+
+        return {
+          item,
+          index,
+          showBelow: overflowShowBelow(index, count),
+        }
+      })
+    : []
+
+  return { hasMore, moreFromMediumOnly, inline, overflow }
+}
+
+/**
+ * Resolves which container-query tiers should highlight the "More" trigger
+ * when the active nav item sits inside the overflow partition.
+ */
+export function resolveHeaderNavMoreActive(
+  count: number,
+  activeIndex: number,
+): HeaderNavMoreActive {
+  if (
+    count <= HEADER_NAV_INLINE_MAX ||
+    activeIndex < HEADER_NAV_DOCS_INLINE
+  ) {
+    return { wide: false, medium: false, docs: false }
+  }
+  return {
+    wide:
+      count > HEADER_NAV_WIDE_MAX && activeIndex >= HEADER_NAV_INLINE_MAX,
+    medium: activeIndex >= HEADER_NAV_MEDIUM_INLINE,
+    docs: activeIndex >= HEADER_NAV_DOCS_INLINE,
+  }
 }

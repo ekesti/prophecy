@@ -23,11 +23,12 @@
   import DocsSearch from './docs-search.svelte'
   import ForgeIcon from './forge-icon.svelte'
   import {
+    buildHeaderNavLayout,
     buildThemeInitHead,
-    computeVisibleNavCount,
     escapeCssUrl,
     isExternalHref,
     repoLabel,
+    resolveHeaderNavMoreActive,
     resolveLogoSources,
     resolveSlotComponent,
   } from './helpers.ts'
@@ -83,9 +84,6 @@
   const shell = getDocsShellState()
   let localSearchOpen = $state(false)
   let scrollY = $state(0)
-  let navSlotEl = $state<HTMLDivElement | undefined>(undefined)
-  let probeEl = $state<HTMLDivElement | undefined>(undefined)
-  let visibleCount = $state<number | undefined>(undefined)
 
   const searchOpen = $derived(shell ? shell.searchOpen : localSearchOpen)
 
@@ -96,47 +94,6 @@
     }
     localSearchOpen = open
   }
-
-  function readNavMetrics(probe: HTMLElement): {
-    readonly widths: number[]
-    readonly moreWidth: number
-    readonly gap: number
-  } {
-    const items = [
-      ...probe.querySelectorAll<HTMLElement>('[data-nav-item]'),
-    ]
-    const moreEl = probe.querySelector<HTMLElement>('[data-nav-more]')
-
-    return {
-      widths: items.map((el) => el.getBoundingClientRect().width),
-      moreWidth: moreEl?.getBoundingClientRect().width ?? 72,
-      gap: Number.parseFloat(getComputedStyle(probe).columnGap) || 4,
-    }
-  }
-
-  function measureNav(): void {
-    if (!navSlotEl || !probeEl) return
-    const available = navSlotEl.clientWidth
-
-    if (available <= 0) return
-    const { widths, moreWidth, gap } = readNavMetrics(probeEl)
-
-    visibleCount = computeVisibleNavCount(available, widths, moreWidth, gap)
-  }
-
-  $effect(() => {
-    const slot = navSlotEl
-    const probe = probeEl
-
-    if (!slot || !probe || nav.length === 0) return
-    measureNav()
-    const observer = new ResizeObserver(measureNav)
-
-    observer.observe(slot)
-    observer.observe(probe)
-    void document.fonts?.ready.then(measureNav)
-    return () => observer.disconnect()
-  })
 
   function normalizePath(path: string): string {
     const clean = path.replace(/\/+$/, '')
@@ -185,17 +142,27 @@
       ? undefined
       : resolveActiveHref(nav, page.url.pathname, homeHref),
   )
-  const shownCount = $derived(
-    visibleCount === undefined
-      ? nav.length
-      : Math.min(visibleCount, nav.length),
+  const navLayout = $derived(buildHeaderNavLayout(nav))
+  const activeIndex = $derived(
+    activeHref
+      ? nav.findIndex(
+          (item) => !isExternalHref(item.href) && item.href === activeHref,
+        )
+      : -1,
   )
-  const visibleNav = $derived(nav.slice(0, shownCount))
-  const overflowNav = $derived(nav.slice(shownCount))
-  const overflowHasActive = $derived(
-    overflowNav.some(
-      (item) => !isExternalHref(item.href) && item.href === activeHref,
-    ),
+  const moreActive = $derived(
+    resolveHeaderNavMoreActive(nav.length, activeIndex),
+  )
+  const moreTriggerClass = $derived(
+    [
+      'p-topnav-link',
+      'p-topnav-more',
+      moreActive.wide ? 'is-active-wide' : '',
+      moreActive.medium ? 'is-active-medium' : '',
+      moreActive.docs ? 'is-active-docs' : '',
+    ]
+      .filter(Boolean)
+      .join(' '),
   )
   const customPrimaryLogo = $derived(
     siteLogo === false ? undefined : siteLogo,
@@ -283,82 +250,74 @@
 {/snippet}
 
 {#snippet headerNav()}
-  <div class="p-topnav-slot" bind:this={navSlotEl}>
-    <nav class="p-topnav" aria-label={docsStrings.nav.primary()}>
-      {#each visibleNav as item (`${item.href}-${item.label}`)}
-        {@const external = isExternalHref(item.href)}
-        {@const active = !external && item.href === activeHref}
-        <a
-          href={item.href}
-          target={external ? '_blank' : undefined}
-          rel={external ? 'noopener noreferrer' : undefined}
-          class="p-topnav-link"
-          class:is-active={active}
-          aria-current={active ? 'true' : undefined}
-        >
-          {item.label}
-        </a>
-      {/each}
+  <nav class="p-topnav" aria-label={docsStrings.nav.primary()}>
+    {#each navLayout.inline as entry (`${entry.item.href}-${entry.item.label}`)}
+      {@const external = isExternalHref(entry.item.href)}
+      {@const active = !external && entry.item.href === activeHref}
+      <a
+        href={entry.item.href}
+        target={external ? '_blank' : undefined}
+        rel={external ? 'noopener noreferrer' : undefined}
+        class="p-topnav-link"
+        class:is-active={active}
+        class:p-nav-hide-medium={entry.hideBelow === 'medium'}
+        class:p-nav-hide-docs={entry.hideBelow === 'docs'}
+        aria-current={active ? 'true' : undefined}
+      >
+        {entry.item.label}
+      </a>
+    {/each}
 
-      {#if overflowNav.length > 0}
-        <Dropdown
-          label={docsStrings.nav.more()}
-          menuLabel={docsStrings.nav.collections()}
-          align="start"
-          chevronSize={13}
-          class="p-nav-more"
-          triggerClass={overflowHasActive
-            ? 'p-topnav-link p-topnav-more is-active'
-            : 'p-topnav-link p-topnav-more'}
-          menuClass="p-nav-more-menu"
-        >
-          {#snippet trigger()}
-            <span>{docsStrings.nav.more()}</span>
-          {/snippet}
-
-          {#snippet menu({ close })}
-            {#each overflowNav as item (`${item.href}-${item.label}`)}
-              {@const external = isExternalHref(item.href)}
-              {@const active = !external && item.href === activeHref}
-              <li role="none">
-                <a
-                  href={item.href}
-                  target={external ? '_blank' : undefined}
-                  rel={external ? 'noopener noreferrer' : undefined}
-                  role="menuitem"
-                  class="p-nav-more-item"
-                  class:is-active={active}
-                  aria-current={active ? 'true' : undefined}
-                  onclick={close}
-                >
-                  <span class="p-nav-more-label">{item.label}</span>
-                  <span class="p-nav-more-icon" aria-hidden="true">
-                    {#if active}
-                      <Check size={13} strokeWidth={2.2} />
-                    {:else if external}
-                      <ExternalLink size={12} strokeWidth={2} />
-                    {/if}
-                  </span>
-                </a>
-              </li>
-            {/each}
-          {/snippet}
-        </Dropdown>
-      {/if}
-    </nav>
-
-    <div class="p-topnav-probe" aria-hidden="true" inert>
-      <div class="p-topnav-measure" bind:this={probeEl}>
-        {#each nav as item (`probe-${item.href}-${item.label}`)}
-          <span class="p-topnav-link" data-nav-item>{item.label}</span>
-        {/each}
-        <span class="p-topnav-link p-topnav-more" data-nav-more>
+    {#if navLayout.hasMore}
+      <Dropdown
+        label={docsStrings.nav.more()}
+        menuLabel={docsStrings.nav.collections()}
+        align="start"
+        chevronSize={13}
+        class={navLayout.moreFromMediumOnly
+          ? 'p-nav-more p-nav-more-from-medium'
+          : 'p-nav-more'}
+        triggerClass={moreTriggerClass}
+        menuClass="p-nav-more-menu"
+      >
+        {#snippet trigger()}
           <span>{docsStrings.nav.more()}</span>
-          <span class="p-topnav-more-caret"></span>
-        </span>
-      </div>
-    </div>
-  </div>
+        {/snippet}
+
+        {#snippet menu({ close })}
+          {#each navLayout.overflow as entry (`${entry.item.href}-${entry.item.label}`)}
+            {@const external = isExternalHref(entry.item.href)}
+            {@const active = !external && entry.item.href === activeHref}
+            <li
+              role="none"
+              class:p-nav-menu-medium-only={entry.showBelow === 'medium'}
+              class:p-nav-menu-docs-only={entry.showBelow === 'docs'}
+            >
+              <a
+                href={entry.item.href}
+                target={external ? '_blank' : undefined}
+                rel={external ? 'noopener noreferrer' : undefined}
+                role="menuitem"
+                class="p-nav-more-item"
+                class:is-active={active}
+                aria-current={active ? 'true' : undefined}
+                onclick={close}
+              >
+                <span class="p-nav-more-label">{entry.item.label}</span>
+                <span class="p-nav-more-icon" aria-hidden="true">
+                  {#if active}
+                    <Check size={13} strokeWidth={2.2} />
+                  {:else if external}
+                    <ExternalLink size={12} strokeWidth={2} />
+                  {/if}
+                </span>
+              </a>
+            </li>
+          {/each}
+        {/snippet}
+      </Dropdown>
+    {/if}
+  </nav>
 {/snippet}
 
 {#snippet headerActions()}
@@ -449,7 +408,7 @@
     width: var(--p-sheet-w);
     height: var(--p-header-h);
     margin-left: var(--p-sheet-x);
-    padding-inline: clamp(1.25rem, 3vw, 2.25rem);
+    padding-inline: 0;
     container: p-bar / inline-size;
     background: var(--p-bar-bg);
     color: var(--p-bar-fg);
@@ -489,8 +448,8 @@
   :global(.p-nav-rail .p-bar-slab) {
     height: 100%;
     width: 100%;
-    gap: clamp(0.875rem, 2vw, 1.5rem);
-    padding-inline: 0;
+    gap: clamp(0.875rem, 2cqi, 1.5rem);
+    padding-inline: clamp(1.25rem, 3cqi, 2.25rem);
     border: 0;
     border-radius: 0;
     background: none;
@@ -501,7 +460,7 @@
   :global(.p-nav-rail .p-topbar-brand) {
     gap: 0.625rem;
     min-width: 0;
-    flex: none;
+    flex: 0 1 auto;
   }
 
   :global(.p-nav-rail .p-topbar-nav) {
@@ -597,15 +556,6 @@
     letter-spacing: -0.02em;
   }
 
-  .p-topnav-slot {
-    position: relative;
-    display: flex;
-    align-items: center;
-    width: 100%;
-    height: 100%;
-    min-width: 0;
-  }
-
   .p-topnav {
     display: flex;
     align-items: center;
@@ -614,27 +564,15 @@
     min-width: 0;
   }
 
-  .p-topnav-probe {
-    position: absolute;
-    inset: 0;
-    overflow: hidden;
-    visibility: hidden;
-    pointer-events: none;
+  :global(header.p-nav-rail .p-nav-more.p-nav-more-from-medium) {
+    display: none;
   }
 
-  .p-topnav-measure {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.25rem;
-    width: max-content;
-    height: 100%;
-  }
-
-  .p-topnav-more-caret {
-    display: inline-block;
-    flex: none;
-    width: 13px;
-    height: 13px;
+  .p-nav-menu-medium-only,
+  .p-nav-menu-medium-only > .p-nav-more-item,
+  .p-nav-menu-docs-only,
+  .p-nav-menu-docs-only > .p-nav-more-item {
+    display: none;
   }
 
   .p-topnav-link,
@@ -674,12 +612,12 @@
   }
 
   .p-topnav-link.is-active,
-  :global(.p-nav-rail .p-topnav-more.is-active) {
+  :global(.p-nav-rail .p-topnav-more.is-active-wide) {
     color: var(--p-bar-fg);
   }
 
   .p-topnav-link.is-active::after,
-  :global(.p-nav-rail .p-topnav-more.is-active::after) {
+  :global(.p-nav-rail .p-topnav-more.is-active-wide::after) {
     content: '';
     position: absolute;
     inset: auto 0.75rem calc((var(--p-header-h) - 2rem) / -2);
@@ -746,11 +684,54 @@
     display: none;
   }
 
-  /* On the narrow docs frame the header tightens: the links trim their
-     padding while search keeps its label until the bar is truly tight. */
+  /* Pure-CSS progressive overflow for 5+ link headers so SSR and hydration
+     lay out identically with zero post-mount measurement or layout shift. */
+  @container p-bar (width < 68rem) {
+    .p-nav-hide-medium {
+      display: none;
+    }
+
+    :global(header.p-nav-rail .p-nav-more.p-nav-more-from-medium) {
+      display: inline-flex;
+    }
+
+    .p-nav-menu-medium-only {
+      display: list-item;
+    }
+
+    .p-nav-menu-medium-only > .p-nav-more-item {
+      display: grid;
+    }
+
+    :global(.p-nav-rail .p-topnav-more.is-active-medium) {
+      color: var(--p-bar-fg);
+    }
+
+    :global(.p-nav-rail .p-topnav-more.is-active-medium::after) {
+      content: '';
+      position: absolute;
+      inset: auto 0.75rem calc((var(--p-header-h) - 2rem) / -2);
+      height: 2px;
+      background: var(--p-accent);
+    }
+  }
+
+  /* On the narrow docs frame the header tightens: padding, gaps, and search
+     trim down so 1–4 links fit cleanly alongside search while search keeps its
+     label until the bar is truly tight. */
   @container p-bar (width < 60rem) {
-    :global(.p-nav-rail .p-header-search) {
+    :global(.p-nav-rail .p-bar-slab) {
+      padding-inline: 1.25rem;
+      gap: 0.75rem;
+    }
+
+    :global(.p-nav-rail .p-topbar-actions) {
+      gap: 6px;
+    }
+
+    :global(header.p-nav-rail .p-header-search.p-key-field) {
       min-width: 0;
+      --p-key-field-gap: 0.75rem;
     }
 
     .p-topnav-link,
@@ -759,19 +740,69 @@
     }
 
     .p-topnav-link.is-active::after,
-    :global(.p-nav-rail .p-topnav-more.is-active::after) {
+    :global(.p-nav-rail .p-topnav-more.is-active-wide::after),
+    :global(.p-nav-rail .p-topnav-more.is-active-medium::after) {
       inset-inline: 0.5rem;
+    }
+
+    .p-nav-hide-docs {
+      display: none;
+    }
+
+    .p-nav-menu-docs-only {
+      display: list-item;
+    }
+
+    .p-nav-menu-docs-only > .p-nav-more-item {
+      display: grid;
+    }
+
+    :global(.p-nav-rail .p-topnav-more.is-active-docs) {
+      color: var(--p-bar-fg);
+    }
+
+    :global(.p-nav-rail .p-topnav-more.is-active-docs::after) {
+      content: '';
+      position: absolute;
+      inset: auto 0.5rem calc((var(--p-header-h) - 2rem) / -2);
+      height: 2px;
+      background: var(--p-accent);
     }
   }
 
-  @container p-bar (width < 42rem) {
-    :global(.p-nav-rail .p-header-search .p-search-label) {
+  @container p-bar (width < 48rem) {
+    :global(.p-nav-rail .p-bar-slab) {
+      gap: 0.625rem;
+    }
+
+    .p-topnav-link,
+    :global(.p-nav-rail .p-topnav-more) {
+      padding-inline: 0.375rem;
+    }
+
+    .p-topnav-link.is-active::after,
+    :global(.p-nav-rail .p-topnav-more.is-active-wide::after),
+    :global(.p-nav-rail .p-topnav-more.is-active-medium::after),
+    :global(.p-nav-rail .p-topnav-more.is-active-docs::after) {
+      inset-inline: 0.375rem;
+    }
+
+    :global(header.p-nav-rail .p-header-search.p-key-field) {
+      width: var(--p-key-h);
+      height: var(--p-key-h);
+      justify-content: center;
+      gap: 0;
+      padding: 0;
+    }
+
+    :global(header.p-nav-rail .p-header-search .p-search-label),
+    :global(header.p-nav-rail .p-header-search .p-search-kbd) {
       display: none;
     }
   }
 
   @media (width < 1024px) {
-    :global(.p-nav-rail) {
+    :global(.p-nav-rail .p-bar-slab) {
       padding-inline: var(--p-gutter);
     }
 
@@ -796,7 +827,6 @@
 
     :global(.p-nav-rail .p-bar-slab) {
       gap: 0.5rem;
-      padding-inline: 0;
     }
 
     :global(.p-nav-rail .p-topbar-brand) {
