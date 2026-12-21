@@ -451,7 +451,7 @@ export const HEADER_NAV_WIDE_MAX = 4
 export const HEADER_NAV_WIDE_OVERFLOW_INLINE = 3
 export const HEADER_NAV_MEDIUM_MAX = 3
 export const HEADER_NAV_MEDIUM_OVERFLOW_INLINE = 2
-export const HEADER_NAV_DOCS_MAX = 1
+export const HEADER_NAV_DOCS_MAX = 2
 
 export type HeaderNavHideBreakpoint = 'none' | 'docs' | 'medium'
 export type HeaderNavShowBreakpoint = 'always' | 'docs' | 'medium'
@@ -529,7 +529,7 @@ function overflowShowBelow(
  *
  * - Wide (`>= 68rem`): up to 4 inline; 5+ -> 3 inline + More.
  * - Medium (`60rem..68rem`): up to 3 inline; 4+ -> 2 inline + More.
- * - Narrow docs (`< 60rem`): 1 link inline; 2+ -> all links inside More.
+ * - Narrow docs (`< 60rem`): up to 2 inline; 3+ -> all links inside More.
  */
 export function buildHeaderNavLayout<T>(
   items: readonly T[],

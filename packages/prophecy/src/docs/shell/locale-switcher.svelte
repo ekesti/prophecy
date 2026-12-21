@@ -15,17 +15,26 @@
   interface Props {
     readonly locale: string
     readonly languages: readonly DocsLocaleLink[]
+    readonly placement?: 'bottom' | 'top'
+    readonly align?: 'start' | 'end'
     readonly class?: string
   }
 
-  let { locale, languages, class: className = '' }: Props = $props()
+  let {
+    locale,
+    languages,
+    placement = 'bottom',
+    align = 'end',
+    class: className = '',
+  }: Props = $props()
 </script>
 
 {#if languages.length > 1}
   <Dropdown
     label={docsStrings.nav.languages()}
     menuLabel={docsStrings.nav.languages()}
-    align="end"
+    {align}
+    {placement}
     chevronSize={13}
     class={className}
     triggerClass="p-key p-locale-trigger"

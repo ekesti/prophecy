@@ -1,7 +1,7 @@
 <!--
   @component
   The site header: logo and title, the site's sections, search, version,
-  language, theme and repository.
+  theme and repository.
 -->
 <script lang="ts">
   import '#src/ui/chrome.css'
@@ -33,12 +33,10 @@
     resolveSlotComponent,
   } from './helpers.ts'
   import type {
-    DocsLocaleLink,
     DocsRepoConfig,
     DocsSocialLink,
     DocsThemeConfig,
   } from './helpers.ts'
-  import LocaleSwitcher from './locale-switcher.svelte'
   import { getDocsShellState } from './shell-state.ts'
   import ThemeToggle from './theme-toggle.svelte'
   import VersionSwitcher from './version-switcher.svelte'
@@ -52,7 +50,6 @@
     readonly locale: string
     readonly nav: readonly NavSection[]
     readonly versions?: readonly DocsVersionLink[]
-    readonly languages?: readonly DocsLocaleLink[]
     readonly theme?: DocsThemeConfig
     readonly bannerId?: string
     readonly repo?: DocsRepoConfig
@@ -71,7 +68,6 @@
     locale,
     nav,
     versions = [],
-    languages = [],
     theme = { scheme: 'auto' },
     bannerId,
     repo,
@@ -342,10 +338,6 @@
 
   {#if versions.length > 0}
     <VersionSwitcher {versions} class="p-header-version" />
-  {/if}
-
-  {#if languages.length > 1}
-    <LocaleSwitcher {locale} {languages} />
   {/if}
 
   {#if theme.scheme === 'auto'}
@@ -812,12 +804,6 @@
     }
   }
 
-  @media (width < 460px) {
-    :global(header.p-nav-rail .p-topbar-actions .p-dropdown-code) {
-      display: none;
-    }
-  }
-
   @media (width < 400px) {
     .p-brand {
       gap: 0.375rem;
@@ -830,16 +816,6 @@
   }
 
   @media (width < 370px) {
-    :global(header.p-nav-rail .p-topbar-actions .p-dropdown-caret) {
-      display: none;
-    }
-
-    :global(header.p-nav-rail .p-topbar-actions .p-locale-trigger) {
-      width: var(--p-key-h);
-      padding-inline: 0;
-      justify-content: center;
-    }
-
     .p-brand-title {
       font-size: 0.9375rem;
     }

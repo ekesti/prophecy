@@ -12,6 +12,23 @@ import { run_build } from '#src/engine/run.ts'
 
 import { make_site } from './site.ts'
 
+const SITES_DOCS_DIR = join(import.meta.dir, '../../../sites/docs')
+
+function extract_tag_section(
+  html: string,
+  tag: 'header' | 'footer',
+): string {
+  const cls = tag === 'header' ? 'p-nav-rail' : 'p-site-footer'
+  const match = new RegExp(
+    `<${tag}\\b[^>]*\\b${cls}\\b[\\s\\S]*?<\\/${tag}>`,
+  ).exec(html)
+
+  if (!match) {
+    throw new Error(`Missing <${tag} class="...${cls}..."> section`)
+  }
+  return match[0]
+}
+
 async function read_files_recursive(
   dir: string,
   ext: string,
@@ -244,11 +261,23 @@ describe('docs preset E2E build', () => {
     expect(gettingStarted).toContain('href="/guide.svg"')
     expect(guidesIndex).toContain('href="/guides/getting-started"')
 
-    // Theme anti-FOUC script, accent token, versions, and locale switcher
+    // Theme anti-FOUC script, accent token, versions, and footer locale switcher
+    const headerHtml = extract_tag_section(gettingStarted, 'header')
+    const footerHtml = extract_tag_section(gettingStarted, 'footer')
+    const fallback404 = await readFile(join(dist, '404.html'), 'utf8')
+    const fallback404Header = extract_tag_section(fallback404, 'header')
+    const fallback404Footer = extract_tag_section(fallback404, 'footer')
+
     expect(gettingStarted).toContain('dataset.theme')
     expect(gettingStarted).not.toContain('p-topnav-probe')
-    expect(gettingStarted).toContain('p-nav-more-from-docs')
+    expect(gettingStarted).not.toContain('p-nav-more')
     expect(gettingStarted).toContain('p-site-footer')
+    expect(headerHtml).not.toContain('p-locale-trigger')
+    expect(footerHtml).toContain('p-locale-trigger')
+    expect(footerHtml).toContain('data-placement="top"')
+    expect(fallback404Header).not.toContain('p-locale-trigger')
+    expect(fallback404Footer).toContain('p-locale-trigger')
+    expect(fallback404Footer).toContain('data-placement="top"')
     expect(gettingStarted).toContain('--p-user-accent:#b83a1b')
     expect(gettingStarted).toContain(
       "--p-user-font-display:'Archivo Variable', sans-serif",
@@ -809,6 +838,34 @@ Wide standalone page without docs sidebar.
     expect(pageHtml).toContain('p-page-article p-prose')
     expect(pageHtml).not.toContain('class="p-sidebar')
     expect(pageHtml).not.toContain('class="p-landing')
+  }, 45_000)
+
+  it('builds sites/docs with Prophecy brand, streamlined nav, and upward footer locale switcher', async () => {
+    await run_build({ dir: SITES_DOCS_DIR })
+
+    const buildDir = join(SITES_DOCS_DIR, 'build')
+    const [indexHtml, authoringHtml, notFoundHtml] = await Promise.all([
+      readFile(join(buildDir, 'index.html'), 'utf8'),
+      readFile(join(buildDir, 'guides', 'authoring.html'), 'utf8'),
+      readFile(join(buildDir, '404.html'), 'utf8'),
+    ])
+
+    for (const html of [indexHtml, authoringHtml, notFoundHtml]) {
+      const header = extract_tag_section(html, 'header')
+      const footer = extract_tag_section(html, 'footer')
+      const navMatch = /<nav class="p-topnav[\s\S]*?<\/nav>/.exec(header)
+
+      expect(header).toContain('>Prophecy</span>')
+      expect(header).not.toContain('Prophecy Docs')
+      expect(header).not.toContain('p-locale-trigger')
+      expect(header).not.toContain('p-nav-more')
+      expect(header).toContain('p-repo-link')
+      expect(navMatch?.[0]).toContain('Guides')
+      expect(navMatch?.[0]).toContain('Reference')
+      expect(navMatch?.[0]).not.toContain('GitHub')
+      expect(footer).toContain('p-locale-trigger')
+      expect(footer).toContain('data-placement="top"')
+    }
   }, 45_000)
 })
 

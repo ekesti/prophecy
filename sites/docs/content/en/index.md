@@ -1,12 +1,12 @@
 +++
 layout = "docs"
 cover = "/outpost.webp"
-title = "Prophecy Docs"
+title = "Prophecy"
 description = "Build a documentation site with Comark, TOML, built-in search, and support for multiple languages."
 badge = "v0.2"
 +++
 
-# Prophecy Docs
+# Prophecy
 
 Prophecy turns a `prophecy.toml` spec and a folder of Comark Markdown files into a static documentation site with **zero application code** — no `src/`, no `vite.config.ts`, and no `tsconfig.json`.
 

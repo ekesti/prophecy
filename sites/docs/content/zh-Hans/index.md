@@ -1,12 +1,12 @@
 +++
 layout = "docs"
 cover = "/outpost.webp"
-title = "Prophecy 文档"
+title = "Prophecy"
 description = "由 Prophecy 驱动的零代码 Comark 文档站——典藏级排版、TOML 块级属性、内置搜索与原生多语言支持。"
 badge = "v0.2"
 +++
 
-# Prophecy 文档
+# Prophecy
 
 Prophecy 仅凭一份 `prophecy.toml` 规范与一个 Comark Markdown 内容目录，即可生成完整的静态文档站点，全程**零应用代码**——无需 `src/`、无需 `vite.config.ts`，也无需 `tsconfig.json`。
 

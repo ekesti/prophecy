@@ -393,6 +393,12 @@ describe('ui dropdown.svelte contract', () => {
     expect(source).toContain("el.getAttribute('aria-disabled') === 'true'")
     expect(source).toContain('max-width: min(22rem, calc(100vw - 1.5rem));')
     expect(source).toContain('--p-menu-shift')
+    expect(source).toContain("readonly placement?: 'bottom' | 'top'")
+    expect(source).toContain('data-placement={effectivePlacement}')
+    expect(source).toContain('.p-dropdown-menu.is-top')
+    expect(source).toContain('bottom: calc(100% + 0.5rem);')
+    expect(source).toContain('top: auto;')
+    expect(source).toContain('pickPlacement')
     expect(source).toMatch(
       /@media \(prefers-reduced-motion: reduce\)[\s\S]*\.p-dropdown-caret[\s\S]*transition:\s*none;/,
     )
@@ -430,6 +436,36 @@ describe('docs nav-rail.svelte zero-CLS contract', () => {
     expect(source).toContain('p-nav-more-from-docs')
     expect(source).toContain('p-nav-more-from-medium')
     expect(source).not.toContain('--p-key-field-gap')
+    expect(source).not.toContain('LocaleSwitcher')
+    expect(source).not.toContain('p-locale-trigger')
+  })
+})
+
+describe('docs site-footer.svelte & locale-switcher.svelte contract', () => {
+  test('compiles cleanly with zero warnings and mounts upward LocaleSwitcher in footer', async () => {
+    const shellDir = join(import.meta.dir, '../src/docs/shell')
+    const [footerSource, localeSource] = await Promise.all([
+      readFile(join(shellDir, 'site-footer.svelte'), 'utf8'),
+      readFile(join(shellDir, 'locale-switcher.svelte'), 'utf8'),
+    ])
+
+    for (const [filename, source] of [
+      ['site-footer.svelte', footerSource],
+      ['locale-switcher.svelte', localeSource],
+    ] as const) {
+      expect(
+        compile(source, { generate: 'client', filename }).warnings,
+      ).toEqual([])
+      expect(
+        compile(source, { generate: 'server', filename }).warnings,
+      ).toEqual([])
+    }
+
+    expect(footerSource).toContain('LocaleSwitcher')
+    expect(footerSource).toContain('placement="top"')
+    expect(footerSource).toContain('languages.length > 1')
+    expect(localeSource).toContain("readonly placement?: 'bottom' | 'top'")
+    expect(localeSource).toContain('{placement}')
   })
 })
 

@@ -64,6 +64,7 @@
     readonly footer?: DocsFooterConfig
     readonly nav: readonly NavSection[]
     readonly versions: readonly DocsVersionLink[]
+    readonly languages?: readonly DocsLocaleLink[]
     readonly slots?: ProphecySlots
     readonly loadSearchIndex?: (locale: string) => Promise<SearchIndex>
     readonly children: Snippet
@@ -74,6 +75,7 @@
     footer,
     siteDescription,
     banner,
+    languages: propLanguages,
     slots,
     ...chrome
   }: Props = $props()
@@ -124,7 +126,9 @@
   })
 
   const languages = $derived(
-    (page.data.languages as readonly DocsLocaleLink[] | undefined) ?? [],
+    propLanguages ??
+      (page.data.languages as readonly DocsLocaleLink[] | undefined) ??
+      [],
   )
   const searchEnabled = $derived(
     (page.data.docsOptions as { readonly search?: boolean } | undefined)
@@ -285,7 +289,7 @@
     </div>
   {/if}
 
-  <NavRail {...chrome} {bannerId} {slots} {languages} {searchEnabled} />
+  <NavRail {...chrome} {bannerId} {slots} {searchEnabled} />
 
   <div class="p-shell-content">
     {@render children()}
@@ -302,6 +306,8 @@
     siteTitle={chrome.siteTitle}
     {siteDescription}
     homeHref={chrome.homeHref}
+    locale={chrome.locale}
+    {languages}
     {footer}
     repo={chrome.repo}
     social={chrome.social}
@@ -403,7 +409,12 @@
                 <VersionSwitcher versions={chrome.versions} />
               {/if}
               {#if languages.length > 1}
-                <LocaleSwitcher locale={chrome.locale} {languages} />
+                <LocaleSwitcher
+                  locale={chrome.locale}
+                  {languages}
+                  placement="top"
+                  align="start"
+                />
               {/if}
               {#each chrome.social ?? [] as item (`${item.href}-${item.label}`)}
                 <a

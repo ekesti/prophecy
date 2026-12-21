@@ -23,6 +23,7 @@
     readonly menuLabel?: string
     readonly open?: boolean
     readonly align?: 'start' | 'end'
+    readonly placement?: 'bottom' | 'top'
     readonly showChevron?: boolean
     readonly chevronSize?: number
     readonly class?: string
@@ -42,6 +43,7 @@
     menuLabel,
     open = $bindable(false),
     align = 'end',
+    placement = 'bottom',
     showChevron = true,
     chevronSize = 13,
     class: className = '',
@@ -56,12 +58,14 @@
   let menuEl = $state<HTMLUListElement | undefined>(undefined)
   let pendingFocus = $state<'first' | 'last' | null>(null)
   let alignOverride = $state<'start' | 'end' | null>(null)
+  let placementOverride = $state<'bottom' | 'top' | null>(null)
   let shiftX = $state(0)
 
   const uid = $props.id()
   const menuId = `${uid}-menu`
   const resolvedMenuLabel = $derived(menuLabel ?? label)
   const effectiveAlign = $derived(alignOverride ?? align)
+  const effectivePlacement = $derived(placementOverride ?? placement)
 
   function isElementDisabled(el: HTMLElement): boolean {
     if (el.getAttribute('aria-disabled') === 'true') return true
@@ -157,20 +161,44 @@
     return Math.round(clamped - naturalLeft)
   }
 
+  function pickPlacement(
+    preferred: 'bottom' | 'top',
+    root: DOMRect,
+    height: number,
+    viewportHeight: number,
+  ): 'bottom' | 'top' {
+    const bottomOverflow = Math.max(
+      0,
+      root.bottom + height + VIEWPORT_MARGIN - viewportHeight,
+    )
+    const topOverflow = Math.max(0, VIEWPORT_MARGIN - (root.top - height))
+
+    if (preferred === 'top') {
+      return bottomOverflow < topOverflow ? 'bottom' : 'top'
+    }
+    return topOverflow < bottomOverflow ? 'top' : 'bottom'
+  }
+
   function updatePosition(): void {
     if (!open || !rootEl || !menuEl) return
     const rootRect = rootEl.getBoundingClientRect()
-    const { width } = menuEl.getBoundingClientRect()
-    const viewportWidth = window.innerWidth
-    const nextAlign = pickAlign(align, rootRect, width, viewportWidth)
+    const { width, height } = menuEl.getBoundingClientRect()
+    const nextAlign = pickAlign(align, rootRect, width, window.innerWidth)
 
     alignOverride = nextAlign
-    shiftX = computeMenuShift(nextAlign, rootRect, width, viewportWidth)
+    placementOverride = pickPlacement(
+      placement,
+      rootRect,
+      height,
+      window.innerHeight,
+    )
+    shiftX = computeMenuShift(nextAlign, rootRect, width, window.innerWidth)
   }
 
   $effect(() => {
     if (!open) {
       alignOverride = null
+      placementOverride = null
       shiftX = 0
       pendingFocus = null
       return
@@ -275,7 +303,11 @@
   onresize={updatePosition}
 />
 
-<div class="p-dropdown {className}" bind:this={rootEl}>
+<div
+  class="p-dropdown {className}"
+  data-placement={effectivePlacement}
+  bind:this={rootEl}
+>
   <button
     bind:this={triggerEl}
     type="button"
@@ -302,7 +334,7 @@
     <ul
       bind:this={menuEl}
       id={menuId}
-      class="p-dropdown-menu is-{effectiveAlign} {menuClass}"
+      class="p-dropdown-menu is-{effectiveAlign} is-{effectivePlacement} {menuClass}"
       style:--p-menu-shift="{shiftX}px"
       role="menu"
       aria-label={resolvedMenuLabel}
@@ -360,8 +392,15 @@
       --p-menu-shadow,
       var(--p-elevation, 0 4px 12px #1716141f, 0 16px 40px #17161438)
     );
+    --p-dropdown-enter-y: -4px;
     transform: translateX(var(--p-menu-shift, 0px));
     animation: p-dropdown-in var(--p-dur, 160ms) var(--p-respond, ease);
+  }
+
+  .p-dropdown-menu.is-top {
+    top: auto;
+    bottom: calc(100% + 0.5rem);
+    --p-dropdown-enter-y: 4px;
   }
 
   .p-dropdown-menu.is-start {
@@ -375,7 +414,7 @@
   @keyframes p-dropdown-in {
     from {
       opacity: 0;
-      translate: 0 -4px;
+      translate: 0 var(--p-dropdown-enter-y, -4px);
     }
   }
 

@@ -31,6 +31,10 @@ export const load = () => {
     repo: site.spec.repo,
     footer: buildSiteFooter(site, locale),
     locales: site.spec.i18n.locales,
+    languages: site.spec.i18n.locales.map((tag) => ({
+      locale: tag,
+      href: pathOf(site.spec, tag, ''),
+    })),
     nav: buildSiteNav(site, locale),
     versions: site.spec.versions.map((version) => ({
       label: localize(site.spec, version.label, locale),

@@ -2,25 +2,31 @@
   @component
   The site footer, a dark sheet under a torn edge in both schemes: the
   site's name and description beside `[[footer.groups]]` columns, then a
-  ruled line of fine print with `[footer] note`, a Prophecy credit and the
-  repository.
+  ruled line of fine print with `[footer] note`, a Prophecy credit,
+  language switcher and repository links.
 -->
 <script lang="ts">
+  import '#src/ui/chrome.css'
+  import '#src/docs/styles/tokens.css'
   import { docsStrings } from '#src/docs/strings.ts'
 
   import ForgeIcon from './forge-icon.svelte'
   import { linkAttrs, repoLabel } from './helpers.ts'
   import type {
     DocsFooterConfig,
+    DocsLocaleLink,
     DocsRepoConfig,
     DocsSocialLink,
   } from './helpers.ts'
+  import LocaleSwitcher from './locale-switcher.svelte'
   import SheetEdge from './sheet-edge.svelte'
 
   interface Props {
     readonly siteTitle: string
     readonly siteDescription?: string
     readonly homeHref?: string
+    readonly locale?: string
+    readonly languages?: readonly DocsLocaleLink[]
     readonly footer?: DocsFooterConfig
     readonly repo?: DocsRepoConfig
     readonly social?: readonly DocsSocialLink[]
@@ -30,6 +36,8 @@
     siteTitle,
     siteDescription,
     homeHref = '/',
+    locale,
+    languages = [],
     footer,
     repo,
     social = [],
@@ -70,33 +78,45 @@
         <span>{footer.note}</span>
       {/if}
       <span class="p-sf-credit">{docsStrings.footer.builtWith()}</span>
-      {#if social.length > 0 || repo}
-        <span class="p-sf-links">
-          {#each social as item (`${item.href}-${item.label}`)}
-            <a
-              href={item.href}
-              class="p-sf-repo"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={item.label}
-              title={item.label}
-            >
-              <ForgeIcon icon={item.icon} href={item.href} size={15} />
-            </a>
-          {/each}
-          {#if repo}
-            <a
-              href={repo.url}
-              class="p-sf-repo"
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={repoName}
-              title={repoName}
-            >
-              <ForgeIcon href={repo.url} size={15} />
-            </a>
+      {#if (locale && languages.length > 1) || social.length > 0 || repo}
+        <div class="p-sf-tools">
+          {#if locale && languages.length > 1}
+            <LocaleSwitcher
+              {locale}
+              {languages}
+              placement="top"
+              class="p-sf-locale"
+            />
           {/if}
-        </span>
+          {#if social.length > 0 || repo}
+            <span class="p-sf-links">
+              {#each social as item (`${item.href}-${item.label}`)}
+                <a
+                  href={item.href}
+                  class="p-sf-repo"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={item.label}
+                  title={item.label}
+                >
+                  <ForgeIcon icon={item.icon} href={item.href} size={15} />
+                </a>
+              {/each}
+              {#if repo}
+                <a
+                  href={repo.url}
+                  class="p-sf-repo"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  aria-label={repoName}
+                  title={repoName}
+                >
+                  <ForgeIcon href={repo.url} size={15} />
+                </a>
+              {/if}
+            </span>
+          {/if}
+        </div>
       {/if}
     </div>
   </div>
@@ -219,6 +239,18 @@
     margin-left: auto;
   }
 
+  .p-sf-tools {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.875rem;
+  }
+
+  :global(.p-sf-locale .p-locale-trigger) {
+    height: 1.75rem;
+    padding-inline: 0.5rem;
+    font-size: var(--p-text-xs);
+  }
+
   .p-sf-links {
     display: inline-flex;
     align-items: center;
@@ -262,6 +294,10 @@
 
     .p-sf-credit {
       margin-left: 0;
+    }
+
+    .p-sf-tools {
+      margin-left: auto;
     }
   }
 </style>

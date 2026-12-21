@@ -436,8 +436,8 @@ dismissible = true
 })
 
 describe('header nav overflow', () => {
-  it('keeps 0–1 links inline at every width without a More dropdown', () => {
-    for (const count of [0, 1]) {
+  it('keeps 0–2 links inline at every width without a More dropdown', () => {
+    for (const count of [0, 1, 2]) {
       const items = Array.from({ length: count }, (_, i) => `item-${i}`)
       const layout = buildHeaderNavLayout(items)
 
@@ -455,8 +455,8 @@ describe('header nav overflow', () => {
     }
   })
 
-  it('keeps 2–3 links inline on wide/medium bars and collapses all into More on narrow docs bars', () => {
-    const items = ['Guides', 'Reference', 'GitHub']
+  it('keeps 3 links inline on wide/medium bars and collapses all into More on narrow docs bars', () => {
+    const items = ['Guides', 'Reference', 'Examples']
     const layout = buildHeaderNavLayout(items)
 
     expect(layout.hasMore).toBe(true)
@@ -466,14 +466,14 @@ describe('header nav overflow', () => {
     ).toEqual([
       ['Guides', 'docs'],
       ['Reference', 'docs'],
-      ['GitHub', 'docs'],
+      ['Examples', 'docs'],
     ])
     expect(
       layout.overflow.map(({ item, showBelow }) => [item, showBelow]),
     ).toEqual([
       ['Guides', 'docs'],
       ['Reference', 'docs'],
-      ['GitHub', 'docs'],
+      ['Examples', 'docs'],
     ])
 
     expect(resolveHeaderNavMoreActive(3, 0)).toEqual({
