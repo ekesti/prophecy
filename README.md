@@ -51,12 +51,9 @@ bun run fmt
 
 `bun run build` compiles `packages/prophecy/dist` and `plugins/*/dist` via `tsdown` and `svelte2tsx`, bundling the internal `comark-toml` package while consuming `lineform` and `@lineform/svelte` as normal npm dependencies.
 
-Configure npm trusted publishing for `@ekesti/prophecy` and `@ppcp/benchmark` with GitHub owner `ekesti`, repository `prophecy`, workflow `release.yml`, no environment, and permission to publish. No npm token is needed.
+Configure npm trusted publishing for each public package (`@ekesti/prophecy`, `@ppcp/benchmark`, and any future `plugins/*` package) with GitHub owner `ekesti`, repository `prophecy`, workflow `release.yml`, no environment, and permission to publish. No npm token is needed.
 
-- **Core (`@ekesti/prophecy`)**: update the version in `packages/prophecy/package.json`, run `bun install`, commit, and push a matching `v<version>` tag.
-- **Plugins (`@ppcp/*`)**: update the version in `plugins/<name>/package.json`, run `bun install`, commit, and push a matching `@ppcp/<name>@<version>` tag (for example `@ppcp/benchmark@0.1.0`).
-
-Prereleases use `next` instead of `latest`. npm adds provenance automatically for public repositories only.
+`ci.yml` discovers every non-private workspace package from root `package.json`'s `workspaces` and packs them with `bun pm pack`. `release.yml` runs on core `v<version>` tags (or manual `workflow_dispatch`) and publishes only packages whose current `package.json` version is not yet on npm — skipping already-published core or plugin versions automatically so plugins keep independent version lifecycles without extra tags. Prereleases use `next` instead of `latest`. npm adds provenance automatically for public repositories only.
 
 ### License
 
