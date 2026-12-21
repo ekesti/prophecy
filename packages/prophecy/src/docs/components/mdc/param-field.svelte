@@ -11,7 +11,7 @@
   import { toBool } from '../context'
   import Badge from './badge.svelte'
 
-  interface _Props {
+  export interface Props {
     readonly name: string
     readonly type?: string
     readonly lang?: string
@@ -32,7 +32,7 @@
     deprecated,
     class: className = '',
     children,
-  }: _Props = $props()
+  }: Props = $props()
 
   const isRequired = $derived(toBool(required, false))
   const isDeprecated = $derived(toBool(deprecated, false))

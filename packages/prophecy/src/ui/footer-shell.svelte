@@ -5,14 +5,14 @@
 <script lang="ts">
   import type { Snippet } from 'svelte'
 
-  interface _Props {
+  export interface Props {
     readonly start: Snippet
     readonly end?: Snippet
     readonly class?: string
     readonly label?: string
   }
 
-  let { start, end, class: className = '', label }: _Props = $props()
+  let { start, end, class: className = '', label }: Props = $props()
 </script>
 
 <footer class="p-footer {className}" aria-label={label}>

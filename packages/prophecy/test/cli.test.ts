@@ -128,7 +128,7 @@ not-a-valid-diagram ???
     expect(stderr).toContain('Invalid Mermaid diagram')
   })
 
-  it('validates fenced blueprint blocks and reports diagnostics with fix suggestions', async () => {
+  it('validates fenced lineform blocks and reports diagnostics with fix suggestions', async () => {
     const valid_root = await make_site({
       'prophecy.toml': `${MINIMAL}preset = "docs"\n`,
       'content/index.md': [
@@ -138,7 +138,7 @@ not-a-valid-diagram ???
         '',
         '# Diagrams',
         '',
-        '```blueprint sketch',
+        '```lineform sketch',
         'row {',
         '  a: box "A"',
         '  b: box "B"',
@@ -161,7 +161,7 @@ not-a-valid-diagram ???
         '',
         '# Broken Diagram',
         '',
-        '```blueprint',
+        '```lineform',
         'variant technicl',
         'row {',
         '  api: box "API"',
@@ -173,8 +173,8 @@ not-a-valid-diagram ???
     const bad = await run('check', broken_root)
 
     expect(bad.code).toBe(1)
-    expect(bad.stderr).toContain('Invalid Blueprint diagram')
-    expect(bad.stderr).toContain('BP1012')
+    expect(bad.stderr).toContain('Invalid Lineform diagram')
+    expect(bad.stderr).toContain('LF1012')
     expect(bad.stderr).toContain("did you mean 'technical'?")
     expect(bad.stderr).toContain('fix:')
     expect(bad.stderr).toContain('--> 1:9')

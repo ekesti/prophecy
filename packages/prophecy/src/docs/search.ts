@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises'
 
 import { parseMarkdown } from 'comark'
 import type { MarkdownDocument } from 'comark'
+import toml from 'comark-toml'
 
 import {
   github_heading_ids,
@@ -22,7 +23,6 @@ import type {
 import { localize, path_of } from '#src/i18n'
 import { find_entry } from '#src/resolve'
 import type { Collection, Entry, Site } from '#src/resolve'
-import toml from '#toml'
 
 type _Node = MarkdownDocument['nodes'][number]
 type _Element = [string, Record<string, unknown>, ..._Node[]]

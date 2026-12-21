@@ -49,7 +49,7 @@ title = "Reference"
 links = [
   { label = "Configuration & CLI", to = "/reference" },
   { label = "Built-in Components", to = "/reference/components" },
-  { label = "Blueprint Diagrams", to = "/reference/blueprint" },
+  { label = "Lineform Diagrams", to = "/reference/lineform" },
 ]
 
 [[footer.groups]]

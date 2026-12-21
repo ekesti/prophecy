@@ -12,12 +12,12 @@
 
   import { isExternalHref } from './helpers'
 
-  interface _Props {
+  export interface Props {
     readonly versions: readonly DocsVersionLink[]
     readonly class?: string
   }
 
-  let { versions, class: className = '' }: _Props = $props()
+  let { versions, class: className = '' }: Props = $props()
 
   const active = $derived(
     versions.find((item) => item.current) ?? versions[0],

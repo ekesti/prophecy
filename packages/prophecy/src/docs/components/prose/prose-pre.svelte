@@ -14,7 +14,7 @@
   import Icon from '../icon.svelte'
   import TabPanels from '../tab-panels.svelte'
 
-  interface _Props {
+  export interface Props {
     readonly language?: string
     readonly lang?: string
     readonly filename?: string
@@ -44,7 +44,7 @@
     class: className = '',
     children,
     ...rest
-  }: _Props = $props()
+  }: Props = $props()
 
   const codeGroup = getCodeGroupContext()
   const resolvedLang = $derived((language ?? lang ?? '').trim())

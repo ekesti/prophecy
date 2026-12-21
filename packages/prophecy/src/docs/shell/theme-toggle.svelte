@@ -16,11 +16,11 @@
   } from './helpers'
   import type { ResolvedTheme } from './helpers'
 
-  interface _Props {
+  export interface Props {
     readonly class?: string
   }
 
-  let { class: className = '' }: _Props = $props()
+  let { class: className = '' }: Props = $props()
 
   let current = $state<ResolvedTheme>('light')
 

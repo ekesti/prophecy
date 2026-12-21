@@ -10,7 +10,7 @@
   import Icon from '../icon.svelte'
   import Badge from './badge.svelte'
 
-  interface _Props {
+  export interface Props {
     readonly title?: string
     readonly href?: string
     readonly description?: string
@@ -30,7 +30,7 @@
     rel,
     class: className = '',
     children,
-  }: _Props = $props()
+  }: Props = $props()
 
   const isExternal = $derived(
     target === '_blank' || Boolean(href && isExternalHref(href)),

@@ -6,11 +6,11 @@
   default.
 -->
 <script lang="ts">
-  interface _Props {
+  export interface Props {
     readonly side: 'top' | 'bottom'
   }
 
-  let { side }: _Props = $props()
+  let { side }: Props = $props()
 
   const id = $props.id()
 

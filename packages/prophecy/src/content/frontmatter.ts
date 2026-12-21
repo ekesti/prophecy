@@ -1,12 +1,12 @@
 import { readFile } from 'node:fs/promises'
 
+import { parse_toml_frontmatter } from 'comark-toml'
 import { TomlError } from 'smol-toml'
 
 import { error, warn } from '#src/diagnostics'
 import type { Diagnostic } from '#src/diagnostics'
 import { frontmatter_schema } from '#src/spec/schema'
 import type { Frontmatter } from '#src/spec/schema'
-import { parse_toml_frontmatter } from '#toml'
 
 export interface ReadFrontmatter {
   readonly frontmatter: Frontmatter

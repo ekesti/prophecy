@@ -41,7 +41,7 @@
   import ThemeToggle from './theme-toggle.svelte'
   import VersionSwitcher from './version-switcher.svelte'
 
-  interface _Props {
+  export interface Props {
     readonly siteTitle: string
     readonly siteLogo?: SiteLogo
     readonly siteSecondaryLogo?: Icon
@@ -75,7 +75,7 @@
     slots,
     searchEnabled = true,
     loadSearchIndex,
-  }: _Props = $props()
+  }: Props = $props()
 
   const shell = getDocsShellState()
   let localSearchOpen = $state(false)

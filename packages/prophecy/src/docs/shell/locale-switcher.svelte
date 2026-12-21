@@ -12,7 +12,7 @@
   import { localeDisplayName } from './helpers'
   import type { DocsLocaleLink } from './helpers'
 
-  interface _Props {
+  export interface Props {
     readonly locale: string
     readonly languages: readonly DocsLocaleLink[]
     readonly placement?: 'bottom' | 'top'
@@ -26,7 +26,7 @@
     placement = 'bottom',
     align = 'end',
     class: className = '',
-  }: _Props = $props()
+  }: Props = $props()
 </script>
 
 {#if languages.length > 1}

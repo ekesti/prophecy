@@ -410,7 +410,12 @@ export interface CollectStringsOptions {
 }
 
 const DOCS_STRINGS_PATH = fileURLToPath(
-  new URL('../docs/strings.ts', import.meta.url),
+  new URL(
+    import.meta.url.endsWith('.ts')
+      ? '../docs/strings.ts'
+      : '../docs/strings.js',
+    import.meta.url,
+  ),
 )
 
 async function site_uses_docs(

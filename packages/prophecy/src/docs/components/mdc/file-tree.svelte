@@ -73,7 +73,7 @@
 
   import Icon from '../icon.svelte'
 
-  interface _Props {
+  export interface Props {
     readonly title?: string
     readonly entries?: readonly FileTreeEntry[]
     readonly highlight?: readonly string[]
@@ -87,7 +87,7 @@
     highlight = [],
     class: className = '',
     children,
-  }: _Props = $props()
+  }: Props = $props()
 
   let slotEl = $state<HTMLDivElement | undefined>(undefined)
 

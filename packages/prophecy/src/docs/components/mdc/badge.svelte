@@ -16,7 +16,7 @@
     | 'caution'
     | 'danger'
 
-  interface _Props {
+  export interface Props {
     readonly variant?: BadgeVariant | string
     readonly label?: string
     readonly class?: string
@@ -28,7 +28,7 @@
     label,
     class: className = '',
     children,
-  }: _Props = $props()
+  }: Props = $props()
 
   const normalized = $derived(variant.trim().toLowerCase() || 'default')
 </script>

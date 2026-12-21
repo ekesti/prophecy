@@ -1,7 +1,6 @@
 import { parseMarkdown } from 'comark'
 import type { ComarkPlugin } from 'comark'
-
-import toml from '#toml'
+import toml from 'comark-toml'
 
 export interface ParseMarkdownOptions {
   readonly plugins?: readonly ComarkPlugin[]

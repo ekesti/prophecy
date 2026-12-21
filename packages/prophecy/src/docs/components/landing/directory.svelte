@@ -18,13 +18,13 @@
   import type { LandingIcon } from './icons'
   import type { DirectoryItem } from './types'
 
-  interface _Props {
+  export interface Props {
     readonly items?: readonly DirectoryItem[]
     readonly cols?: 2 | 3 | '2' | '3'
     readonly class?: string
   }
 
-  let { items = [], cols = 3, class: className = '' }: _Props = $props()
+  let { items = [], cols = 3, class: className = '' }: Props = $props()
 
   const columns = $derived(Number(cols) === 2 ? 2 : 3)
   const loadedIcons = new SvelteMap<string, LandingIcon>()

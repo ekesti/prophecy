@@ -3,7 +3,7 @@
   `::hero` — the opening of a landing page, read top to bottom in one
   column: a headline (a `\n` in `title` breaks the line), a lead,
   `actions` (the first is the main one) and an `install` command.
-  Whatever is inside the block, usually a `::blueprint`, is the art
+  Whatever is inside the block, usually a `::lineform`, is the art
   beside it.
 -->
 <script lang="ts">
@@ -18,7 +18,7 @@
   import Icon from '../icon.svelte'
   import type { Action } from './types'
 
-  interface _Props {
+  export interface Props {
     readonly title?: string
     readonly lead?: string
     readonly actions?: readonly Action[]
@@ -34,7 +34,7 @@
     install,
     class: className = '',
     children,
-  }: _Props = $props()
+  }: Props = $props()
 
   let copied = $state(false)
   const clipboard = createClipboard({

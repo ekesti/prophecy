@@ -6,7 +6,7 @@ A zero-code documentation and static site framework (`0.2.0`) built on TOML, Com
 
 - **Zero-TS progressive authoring** — start single-locale directly under `content/` (`content/index.md`) with only `prophecy.toml` and `@ekesti/prophecy`; add `content/<locale>/` directories only when scaling to BCP 47 i18n.
 - **Comark MDC + TOML block props** — typed `+++` frontmatter and component props (`comark-toml`), build-time dual-theme Limn syntax highlighting with code diffs/focus/diagnostics, `::include` partials, `<<<` snippets, `[vars]` interpolation, and 13+ built-in components.
-- **Interactive Blueprint schematics & Mermaid** — author live, SSR-complete technical diagrams directly in fenced ` ```blueprint ` blocks with Cosmofi and 7 additional ANSI color themes, style variants (`draft`, `sketch`, `technical`, `minimal`), walkthrough steppers, layers, and fullscreen pan/zoom.
+- **Interactive Lineform schematics & Mermaid** — author live, SSR-complete technical diagrams directly in fenced ` ```lineform ` blocks with Cosmofi and 7 additional ANSI color themes, style variants (`draft`, `sketch`, `technical`, `minimal`), walkthrough steppers, layers, and fullscreen pan/zoom.
 - **Typo-tolerant search, SEO & AI endpoints** — per-locale lazy inverted search (Damerau-Levenshtein typo tolerance, CJK bigrams, code symbols), Schema.org JSON-LD `@graph`, `sitemap.xml`, `robots.txt`, `feed.xml`, `llms.txt`, `llms-full.txt`, per-page `.md` twins, and `Accept: text/markdown` + `Vary: Accept` content negotiation.
 - **Layered theming & extensibility** — deterministic 8-layer CSS cascade (`prophecy.ui` through `prophecy.plugins`, `prophecy.brand`, `prophecy.user`), zero-TS `[theme.brand]` presets, split browser/server plugins, and 11 named layout slots.
 
@@ -14,7 +14,7 @@ A zero-code documentation and static site framework (`0.2.0`) built on TOML, Com
 
 - [packages/prophecy](packages/prophecy): the `@ekesti/prophecy` CLI, default SvelteKit shell, docs/landing/page layouts, search, SEO/AI routes, and runtime toolkit
 - `packages/comark-toml`: TOML frontmatter and block props for Comark, vendored from [caelyreth/comark-toml](https://github.com/caelyreth/comark-toml)
-- `sites/docs`: the official single-language Prophecy documentation site (landing page, 6 guides, configuration/CLI/components/Blueprint references)
+- `sites/docs`: the official single-language Prophecy documentation site (landing page, 6 guides, configuration/CLI/components/Lineform references)
 
 #### Conventions
 
@@ -48,7 +48,7 @@ bun run fmt
 
 #### Release
 
-`bun run build` prepares `packages/prophecy/dist` for npm. The workspace stays private. The distribution includes the Bun and Svelte sources, app shell, JSON schemas, and the vendored `comark-toml`, `@ekesti/blueprint-core`, and `@ekesti/blueprint-svelte` packages with their licenses.
+`bun run build` prepares `packages/prophecy/dist` for npm. The workspace stays private. The distribution includes the Bun and Svelte sources, app shell, JSON schemas, and the vendored `comark-toml`, `lineform`, and `@lineform/svelte` packages with their licenses.
 
 Configure the npm trusted publisher for `@ekesti/prophecy` with GitHub owner `ekesti`, repository `prophecy`, workflow `release.yml`, no environment, and permission to publish. No npm token is needed.
 

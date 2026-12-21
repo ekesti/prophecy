@@ -6,7 +6,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte'
 
-  interface _Props {
+  export interface Props {
     readonly value?: string
     readonly keys?: readonly string[]
     readonly inline?: boolean
@@ -20,7 +20,7 @@
     inline = false,
     class: className = '',
     children,
-  }: _Props = $props()
+  }: Props = $props()
 
   const chipClass = $derived(inline ? 'p-kbd p-kbd-inline' : 'p-kbd')
 </script>

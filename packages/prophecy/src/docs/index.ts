@@ -3,7 +3,7 @@ export {
   AccordionItem,
   Alert,
   Badge,
-  Blueprint,
+  Lineform,
   Callout,
   Card,
   Cards,

@@ -1,23 +1,23 @@
 +++
 cover = "/relay.webp"
-title = "Blueprint Diagrams"
-nav_title = "Blueprint"
-description = "14 live Blueprint schematics and a DSL quick reference for layouts, shapes, themes, and walkthroughs."
+title = "Lineform Diagrams"
+nav_title = "Lineform"
+description = "14 live Lineform schematics and a DSL quick reference for layouts, shapes, themes, and walkthroughs."
 badge = "Interactive"
 +++
 
-# Blueprint Diagrams
+# Lineform Diagrams
 
-Author interactive, SSR-complete technical schematics in fenced ` ```blueprint ` (or ` ```bp `) blocks. Hover any node or wire to trace paths, click to pin (:kbd[Esc] clears), step walkthroughs with :kbd[←] / :kbd[→], toggle layers, or open fullscreen pan/zoom.
+Author interactive, SSR-complete technical schematics in fenced ` ```lineform ` (or ` ```lf `) blocks. Hover any node or wire to trace paths, click to pin (:kbd[Esc] clears), step walkthroughs with :kbd[←] / :kbd[→], toggle layers, or open fullscreen pan/zoom.
 
 ::inline-toc{depth=2}
 ::
 
 ## DSL Quick Reference
 
-Use the tabs below as a concise cheatsheet when authoring Blueprint diagrams. Every directive is validated statically during `prophecy check --strict`.
+Use the tabs below as a concise cheatsheet when authoring Lineform diagrams. Every directive is validated statically during `prophecy check --strict`.
 
-:::tabs{group="bp-ref" label="Blueprint DSL reference"}
+:::tabs{group="lf-ref" label="Lineform DSL reference"}
 ::tab{label="Containers & Layouts" value="containers" badge="10"}
 
 | Container  | Key attributes                                | Purpose                                                                                                      |
@@ -72,7 +72,7 @@ mark target at=api
 
 Select style variants and ANSI color palettes either on the opening code fence or inside the DSL:
 
-- **Fence options**: ` ```blueprint sketch `, ` ```blueprint variant=technical theme=nord accent=cyan `
+- **Fence options**: ` ```lineform sketch `, ` ```lineform variant=technical theme=nord accent=cyan `
 - **DSL directives**: `variant draft | sketch | technical | minimal`, `theme <name>`, `accent <color>`, `seed <n>` (deterministic hand-drawn wobble for `sketch`)
 - **8 built-in ANSI themes**: `cosmofi` (default adaptive Daybreak/Starfield), `catppuccin`, `tokyo-night`, `nord`, `gruvbox`, `rose-pine`, `dracula`, `solarized`
 - **Color values**: 8 ANSI names (`black`, `red`, `green`, `yellow`, `blue`, `magenta`, `cyan`, `white`), `accent` (or bare flag `accent`), friendly aliases (`orange`, `teal`, `purple`, `emerald`, `crimson`, `slate`), or safe CSS literals (`#hex`, `rgb()`, `oklch()`, `var(--token)`)
@@ -91,7 +91,7 @@ step "Ingress" focus=[client, waf] wires=[client->waf] caption="TLS termination 
 step "Telemetry" layers=[telemetry] focus=[traces] caption="Enable OTLP spans"
 ```
 
-- **Build-time validation**: `prophecy check --strict` runs `compileBlueprint` on every fenced `blueprint` / `bp` block and `::blueprint` component.
+- **Build-time validation**: `prophecy check --strict` runs `compileLineform` on every fenced `lineform` / `lf` block and `::lineform` component.
 - **Caret diagnostics**: unknown node IDs, undefined layers, invalid color literals, or malformed syntax report exact line/column spans with caret underlines and fix suggestions instead of broken SVGs in production.
 
 ::
@@ -101,7 +101,7 @@ step "Telemetry" layers=[telemetry] focus=[traces] caption="Enable OTLP spans"
 
 Nested `auto` DAG layout inside a framed `group`, composed inside a top-level `row` alongside a vertical `col`. Demonstrates named ports (`ports=[in, db, err]`), inspector metadata (`detail`), clickable links (`href`), dimension lines (`dim`), callout annotations (`note`), and an interactive 3-step walkthrough.
 
-```blueprint
+```lineform
 title "Request Lifecycle"
 variant draft
 
@@ -138,7 +138,7 @@ step "Persistence" focus=[api, db] wires=[api.db->db] caption="Gateway executes 
 
 A `manual` coordinate canvas combined with a nested `auto` worker pool inside a `group`, positioned via relative anchors (`right_of`, `below`, `align=center`) and connected with obstacle-avoiding orthogonal wires.
 
-```blueprint
+```lineform
 title "Worker Pool Topology"
 
 manual {
@@ -163,7 +163,7 @@ mon -> host "health"
 
 Set `projection iso` with a `stack` container to project nested 2D `row` layouts onto elevated `plate` surfaces, joined by z-ordered vertical risers that interleave cleanly between planes.
 
-```blueprint
+```lineform
 title "Exploded Compute & Storage Stack"
 projection iso
 
@@ -191,7 +191,7 @@ top.jobs -> bottom.s3
 
 Use `lanes` with calibrated `ticks` and stacked `bar` spans (`from` / `to`) to illustrate latency budgets, build stages, or protocol handshakes.
 
-```blueprint
+```lineform
 title "Request Latency Budget (ms)"
 
 lanes ticks=[0, 20, 40, 60, 80, 100] {
@@ -214,7 +214,7 @@ lanes ticks=[0, 20, 40, 60, 80, 100] {
 
 Declare named `layer` groups to render live visibility toggle chips below the diagram. Toggle **Control Plane**, **Data Plane**, and **Telemetry** to isolate cross-cutting concerns.
 
-```blueprint
+```lineform
 title "Multi-Layer Service Mesh"
 
 layer control "Control Plane"
@@ -241,13 +241,13 @@ svc -> metrics "scrape" layer=telemetry
 
 ## 6. Style Variants & Color Themes
 
-Pass a variant directly on the opening code fence — either bare (` ```blueprint sketch `) or key-value (` ```blueprint variant=technical `) — or via the `variant` directive inside the DSL. You can also switch between 8 built-in ANSI color themes (`cosmofi`, `catppuccin`, `tokyo-night`, `nord`, `gruvbox`, `rose-pine`, `dracula`, `solarized`) using `theme=<name>` on the fence or `theme <name>` inside the DSL. Below is the same schematic rendered in **`sketch`**, **`technical`**, **`minimal`**, and alternate color themes.
+Pass a variant directly on the opening code fence — either bare (` ```lineform sketch `) or key-value (` ```lineform variant=technical `) — or via the `variant` directive inside the DSL. You can also switch between 8 built-in ANSI color themes (`cosmofi`, `catppuccin`, `tokyo-night`, `nord`, `gruvbox`, `rose-pine`, `dracula`, `solarized`) using `theme=<name>` on the fence or `theme <name>` inside the DSL. Below is the same schematic rendered in **`sketch`**, **`technical`**, **`minimal`**, and alternate color themes.
 
 ### Sketch (Hand-Drawn)
 
-Seed-reproducible organic ink strokes and hand-drawn hatching, declared with ` ```blueprint sketch `:
+Seed-reproducible organic ink strokes and hand-drawn hatching, declared with ` ```lineform sketch `:
 
-```blueprint sketch
+```lineform sketch
 title "Sync Pipeline — Sketch"
 seed 7
 
@@ -263,9 +263,9 @@ sync -> disk "snapshot"
 
 ### Technical (CAD)
 
-Monospace CAD precision with perimeter ruler ticks and sharp corners, declared with ` ```blueprint variant=technical `:
+Monospace CAD precision with perimeter ruler ticks and sharp corners, declared with ` ```lineform variant=technical `:
 
-```blueprint variant=technical
+```lineform variant=technical
 title "Sync Pipeline — Technical"
 
 row gap=2 align=center {
@@ -280,9 +280,9 @@ sync -> disk "snapshot"
 
 ### Minimal (Editorial)
 
-Paperless editorial diagramming with quiet hairlines, declared with ` ```blueprint minimal `:
+Paperless editorial diagramming with quiet hairlines, declared with ` ```lineform minimal `:
 
-```blueprint minimal
+```lineform minimal
 title "Sync Pipeline — Minimal"
 
 row gap=2 align=center {
@@ -297,9 +297,9 @@ sync -> disk "snapshot"
 
 ### Built-In ANSI Themes (`catppuccin` & `nord`)
 
-Diagrams default to the adaptive **Cosmofi** palette (Daybreak light / Starfield dark). Override the palette per diagram on the fence (` ```blueprint theme=catppuccin `) or inside the DSL (`theme nord`), combining standard ANSI names (`blue`, `cyan`, `green`, `yellow`, `red`, `magenta`, `accent`) with custom CSS colors:
+Diagrams default to the adaptive **Cosmofi** palette (Daybreak light / Starfield dark). Override the palette per diagram on the fence (` ```lineform theme=catppuccin `) or inside the DSL (`theme nord`), combining standard ANSI names (`blue`, `cyan`, `green`, `yellow`, `red`, `magenta`, `accent`) with custom CSS colors:
 
-```blueprint theme=catppuccin
+```lineform theme=catppuccin
 title "Edge Sync — Catppuccin Theme"
 
 row gap=2 align=center {
@@ -312,7 +312,7 @@ client -> relay "deltas" color=cyan
 relay -> store "commit" color=magenta
 ```
 
-```blueprint
+```lineform
 title "Edge Sync — Nord Theme"
 theme nord
 
@@ -330,7 +330,7 @@ relay -> store "commit" color=yellow
 
 First-class `sequence` containers lay out horizontal `participant` lifelines, chronological messages, self-calls, dashed replies, and combined `alt` / `else` / `loop` / `opt` fragment frames — with full hover, click-to-pin tracing, and inspector support.
 
-```blueprint
+```lineform
 title "Frame Render Pipeline"
 
 sequence {
@@ -364,7 +364,7 @@ sequence {
 
 Combine `start` / `end` state markers, `curve=smooth` cubic Bézier edges, automatic self-loops, and ANSI `color` tokens (`blue`, `green`, `yellow`, `red`, `magenta`, `cyan`, `accent`) — or any custom CSS color — to model lifecycle and failover state machines.
 
-```blueprint
+```lineform
 title "GPU Backend Fallback"
 
 auto dir=lr gap=3 {
@@ -391,7 +391,7 @@ auto dir=lr gap=3 {
 
 Model binary wire headers with proportional bitfield cells (`packet`) and relational or struct schemas (`record`) with automatic row-aligned per-field ports (`scene.draws -> stats.encode_ns`).
 
-```blueprint
+```lineform
 title "Wire Frame & GPUScene Schema"
 
 col gap=2.5 align=center {
@@ -411,7 +411,7 @@ scene.blur_passes -> stats.uploaded "staged bytes" color="#6c8ea4"
 
 Six elevated isometric slabs (`z=0..16`) with distinct architectural fills, z-ordered vertical `signal` risers, an auto-aligned right callout note rail anchored directly to diamond corners, and a verbatim `offset=0` vertical dimension bar.
 
-```blueprint
+```lineform
 title "Six-Tier Architecture Stack"
 projection iso
 origin [11, 17]

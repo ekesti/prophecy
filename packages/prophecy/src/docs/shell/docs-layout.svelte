@@ -34,7 +34,7 @@
   const DATE_SENTINEL = '\u0000'
   const WIDE_TOC_QUERY = '(min-width: 88.5rem)'
 
-  interface _Props {
+  export interface Props {
     readonly slug: string
     readonly locale?: string
     readonly title?: string
@@ -74,7 +74,7 @@
     meta,
     slots,
     children,
-  }: _Props = $props()
+  }: Props = $props()
 
   setTocContext(() => toc)
   setContext(IMAGE_ZOOM_KEY, () => imageZoom)

@@ -10,7 +10,7 @@ badge = "Structure"
 
 Prophecy discovers typed **collections** from `content/` and builds a deterministic navigation tree. Single-locale sites stay flat; multilingual sites layer BCP 47 locales, fallback chains, and checked UI strings without changing URL slugs.
 
-```blueprint
+```lineform
 title "Content Scan, Route Tree & Locale Fallback Pipeline"
 
 row gap=2 align=center {

@@ -333,16 +333,16 @@ default = "6"
 Maximum heading level to display (`depth`, clamped `1`–`6`) and optional explicit `items` override.
 ::
 
-## 12. Blueprint (` ```blueprint `) & Shot (`::shot`)
+## 12. Lineform (` ```lineform `) & Shot (`::shot`)
 
-Bundled directly from `@ekesti/blueprint-core` and `@ekesti/blueprint-svelte`. Author live, SSR-complete technical schematics inside fenced ` ```blueprint ` (or ` ```bp `) code blocks — complete with style variants, 8 ANSI color themes, click-to-pin path tracing, walkthrough steppers, toggleable layers, part inspector, and fullscreen pan/zoom.
+Bundled directly from `lineform` and `@lineform/svelte`. Author live, SSR-complete technical schematics inside fenced ` ```lineform ` (or ` ```lf `) code blocks — complete with style variants, 8 ANSI color themes, click-to-pin path tracing, walkthrough steppers, toggleable layers, part inspector, and fullscreen pan/zoom.
 
-```blueprint
+```lineform
 title "Prophecy Compilation Flow"
 
 row gap=2 align=center {
   md: box "Comark MD" color=blue detail="Markdown + TOML frontmatter + block props"
-  ast: box "AST + Limn" accent detail="Syntax highlighting, link rewriting & Blueprint compilation"
+  ast: box "AST + Limn" accent detail="Syntax highlighting, link rewriting & Lineform compilation"
   out: store "Static Output" fill=hatch color=green detail="HTML pages, .md twins, and per-locale search chunks"
 }
 
@@ -350,7 +350,7 @@ md -> ast "parse"
 ast -> out "emit"
 ```
 
-See all 14 live interactive schematics and the full DSL quick reference in [Blueprint Diagrams](./blueprint.md). Use `::shot` (`src`, `alt`, `caption`, `chrome`, `url`) to frame product screenshots with optional browser chrome.
+See all 14 live interactive schematics and the full DSL quick reference in [Lineform Diagrams](./lineform.md). Use `::shot` (`src`, `alt`, `caption`, `chrome`, `url`) to frame product screenshots with optional browser chrome.
 
 ## 13. Prose overrides & `ProseImg`
 
@@ -369,7 +369,7 @@ Prophecy overrides 8 standard Markdown HTML elements automatically:
 
 When a page sets `layout = "landing"`, Prophecy widens the frame to `76rem` and exposes four editorial composition blocks:
 
-- **`::hero`** — `title` (supports `\n` breaks), `lead`, `actions = [{ label, to }]`, `install`, plus an optional art slot (such as a `blueprint` schematic).
+- **`::hero`** — `title` (supports `\n` breaks), `lead`, `actions = [{ label, to }]`, `install`, plus an optional art slot (such as a `lineform` schematic).
 - **`::chapter`** — `title`, `lead`, `columns = 1 | 2` editorial section wrapper.
 - **`::feature`** — numbered feature card (`title`, `text`, `tag`, `link = { label, to }`, optional side figure slot).
 - **`::directory`** — ruled 2- or 3-column index grid (`cols`, `items = [{ title, text, icon, to, tag }]`) backed by 39 lazily loaded Lucide icons.

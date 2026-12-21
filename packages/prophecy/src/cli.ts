@@ -1,4 +1,4 @@
-#!/usr/bin/env bun
+#!/usr/bin/env node
 import { app } from 'vertin'
 
 import { build } from '#src/commands/build'

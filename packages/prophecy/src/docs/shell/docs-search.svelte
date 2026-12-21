@@ -24,9 +24,9 @@
   import { isEditableTarget, sliceSnippetSegments } from './helpers'
   import { reveal } from './motion'
 
-  type _SearchLoader = (locale: string) => Promise<SearchIndex>
+  export type SearchLoader = (locale: string) => Promise<SearchIndex>
 
-  interface _CollectionOption {
+  export interface CollectionOption {
     readonly id: string
     readonly title: string
   }
@@ -50,7 +50,7 @@
 
   function add_collection(
     seen: Set<string>,
-    out: _CollectionOption[],
+    out: CollectionOption[],
     id: string | undefined,
     title: string | undefined,
   ): void {
@@ -61,10 +61,10 @@
 
   function extract_collections(
     input: SearchIndex | undefined,
-  ): readonly _CollectionOption[] {
+  ): readonly CollectionOption[] {
     if (!input) return []
     const seen = new Set<string>()
-    const out: _CollectionOption[] = []
+    const out: CollectionOption[] = []
 
     for (const record of input.records) {
       add_collection(seen, out, record.collection, record.collectionTitle)
@@ -72,10 +72,10 @@
     return out
   }
 
-  interface _Props {
+  export interface Props {
     open?: boolean
     readonly locale: string
-    readonly loadIndex?: _SearchLoader
+    readonly loadIndex?: SearchLoader
     readonly onClose?: () => void
   }
 
@@ -84,7 +84,7 @@
     locale,
     loadIndex,
     onClose,
-  }: _Props = $props()
+  }: Props = $props()
 
   const uid = $props.id()
   const listboxId = `${uid}-listbox`
@@ -139,7 +139,7 @@
   }
 
   async function fetch_index(
-    loader: _SearchLoader,
+    loader: SearchLoader,
     targetLocale: string,
   ): Promise<void> {
     loading = true

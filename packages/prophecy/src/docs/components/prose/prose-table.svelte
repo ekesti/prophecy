@@ -8,13 +8,13 @@
 
   import { scrollFade } from '#src/ui'
 
-  interface _Props {
+  export interface Props {
     readonly class?: string
     readonly children?: Snippet
     readonly [key: string]: unknown
   }
 
-  let { class: className = '', children, ...rest }: _Props = $props()
+  let { class: className = '', children, ...rest }: Props = $props()
 </script>
 
 <div class="p-table-wrap" {@attach scrollFade(28)}>

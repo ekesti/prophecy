@@ -11,7 +11,7 @@
   import { resolveSlotComponent, scrollReveal } from './helpers'
   import SidebarTree from './sidebar-tree.svelte'
 
-  interface _Props {
+  export interface Props {
     readonly home?: DocsNavNode
     readonly pages?: readonly DocsNavNode[]
     readonly tree: readonly DocsNavNode[]
@@ -29,7 +29,7 @@
     outlines,
     currentSlug,
     slots,
-  }: _Props = $props()
+  }: Props = $props()
 
   const SidebarTopSlot = $derived(resolveSlotComponent(slots, 'sidebarTop'))
   const SidebarBottomSlot = $derived(

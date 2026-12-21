@@ -9,7 +9,7 @@
   import { parseCalloutType } from '../context'
   import Callout from '../mdc/callout.svelte'
 
-  interface _Props {
+  export interface Props {
     readonly as?: string
     readonly title?: string
     readonly class?: string
@@ -23,7 +23,7 @@
     class: className = '',
     children,
     ...rest
-  }: _Props = $props()
+  }: Props = $props()
 
   const alertType = $derived(parseCalloutType(as))
 </script>

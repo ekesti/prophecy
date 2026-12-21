@@ -1069,9 +1069,9 @@ describe('forge helpers', () => {
     expect(doc.document.meta.customMarker).toBe('wired')
   })
 
-  it('transforms fenced blueprint and bp blocks into blueprint component nodes with optional variant, theme, and accent meta', async () => {
+  it('transforms fenced lineform and lf blocks into lineform component nodes with optional variant, theme, and accent meta', async () => {
     const md = [
-      '```blueprint',
+      '```lineform',
       'row {',
       '  a: box "Alpha"',
       '  b: box "Beta"',
@@ -1079,19 +1079,19 @@ describe('forge helpers', () => {
       'a -> b',
       '```',
       '',
-      '```blueprint sketch theme=nord',
+      '```lineform sketch theme=nord',
       'row { x: box "Sketch" }',
       '```',
       '',
-      '```blueprint variant=technical theme="tokyo-night" accent="#975172"',
+      '```lineform variant=technical theme="tokyo-night" accent="#975172"',
       'row { y: box "Tech" }',
       '```',
       '',
-      '```bp variant="minimal" accent=cyan',
+      '```lf variant="minimal" accent=cyan',
       'row { z: box "Min" }',
       '```',
       '',
-      '```blueprint theme=catppuccin',
+      '```lineform theme=catppuccin',
       'row { t: box "Theme" }',
       '```',
       '',
@@ -1101,16 +1101,16 @@ describe('forge helpers', () => {
     ].join('\n')
 
     const parsed = await parse_doc_markdown(md, {
-      key: 'docs/bp',
+      key: 'docs/lf',
       locale: 'en',
       i18n: EN_ONLY,
     })
-    const blueprints = find_elements(parsed.document.nodes, 'blueprint')
+    const lineforms = find_elements(parsed.document.nodes, 'lineform')
     const pres = find_elements(parsed.document.nodes, 'pre')
 
-    expect(blueprints).toHaveLength(5)
+    expect(lineforms).toHaveLength(5)
     expect(pres).toHaveLength(1)
-    expect(blueprints.map(([, attrs]) => attrs)).toEqual([
+    expect(lineforms.map(([, attrs]) => attrs)).toEqual([
       {
         source: 'row {\n  a: box "Alpha"\n  b: box "Beta"\n}\na -> b',
       },

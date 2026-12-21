@@ -1,9 +1,9 @@
-import Blueprint from './blueprint/blueprint.svelte'
-import Shot from './blueprint/shot.svelte'
 import Chapter from './landing/chapter.svelte'
 import Directory from './landing/directory.svelte'
 import Feature from './landing/feature.svelte'
 import Hero from './landing/hero.svelte'
+import Lineform from './lineform/lineform.svelte'
+import Shot from './lineform/shot.svelte'
 import AccordionItem from './mdc/accordion-item.svelte'
 import Accordion from './mdc/accordion.svelte'
 import Badge from './mdc/badge.svelte'
@@ -72,7 +72,7 @@ export const docsComponents = {
   Chapter,
   Directory,
   Feature,
-  Blueprint,
+  Lineform,
   Shot,
 } as const
 
@@ -82,7 +82,7 @@ export {
   Accordion,
   AccordionItem,
   Badge,
-  Blueprint,
+  Lineform,
   Callout,
   Callout as Alert,
   Card,

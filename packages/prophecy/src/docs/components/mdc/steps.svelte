@@ -6,12 +6,12 @@
 <script lang="ts">
   import type { Snippet } from 'svelte'
 
-  interface _Props {
+  export interface Props {
     readonly class?: string
     readonly children?: Snippet
   }
 
-  let { class: className = '', children }: _Props = $props()
+  let { class: className = '', children }: Props = $props()
 </script>
 
 <ol class="p-steps {className}">

@@ -50,7 +50,7 @@
   import SiteFooter from './site-footer.svelte'
   import VersionSwitcher from './version-switcher.svelte'
 
-  interface _Props {
+  export interface Props {
     readonly locale: string
     readonly homeHref: string
     readonly siteTitle: string
@@ -78,7 +78,7 @@
     languages: propLanguages,
     slots,
     ...chrome
-  }: _Props = $props()
+  }: Props = $props()
 
   const focusRestorer = createFocusRestorer()
 

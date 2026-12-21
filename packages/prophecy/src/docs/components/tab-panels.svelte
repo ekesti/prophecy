@@ -3,13 +3,13 @@
   import type { Snippet } from 'svelte'
   import { prefersReducedMotion } from 'svelte/motion'
 
-  interface _Props {
+  export interface Props {
     readonly active?: string
     readonly class: string
     readonly children?: Snippet
   }
 
-  let { active, class: className, children }: _Props = $props()
+  let { active, class: className, children }: Props = $props()
   let panels: HTMLDivElement
   let resize: Animation | undefined
 

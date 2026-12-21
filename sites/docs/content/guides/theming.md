@@ -85,7 +85,7 @@ Prophecy declares a single canonical `@layer` order at the top of `tokens.css` s
 @layer prophecy.ui, prophecy.tokens, prophecy.base, prophecy.prose, prophecy.components, prophecy.plugins, prophecy.brand, prophecy.user;
 ```
 
-```blueprint
+```lineform
 title "Prophecy 8-Layer CSS Cascade (Lowest -> Highest Precedence)"
 
 col gap=1.4 align=center {
@@ -167,15 +167,15 @@ All Prophecy color tokens use modern CSS `light-dark()` so light mode, dark mode
 | `--p-radius-xs` .. `--p-radius-lg`                           | `6px`, `8px`, `12px`, `16px`            | Consistent corner radii                                |
 | `--p-dur`, `--p-dur-slow`, `--p-ease`                        | `180ms` / `280ms` / `cubic-bezier(...)` | Transitions (automatically `0ms` under reduced motion) |
 
-### Blueprint CSS bridge (`--bp-*`)
+### Lineform CSS bridge (`--lf-*`)
 
-Prophecy automatically bridges its theme tokens into every rendered Blueprint schematic so diagrams match your light/dark surfaces, typography, border contrast, and brand accent out of the box:
+Prophecy automatically bridges its theme tokens into every rendered Lineform schematic so diagrams match your light/dark surfaces, typography, border contrast, and brand accent out of the box:
 
-- `--bp-ink` ← `--p-fg`, `--bp-paper` ← `--p-bg`, `--bp-accent` ← `--p-accent`
-- `--bp-border` ← `--p-border-strong`, `--bp-muted` ← `--p-fg-muted`, `--bp-danger` ← `--p-tone-danger`
-- `--bp-font` ← `--p-font-sans`, `--bp-mono` ← `--p-font-mono`, `--bp-radius` ← `--p-radius-sm`
+- `--lf-ink` ← `--p-fg`, `--lf-paper` ← `--p-bg`, `--lf-accent` ← `--p-accent`
+- `--lf-border` ← `--p-border-strong`, `--lf-muted` ← `--p-fg-muted`, `--lf-danger` ← `--p-tone-danger`
+- `--lf-font` ← `--p-font-sans`, `--lf-mono` ← `--p-font-mono`, `--lf-radius` ← `--p-radius-sm`
 
-When a diagram explicitly selects a non-default ANSI theme such as `theme=catppuccin` or `theme=nord`, Prophecy resets `--bp-accent: initial` on that SVG so the chosen palette's own accent shines through cleanly.
+When a diagram explicitly selects a non-default ANSI theme such as `theme=catppuccin` or `theme=nord`, Prophecy resets `--lf-accent: initial` on that SVG so the chosen palette's own accent shines through cleanly.
 
 ## Light/dark contrast & WCAG AA guidance
 

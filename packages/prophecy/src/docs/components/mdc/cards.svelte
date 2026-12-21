@@ -5,13 +5,13 @@
 <script lang="ts">
   import type { Snippet } from 'svelte'
 
-  interface _Props {
+  export interface Props {
     readonly cols?: 2 | 3 | '2' | '3'
     readonly class?: string
     readonly children?: Snippet
   }
 
-  let { cols = 2, class: className = '', children }: _Props = $props()
+  let { cols = 2, class: className = '', children }: Props = $props()
 
   const columns = $derived(Number(cols) === 3 ? 3 : 2)
 </script>

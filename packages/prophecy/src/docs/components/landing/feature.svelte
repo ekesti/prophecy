@@ -13,7 +13,7 @@
   import Icon from '../icon.svelte'
   import type { Action } from './types'
 
-  interface _Props {
+  export interface Props {
     readonly title?: string
     readonly text?: string
     readonly tag?: string
@@ -29,7 +29,7 @@
     link,
     class: className = '',
     children,
-  }: _Props = $props()
+  }: Props = $props()
 </script>
 
 <article class="p-feature {className}" class:has-art={Boolean(children)}>

@@ -1,6 +1,6 @@
 ### @ekesti/prophecy
 
-Build a documentation portal or multilingual site from `prophecy.toml` and Comark Markdown. Prophecy `0.2.0` ships a neutral SvelteKit shell, `docs` / `landing` / `page` layouts, typo-tolerant search, build-time Limn highlighting, Blueprint schematics, and AI Markdown endpoints — add CSS layers, plugins, layout slots, or Svelte routes only when needed.
+Build a documentation portal or multilingual site from `prophecy.toml` and Comark Markdown. Prophecy `0.2.0` ships a neutral SvelteKit shell, `docs` / `landing` / `page` layouts, typo-tolerant search, build-time Limn highlighting, Lineform schematics, and AI Markdown endpoints — add CSS layers, plugins, layout slots, or Svelte routes only when needed.
 
 #### Quickstart
 
@@ -40,7 +40,7 @@ description = "Welcome to Field Notes."
 Edit `content/index.md` to start writing your site.
 ```
 
-The docs preset includes responsive sidebar navigation (with dividers and `[groups]`), floating Table of Contents, lazy per-locale typo-tolerant search, build-time Limn syntax highlighting (with `[!code ++]`, `--`, `focus`, `error`, `warning` directives), fenced ` ```blueprint ` schematics (with 8 ANSI color themes, 4 style variants, walkthroughs, layers, and pan/zoom), Mermaid diagrams, `::include` partials, `<<<` snippets, `[vars]` interpolation, footnotes, emoji, `ProseImg` click-to-zoom lightbox, Page AI Actions, and `Accept: text/markdown` + `Vary: Accept` negotiation.
+The docs preset includes responsive sidebar navigation (with dividers and `[groups]`), floating Table of Contents, lazy per-locale typo-tolerant search, build-time Limn syntax highlighting (with `[!code ++]`, `--`, `focus`, `error`, `warning` directives), fenced ` ```lineform ` schematics (with 8 ANSI color themes, 4 style variants, walkthroughs, layers, and pan/zoom), Mermaid diagrams, `::include` partials, `<<<` snippets, `[vars]` interpolation, footnotes, emoji, `ProseImg` click-to-zoom lightbox, Page AI Actions, and `Accept: text/markdown` + `Vary: Accept` negotiation.
 
 #### Content layout & `_` conventions
 
@@ -72,15 +72,15 @@ Prophecy orders its 8 CSS cascade layers predictably:
 
 Run `prophecy <command>` (via `npx`, `pnpm`, `yarn`, or `bun run`) from the site directory. Pass a directory after the command to target another site.
 
-| Command            | Purpose                                                                                                            |
-| ------------------ | ------------------------------------------------------------------------------------------------------------------ |
-| `init`             | Scaffold a minimal zero-TS site (`prophecy.toml`, `content/index.md`, `package.json`).                             |
-| `dev`              | Start the development server with granular Markdown HMR.                                                           |
-| `check --strict`   | Validate spec, order, i18n, strings, internal links & `#anchors`, assets, MDC tags, Mermaid, and Blueprint blocks. |
-| `check --coverage` | Report per-locale page, data, and UI string translation coverage.                                                  |
-| `build`            | Prerender static HTML (`build/`) or build with `vercel`, `node`, `auto`, or custom SvelteKit adapters.             |
-| `preview`          | Serve the last production build locally.                                                                           |
-| `sync`             | Generate the SvelteKit workspace and virtual module types.                                                         |
+| Command            | Purpose                                                                                                           |
+| ------------------ | ----------------------------------------------------------------------------------------------------------------- |
+| `init`             | Scaffold a minimal zero-TS site (`prophecy.toml`, `content/index.md`, `package.json`).                            |
+| `dev`              | Start the development server with granular Markdown HMR.                                                          |
+| `check --strict`   | Validate spec, order, i18n, strings, internal links & `#anchors`, assets, MDC tags, Mermaid, and Lineform blocks. |
+| `check --coverage` | Report per-locale page, data, and UI string translation coverage.                                                 |
+| `build`            | Prerender static HTML (`build/`) or build with `vercel`, `node`, `auto`, or custom SvelteKit adapters.            |
+| `preview`          | Serve the last production build locally.                                                                          |
+| `sync`             | Generate the SvelteKit workspace and virtual module types.                                                        |
 
 #### Extend a site
 
@@ -94,4 +94,4 @@ See the [Prophecy documentation site](https://github.com/ekesti/prophecy/tree/ma
 
 #### License
 
-[AGPL-3.0-only](https://github.com/ekesti/prophecy/blob/main/LICENSE). Bundled `@ekesti/blueprint-core` and `@ekesti/blueprint-svelte` retain their MIT license, and the bundled `comark-toml` plugin retains its [MIT license](https://github.com/ekesti/prophecy/blob/main/packages/comark-toml/LICENSE).
+[AGPL-3.0-only](https://github.com/ekesti/prophecy/blob/main/LICENSE). Bundled `lineform` and `@lineform/svelte` retain their MIT license, and the bundled `comark-toml` plugin retains its [MIT license](https://github.com/ekesti/prophecy/blob/main/packages/comark-toml/LICENSE).

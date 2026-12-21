@@ -24,7 +24,7 @@
 
   export type HighlightVariant = 'soft' | 'text' | 'mark'
 
-  interface _Props {
+  export interface Props {
     readonly color?: HighlightColor | string
     readonly variant?: HighlightVariant | string
     readonly class?: string
@@ -36,7 +36,7 @@
     variant = 'soft',
     class: className = '',
     children,
-  }: _Props = $props()
+  }: Props = $props()
 
   const normalizedColor = $derived(color.trim().toLowerCase() || 'orange')
   const normalizedVariant = $derived(variant.trim().toLowerCase() || 'soft')

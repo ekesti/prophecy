@@ -63,7 +63,7 @@
   import { toBool } from '../context'
   import Icon from '../icon.svelte'
 
-  interface _Props {
+  export interface Props {
     readonly title: string
     readonly open?: boolean | string
     readonly name?: string
@@ -77,7 +77,7 @@
     name,
     class: className = '',
     children,
-  }: _Props = $props()
+  }: Props = $props()
 
   const initialOpen = untrack(() => toBool(open, false))
   let detailsEl = $state<HTMLDetailsElement | undefined>(undefined)

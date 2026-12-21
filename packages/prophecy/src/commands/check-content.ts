@@ -5,12 +5,13 @@ import { pathToFileURL } from 'node:url'
 
 import { parseMarkdown } from 'comark'
 import type { ComarkPlugin, MarkdownDocument } from 'comark'
-
+import toml from 'comark-toml'
 import {
-  compileBlueprint,
-  formatDiagnostic as format_blueprint_diagnostic,
-} from '#blueprint-core'
-import type { Diagnostic as BlueprintDiagnostic } from '#blueprint-core'
+  compileLineform,
+  formatDiagnostic as format_lineform_diagnostic,
+} from 'lineform'
+import type { Diagnostic as LineformDiagnostic } from 'lineform'
+
 import type { ProphecyConfig } from '#src/config'
 import { resolve_relative_asset_url } from '#src/content/assets'
 import { slug_of } from '#src/content/entry'
@@ -25,7 +26,6 @@ import type { ProphecyPlugin } from '#src/plugin'
 import { find_entry } from '#src/resolve'
 import type { Entry, Site } from '#src/resolve'
 import type { Icon } from '#src/spec/schema'
-import toml from '#toml'
 
 type _Node = MarkdownDocument['nodes'][number]
 type _Element = [string, Record<string, unknown>, ..._Node[]]
@@ -195,7 +195,7 @@ const BUILTIN_MDC_TAGS: ReadonlySet<string> = new Set([
   'chapter',
   'directory',
   'feature',
-  'blueprint',
+  'lineform',
   'shot',
 ])
 
@@ -222,7 +222,7 @@ interface _ParsedEntry {
   readonly images: readonly string[]
   readonly mdc: readonly _MdcNode[]
   readonly mermaid: readonly string[]
-  readonly blueprint: readonly string[]
+  readonly lineform: readonly string[]
 }
 
 function is_element(node: _Node): node is _Element {
@@ -280,7 +280,7 @@ function mermaid_source(el: _Element): string | undefined {
     : undefined
 }
 
-const BLUEPRINT_LANGS: ReadonlySet<string> = new Set(['blueprint', 'bp'])
+const LINEFORM_LANGS: ReadonlySet<string> = new Set(['lineform', 'lf'])
 
 function pre_code_text(
   el: _Element,
@@ -291,24 +291,24 @@ function pre_code_text(
     : flatten_text(el.slice(2) as _Node[])
 }
 
-function is_blueprint_fence(el: _Element): boolean {
+function is_lineform_fence(el: _Element): boolean {
   const [tag, attrs] = el
 
   if (tag !== 'pre') return false
-  if (BLUEPRINT_LANGS.has(attr_string(attrs.language).toLowerCase())) {
+  if (LINEFORM_LANGS.has(attr_string(attrs.language).toLowerCase())) {
     return true
   }
   const cls = child_code_class(el)
 
-  return cls.includes('language-blueprint') || cls.includes('language-bp')
+  return cls.includes('language-lineform') || cls.includes('language-lf')
 }
 
-function blueprint_source(el: _Element): string | undefined {
-  if (is_blueprint_fence(el)) return pre_code_text(el, el[1])
+function lineform_source(el: _Element): string | undefined {
+  if (is_lineform_fence(el)) return pre_code_text(el, el[1])
   const [raw_tag, attrs] = el
 
   if (
-    normalize_tag(raw_tag) === 'blueprint' &&
+    normalize_tag(raw_tag) === 'lineform' &&
     typeof attrs.source === 'string'
   ) {
     return attrs.source
@@ -322,7 +322,7 @@ interface _CollectedAst {
   readonly images: string[]
   readonly mdc: _MdcNode[]
   readonly mermaid: string[]
-  readonly blueprint: string[]
+  readonly lineform: string[]
 }
 
 function record_image_ref(
@@ -357,9 +357,9 @@ function record_element(el: _Element, out: _CollectedAst): void {
   const mmd = mermaid_source(el)
 
   if (mmd !== undefined) out.mermaid.push(mmd)
-  const bp = blueprint_source(el)
+  const lf = lineform_source(el)
 
-  if (bp !== undefined) out.blueprint.push(bp)
+  if (lf !== undefined) out.lineform.push(lf)
   if (!HTML_TAGS.has(tag)) {
     out.mdc.push({ tag, attrs, childTags: direct_child_tags(el) })
   }
@@ -393,7 +393,7 @@ async function parse_entry_ast(
       images: [],
       mdc: [],
       mermaid: [],
-      blueprint: [],
+      lineform: [],
     }
 
     walk_ast(doc.nodes, out)
@@ -958,35 +958,35 @@ function check_mermaid_blocks(
   })
 }
 
-function map_blueprint_diagnostic(
-  diag: BlueprintDiagnostic,
+function map_lineform_diagnostic(
+  diag: LineformDiagnostic,
   source: string,
   file: string,
 ): Diagnostic | undefined {
   if (diag.severity === 'error') {
     return error(
-      `Invalid Blueprint diagram:\n${format_blueprint_diagnostic(diag, source)}`,
+      `Invalid Lineform diagram:\n${format_lineform_diagnostic(diag, source)}`,
       { file },
     )
   }
   if (diag.severity === 'warning') {
     return warn(
-      `Blueprint diagram warning:\n${format_blueprint_diagnostic(diag, source)}`,
+      `Lineform diagram warning:\n${format_lineform_diagnostic(diag, source)}`,
       { file },
     )
   }
   return undefined
 }
 
-function check_blueprint_blocks(
+function check_lineform_blocks(
   blocks: readonly string[],
   file: string,
 ): Diagnostic[] {
   return blocks.flatMap((source) => {
-    const { diagnostics } = compileBlueprint(source)
+    const { diagnostics } = compileLineform(source)
 
     return diagnostics
-      .map((diag) => map_blueprint_diagnostic(diag, source, file))
+      .map((diag) => map_lineform_diagnostic(diag, source, file))
       .filter((item): item is Diagnostic => item !== undefined)
   })
 }
@@ -1056,7 +1056,7 @@ export async function check_content(
       ),
     ),
     ...check_mermaid_blocks(item.mermaid, item.entry.file),
-    ...check_blueprint_blocks(item.blueprint, item.entry.file),
+    ...check_lineform_blocks(item.lineform, item.entry.file),
   ])
 
   return [

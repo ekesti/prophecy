@@ -8,12 +8,12 @@
   import type { DocsBreadcrumb } from '#src/docs/nav'
   import { docsStrings } from '#src/docs/strings'
 
-  interface _Props {
+  export interface Props {
     readonly items: readonly DocsBreadcrumb[]
     readonly class?: string
   }
 
-  let { items, class: className = '' }: _Props = $props()
+  let { items, class: className = '' }: Props = $props()
 </script>
 
 {#if items.length > 0}

@@ -854,7 +854,7 @@ Wide standalone page without docs sidebar.
       readFile(join(buildDir, 'guides', 'seo-and-ai.html'), 'utf8'),
       readFile(join(buildDir, 'reference.html'), 'utf8'),
       readFile(join(buildDir, 'reference', 'components.html'), 'utf8'),
-      readFile(join(buildDir, 'reference', 'blueprint.html'), 'utf8'),
+      readFile(join(buildDir, 'reference', 'lineform.html'), 'utf8'),
       readFile(join(buildDir, '404.html'), 'utf8'),
     ])
 
@@ -881,7 +881,7 @@ Wide standalone page without docs sidebar.
       expect(html).not.toContain('1.4.2')
       expect(html).not.toContain('href="/zh-Hans')
       expect(html).not.toContain('hreflang="zh-Hans"')
-      expect(html).not.toContain('bp-diag')
+      expect(html).not.toContain('lf-diag')
     }
 
     expect(pages[0]).toContain('Prophecy Workspace')

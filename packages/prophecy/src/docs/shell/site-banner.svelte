@@ -13,12 +13,12 @@
   import { BANNER_STORAGE_PREFIX, linkAttrs } from './helpers'
   import type { DocsBannerConfig } from './helpers'
 
-  interface _Props {
+  export interface Props {
     readonly banner: DocsBannerConfig
     readonly onDismiss?: () => void
   }
 
-  let { banner, onDismiss }: _Props = $props()
+  let { banner, onDismiss }: Props = $props()
 
   let dismissed = $state(false)
 

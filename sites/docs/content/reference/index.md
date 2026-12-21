@@ -328,7 +328,7 @@ Starts the Vite + SvelteKit development server with granular Markdown HMR.
 
 ### `prophecy check [dir]`
 
-Validates the site spec, collection order lists, cross-locale identity, `_data` references, `_strings.toml` keys & placeholders, internal links & `#anchors`, `[[nav]]` & `[footer]` links, static & co-located assets, MDC component tags, Mermaid syntax, and Blueprint schematics.
+Validates the site spec, collection order lists, cross-locale identity, `_data` references, `_strings.toml` keys & placeholders, internal links & `#anchors`, `[[nav]]` & `[footer]` links, static & co-located assets, MDC component tags, Mermaid syntax, and Lineform schematics.
 
 | Flag           | Default         | Description                                                               |
 | -------------- | --------------- | ------------------------------------------------------------------------- |

@@ -11,5 +11,5 @@
     "resolveJsonModule": true,
     "types": ["bun"]
   },
-  "include": ["src", "scripts", "test"]
+  "include": ["src", "scripts", "test", "tsdown.config.ts"]
 }

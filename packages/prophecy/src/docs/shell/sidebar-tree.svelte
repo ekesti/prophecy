@@ -15,14 +15,14 @@
   import { treeContainsSlug } from './helpers'
   import SidebarTree from './sidebar-tree.svelte'
 
-  interface _Props {
+  export interface Props {
     readonly nodes: readonly DocsNavNode[]
     readonly currentSlug: string
     readonly depth?: number
     readonly onNavigate?: () => void
   }
 
-  let { nodes, currentSlug, depth = 0, onNavigate }: _Props = $props()
+  let { nodes, currentSlug, depth = 0, onNavigate }: Props = $props()
 
   const toggles = new SvelteMap<string, boolean>()
 

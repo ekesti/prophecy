@@ -14,7 +14,7 @@
 
   import { resolveSlotComponent, scrollReveal } from './helpers'
 
-  interface _Props {
+  export interface Props {
     readonly items: readonly TocItem[]
     readonly variant?: 'rail' | 'inline'
     readonly observe?: boolean
@@ -34,7 +34,7 @@
     observe = true,
     slots,
     class: className = '',
-  }: _Props = $props()
+  }: Props = $props()
 
   const uid = $props.id()
   const headingId = `${uid}-toc-heading`

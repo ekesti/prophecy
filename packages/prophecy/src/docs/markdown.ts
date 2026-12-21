@@ -9,6 +9,7 @@ import {
 import { renderMermaidSVG } from 'beautiful-mermaid'
 import { defineComarkPlugin, parseMarkdown } from 'comark'
 import type { ComarkPlugin, MarkdownDocument } from 'comark'
+import toml from 'comark-toml'
 import emoji from 'comark/plugins/emoji'
 import externalLinks from 'comark/plugins/external-links'
 import footnotes from 'comark/plugins/footnotes'
@@ -24,7 +25,6 @@ import { forgeBlobUrl } from '#src/docs/forge'
 import { render_mermaid_svg } from '#src/docs/mermaid'
 import { path_of } from '#src/i18n'
 import type { I18nSpec } from '#src/i18n'
-import toml from '#toml'
 
 export interface TocItem {
   readonly id: string
@@ -1434,18 +1434,18 @@ function highlight_type(element: _Element, lang: string): void {
   }
 }
 
-const BLUEPRINT_LANGS = new Set(['blueprint', 'bp'])
-const BLUEPRINT_VARIANT_KV_RE =
+const LINEFORM_LANGS = new Set(['lineform', 'lf'])
+const LINEFORM_VARIANT_KV_RE =
   /(?:^|\s)variant=(?:"([^"]+)"|'([^']+)'|([a-zA-Z0-9_-]+))(?=\s|$)/i
-const BLUEPRINT_VARIANT_BARE_RE =
+const LINEFORM_VARIANT_BARE_RE =
   /(?:^|\s)(draft|sketch|technical|minimal)(?=\s|$)/i
-const BLUEPRINT_THEME_KV_RE =
+const LINEFORM_THEME_KV_RE =
   /(?:^|\s)theme=(?:"([^"]+)"|'([^']+)'|([a-zA-Z0-9_-]+))(?=\s|$)/i
-const BLUEPRINT_ACCENT_KV_RE =
+const LINEFORM_ACCENT_KV_RE =
   /(?:^|\s)accent=(?:"([^"]+)"|'([^']+)'|([^\s"']+))(?=\s|$)/i
-const BLUEPRINT_INSPECTOR_KV_RE =
+const LINEFORM_INSPECTOR_KV_RE =
   /(?:^|\s)(?:showInspector|inspector)=(?:"(true|false)"|'(true|false)'|(true|false))(?=\s|$)/i
-const BLUEPRINT_INSPECTOR_BARE_RE =
+const LINEFORM_INSPECTOR_BARE_RE =
   /(?:^|\s)(?:showInspector|inspector)(?=\s|$)/i
 
 function normalize_meta_value(value: string, lowercase: boolean): string {
@@ -1454,7 +1454,7 @@ function normalize_meta_value(value: string, lowercase: boolean): string {
   return lowercase ? trimmed.toLowerCase() : trimmed
 }
 
-function blueprint_kv_from_meta(
+function lineform_kv_from_meta(
   meta: string,
   pattern: RegExp,
   lowercase: boolean,
@@ -1464,7 +1464,7 @@ function blueprint_kv_from_meta(
   return value ? normalize_meta_value(value, lowercase) : undefined
 }
 
-function blueprint_fence_option(
+function lineform_fence_option(
   attrs: Record<string, unknown>,
   key: string,
   pattern: RegExp,
@@ -1476,32 +1476,32 @@ function blueprint_fence_option(
     return normalize_meta_value(direct, lowercase)
   }
   return typeof attrs.meta === 'string'
-    ? blueprint_kv_from_meta(attrs.meta, pattern, lowercase)
+    ? lineform_kv_from_meta(attrs.meta, pattern, lowercase)
     : undefined
 }
 
-function blueprint_fence_variant(
+function lineform_fence_variant(
   attrs: Record<string, unknown>,
 ): string | undefined {
-  const explicit = blueprint_fence_option(
+  const explicit = lineform_fence_option(
     attrs,
     'variant',
-    BLUEPRINT_VARIANT_KV_RE,
+    LINEFORM_VARIANT_KV_RE,
     true,
   )
 
   if (explicit) return explicit
   if (typeof attrs.meta !== 'string') return undefined
-  return BLUEPRINT_VARIANT_BARE_RE.exec(attrs.meta)?.[1]?.toLowerCase()
+  return LINEFORM_VARIANT_BARE_RE.exec(attrs.meta)?.[1]?.toLowerCase()
 }
 
 function parse_inspector_meta(meta: string): boolean | undefined {
-  const kv = blueprint_kv_from_meta(meta, BLUEPRINT_INSPECTOR_KV_RE, true)
+  const kv = lineform_kv_from_meta(meta, LINEFORM_INSPECTOR_KV_RE, true)
   if (kv !== undefined) return kv === 'true'
-  return BLUEPRINT_INSPECTOR_BARE_RE.test(meta) ? true : undefined
+  return LINEFORM_INSPECTOR_BARE_RE.test(meta) ? true : undefined
 }
 
-function blueprint_fence_inspector(
+function lineform_fence_inspector(
   attrs: Record<string, unknown>,
 ): boolean | undefined {
   const direct = attrs.showInspector ?? attrs.inspector
@@ -1511,24 +1511,24 @@ function blueprint_fence_inspector(
     : undefined
 }
 
-function blueprint_fence_attrs(
+function lineform_fence_attrs(
   source: string,
   attrs: Record<string, unknown>,
 ): Record<string, unknown> {
-  const variant = blueprint_fence_variant(attrs)
-  const theme = blueprint_fence_option(
+  const variant = lineform_fence_variant(attrs)
+  const theme = lineform_fence_option(
     attrs,
     'theme',
-    BLUEPRINT_THEME_KV_RE,
+    LINEFORM_THEME_KV_RE,
     true,
   )
-  const accent = blueprint_fence_option(
+  const accent = lineform_fence_option(
     attrs,
     'accent',
-    BLUEPRINT_ACCENT_KV_RE,
+    LINEFORM_ACCENT_KV_RE,
     false,
   )
-  const showInspector = blueprint_fence_inspector(attrs)
+  const showInspector = lineform_fence_inspector(attrs)
   const next: Record<string, unknown> = { source }
 
   if (variant) next.variant = variant
@@ -1538,33 +1538,33 @@ function blueprint_fence_attrs(
   return next
 }
 
-function transform_blueprint_pre(el: _Element): void {
+function transform_lineform_pre(el: _Element): void {
   const found = code_child(el)
 
   if (!found) return
   const [, attrs] = el
   const lang = pre_language(attrs)
 
-  if (!BLUEPRINT_LANGS.has(lang)) return
+  if (!LINEFORM_LANGS.has(lang)) return
   el.splice(
     0,
     el.length,
-    'blueprint',
-    blueprint_fence_attrs(found.raw, attrs),
+    'lineform',
+    lineform_fence_attrs(found.raw, attrs),
   )
 }
 
 /**
- * Comark post-plugin that transforms fenced `blueprint` and `bp` code
- * blocks into `blueprint` component nodes with `{ source, variant?, theme?,
- * accent? }`.
+ * Comark post-plugin that transforms fenced `lineform` and `lf` code blocks
+ * into `lineform` component nodes with `{ source, variant?, theme?, accent?
+ * }`.
  */
-export function blueprint_blocks() {
+export function lineform_blocks() {
   return defineComarkPlugin(() => ({
-    name: 'prophecy-blueprint-blocks',
+    name: 'prophecy-lineform-blocks',
     post(state) {
       walk_elements(state.tree.nodes, (el) => {
-        if (el[0] === 'pre') transform_blueprint_pre(el)
+        if (el[0] === 'pre') transform_lineform_pre(el)
       })
     },
   }))()
@@ -1753,7 +1753,7 @@ export async function parse_doc_markdown(
     footnotes(),
     externalLinks({ target: '_blank', rel: 'noopener noreferrer' }),
     rewrite_md_links(options),
-    blueprint_blocks(),
+    lineform_blocks(),
     ...(options.highlight === false
       ? []
       : [syntax_highlight({ onMermaidError: options.onMermaidError })]),

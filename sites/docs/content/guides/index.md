@@ -8,14 +8,14 @@ badge = "Start"
 
 # Getting Started
 
-Prophecy turns `prophecy.toml` and Comark Markdown into a documentation portal with **zero application code**. Enable `docs` on `[site]`, a collection, or a single page to get sidebar navigation, Table of Contents, lazy search, Limn highlighting, Blueprint diagrams, and AI Markdown endpoints.
+Prophecy turns `prophecy.toml` and Comark Markdown into a documentation portal with **zero application code**. Enable `docs` on `[site]`, a collection, or a single page to get sidebar navigation, Table of Contents, lazy search, Limn highlighting, Lineform diagrams, and AI Markdown endpoints.
 
 ::callout
 +++
 type = "note"
 title = "Prerequisites"
 +++
-Works with Node or Bun via `npm`, `pnpm`, `yarn`, or `bun`. SvelteKit, Vite, Comark, Limn, Mermaid, and Blueprint all ship inside `@ekesti/prophecy`.
+Works with Node or Bun via `npm`, `pnpm`, `yarn`, or `bun`. SvelteKit, Vite, Comark, Limn, Mermaid, and Lineform all ship inside `@ekesti/prophecy`.
 ::
 
 ## Scaffold with `prophecy init`
@@ -148,7 +148,7 @@ Run scripts from inside your site folder using `npm`, `pnpm`, `yarn`, or `bun`:
 
 ```bash
 bun run dev        # Live reload at http://localhost:4179
-bun run check      # Validate spec, links, anchors, assets, MDC, Blueprint & Mermaid
+bun run check      # Validate spec, links, anchors, assets, MDC, Lineform & Mermaid
 bun run build      # Prerender production output into build/
 bun run preview    # Serve build/ locally before deploying
 ```
@@ -169,7 +169,7 @@ prophecy preview sites/docs --port 4180
 :::
 
 > [!TIP]
-> Run `prophecy check --strict` in CI before `prophecy build`. Strict mode promotes warnings (unused `_strings.toml` keys, order prefix contradictions, and Blueprint warnings) into build-failing errors.
+> Run `prophecy check --strict` in CI before `prophecy build`. Strict mode promotes warnings (unused `_strings.toml` keys, order prefix contradictions, and Lineform warnings) into build-failing errors.
 
 ## Progressive single-locale vs multi-locale layout
 
@@ -245,4 +245,4 @@ Yes. Without changing your spec, you can add `src/components.ts` (custom Comark 
 
 ## Next steps
 
-Continue to [Authoring & Comark](./authoring.md) to master TOML frontmatter, structured block props, code annotations, and Blueprint diagrams, or jump to the [Configuration & CLI Reference](../reference/index.md) for every spec field.
+Continue to [Authoring & Comark](./authoring.md) to master TOML frontmatter, structured block props, code annotations, and Lineform diagrams, or jump to the [Configuration & CLI Reference](../reference/index.md) for every spec field.

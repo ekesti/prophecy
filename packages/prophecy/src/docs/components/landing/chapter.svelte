@@ -2,14 +2,14 @@
   @component
   `::chapter` — one part of a landing page. Its `title` and a one-line
   `lead` sit side by side above the body, which takes the full width:
-  usually a `::blueprint`, or a code sample beside a `::shot` with
+  usually a `::lineform`, or a code sample beside a `::shot` with
   `columns = 2`. Chapters follow one another on the open page, with no
   rule between them.
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte'
 
-  interface _Props {
+  export interface Props {
     readonly id?: string
     readonly title?: string
     readonly lead?: string
@@ -25,7 +25,7 @@
     columns = 1,
     class: className = '',
     children,
-  }: _Props = $props()
+  }: Props = $props()
 </script>
 
 <section {id} class="p-chapter {className}">

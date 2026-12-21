@@ -2,15 +2,15 @@
 cover = "/vault.webp"
 title = "Authoring & Comark"
 nav_title = "Authoring & Comark"
-description = "TOML frontmatter, Comark MDC syntax, Limn annotations, includes, vars, ProseImg, and Blueprint blocks."
+description = "TOML frontmatter, Comark MDC syntax, Limn annotations, includes, vars, ProseImg, and Lineform blocks."
 badge = "Comark"
 +++
 
 # Authoring & Comark
 
-Every Markdown page is parsed by [Comark](https://comark.dev/) with `comark-toml` and `autoClose: false`. You get typed **TOML frontmatter** (`+++`), structured component block props, build-time **Limn** highlighting, partials, snippets, variables, and **Blueprint** diagrams — all checked by `prophecy check`.
+Every Markdown page is parsed by [Comark](https://comark.dev/) with `comark-toml` and `autoClose: false`. You get typed **TOML frontmatter** (`+++`), structured component block props, build-time **Limn** highlighting, partials, snippets, variables, and **Lineform** diagrams — all checked by `prophecy check`.
 
-```blueprint
+```lineform
 title "Comark Authoring & Compilation Pipeline"
 
 row gap=2 align=center {
@@ -18,7 +18,7 @@ row gap=2 align=center {
   pre: box "Preprocessor" color=cyan detail="Expands includes, extracts snippet regions, and interpolates [vars]"
   ast: box "Comark + TOML" accent detail="Parses MDC components, GFM tables/alerts, footnotes, emoji, and heading IDs"
   col gap=1.2 align=stretch {
-    hl: box "Limn + Diagrams" color=yellow detail="Build-time dual-theme tokens, Blueprint SVG, and Mermaid SVG"
+    hl: box "Limn + Diagrams" color=yellow detail="Build-time dual-theme tokens, Lineform SVG, and Mermaid SVG"
     links: box "Links & Assets" color=green detail="Rewrites .md links, resolves co-located images, and builds ToC"
   }
 }
@@ -271,10 +271,10 @@ Standard Markdown images render through `ProseImg`, which adds lazy loading, an 
 
 To disable zoom on a decorative badge or icon, pass `data-no-zoom` (`![Badge](/badge.svg){data-no-zoom}`), or disable lightbox zoom for an entire collection with `image_zoom = false` in `content/<id>.toml`.
 
-## Live diagrams: Blueprint and Mermaid
+## Live diagrams: Lineform and Mermaid
 
-Embed interactive, SSR-complete technical schematics directly in fenced ` ```blueprint ` (or ` ```bp `) blocks — with pan/zoom, click-to-pin path tracing, walkthrough steps, layers, and 8 ANSI color themes. Every Blueprint block is compiled and type-checked by `prophecy check` with caret-underlined diagnostics.
+Embed interactive, SSR-complete technical schematics directly in fenced ` ```lineform ` (or ` ```lf `) blocks — with pan/zoom, click-to-pin path tracing, walkthrough steps, layers, and 8 ANSI color themes. Every Lineform block is compiled and type-checked by `prophecy check` with caret-underlined diagnostics.
 
 Prophecy also supports build-time **Mermaid** rendering via ` ```mermaid ` fences (powered by `beautiful-mermaid`) with a built-in **Source** toggle.
 
-Explore all 14 live diagrams and the complete DSL quick reference in [Blueprint Diagrams](../reference/blueprint.md), or browse every built-in component in [Built-in Components](../reference/components.md).
+Explore all 14 live diagrams and the complete DSL quick reference in [Lineform Diagrams](../reference/lineform.md), or browse every built-in component in [Built-in Components](../reference/components.md).

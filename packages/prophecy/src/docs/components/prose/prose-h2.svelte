@@ -3,14 +3,14 @@
 
   import ProseHeading from './prose-heading.svelte'
 
-  interface _Props {
+  export interface Props {
     readonly id?: string
     readonly class?: string
     readonly children?: Snippet
     readonly [key: string]: unknown
   }
 
-  let { children, ...props }: _Props = $props()
+  let { children, ...props }: Props = $props()
 </script>
 
 <ProseHeading level={2} {...props}>

@@ -13,7 +13,7 @@
   import { docString } from '../context'
   import Icon from '../icon.svelte'
 
-  interface _Props {
+  export interface Props {
     readonly level: 2 | 3 | 4
     readonly id?: string
     readonly class?: string
@@ -27,7 +27,7 @@
     class: className = '',
     children,
     ...rest
-  }: _Props = $props()
+  }: Props = $props()
 
   let copied = $state(false)
 

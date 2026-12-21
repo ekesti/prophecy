@@ -15,7 +15,7 @@
 
   const IMAGE_ZOOM_KEY = Symbol.for('prophecy:image-zoom')
 
-  interface _Props {
+  export interface Props {
     readonly 'src'?: string
     readonly 'alt'?: string
     readonly 'title'?: string
@@ -39,7 +39,7 @@
     'class': className = '',
     'data-no-zoom': noZoom,
     ...rest
-  }: _Props = $props()
+  }: Props = $props()
 
   let dialogEl = $state<HTMLDialogElement | undefined>(undefined)
   let triggerEl = $state<HTMLButtonElement | undefined>(undefined)

@@ -5,13 +5,13 @@
   import type { DocsPageLink } from '#src/docs/nav'
   import { docsStrings } from '#src/docs/strings'
 
-  interface _Props {
+  export interface Props {
     readonly prev?: DocsPageLink
     readonly next?: DocsPageLink
     readonly class?: string
   }
 
-  let { prev, next, class: className = '' }: _Props = $props()
+  let { prev, next, class: className = '' }: Props = $props()
 </script>
 
 {#if prev || next}

@@ -10,13 +10,13 @@
 
   import { getTocContext } from '../toc-context'
 
-  interface _Props {
+  export interface Props {
     readonly items?: readonly TocItem[]
     readonly depth?: number | string
     readonly class?: string
   }
 
-  let { items, depth, class: className = '' }: _Props = $props()
+  let { items, depth, class: className = '' }: Props = $props()
 
   const tocContext = getTocContext()
 

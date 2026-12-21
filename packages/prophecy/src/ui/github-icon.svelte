@@ -3,13 +3,13 @@
   Standard 16x16 GitHub mark icon using `currentColor`.
 -->
 <script lang="ts">
-  interface _Props {
+  export interface Props {
     readonly size?: number
     readonly class?: string
     readonly label?: string
   }
 
-  let { size = 16, class: className = '', label }: _Props = $props()
+  let { size = 16, class: className = '', label }: Props = $props()
 </script>
 
 <svg

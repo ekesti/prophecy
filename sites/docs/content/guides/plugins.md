@@ -113,7 +113,7 @@ For single-site customizations, export `components` from `src/components.ts` (me
 
 Prophecy exposes **11 named layout slots** across `SiteShell`, `NavRail`, `DocsSidebar`, `DocsLayout`, `LandingLayout`, `PageLayout`, and `DocsToc`. Any brand layer, plugin, or `src/slots.ts` file can inject Svelte components into these slots without overriding routes:
 
-```blueprint
+```lineform
 title "Prophecy Page Shell — All 11 Named Layout Slots"
 
 col gap=1.2 align=stretch {

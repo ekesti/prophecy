@@ -22,7 +22,7 @@
   import type { TabItem } from '../context'
   import TabPanels from '../tab-panels.svelte'
 
-  interface _Props {
+  export interface Props {
     readonly defaultValue?: string
     readonly group?: string
     readonly label?: string
@@ -36,7 +36,7 @@
     label = 'Tabs',
     class: className = '',
     children,
-  }: _Props = $props()
+  }: Props = $props()
 
   const uid = $props.id()
   const items = $state<TabItem[]>([])

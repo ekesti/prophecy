@@ -9,7 +9,7 @@
 
   import { getTabsContext } from '../context'
 
-  interface _Props {
+  export interface Props {
     readonly label: string
     readonly value?: string
     readonly badge?: string
@@ -23,7 +23,7 @@
     badge,
     class: className = '',
     children,
-  }: _Props = $props()
+  }: Props = $props()
 
   const ctx = getTabsContext()
   const registration = ctx?.register({

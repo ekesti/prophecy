@@ -72,7 +72,7 @@ All generated Markdown mirrors and `llms-full.txt` automatically strip TOML fron
 
 Every public page advertises its Markdown twin via `<link rel="alternate" type="text/markdown" href="...">`. On server-rendered adapters (`node`, `vercel`, or custom SSR adapters), Prophecy's built-in server handle inspects incoming HTTP `Accept` headers on **every page URL**:
 
-```blueprint
+```lineform
 title "Dual-Audience Serving: Browsers vs AI Agents"
 
 sequence {
@@ -111,4 +111,4 @@ Every docs page header includes a built-in **Page AI Actions** control (disable 
 
 To display accurate page modification dates in the page footer and sitemap `<lastmod>`, enable `last_updated = true` on a docs collection. Prophecy runs a **single batched `git log` command** across all content directories (falling back gracefully when Git is unavailable or files are untracked), and individual pages can override the date explicitly with `updated = 2026-04-01` in frontmatter.
 
-Ready to inspect every single TOML option, CLI flag, built-in component, or Blueprint directive? Continue to the [Configuration & CLI Reference](../reference/index.md).
+Ready to inspect every single TOML option, CLI flag, built-in component, or Lineform directive? Continue to the [Configuration & CLI Reference](../reference/index.md).

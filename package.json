@@ -21,10 +21,12 @@
     "oxfmt": "^0.82.0",
     "oxlint": "^1.97.0",
     "oxlint-tsgolint": "^7.0.2009",
+    "tsdown": "^0.23.11",
     "typescript": "npm:typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2"
   },
   "overrides": {
-    "@ekesti/blueprint-core": "file:../blueprint/packages/core",
+    "@lineform/svelte": "file:../lineform/packages/svelte",
+    "lineform": "file:../lineform/packages/lineform",
     "typescript": "$typescript"
   },
   "packageManager": "bun@1.4.5"

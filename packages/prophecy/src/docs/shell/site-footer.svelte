@@ -21,7 +21,7 @@
   import LocaleSwitcher from './locale-switcher.svelte'
   import SheetEdge from './sheet-edge.svelte'
 
-  interface _Props {
+  export interface Props {
     readonly siteTitle: string
     readonly siteDescription?: string
     readonly homeHref?: string
@@ -41,7 +41,7 @@
     footer,
     repo,
     social = [],
-  }: _Props = $props()
+  }: Props = $props()
 
   const groups = $derived(footer?.groups ?? [])
   const repoName = $derived(

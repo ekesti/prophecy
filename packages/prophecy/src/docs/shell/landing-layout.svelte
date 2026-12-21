@@ -1,7 +1,7 @@
 <!--
   @component
   The page for `layout = "landing"`: no sidebar, no table of contents,
-  just the page's own sections (`::hero`, `::chapter`, `::blueprint`,
+  just the page's own sections (`::hero`, `::chapter`, `::lineform`,
   `::shot`, `::directory`) one after another, inside the site's frame.
 -->
 <script lang="ts">
@@ -13,12 +13,12 @@
   import { resolveSlotComponent } from './helpers'
   import PageScrollbar from './page-scrollbar.svelte'
 
-  interface _Props {
+  export interface Props {
     readonly slots?: ProphecySlots
     readonly children?: Snippet
   }
 
-  let { slots, children }: _Props = $props()
+  let { slots, children }: Props = $props()
 
   const DocBeforeSlot = $derived(resolveSlotComponent(slots, 'docBefore'))
   const DocAfterSlot = $derived(resolveSlotComponent(slots, 'docAfter'))

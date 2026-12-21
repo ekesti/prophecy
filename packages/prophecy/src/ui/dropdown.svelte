@@ -10,17 +10,17 @@
 
   import { scrollFade } from './scroll-fade'
 
-  interface _DropdownSlotProps {
+  export interface DropdownSlotProps {
     readonly open: boolean
     readonly toggle: () => void
     readonly close: () => void
   }
 
-  interface _MenuSlotProps {
+  export interface MenuSlotProps {
     readonly close: () => void
   }
 
-  interface _Props {
+  export interface Props {
     readonly label: string
     readonly menuLabel?: string
     readonly open?: boolean
@@ -31,8 +31,8 @@
     readonly class?: string
     readonly triggerClass?: string
     readonly menuClass?: string
-    readonly trigger: Snippet<[_DropdownSlotProps]>
-    readonly menu: Snippet<[_MenuSlotProps]>
+    readonly trigger: Snippet<[DropdownSlotProps]>
+    readonly menu: Snippet<[MenuSlotProps]>
   }
 
   const VIEWPORT_MARGIN = 12
@@ -53,7 +53,7 @@
     menuClass = '',
     trigger,
     menu,
-  }: _Props = $props()
+  }: Props = $props()
 
   let rootEl = $state<HTMLDivElement | undefined>(undefined)
   let triggerEl = $state<HTMLButtonElement | undefined>(undefined)

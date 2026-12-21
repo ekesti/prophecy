@@ -5,7 +5,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte'
 
-  interface _Props {
+  export interface Props {
     readonly brand: Snippet
     readonly nav?: Snippet
     readonly actions?: Snippet
@@ -19,7 +19,7 @@
     actions,
     class: className = '',
     label,
-  }: _Props = $props()
+  }: Props = $props()
 </script>
 
 <header class="p-topbar {className}" aria-label={label}>

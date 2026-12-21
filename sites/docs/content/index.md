@@ -7,7 +7,7 @@ description = "Zero-code Comark documentation framework powered by TOML and Svel
 ::hero
 +++
 title = "Documentation,\nwithout the plumbing."
-lead = "Turn prophecy.toml and Comark Markdown into static docs — with build-time highlighting, Blueprint diagrams, search, and AI Markdown endpoints."
+lead = "Turn prophecy.toml and Comark Markdown into static docs — with build-time highlighting, Lineform diagrams, search, and AI Markdown endpoints."
 install = "bun add -d @ekesti/prophecy"
 actions = [
 { label = "Get Started", to = "/guides" },
@@ -15,7 +15,7 @@ actions = [
 ]
 +++
 
-```blueprint
+```lineform
 title "Prophecy Workspace"
 
 col gap=2.4 align=center {
@@ -25,7 +25,7 @@ col gap=2.4 align=center {
   }
   group out "Compiled Site" badge="ZERO TS" {
     row gap=1.2 align=center {
-      html: box "Static HTML" accent detail="Prerendered SvelteKit sheets, sidebar, ToC, Limn & Blueprint SVG"
+      html: box "Static HTML" accent detail="Prerendered SvelteKit sheets, sidebar, ToC, Limn & Lineform SVG"
       search: box "Search Chunks" color=yellow detail="Lazy per-locale inverted index with typo tolerance"
       ai: store "AI & SEO" fill=hatch color=green detail="Per-page .md mirrors, llms.txt & sitemap.xml"
     }
@@ -45,7 +45,7 @@ title = "One pipeline from source to browser and agent"
 lead = "Write TOML and Comark once. Prophecy compiles static HTML and clean Markdown twins in one pass."
 +++
 
-```blueprint
+```lineform
 title "Prophecy Architecture"
 variant draft
 
@@ -60,10 +60,10 @@ row gap=2 align=center {
   group compiler "Build Pipeline" badge="CHECK" {
     auto dir=tb gap=1 {
       parse: box "Comark + Limn" accent detail="TOML props, link rewriting, code highlighting, and partials"
-      bp: box "Blueprint + Mermaid" color=yellow detail="Build-time SSR SVG compilation and caret diagnostics"
+      lf: box "Lineform + Mermaid" color=yellow detail="Build-time SSR SVG compilation and caret diagnostics"
       idx: box "Search Index" color=green detail="Per-locale inverted index with CJK n-grams and code symbols"
-      parse -> bp
-      bp -> idx
+      parse -> lf
+      lf -> idx
     }
   }
   group outputs "Generated Artifacts" badge="STATIC" {
@@ -78,14 +78,14 @@ row gap=2 align=center {
 inputs.spec -> compiler.parse "validate"
 inputs.docs -> compiler.parse "parse"
 inputs.ext -> compiler.parse "extend"
-compiler.bp -> outputs.html "prerender"
+compiler.lf -> outputs.html "prerender"
 compiler.idx -> outputs.html "chunk"
 compiler.parse -> outputs.md "mirror"
 compiler.parse -> outputs.disco "index"
 
 step "1. Author" focus=[inputs.spec, inputs.docs, inputs.ext] wires=[inputs.spec->compiler.parse, inputs.docs->compiler.parse, inputs.ext->compiler.parse] caption="Start with prophecy.toml and Markdown — zero src/, vite.config.ts, or tsconfig.json required"
-step "2. Compile & Check" focus=[compiler.parse, compiler.bp, compiler.idx] wires=[compiler.parse->compiler.bp, compiler.bp->compiler.idx] caption="Comark parses TOML props, Limn tokenizes code, Blueprint compiles interactive SVG, and search builds an inverted index"
-step "3. Emit Static & AI" focus=[outputs.html, outputs.md, outputs.disco] wires=[compiler.bp->outputs.html, compiler.idx->outputs.html, compiler.parse->outputs.md, compiler.parse->outputs.disco] caption="Serve fast prerendered HTML to browsers and clean Markdown endpoints to AI agents"
+step "2. Compile & Check" focus=[compiler.parse, compiler.lf, compiler.idx] wires=[compiler.parse->compiler.lf, compiler.lf->compiler.idx] caption="Comark parses TOML props, Limn tokenizes code, Lineform compiles interactive SVG, and search builds an inverted index"
+step "3. Emit Static & AI" focus=[outputs.html, outputs.md, outputs.disco] wires=[compiler.lf->outputs.html, compiler.idx->outputs.html, compiler.parse->outputs.md, compiler.parse->outputs.disco] caption="Serve fast prerendered HTML to browsers and clean Markdown endpoints to AI agents"
 ```
 
 ::
@@ -102,7 +102,7 @@ cols = 3
 items = [
 { title = "Zero-TS Workflow", tag = "SPEC v1", icon = "rocket", to = "/guides", text = "Ship docs from prophecy.toml and Markdown alone. Start flat under content/ and add locales on demand." },
 { title = "Comark + TOML Props", tag = "COMARK", icon = "code", to = "/guides/authoring", text = "Typed +++ props, build-time Limn highlighting, line directives, partials, snippets, and 13+ built-ins." },
-{ title = "Blueprint Schematics", tag = "SVG", icon = "blocks", to = "/reference/blueprint", text = "Interactive, SSR-complete architecture, sequence, state, and packet diagrams inside fenced blueprint blocks." },
+{ title = "Lineform Schematics", tag = "SVG", icon = "blocks", to = "/reference/lineform", text = "Interactive, SSR-complete architecture, sequence, state, and packet diagrams inside fenced lineform blocks." },
 { title = "SEO & AI Endpoints", tag = "AI-NATIVE", icon = "bot", to = "/guides/seo-and-ai", text = "Automatic sitemap.xml, robots.txt, JSON-LD, llms.txt, per-page .md mirrors, and Markdown negotiation." },
 { title = "8-Layer CSS & Brands", tag = "LAYERS", icon = "palette", to = "/guides/theming", text = "Ordered @layer rules let brand packages and content/_theme.css override tokens without specificity battles." },
 { title = "Plugins & 11 Slots", tag = "EXTEND", icon = "puzzle", to = "/guides/plugins", text = "Isolated client/server plugins, custom MDC components, page data loaders, and 11 named layout slots." },
@@ -241,7 +241,7 @@ Prophecy generates its SvelteKit shell inside `.prophecy/` on demand. Keep `.pro
 ::chapter
 +++
 title = "Explore the documentation"
-lead = "Read the guides or jump straight to the spec, component, and Blueprint references."
+lead = "Read the guides or jump straight to the spec, component, and Lineform references."
 +++
 
 :::cards{cols=3}
@@ -261,7 +261,7 @@ lead = "Read the guides or jump straight to the spec, component, and Blueprint r
 ::
 ::card{title="Built-in Components" href="/reference/components" badge="13+ Built-ins" description="Live examples and prop tables for every bundled MDC component."}
 ::
-::card{title="Blueprint Diagrams" href="/reference/blueprint" badge="Interactive" description="14 interactive schematics and a complete Blueprint DSL quick reference."}
+::card{title="Lineform Diagrams" href="/reference/lineform" badge="Interactive" description="14 interactive schematics and a complete Lineform DSL quick reference."}
 ::
 :::
 

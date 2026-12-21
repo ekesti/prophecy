@@ -9,7 +9,7 @@
 
   import KbdChip from './kbd-chip.svelte'
 
-  interface _Props {
+  export interface Props {
     readonly label?: string
     readonly shortcut?: string
     readonly ariaLabel?: string
@@ -37,7 +37,7 @@
     controls,
     iconSize = 14,
     class: className = '',
-  }: _Props = $props()
+  }: Props = $props()
 
   const resolvedAriaLabel = $derived(ariaLabel ?? label)
   const triggerClass = $derived(

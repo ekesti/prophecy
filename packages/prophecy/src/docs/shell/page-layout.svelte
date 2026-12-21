@@ -16,13 +16,13 @@
 
   const IMAGE_ZOOM_KEY = Symbol.for('prophecy:image-zoom')
 
-  interface _Props {
+  export interface Props {
     readonly imageZoom?: boolean
     readonly slots?: ProphecySlots
     readonly children?: Snippet
   }
 
-  let { imageZoom = true, slots, children }: _Props = $props()
+  let { imageZoom = true, slots, children }: Props = $props()
 
   setContext(IMAGE_ZOOM_KEY, () => imageZoom)
 

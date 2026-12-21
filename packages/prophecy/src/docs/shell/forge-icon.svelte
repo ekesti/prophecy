@@ -13,7 +13,7 @@
   import { detectForge } from '#src/docs/forge'
   import { GithubIcon } from '#src/ui'
 
-  interface _Props {
+  export interface Props {
     readonly icon?: string
     readonly href?: string
     readonly size?: number
@@ -25,7 +25,7 @@
     href = '',
     size = 16,
     class: className = '',
-  }: _Props = $props()
+  }: Props = $props()
 
   const HOST_ICONS: readonly (readonly [string, readonly string[]])[] = [
     ['x', ['x.com', 'twitter.com']],

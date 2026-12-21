@@ -4,4 +4,4 @@ title = "Reference"
 last_updated = true
 
 [order]
-"." = ["components", "blueprint"]
+"." = ["components", "lineform"]

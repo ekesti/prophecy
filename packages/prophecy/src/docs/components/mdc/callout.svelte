@@ -4,7 +4,7 @@
   import { calloutLabel, parseCalloutType } from '../context'
   import Icon from '../icon.svelte'
 
-  interface _Props {
+  export interface Props {
     readonly type?: string
     readonly title?: string
     readonly class?: string
@@ -16,7 +16,7 @@
     title,
     class: className = '',
     children,
-  }: _Props = $props()
+  }: Props = $props()
 
   const kind = $derived(parseCalloutType(type) ?? 'note')
   const heading = $derived(title ?? calloutLabel(kind))

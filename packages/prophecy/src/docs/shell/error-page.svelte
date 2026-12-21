@@ -15,7 +15,7 @@
 
   import { isExternalHref, linkAttrs } from './helpers'
 
-  interface _Props {
+  export interface Props {
     readonly status?: number
     readonly message?: string
     readonly pathname?: string
@@ -31,7 +31,7 @@
     homeHref = '/',
     nav = [],
     onSearch,
-  }: _Props = $props()
+  }: Props = $props()
 
   const isNotFound = $derived(status === 404)
   const heading = $derived(
