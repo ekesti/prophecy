@@ -100,7 +100,9 @@ async function load_adapter_package(
     )
   }
 
-  const mod = (await import(pathToFileURL(entry).href)) as {
+  const mod = (await import(
+    /* @vite-ignore */ pathToFileURL(entry).href
+  )) as {
     default: () => Adapter
   }
 

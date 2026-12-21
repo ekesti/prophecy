@@ -57,6 +57,7 @@
 </script>
 
 <script lang="ts">
+  import { untrack } from 'svelte'
   import type { Snippet } from 'svelte'
 
   import { toBool } from '../context'
@@ -78,12 +79,13 @@
     children,
   }: _Props = $props()
 
-  const initialOpen = toBool(open, false)
+  const initialOpen = untrack(() => toBool(open, false))
   let detailsEl = $state<HTMLDetailsElement | undefined>(undefined)
   let panelEl = $state<HTMLDivElement | undefined>(undefined)
   let hydrated = $state(false)
   let domOpen = $state(initialOpen)
   let visualOpen = $state(initialOpen)
+  let prevPropOpen = initialOpen
   let rafId = 0
 
   const selfEntry: _GroupEntry = {
@@ -162,6 +164,16 @@
     hydrated = true
     if (!name || !detailsEl) return
     return register_group_item(detailsEl.getRootNode(), name, selfEntry)
+  })
+
+  $effect(() => {
+    const nextOpen = toBool(open, false)
+
+    if (nextOpen === prevPropOpen) return
+    prevPropOpen = nextOpen
+    cancel_frame()
+    domOpen = nextOpen
+    visualOpen = nextOpen
   })
 
   $effect(() => () => cancel_frame())

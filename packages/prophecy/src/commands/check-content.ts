@@ -789,7 +789,9 @@ async function load_optional_config(root: string): Promise<ProphecyConfig> {
 
   if (!file) return {}
   try {
-    const mod = (await import(pathToFileURL(file).href)) as {
+    const mod = (await import(
+      /* @vite-ignore */ pathToFileURL(file).href
+    )) as {
       default?: ProphecyConfig
     }
 

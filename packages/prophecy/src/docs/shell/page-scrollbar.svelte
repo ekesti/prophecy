@@ -127,6 +127,7 @@
   {#if visible}
     <div
       class="p-page-scrollbar-thumb"
+      role="presentation"
       style:height={`${thumbHeight}px`}
       style:transform={`translate3d(0, ${thumbOffset}px, 0)`}
       onpointerdown={on_thumb_pointer_down}

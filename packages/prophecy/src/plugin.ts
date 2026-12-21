@@ -390,7 +390,7 @@ export async function load_brand_layer(
 
   try {
     const target = resolve_module_specifier(root, specifier)
-    const mod: unknown = await import(target)
+    const mod: unknown = await import(/* @vite-ignore */ target)
 
     return attach_brand_dir(
       instantiate_brand(mod, input, specifier, where),
@@ -544,7 +544,9 @@ async function try_import_plugin(
 ): Promise<ProphecyPlugin | undefined> {
   if (!file) return undefined
   try {
-    const mod: unknown = await import(pathToFileURL(file).href)
+    const mod: unknown = await import(
+      /* @vite-ignore */ pathToFileURL(file).href
+    )
 
     return extract_plugin_object(mod)
   } catch {

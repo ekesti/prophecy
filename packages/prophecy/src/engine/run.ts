@@ -88,7 +88,9 @@ async function load_user_config(root: string): Promise<_LoadedUserConfig> {
   if (!file) {
     return { config: {} }
   }
-  const mod = (await import(pathToFileURL(file).href)) as {
+  const mod = (await import(
+    /* @vite-ignore */ pathToFileURL(file).href
+  )) as {
     default?: ProphecyConfig
   }
 
