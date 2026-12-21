@@ -13,10 +13,7 @@ A zero-code documentation and static site framework (`0.2.0`) built on TOML, Com
 #### Layout
 
 - [packages/prophecy](packages/prophecy): the `@ekesti/prophecy` CLI, default SvelteKit shell, docs/landing/page layouts, search, SEO/AI routes, and runtime toolkit
-- `packages/brand`: Ekesti brand tokens, vector mark helpers, and the `@ekesti/brand/prophecy` (`@layer prophecy.brand`) theme layer
-- `packages/plugin-benchmark`: optional benchmark chart, table, and metadata plugin (`@ekesti/prophecy-benchmark`)
 - `packages/comark-toml`: TOML frontmatter and block props for Comark, vendored from [caelyreth/comark-toml](https://github.com/caelyreth/comark-toml)
-- `sites/ekesti`: the main Ekesti site (dogfooding `@ekesti/brand` and `@ekesti/brand/prophecy`)
 - `sites/docs`: the official single-language Prophecy documentation site (landing page, 6 guides, configuration/CLI/components/Blueprint references)
 
 #### Conventions
