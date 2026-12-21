@@ -684,6 +684,8 @@ describe('ui scroll-fade helper and scrollable surface contracts', () => {
     expect(prosePreSource).toContain('box-shadow: none;')
     expect(chapterSource).toContain(':where(:not(pre)) > code')
     expect(chapterSource).not.toContain(':global(> :is(p, ul, ol) code)')
+    expect(chapterSource).toContain(':is(.p-feature, .p-directory)')
+    expect(chapterSource).not.toContain('[data-wide]')
   })
 })
 

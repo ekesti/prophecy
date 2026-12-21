@@ -96,7 +96,7 @@
     min-width: 0;
   }
 
-  .p-chapter-body :global(> :is(.p-feature, .p-directory, [data-wide])) {
+  .p-chapter-body :global(> :is(.p-feature, .p-directory)) {
     grid-column: 1 / -1;
   }
 
