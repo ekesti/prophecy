@@ -840,17 +840,25 @@ Wide standalone page without docs sidebar.
     expect(pageHtml).not.toContain('class="p-landing')
   }, 45_000)
 
-  it('builds sites/docs with Prophecy brand, streamlined nav, and upward footer locale switcher', async () => {
+  it('builds single-language sites/docs with Prophecy brand, streamlined nav, and multi-column footer', async () => {
     await run_build({ dir: SITES_DOCS_DIR })
 
     const buildDir = join(SITES_DOCS_DIR, 'build')
-    const [indexHtml, authoringHtml, notFoundHtml] = await Promise.all([
+    const pages = await Promise.all([
       readFile(join(buildDir, 'index.html'), 'utf8'),
+      readFile(join(buildDir, 'guides.html'), 'utf8'),
       readFile(join(buildDir, 'guides', 'authoring.html'), 'utf8'),
+      readFile(join(buildDir, 'guides', 'structure.html'), 'utf8'),
+      readFile(join(buildDir, 'guides', 'theming.html'), 'utf8'),
+      readFile(join(buildDir, 'guides', 'plugins.html'), 'utf8'),
+      readFile(join(buildDir, 'guides', 'seo-and-ai.html'), 'utf8'),
+      readFile(join(buildDir, 'reference.html'), 'utf8'),
+      readFile(join(buildDir, 'reference', 'components.html'), 'utf8'),
+      readFile(join(buildDir, 'reference', 'blueprint.html'), 'utf8'),
       readFile(join(buildDir, '404.html'), 'utf8'),
     ])
 
-    for (const html of [indexHtml, authoringHtml, notFoundHtml]) {
+    for (const html of pages) {
       const header = extract_tag_section(html, 'header')
       const footer = extract_tag_section(html, 'footer')
       const navMatch = /<nav class="p-topnav[\s\S]*?<\/nav>/.exec(header)
@@ -863,8 +871,14 @@ Wide standalone page without docs sidebar.
       expect(navMatch?.[0]).toContain('Guides')
       expect(navMatch?.[0]).toContain('Reference')
       expect(navMatch?.[0]).not.toContain('GitHub')
-      expect(footer).toContain('p-locale-trigger')
-      expect(footer).toContain('data-placement="top"')
+      expect(footer).toContain('Guides')
+      expect(footer).toContain('Reference')
+      expect(footer).toContain('Resources')
+      expect(footer).toContain('© 2026 Ekesti')
+      expect(footer).not.toContain('p-locale-trigger')
+      expect(html).not.toContain('href="/zh-Hans')
+      expect(html).not.toContain('hreflang="zh-Hans"')
+      expect(html).not.toContain('bp-diag')
     }
   }, 45_000)
 })

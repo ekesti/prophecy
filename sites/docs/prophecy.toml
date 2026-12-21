@@ -5,15 +5,11 @@ prophecy = 1
 id = "prophecy-docs"
 logo = { svg = "/ekesti.svg", tint = "currentColor" }
 title = "Prophecy"
-description = { en = "Zero-code Comark documentation powered by Prophecy.", zh-Hans = "由 Prophecy 驱动的零代码 Comark 文档站。" }
+description = "Zero-code Comark documentation and static site framework powered by TOML, SvelteKit, and Bun."
 
 [[site.social]]
 label = "Ekesti"
 href = "https://ekesti.com"
-
-[i18n]
-default = "en"
-locales = ["en", "zh-Hans"]
 
 [[nav]]
 to = "guides"
@@ -39,5 +35,36 @@ label = "v0.2"
 current = true
 
 [[versions]]
-label = { en = "Spec v1", zh-Hans = "规范 v1" }
+label = "Spec v1"
 url = "https://github.com/ekesti/prophecy/tree/main/packages/prophecy"
+
+[footer]
+note = "© 2026 Ekesti · Published under AGPL-3.0-only."
+
+[[footer.groups]]
+title = "Guides"
+links = [
+  { label = "Getting Started", to = "/guides" },
+  { label = "Authoring & Comark", to = "/guides/authoring" },
+  { label = "Structure & i18n", to = "/guides/structure" },
+  { label = "Theming & Brands", to = "/guides/theming" },
+  { label = "Plugins & Slots", to = "/guides/plugins" },
+  { label = "Search, SEO & AI", to = "/guides/seo-and-ai" },
+]
+
+[[footer.groups]]
+title = "Reference"
+links = [
+  { label = "Configuration & CLI", to = "/reference" },
+  { label = "Built-in Components", to = "/reference/components" },
+  { label = "Blueprint Diagrams", to = "/reference/blueprint" },
+]
+
+[[footer.groups]]
+title = "Resources"
+links = [
+  { label = "GitHub Repository", to = "https://github.com/ekesti/prophecy" },
+  { label = "Releases", to = "https://github.com/ekesti/prophecy/releases" },
+  { label = "Issue Tracker", to = "https://github.com/ekesti/prophecy/issues" },
+  { label = "Ekesti", to = "https://ekesti.com" },
+]

@@ -1,6 +1,7 @@
 #:schema ../../../packages/prophecy/schema/collection.schema.json
 preset = "docs"
-title = { en = "Reference", zh-Hans = "参考" }
+title = "Reference"
+last_updated = true
 
 [order]
 "." = ["components", "blueprint"]

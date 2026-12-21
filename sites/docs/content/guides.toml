@@ -1,6 +1,15 @@
 #:schema ../../../packages/prophecy/schema/collection.schema.json
 preset = "docs"
-title = { en = "Guides", zh-Hans = "指南" }
+title = "Guides"
+last_updated = true
 
 [order]
-"." = ["authoring", "i18n"]
+"." = [
+  "---Fundamentals---",
+  "authoring",
+  "structure",
+  "---Customization & Production---",
+  "theming",
+  "plugins",
+  "seo-and-ai",
+]
