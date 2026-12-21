@@ -1439,24 +1439,81 @@ const BLUEPRINT_VARIANT_KV_RE =
   /(?:^|\s)variant=(?:"([^"]+)"|'([^']+)'|([a-zA-Z0-9_-]+))(?=\s|$)/i
 const BLUEPRINT_VARIANT_BARE_RE =
   /(?:^|\s)(draft|sketch|technical|minimal)(?=\s|$)/i
+const BLUEPRINT_THEME_KV_RE =
+  /(?:^|\s)theme=(?:"([^"]+)"|'([^']+)'|([a-zA-Z0-9_-]+))(?=\s|$)/i
+const BLUEPRINT_ACCENT_KV_RE =
+  /(?:^|\s)accent=(?:"([^"]+)"|'([^']+)'|([^\s"']+))(?=\s|$)/i
 
-function blueprint_variant_from_meta(meta: string): string | undefined {
-  const kv = BLUEPRINT_VARIANT_KV_RE.exec(meta)
-  const kv_value = kv?.slice(1, 4).find(Boolean)
+function normalize_meta_value(value: string, lowercase: boolean): string {
+  const trimmed = value.trim()
 
-  if (kv_value) return kv_value.toLowerCase()
-  return BLUEPRINT_VARIANT_BARE_RE.exec(meta)?.[1]?.toLowerCase()
+  return lowercase ? trimmed.toLowerCase() : trimmed
+}
+
+function blueprint_kv_from_meta(
+  meta: string,
+  pattern: RegExp,
+  lowercase: boolean,
+): string | undefined {
+  const value = pattern.exec(meta)?.slice(1, 4).find(Boolean)
+
+  return value ? normalize_meta_value(value, lowercase) : undefined
+}
+
+function blueprint_fence_option(
+  attrs: Record<string, unknown>,
+  key: string,
+  pattern: RegExp,
+  lowercase: boolean,
+): string | undefined {
+  const direct = attrs[key]
+
+  if (typeof direct === 'string' && direct.trim()) {
+    return normalize_meta_value(direct, lowercase)
+  }
+  return typeof attrs.meta === 'string'
+    ? blueprint_kv_from_meta(attrs.meta, pattern, lowercase)
+    : undefined
 }
 
 function blueprint_fence_variant(
   attrs: Record<string, unknown>,
 ): string | undefined {
-  if (typeof attrs.variant === 'string' && attrs.variant.trim()) {
-    return attrs.variant.trim().toLowerCase()
-  }
-  return typeof attrs.meta === 'string'
-    ? blueprint_variant_from_meta(attrs.meta)
-    : undefined
+  const explicit = blueprint_fence_option(
+    attrs,
+    'variant',
+    BLUEPRINT_VARIANT_KV_RE,
+    true,
+  )
+
+  if (explicit) return explicit
+  if (typeof attrs.meta !== 'string') return undefined
+  return BLUEPRINT_VARIANT_BARE_RE.exec(attrs.meta)?.[1]?.toLowerCase()
+}
+
+function blueprint_fence_attrs(
+  source: string,
+  attrs: Record<string, unknown>,
+): Record<string, unknown> {
+  const variant = blueprint_fence_variant(attrs)
+  const theme = blueprint_fence_option(
+    attrs,
+    'theme',
+    BLUEPRINT_THEME_KV_RE,
+    true,
+  )
+  const accent = blueprint_fence_option(
+    attrs,
+    'accent',
+    BLUEPRINT_ACCENT_KV_RE,
+    false,
+  )
+  const next: Record<string, unknown> = { source }
+
+  if (variant) next.variant = variant
+  if (theme) next.theme = theme
+  if (accent) next.accent = accent
+  return next
 }
 
 function transform_blueprint_pre(el: _Element): void {
@@ -1467,17 +1524,18 @@ function transform_blueprint_pre(el: _Element): void {
   const lang = pre_language(attrs)
 
   if (!BLUEPRINT_LANGS.has(lang)) return
-  const variant = blueprint_fence_variant(attrs)
-  const next_attrs: Record<string, unknown> = variant
-    ? { source: found.raw, variant }
-    : { source: found.raw }
-
-  el.splice(0, el.length, 'blueprint', next_attrs)
+  el.splice(
+    0,
+    el.length,
+    'blueprint',
+    blueprint_fence_attrs(found.raw, attrs),
+  )
 }
 
 /**
  * Comark post-plugin that transforms fenced `blueprint` and `bp` code
- * blocks into `blueprint` component nodes with `{ source, variant? }`.
+ * blocks into `blueprint` component nodes with `{ source, variant?, theme?,
+ * accent? }`.
  */
 export function blueprint_blocks() {
   return defineComarkPlugin(() => ({

@@ -1069,7 +1069,7 @@ describe('forge helpers', () => {
     expect(doc.document.meta.customMarker).toBe('wired')
   })
 
-  it('transforms fenced blueprint and bp blocks into blueprint component nodes with optional variant meta', async () => {
+  it('transforms fenced blueprint and bp blocks into blueprint component nodes with optional variant, theme, and accent meta', async () => {
     const md = [
       '```blueprint',
       'row {',
@@ -1079,16 +1079,20 @@ describe('forge helpers', () => {
       'a -> b',
       '```',
       '',
-      '```blueprint sketch',
+      '```blueprint sketch theme=nord',
       'row { x: box "Sketch" }',
       '```',
       '',
-      '```blueprint variant=technical',
+      '```blueprint variant=technical theme="tokyo-night" accent="#975172"',
       'row { y: box "Tech" }',
       '```',
       '',
-      '```bp variant="minimal"',
+      '```bp variant="minimal" accent=cyan',
       'row { z: box "Min" }',
+      '```',
+      '',
+      '```blueprint theme=catppuccin',
+      'row { t: box "Theme" }',
       '```',
       '',
       '```ts',
@@ -1104,22 +1108,32 @@ describe('forge helpers', () => {
     const blueprints = find_elements(parsed.document.nodes, 'blueprint')
     const pres = find_elements(parsed.document.nodes, 'pre')
 
-    expect(blueprints).toHaveLength(4)
+    expect(blueprints).toHaveLength(5)
     expect(pres).toHaveLength(1)
-    expect(blueprints[0]?.[1]).toEqual({
-      source: 'row {\n  a: box "Alpha"\n  b: box "Beta"\n}\na -> b',
-    })
-    expect(blueprints[1]?.[1]).toEqual({
-      source: 'row { x: box "Sketch" }',
-      variant: 'sketch',
-    })
-    expect(blueprints[2]?.[1]).toEqual({
-      source: 'row { y: box "Tech" }',
-      variant: 'technical',
-    })
-    expect(blueprints[3]?.[1]).toEqual({
-      source: 'row { z: box "Min" }',
-      variant: 'minimal',
-    })
+    expect(blueprints.map(([, attrs]) => attrs)).toEqual([
+      {
+        source: 'row {\n  a: box "Alpha"\n  b: box "Beta"\n}\na -> b',
+      },
+      {
+        source: 'row { x: box "Sketch" }',
+        variant: 'sketch',
+        theme: 'nord',
+      },
+      {
+        source: 'row { y: box "Tech" }',
+        variant: 'technical',
+        theme: 'tokyo-night',
+        accent: '#975172',
+      },
+      {
+        source: 'row { z: box "Min" }',
+        variant: 'minimal',
+        accent: 'cyan',
+      },
+      {
+        source: 'row { t: box "Theme" }',
+        theme: 'catppuccin',
+      },
+    ])
   })
 })

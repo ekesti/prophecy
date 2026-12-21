@@ -28,6 +28,8 @@ dir = "sites/docs"
 
 [theme]
 scheme = "auto"
+accent = "#975172"
+accent_dark = "#C88DA5"
 
 [vars]
 version = "0.2.0"

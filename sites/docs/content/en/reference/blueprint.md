@@ -19,12 +19,12 @@ title "Request Lifecycle"
 variant draft
 
 row gap=2 align=center {
-  client: box "Client" tone=info href="/reference/components" detail="Browser or CLI issuing TLS 1.3 requests"
+  client: box "Client" color=blue href="/reference/components" detail="Browser or CLI issuing TLS 1.3 requests"
   group edge "Edge Layer" badge="TLS" {
     auto dir=tb gap=1 {
       waf: box "WAF" detail="Rate limits and signature filtering"
-      cdn: box "CDN" detail="Edge cache for static & ISR responses"
-      auth: box "Auth" tone=ok detail="Verifies JWT bearer tokens"
+      cdn: box "CDN" color=cyan detail="Edge cache for static & ISR responses"
+      auth: box "Auth" color=green detail="Verifies JWT bearer tokens"
       waf -> cdn
       cdn -> auth
     }
@@ -109,16 +109,16 @@ title "Request Latency Budget (ms)"
 
 lanes ticks=[0, 20, 40, 60, 80, 100] {
   lane "Client" {
-    dns: bar "DNS" from=0 to=15 detail="Recursive resolver lookup"
-    tls: bar "TLS" from=15 to=35 detail="TLS 1.3 1-RTT handshake"
+    dns: bar "DNS" from=0 to=15 color=cyan detail="Recursive resolver lookup"
+    tls: bar "TLS" from=15 to=35 color=blue detail="TLS 1.3 1-RTT handshake"
   }
   lane "Edge" {
-    auth: bar "JWT" from=35 to=48 detail="Ed25519 JWT signature check"
-    route: bar "Proxy" from=48 to=62 detail="Upstream connection pool"
+    auth: bar "JWT" from=35 to=48 color=green detail="Ed25519 JWT signature check"
+    route: bar "Proxy" from=48 to=62 color=yellow detail="Upstream connection pool"
   }
   lane "Origin" {
     exec: bar "Execute" from=62 to=85 accent detail="Handler + Postgres query"
-    flush: bar "Stream" from=85 to=100 detail="Chunked response flush"
+    flush: bar "Stream" from=85 to=100 color="#7c6f9f" detail="Chunked response flush"
   }
 }
 ```
@@ -152,9 +152,9 @@ proxy -> traces "OTLP" layer=telemetry
 svc -> metrics "scrape" layer=telemetry
 ```
 
-## 6. Style Variants Gallery
+## 6. Style Variants & Color Themes
 
-Pass a variant directly on the opening code fence — either bare (` ```blueprint sketch `) or key-value (` ```blueprint variant=technical `) — or via the `variant` directive inside the DSL. Below is the same schematic rendered in **`sketch`**, **`technical`**, and **`minimal`**.
+Pass a variant directly on the opening code fence — either bare (` ```blueprint sketch `) or key-value (` ```blueprint variant=technical `) — or via the `variant` directive inside the DSL. You can also switch between 8 built-in ANSI color themes (`cosmofi`, `catppuccin`, `tokyo-night`, `nord`, `gruvbox`, `rose-pine`, `dracula`, `solarized`) using `theme=<name>` on the fence or `theme <name>` inside the DSL. Below is the same schematic rendered in **`sketch`**, **`technical`**, **`minimal`**, and alternate color themes.
 
 ### Sketch (Hand-Drawn)
 
@@ -208,6 +208,37 @@ edit -> sync "ops"
 sync -> disk "snapshot"
 ```
 
+### Built-In ANSI Themes (`catppuccin` & `nord`)
+
+Diagrams default to the adaptive **Cosmofi** palette (Daybreak light / Starfield dark). Override the palette per diagram on the fence (` ```blueprint theme=catppuccin `) or inside the DSL (`theme nord`), combining standard ANSI names (`blue`, `cyan`, `green`, `yellow`, `red`, `magenta`, `accent`) with custom CSS colors:
+
+```blueprint theme=catppuccin
+title "Edge Sync — Catppuccin Theme"
+
+row gap=2 align=center {
+  client: box "Editor" color=blue detail="Local CRDT document state"
+  relay: box "Sync Relay" accent detail="Broadcasts delta frames"
+  store: store "Snapshot" fill=hatch color=green detail="Compacted checkpoint store"
+}
+
+client -> relay "deltas" color=cyan
+relay -> store "commit" color=magenta
+```
+
+```blueprint
+title "Edge Sync — Nord Theme"
+theme nord
+
+row gap=2 align=center {
+  client: box "Editor" color=blue detail="Local CRDT document state"
+  relay: box "Sync Relay" accent detail="Broadcasts delta frames"
+  store: store "Snapshot" fill=hatch color=green detail="Compacted checkpoint store"
+}
+
+client -> relay "deltas" color=cyan
+relay -> store "commit" color=yellow
+```
+
 ## 7. Sequence Diagram (Lifelines, Self-Calls & `alt`/`else` Frames)
 
 First-class `sequence` containers lay out horizontal `participant` lifelines, chronological messages, self-calls, dashed replies, and combined `alt` / `else` / `loop` / `opt` fragment frames — with full hover, click-to-pin tracing, and inspector support.
@@ -216,11 +247,11 @@ First-class `sequence` containers lay out horizontal `participant` lifelines, ch
 title "Frame Render Pipeline"
 
 sequence {
-  os: participant "OS / VSync" tone=info detail="Delivers input events and display refresh ticks"
-  l1: participant "L1 Surface" tone=accent detail="Compositor runtime driving springs and damage rects"
-  l2: participant "L2 ui.Root" tone=ok detail="Retained UI arena and fine-grained reactive scopes"
-  rdg: participant "RDG Compiler" tone=warn detail="Render dependency graph pass compiler"
-  gpu: participant "GPU Backend" detail="Metal / Vulkan / D3D12 / Software command encoder"
+  os: participant "OS / VSync" color=cyan detail="Delivers input events and display refresh ticks"
+  l1: participant "L1 Surface" color=accent detail="Compositor runtime driving springs and damage rects"
+  l2: participant "L2 ui.Root" color=green detail="Retained UI arena and fine-grained reactive scopes"
+  rdg: participant "RDG Compiler" color=yellow detail="Render dependency graph pass compiler"
+  gpu: participant "GPU Backend" color=blue detail="Metal / Vulkan / D3D12 / Software command encoder"
 
   os -> l1 "SurfaceEvent"
   alt "L1-only interaction" {
@@ -242,29 +273,29 @@ sequence {
 }
 ```
 
-## 8. State Machine (Smooth Curves, Self-Loop & Semantic Tones)
+## 8. State Machine (Smooth Curves, Self-Loop & ANSI Colors)
 
-Combine `start` / `end` state markers, `curve=smooth` cubic Bézier edges, automatic self-loops, and semantic `tone` tokens (`info`, `ok`, `warn`, `danger`) to model lifecycle and failover state machines.
+Combine `start` / `end` state markers, `curve=smooth` cubic Bézier edges, automatic self-loops, and ANSI `color` tokens (`blue`, `green`, `yellow`, `red`, `magenta`, `cyan`, `accent`) — or any custom CSS color — to model lifecycle and failover state machines.
 
 ```blueprint
 title "GPU Backend Fallback"
 
 auto dir=lr gap=3 {
   init: start
-  startup: box "StartupGPU" tone=info detail="Initializes hardware graphics adapter"
-  active: box "ActiveGPU" tone=ok badge="HW" detail="Steady-state hardware frame presentation"
-  retry: box "SingleGPURetry" tone=warn detail="One-shot device recreation after ErrDeviceLost"
-  sw: box "Software" tone=danger badge="SW" detail="Permanent deterministic CPU fallback renderer"
+  startup: box "StartupGPU" color=blue detail="Initializes hardware graphics adapter"
+  active: box "ActiveGPU" color=green badge="HW" detail="Steady-state hardware frame presentation"
+  retry: box "SingleGPURetry" color=yellow detail="One-shot device recreation after ErrDeviceLost"
+  sw: box "Software" color=red badge="SW" detail="Permanent deterministic CPU fallback renderer"
   done: end
 
   init -> startup curve=smooth
-  startup -> active "Init OK" curve=smooth tone=ok
-  startup -> sw "Init failed" curve=smooth tone=danger
-  active -> active "Present" curve=smooth tone=ok
-  active -> retry "ErrDeviceLost" curve=smooth tone=warn
-  retry -> active "Recreate OK" curve=smooth tone=ok
-  active -> sw "Early error" curve=smooth tone=danger
-  retry -> sw "Retry failed" curve=smooth tone=danger
+  startup -> active "Init OK" curve=smooth color=green
+  startup -> sw "Init failed" curve=smooth color=red
+  active -> active "Present" curve=smooth color=green
+  active -> retry "ErrDeviceLost" curve=smooth color=yellow
+  retry -> active "Recreate OK" curve=smooth color=green
+  active -> sw "Early error" curve=smooth color=red
+  retry -> sw "Retry failed" curve=smooth color=red
   sw -> done curve=smooth
 }
 ```
@@ -277,16 +308,16 @@ Model binary wire headers with proportional bitfield cells (`packet`) and relati
 title "Wire Frame & GPUScene Schema"
 
 col gap=2.5 align=center {
-  hdr: packet "ETCHFRM2 Frame Header" fields=["magic:16", "ver:8", "flags:8", "len:32", "crc:32"] tone=accent detail="12-byte framed binary transport header"
+  hdr: packet "ETCHFRM2 Frame Header" fields=["magic:16", "ver:8", "flags:8", "len:32", "crc:32"] color=accent detail="12-byte framed binary transport header"
   row gap=4 align=start {
-    scene: record "GPUScene" tone=info badge="SoA" fields=["draws: u32", "instances: u32", "damage: rect[]", "blur_passes: u16"] detail="Flat Structure-of-Arrays GPU draw table"
-    stats: record "FrameStats" tone=ok badge="120Hz" fields=["compile_ns: u64", "encode_ns: u64", "present_ns: u64", "uploaded: u64"] detail="Per-frame compositor telemetry counters"
+    scene: record "GPUScene" color=blue badge="SoA" fields=["draws: u32", "instances: u32", "damage: rect[]", "blur_passes: u16"] detail="Flat Structure-of-Arrays GPU draw table"
+    stats: record "FrameStats" color=green badge="120Hz" fields=["compile_ns: u64", "encode_ns: u64", "present_ns: u64", "uploaded: u64"] detail="Per-frame compositor telemetry counters"
   }
 }
 
 hdr.s -> scene.n "payload"
-scene.draws -> stats.compile_ns "draw count"
-scene.blur_passes -> stats.uploaded "staged bytes"
+scene.draws -> stats.compile_ns "draw count" color=magenta
+scene.blur_passes -> stats.uploaded "staged bytes" color="#6c8ea4"
 ```
 
 ## 10. Etch-Style 6-Tier Isometric Stack

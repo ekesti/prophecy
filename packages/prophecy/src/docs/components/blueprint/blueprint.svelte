@@ -29,4 +29,8 @@
     --bp-ease: var(--p-ease);
     --bp-radius: var(--p-radius-sm);
   }
+
+  :global(:where(.bp-svg[data-bp-theme]:not([data-bp-theme='cosmofi']))) {
+    --bp-accent: initial;
+  }
 </style>
