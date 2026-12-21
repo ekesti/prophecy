@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'bun:test'
 
-import { load_spec } from '#src/spec/load'
-
+import { load_spec } from '../src/spec/load'
 import { make_site, messages, MINIMAL } from './site'
 
 async function load(files: Record<string, string>) {

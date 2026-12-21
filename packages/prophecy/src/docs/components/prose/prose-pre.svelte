@@ -8,8 +8,7 @@
   import { onDestroy } from 'svelte'
   import type { Snippet } from 'svelte'
 
-  import { createClipboard, scrollFade } from '#src/ui'
-
+  import { createClipboard, scrollFade } from '../../../ui'
   import { docString, getCodeGroupContext, toBool } from '../context'
   import Icon from '../icon.svelte'
   import TabPanels from '../tab-panels.svelte'

@@ -2,8 +2,8 @@ import type { Dirent } from 'node:fs'
 import { access, readdir } from 'node:fs/promises'
 import { join, relative } from 'node:path'
 
-import { error } from '#src/diagnostics'
-import type { Diagnostic } from '#src/diagnostics'
+import { error } from '../diagnostics'
+import type { Diagnostic } from '../diagnostics'
 
 /**
  * Reserved directory name under `content/` (for locale-invariant base data)

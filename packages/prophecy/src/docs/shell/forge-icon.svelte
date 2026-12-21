@@ -10,8 +10,8 @@
   import Mail from '@lucide/svelte/icons/mail'
   import Rss from '@lucide/svelte/icons/rss'
 
-  import { detectForge } from '#src/docs/forge'
-  import { GithubIcon } from '#src/ui'
+  import { GithubIcon } from '../../ui'
+  import { detectForge } from '../forge'
 
   export interface Props {
     readonly icon?: string

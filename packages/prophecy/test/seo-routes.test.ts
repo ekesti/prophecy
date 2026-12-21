@@ -1,9 +1,9 @@
 import { describe, expect, test } from 'bun:test'
 
-import { index_data } from '#src/data/read'
-import { discovery_paths } from '#src/paths'
-import type { Entry, Site } from '#src/resolve'
-import { load_site } from '#src/resolve'
+import { index_data } from '../src/data/read'
+import { discovery_paths } from '../src/paths'
+import type { Entry, Site } from '../src/resolve'
+import { load_site } from '../src/resolve'
 import {
   append_vary_accept,
   build_markdown_pages,
@@ -16,10 +16,9 @@ import {
   render_robots_txt,
   render_rss_feed,
   render_sitemap_xml,
-} from '#src/seo-routes'
-import { frontmatter_schema, spec_schema } from '#src/spec/schema'
-import type { Spec } from '#src/spec/schema'
-
+} from '../src/seo-routes'
+import { frontmatter_schema, spec_schema } from '../src/spec/schema'
+import type { Spec } from '../src/spec/schema'
 import { make_site as make_temp_site } from './site'
 
 function make_spec(overrides: Record<string, unknown> = {}): Spec {

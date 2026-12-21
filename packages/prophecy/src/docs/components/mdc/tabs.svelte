@@ -9,8 +9,7 @@
   import type { Snippet } from 'svelte'
   import { prefersReducedMotion } from 'svelte/motion'
 
-  import { scrollFade } from '#src/ui'
-
+  import { scrollFade } from '../../../ui'
   import {
     makeTabRegistrar,
     nextTabIndex,

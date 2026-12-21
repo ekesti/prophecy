@@ -4,24 +4,27 @@ import { join } from 'node:path'
 
 import { compile } from 'svelte/compiler'
 
-import { createClipboard, writeClipboard } from '#src/ui/clipboard'
-import type { ClipboardHost } from '#src/ui/clipboard'
+import { createClipboard, writeClipboard } from '../src/ui/clipboard'
+import type { ClipboardHost } from '../src/ui/clipboard'
 import {
   createFocusRestorer,
   getFocusable,
   lockBodyScroll,
   trapFocus,
-} from '#src/ui/focus-trap'
+} from '../src/ui/focus-trap'
 import type {
   FocusableElement,
   FocusContainer,
   FocusKeyEvent,
   FocusStyleLike,
   FocusTrapHost,
-} from '#src/ui/focus-trap'
-import { computeScrollFade, scrollFade } from '#src/ui/scroll-fade'
-import type { ScrollFadeElement, ScrollFadeHost } from '#src/ui/scroll-fade'
-import { escapeJsonLd, jsonLdScriptTag } from '#src/ui/seo-head'
+} from '../src/ui/focus-trap'
+import { computeScrollFade, scrollFade } from '../src/ui/scroll-fade'
+import type {
+  ScrollFadeElement,
+  ScrollFadeHost,
+} from '../src/ui/scroll-fade'
+import { escapeJsonLd, jsonLdScriptTag } from '../src/ui/seo-head'
 
 const UI_DIR = join(import.meta.dir, '../src/ui')
 

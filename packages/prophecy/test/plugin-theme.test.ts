@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'bun:test'
 import { join } from 'node:path'
 
-import { check_content } from '#src/commands/check-content'
-import { is_app_override } from '#src/engine/workspace'
-import { load_site, resolve_site } from '#src/resolve'
+import { check_content } from '../src/commands/check-content'
+import { is_app_override } from '../src/engine/workspace'
+import { load_site, resolve_site } from '../src/resolve'
 import {
   prophecy,
   serializePluginsClient,
@@ -16,8 +16,7 @@ import {
   VIRTUAL_PLUGINS_SERVER_ID,
   VIRTUAL_SLOTS_ID,
   VIRTUAL_THEME_ID,
-} from '#src/vite'
-
+} from '../src/vite'
 import { make_site, MINIMAL } from './site'
 
 const MOCK_BRAND_SPECIFIER = './vendor/acme-brand/index.ts'

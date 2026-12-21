@@ -2,31 +2,30 @@ import { describe, expect, it } from 'bun:test'
 
 import { z } from 'zod'
 
-import { check_data_refs, collect_site_data } from '#src/data/collect'
-import { data } from '#src/data/define'
+import { check_data_refs, collect_site_data } from '../src/data/collect'
+import { data } from '../src/data/define'
 import {
   data_coverage,
   deep_merge,
   find_data,
   require_data,
-} from '#src/data/resolve'
-import { delocalize_path, locale_of } from '#src/i18n'
-import { resolve_site } from '#src/resolve'
-import { lookup_string, with_runtime } from '#src/runtime'
+} from '../src/data/resolve'
+import { delocalize_path, locale_of } from '../src/i18n'
+import { resolve_site } from '../src/resolve'
+import { lookup_string, with_runtime } from '../src/runtime'
 import {
   check_strings,
   collect_site_strings,
   extract_strings_from_source,
   string_coverage,
-} from '#src/strings/collect'
-import { format_template, strings } from '#src/strings/define'
+} from '../src/strings/collect'
+import { format_template, strings } from '../src/strings/define'
 import {
   extractStrings,
   prophecy,
   serializeSite,
   VIRTUAL_STRINGS_ID,
-} from '#src/vite'
-
+} from '../src/vite'
 import { make_site, messages, MINIMAL, MULTI } from './site'
 
 async function resolve(files: Record<string, string>) {

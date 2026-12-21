@@ -8,8 +8,7 @@
   import ArrowRight from '@lucide/svelte/icons/arrow-right'
   import X from '@lucide/svelte/icons/x'
 
-  import { docsStrings } from '#src/docs/strings'
-
+  import { docsStrings } from '../strings'
   import { BANNER_STORAGE_PREFIX, linkAttrs } from './helpers'
   import type { DocsBannerConfig } from './helpers'
 

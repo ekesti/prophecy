@@ -1,6 +1,6 @@
-import { delocalize_path, locale_chain, path_of } from '#src/i18n'
-import type { I18nSpec, Path } from '#src/i18n'
-import type { Site } from '#src/resolve'
+import { delocalize_path, locale_chain, path_of } from './i18n'
+import type { I18nSpec, Path } from './i18n'
+import type { Site } from './resolve'
 
 /**
  * Well-known Svelte context symbol used to share server-loaded plugin page

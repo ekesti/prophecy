@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'bun:test'
 
-import { build_tree } from '#src/content/tree'
-import type { NavNode } from '#src/content/tree'
-import { resolve_site } from '#src/resolve'
-
+import { build_tree } from '../src/content/tree'
+import type { NavNode } from '../src/content/tree'
+import { resolve_site } from '../src/resolve'
 import { make_site, messages, MINIMAL } from './site'
 
 function names(node: NavNode): unknown[] {

@@ -1,6 +1,6 @@
 import { getContext, setContext } from 'svelte'
 
-import type { TocItem } from '#src/docs/markdown'
+import type { TocItem } from '../markdown'
 
 export interface TocContext {
   readonly items: readonly TocItem[]

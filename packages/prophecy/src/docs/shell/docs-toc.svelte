@@ -8,10 +8,9 @@
   import ChevronRight from '@lucide/svelte/icons/chevron-right'
   import { prefersReducedMotion } from 'svelte/motion'
 
-  import type { TocItem } from '#src/docs/markdown'
-  import { docsStrings } from '#src/docs/strings'
-  import type { ProphecySlots } from '#src/plugin'
-
+  import type { ProphecySlots } from '../../plugin'
+  import type { TocItem } from '../markdown'
+  import { docsStrings } from '../strings'
   import { resolveSlotComponent, scrollReveal } from './helpers'
 
   export interface Props {

@@ -11,18 +11,17 @@ import {
 } from 'node:fs/promises'
 import { join } from 'node:path'
 
-import { ensure_kit_link, resolve_adapter } from '#src/engine/adapter'
+import { ensure_kit_link, resolve_adapter } from '../src/engine/adapter'
 import {
   build_kit_config,
   resolve_vite_config,
   run_build,
-} from '#src/engine/run'
+} from '../src/engine/run'
 import {
   prepare_workspace,
   sync_workspace_file,
   workspace_files,
-} from '#src/engine/workspace'
-
+} from '../src/engine/workspace'
 import { make_site } from './site'
 
 describe('prophecy engine', () => {

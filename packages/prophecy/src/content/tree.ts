@@ -1,9 +1,9 @@
-import { parse_segment } from '#src/content/entry'
-import type { Segment } from '#src/content/entry'
-import { error, warn } from '#src/diagnostics'
-import type { Diagnostic } from '#src/diagnostics'
-import type { CollectionSpec } from '#src/spec/schema'
-import type { CollectionSource } from '#src/spec/validate'
+import { error, warn } from '../diagnostics'
+import type { Diagnostic } from '../diagnostics'
+import type { CollectionSpec } from '../spec/schema'
+import type { CollectionSource } from '../spec/validate'
+import { parse_segment } from './entry'
+import type { Segment } from './entry'
 
 /**
  * A page or folder in a collection's navigation, already ordered.

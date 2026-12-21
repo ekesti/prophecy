@@ -1,22 +1,21 @@
 import { describe, expect, it } from 'bun:test'
 import { fileURLToPath } from 'node:url'
 
-import { build_search_index } from '#src/docs/search'
+import { build_search_index } from '../src/docs/search'
 import {
   create_search_index,
   damerau_levenshtein,
   search_docs,
-} from '#src/docs/search-client'
-import { docsStrings } from '#src/docs/strings'
-import { load_site } from '#src/resolve'
-import { collect_site_strings } from '#src/strings/collect'
+} from '../src/docs/search-client'
+import { docsStrings } from '../src/docs/strings'
+import { load_site } from '../src/resolve'
+import { collect_site_strings } from '../src/strings/collect'
 import {
   prophecy,
   VIRTUAL_COMPONENTS_ID,
   VIRTUAL_SEARCH_ID,
   VIRTUAL_SEARCH_PREFIX,
-} from '#src/vite'
-
+} from '../src/vite'
 import { make_site, MINIMAL } from './site'
 
 const DOCS_SITE_FILES: Record<string, string> = {

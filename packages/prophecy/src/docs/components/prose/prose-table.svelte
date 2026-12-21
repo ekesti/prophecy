@@ -6,7 +6,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte'
 
-  import { scrollFade } from '#src/ui'
+  import { scrollFade } from '../../../ui'
 
   export interface Props {
     readonly class?: string

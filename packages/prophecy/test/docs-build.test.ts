@@ -7,9 +7,8 @@ import {
   escapeCssUrl,
   sanitizeFontFamily,
   serializeHeadScript,
-} from '#src/docs/shell/helpers'
-import { run_build } from '#src/engine/run'
-
+} from '../src/docs/shell/helpers'
+import { run_build } from '../src/engine/run'
 import { make_site } from './site'
 
 const SITES_DOCS_DIR = join(import.meta.dir, '../../../sites/docs')

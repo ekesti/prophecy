@@ -5,8 +5,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte'
 
-  import { isExternalHref } from '#src/docs/shell/helpers'
-
+  import { isExternalHref } from '../../shell/helpers'
   import Icon from '../icon.svelte'
   import Badge from './badge.svelte'
 

@@ -5,12 +5,11 @@
   wide editorial pages, benchmarks, showcases, changelogs, or custom prose.
 -->
 <script lang="ts">
-  import '#src/docs/styles/prose.css'
+  import '../styles/prose.css'
   import { setContext } from 'svelte'
   import type { Snippet } from 'svelte'
 
-  import type { ProphecySlots } from '#src/plugin'
-
+  import type { ProphecySlots } from '../../plugin'
   import { resolveSlotComponent } from './helpers'
   import PageScrollbar from './page-scrollbar.svelte'
 

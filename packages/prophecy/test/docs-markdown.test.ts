@@ -6,20 +6,20 @@ import { join } from 'node:path'
 import { defineComarkPlugin } from 'comark'
 import type { MarkdownDocument } from 'comark'
 
-import { parse_markdown } from '#src/content/markdown'
+import { parse_markdown } from '../src/content/markdown'
 import {
   detectForge,
   forgeBlobUrl,
   forgeEditUrl,
   forgeLabel,
-} from '#src/docs/forge'
+} from '../src/docs/forge'
 import {
   github_slugify,
   parse_doc_markdown,
   preprocess_markdown,
   validate_mermaid,
-} from '#src/docs/markdown'
-import type { I18nSpec } from '#src/i18n'
+} from '../src/docs/markdown'
+import type { I18nSpec } from '../src/i18n'
 
 const EN_ONLY: I18nSpec = { default: 'en', locales: ['en'], fallback: {} }
 const MULTI_I18N: I18nSpec = {

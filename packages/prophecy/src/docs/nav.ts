@@ -1,17 +1,17 @@
 import { posix } from 'node:path'
 
-import { build_tree, is_order_divider } from '#src/content/tree'
-import type { NavNode } from '#src/content/tree'
-import { forgeEditUrl } from '#src/docs/forge'
-import { localize, path_of } from '#src/i18n'
-import type { Path } from '#src/i18n'
-import { find_entry } from '#src/resolve'
-import type { Collection, Entry, Site } from '#src/resolve'
-import { docs_collection_schema } from '#src/spec/schema'
+import { build_tree, is_order_divider } from '../content/tree'
+import type { NavNode } from '../content/tree'
+import { localize, path_of } from '../i18n'
+import type { Path } from '../i18n'
+import { find_entry } from '../resolve'
+import type { Collection, Entry, Site } from '../resolve'
+import { docs_collection_schema } from '../spec/schema'
 import type {
   DocsCollectionOptions,
   DocsGroupOptions,
-} from '#src/spec/schema'
+} from '../spec/schema'
+import { forgeEditUrl } from './forge'
 
 export interface DocsNavNode {
   readonly name: string

@@ -6,10 +6,9 @@
   language switcher and repository links.
 -->
 <script lang="ts">
-  import '#src/ui/chrome.css'
-  import '#src/docs/styles/tokens.css'
-  import { docsStrings } from '#src/docs/strings'
-
+  import '../../ui/chrome.css'
+  import '../styles/tokens.css'
+  import { docsStrings } from '../strings'
   import ForgeIcon from './forge-icon.svelte'
   import { linkAttrs, repoLabel } from './helpers'
   import type {

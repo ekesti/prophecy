@@ -4,7 +4,7 @@
   Defaults to system fonts; sites override via `theme.fonts` or `--p-user-font-*`.
 -->
 <script lang="ts">
-  import '#src/docs/styles/prose.css'
+  import '../styles/prose.css'
   import { resolve } from '$app/paths'
   import { page } from '$app/state'
   import Check from '@lucide/svelte/icons/check'
@@ -15,13 +15,12 @@
   import { setContext } from 'svelte'
   import type { Snippet } from 'svelte'
 
-  import { setTocContext } from '#src/docs/components/toc-context'
-  import type { TocItem } from '#src/docs/markdown'
-  import type { DocsPageMeta } from '#src/docs/nav'
-  import { docsStrings } from '#src/docs/strings'
-  import type { ProphecySlots } from '#src/plugin'
-  import { createClipboard, Dropdown } from '#src/ui'
-
+  import type { ProphecySlots } from '../../plugin'
+  import { createClipboard, Dropdown } from '../../ui'
+  import { setTocContext } from '../components/toc-context'
+  import type { TocItem } from '../markdown'
+  import type { DocsPageMeta } from '../nav'
+  import { docsStrings } from '../strings'
   import DocsBreadcrumbs from './docs-breadcrumbs.svelte'
   import DocsPagination from './docs-pagination.svelte'
   import DocsSidebar from './docs-sidebar.svelte'

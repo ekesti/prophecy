@@ -8,8 +8,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte'
 
-  import { linkAttrs } from '#src/docs/shell/helpers'
-
+  import { linkAttrs } from '../../shell/helpers'
   import Icon from '../icon.svelte'
   import type { Action } from './types'
 

@@ -1,6 +1,6 @@
 import { getContext, setContext, untrack } from 'svelte'
 
-import { resolve_string } from '#src/runtime'
+import { resolve_string } from '../../runtime'
 
 export type CalloutType =
   | 'note'

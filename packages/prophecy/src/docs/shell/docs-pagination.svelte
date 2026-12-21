@@ -2,8 +2,8 @@
   import ArrowLeft from '@lucide/svelte/icons/arrow-left'
   import ArrowRight from '@lucide/svelte/icons/arrow-right'
 
-  import type { DocsPageLink } from '#src/docs/nav'
-  import { docsStrings } from '#src/docs/strings'
+  import type { DocsPageLink } from '../nav'
+  import { docsStrings } from '../strings'
 
   export interface Props {
     readonly prev?: DocsPageLink

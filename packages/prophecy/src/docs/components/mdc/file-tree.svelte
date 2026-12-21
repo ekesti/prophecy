@@ -69,8 +69,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte'
 
-  import { scrollFade } from '#src/ui'
-
+  import { scrollFade } from '../../../ui'
   import Icon from '../icon.svelte'
 
   export interface Props {

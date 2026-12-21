@@ -1,4 +1,4 @@
-import type { Path } from '#src/i18n'
+import type { Path } from '../i18n'
 
 export interface SearchSection {
   readonly id: string

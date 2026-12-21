@@ -6,10 +6,9 @@
   import Check from '@lucide/svelte/icons/check'
   import ExternalLink from '@lucide/svelte/icons/external-link'
 
-  import type { DocsVersionLink } from '#src/docs/nav'
-  import { docsStrings } from '#src/docs/strings'
-  import { Dropdown } from '#src/ui'
-
+  import { Dropdown } from '../../ui'
+  import type { DocsVersionLink } from '../nav'
+  import { docsStrings } from '../strings'
   import { isExternalHref } from './helpers'
 
   export interface Props {

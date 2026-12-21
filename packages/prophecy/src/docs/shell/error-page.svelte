@@ -4,15 +4,14 @@
   or standalone when a site has no custom `+error.svelte`.
 -->
 <script lang="ts">
-  import '#src/ui/chrome.css'
-  import '#src/docs/styles/tokens.css'
+  import '../../ui/chrome.css'
+  import '../styles/tokens.css'
   import ArrowLeft from '@lucide/svelte/icons/arrow-left'
   import ArrowUpRight from '@lucide/svelte/icons/arrow-up-right'
   import Search from '@lucide/svelte/icons/search'
 
-  import type { NavSection } from '#src/docs/nav'
-  import { docsStrings } from '#src/docs/strings'
-
+  import type { NavSection } from '../nav'
+  import { docsStrings } from '../strings'
   import { isExternalHref, linkAttrs } from './helpers'
 
   export interface Props {

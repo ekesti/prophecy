@@ -8,8 +8,7 @@
   import { onDestroy } from 'svelte'
   import type { Snippet } from 'svelte'
 
-  import { createClipboard } from '#src/ui'
-
+  import { createClipboard } from '../../../ui'
   import { docString } from '../context'
   import Icon from '../icon.svelte'
 

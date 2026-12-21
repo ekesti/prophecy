@@ -5,11 +5,10 @@
   `::shot`, `::directory`) one after another, inside the site's frame.
 -->
 <script lang="ts">
-  import '#src/docs/styles/prose.css'
+  import '../styles/prose.css'
   import type { Snippet } from 'svelte'
 
-  import type { ProphecySlots } from '#src/plugin'
-
+  import type { ProphecySlots } from '../../plugin'
   import { resolveSlotComponent } from './helpers'
   import PageScrollbar from './page-scrollbar.svelte'
 

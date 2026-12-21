@@ -1,11 +1,5 @@
-import type {
-  DocsBannerConfig,
-  DocsFooterConfig,
-  DocsSocialLink,
-} from '#src/docs/shell/helpers'
-import { localize, path_of } from '#src/i18n'
-import type { Site } from '#src/resolve'
-
+import { localize, path_of } from '../i18n'
+import type { Site } from '../resolve'
 import {
   build_docs_tree,
   collection_title,
@@ -13,6 +7,11 @@ import {
   humanize_slug,
 } from './nav'
 import type { NavSection } from './nav'
+import type {
+  DocsBannerConfig,
+  DocsFooterConfig,
+  DocsSocialLink,
+} from './shell/helpers'
 
 type _NavItem = Site['spec']['nav'][number]
 

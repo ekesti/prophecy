@@ -1,7 +1,7 @@
 import { cmd } from 'vertin'
 
-import { run_preview } from '#src/engine/run'
-import { project, server } from '#src/options'
+import { run_preview } from '../engine/run'
+import { project, server } from '../options'
 
 export const preview = cmd(
   {

@@ -20,11 +20,11 @@ import { kindName, splitLines, TokenKind } from 'limn-hl'
 import type { Token } from 'limn-hl'
 import { all } from 'limn-hl/lang'
 
-import { slug_of } from '#src/content/entry'
-import { forgeBlobUrl } from '#src/docs/forge'
-import { render_mermaid_svg } from '#src/docs/mermaid'
-import { path_of } from '#src/i18n'
-import type { I18nSpec } from '#src/i18n'
+import { slug_of } from '../content/entry'
+import { path_of } from '../i18n'
+import type { I18nSpec } from '../i18n'
+import { forgeBlobUrl } from './forge'
+import { render_mermaid_svg } from './mermaid'
 
 export interface TocItem {
   readonly id: string

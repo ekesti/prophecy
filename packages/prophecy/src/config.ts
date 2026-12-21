@@ -7,7 +7,7 @@ import type {
   ProphecyBrandLayer,
   ProphecyPlugin,
   ProphecySlots,
-} from '#src/plugin'
+} from './plugin'
 
 export type KitConfig = Omit<
   NonNullable<Parameters<typeof sveltekit>[0]>,

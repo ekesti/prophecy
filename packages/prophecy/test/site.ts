@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 
-import type { Diagnostic } from '#src/diagnostics'
+import type { Diagnostic } from '../src/diagnostics'
 
 const made: string[] = []
 

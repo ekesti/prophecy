@@ -1,10 +1,10 @@
 import { readFile } from 'node:fs/promises'
 
-import type { NavNode } from '#src/content/tree'
-import { preprocess_markdown } from '#src/docs/markdown'
-import { delocalize_path, locale_of, localize, path_of } from '#src/i18n'
-import type { Entry, Site } from '#src/resolve'
-import { absolute_url, entry_markdown_path } from '#src/seo'
+import type { NavNode } from './content/tree'
+import { preprocess_markdown } from './docs/markdown'
+import { delocalize_path, locale_of, localize, path_of } from './i18n'
+import type { Entry, Site } from './resolve'
+import { absolute_url, entry_markdown_path } from './seo'
 
 const XML_ESCAPE: Readonly<Record<string, string>> = {
   '&': '&amp;',

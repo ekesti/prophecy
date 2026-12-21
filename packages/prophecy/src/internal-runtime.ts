@@ -4,13 +4,13 @@
  *
  * @internal
  */
-export { serializeHeadScript } from '#src/docs/shell'
+export { serializeHeadScript } from './docs/shell'
 export {
   delocalize_path as delocalizePath,
   locale_of as localeOf,
   path_of as pathOf,
-} from '#src/i18n'
+} from './i18n'
 export {
   lookup_string as lookupString,
   register_runtime as registerRuntime,
-} from '#src/runtime'
+} from './runtime'

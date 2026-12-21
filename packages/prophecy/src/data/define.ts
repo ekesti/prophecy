@@ -1,10 +1,10 @@
-import { require_data } from '#src/data/resolve'
-import type { DataSchema } from '#src/data/resolve'
-import { localize, path_of } from '#src/i18n'
-import type { Path } from '#src/i18n'
-import type { Site } from '#src/resolve'
-import { get_locale, get_site } from '#src/runtime'
-import type { Localized } from '#src/spec/schema'
+import { localize, path_of } from '../i18n'
+import type { Path } from '../i18n'
+import type { Site } from '../resolve'
+import { get_locale, get_site } from '../runtime'
+import type { Localized } from '../spec/schema'
+import { require_data } from './resolve'
+import type { DataSchema } from './resolve'
 
 /**
  * Locale-aware helpers passed to a `data` builder when resolving a

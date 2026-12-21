@@ -6,8 +6,7 @@
 <script lang="ts">
   import type { Snippet } from 'svelte'
 
-  import { docsStrings } from '#src/docs/strings'
-
+  import { docsStrings } from '../../strings'
   import { toBool } from '../context'
   import Badge from './badge.svelte'
 

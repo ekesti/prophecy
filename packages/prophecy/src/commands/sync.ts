@@ -1,7 +1,7 @@
 import { cmd } from 'vertin'
 
-import { run_sync } from '#src/engine/run'
-import { project } from '#src/options'
+import { run_sync } from '../engine/run'
+import { project } from '../options'
 
 export const sync = cmd(
   {

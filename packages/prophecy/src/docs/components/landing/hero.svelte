@@ -11,10 +11,9 @@
   import Copy from '@lucide/svelte/icons/copy'
   import type { Snippet } from 'svelte'
 
-  import { linkAttrs } from '#src/docs/shell/helpers'
-  import { docsStrings } from '#src/docs/strings'
-  import { createClipboard } from '#src/ui/clipboard'
-
+  import { createClipboard } from '../../../ui/clipboard'
+  import { linkAttrs } from '../../shell/helpers'
+  import { docsStrings } from '../../strings'
   import Icon from '../icon.svelte'
   import type { Action } from './types'
 

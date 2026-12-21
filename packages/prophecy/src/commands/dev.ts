@@ -1,7 +1,7 @@
 import { cmd } from 'vertin'
 
-import { run_dev } from '#src/engine/run'
-import { project, server } from '#src/options'
+import { run_dev } from '../engine/run'
+import { project, server } from '../options'
 
 export const dev = cmd(
   {

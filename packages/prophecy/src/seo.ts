@@ -1,8 +1,8 @@
-import { localize, path_of } from '#src/i18n'
-import type { I18nSpec, Path, SpecLike } from '#src/i18n'
-import type { Entry, Site } from '#src/resolve'
-import type { Icon } from '#src/spec/schema'
-import { escapeJsonLd } from '#src/ui/seo-head'
+import { localize, path_of } from './i18n'
+import type { I18nSpec, Path, SpecLike } from './i18n'
+import type { Entry, Site } from './resolve'
+import type { Icon } from './spec/schema'
+import { escapeJsonLd } from './ui/seo-head'
 
 export interface SeoAlternate {
   readonly hreflang: string

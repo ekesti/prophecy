@@ -1,8 +1,7 @@
 import { describe, expect, it } from 'bun:test'
 
-import { site_paths } from '#src/paths'
-import { load_site } from '#src/resolve'
-
+import { site_paths } from '../src/paths'
+import { load_site } from '../src/resolve'
 import { make_site, MINIMAL, MULTI } from './site'
 
 describe('site_paths', () => {

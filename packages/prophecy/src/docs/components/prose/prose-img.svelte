@@ -7,10 +7,12 @@
 <script lang="ts">
   import { getContext } from 'svelte'
 
-  import { docsStrings } from '#src/docs/strings'
-  import { createFocusRestorer, lockBodyScroll } from '#src/ui/focus-trap'
-  import type { FocusableElement } from '#src/ui/focus-trap'
-
+  import {
+    createFocusRestorer,
+    lockBodyScroll,
+  } from '../../../ui/focus-trap'
+  import type { FocusableElement } from '../../../ui/focus-trap'
+  import { docsStrings } from '../../strings'
   import { toBool } from '../context'
 
   const IMAGE_ZOOM_KEY = Symbol.for('prophecy:image-zoom')

@@ -6,9 +6,8 @@
   import Check from '@lucide/svelte/icons/check'
   import Globe from '@lucide/svelte/icons/globe'
 
-  import { docsStrings } from '#src/docs/strings'
-  import { Dropdown } from '#src/ui'
-
+  import { Dropdown } from '../../ui'
+  import { docsStrings } from '../strings'
   import { localeDisplayName } from './helpers'
   import type { DocsLocaleLink } from './helpers'
 

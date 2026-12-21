@@ -7,8 +7,7 @@
 <script lang="ts">
   import { SvelteMap } from 'svelte/reactivity'
 
-  import { linkAttrs } from '#src/docs/shell/helpers'
-
+  import { linkAttrs } from '../../shell/helpers'
   import Icon from '../icon.svelte'
   import {
     getCachedLandingIcon,

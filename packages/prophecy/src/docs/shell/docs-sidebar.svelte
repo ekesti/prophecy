@@ -4,10 +4,9 @@
   navigation opens from the header dropdown owned by `SiteShell`.
 -->
 <script lang="ts">
-  import type { DocsCollectionTab, DocsNavNode } from '#src/docs/nav'
-  import { docsStrings } from '#src/docs/strings'
-  import type { ProphecySlots } from '#src/plugin'
-
+  import type { ProphecySlots } from '../../plugin'
+  import type { DocsCollectionTab, DocsNavNode } from '../nav'
+  import { docsStrings } from '../strings'
   import { resolveSlotComponent, scrollReveal } from './helpers'
   import SidebarTree from './sidebar-tree.svelte'
 

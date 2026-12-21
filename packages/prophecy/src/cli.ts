@@ -1,14 +1,13 @@
 #!/usr/bin/env node
 import { app } from 'vertin'
 
-import { build } from '#src/commands/build'
-import { check } from '#src/commands/check'
-import { dev } from '#src/commands/dev'
-import { init } from '#src/commands/init'
-import { preview } from '#src/commands/preview'
-import { sync } from '#src/commands/sync'
-
 import manifest from '../package.json' with { type: 'json' }
+import { build } from './commands/build'
+import { check } from './commands/check'
+import { dev } from './commands/dev'
+import { init } from './commands/init'
+import { preview } from './commands/preview'
+import { sync } from './commands/sync'
 
 await app({
   name: 'prophecy',

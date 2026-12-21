@@ -9,23 +9,22 @@
   import { tick } from 'svelte'
   import type { Snippet } from 'svelte'
 
-  import type {
-    DocsNavNode,
-    DocsPageMeta,
-    DocsVersionLink,
-    NavSection,
-  } from '#src/docs/nav'
-  import type { SearchIndex } from '#src/docs/search-client'
-  import { docsStrings } from '#src/docs/strings'
-  import type { ProphecySlots } from '#src/plugin'
-  import type { Icon, SiteLogo } from '#src/spec/schema'
+  import type { ProphecySlots } from '../../plugin'
+  import type { Icon, SiteLogo } from '../../spec/schema'
   import {
     createFocusRestorer,
     getFocusable,
     lockBodyScroll,
     trapFocus,
-  } from '#src/ui/focus-trap'
-
+  } from '../../ui/focus-trap'
+  import type {
+    DocsNavNode,
+    DocsPageMeta,
+    DocsVersionLink,
+    NavSection,
+  } from '../nav'
+  import type { SearchIndex } from '../search-client'
+  import { docsStrings } from '../strings'
   import ForgeIcon from './forge-icon.svelte'
   import {
     isExternalHref,

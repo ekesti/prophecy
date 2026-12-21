@@ -7,8 +7,7 @@
   import Sun from '@lucide/svelte/icons/sun'
   import { onMount } from 'svelte'
 
-  import { docsStrings } from '#src/docs/strings'
-
+  import { docsStrings } from '../strings'
   import {
     applyThemeChoice,
     readCurrentTheme,

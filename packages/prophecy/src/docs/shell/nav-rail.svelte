@@ -4,8 +4,8 @@
   theme and repository.
 -->
 <script lang="ts">
-  import '#src/ui/chrome.css'
-  import '#src/docs/styles/tokens.css'
+  import '../../ui/chrome.css'
+  import '../styles/tokens.css'
   import { page } from '$app/state'
   import Check from '@lucide/svelte/icons/check'
   import ExternalLink from '@lucide/svelte/icons/external-link'
@@ -13,13 +13,12 @@
   import X from '@lucide/svelte/icons/x'
   import type { Snippet } from 'svelte'
 
-  import type { DocsVersionLink, NavSection } from '#src/docs/nav'
-  import type { SearchIndex } from '#src/docs/search-client'
-  import { docsStrings } from '#src/docs/strings'
-  import type { ProphecySlots } from '#src/plugin'
-  import type { Icon, SiteLogo } from '#src/spec/schema'
-  import { Dropdown, SearchTrigger, TopbarShell } from '#src/ui'
-
+  import type { ProphecySlots } from '../../plugin'
+  import type { Icon, SiteLogo } from '../../spec/schema'
+  import { Dropdown, SearchTrigger, TopbarShell } from '../../ui'
+  import type { DocsVersionLink, NavSection } from '../nav'
+  import type { SearchIndex } from '../search-client'
+  import { docsStrings } from '../strings'
   import DocsSearch from './docs-search.svelte'
   import ForgeIcon from './forge-icon.svelte'
   import {

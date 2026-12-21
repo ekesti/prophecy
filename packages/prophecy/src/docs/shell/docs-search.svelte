@@ -11,16 +11,15 @@
   import X from '@lucide/svelte/icons/x'
   import { tick } from 'svelte'
 
-  import { search_docs as searchDocs } from '#src/docs/search-client'
-  import type { SearchIndex } from '#src/docs/search-client'
-  import { docsStrings } from '#src/docs/strings'
-  import { KbdChip } from '#src/ui'
+  import { KbdChip } from '../../ui'
   import {
     createFocusRestorer,
     lockBodyScroll,
     trapFocus,
-  } from '#src/ui/focus-trap'
-
+  } from '../../ui/focus-trap'
+  import { search_docs as searchDocs } from '../search-client'
+  import type { SearchIndex } from '../search-client'
+  import { docsStrings } from '../strings'
   import { isEditableTarget, sliceSnippetSegments } from './helpers'
   import { reveal } from './motion'
 

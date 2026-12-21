@@ -4,25 +4,22 @@ import { parseMarkdown } from 'comark'
 import type { MarkdownDocument } from 'comark'
 import toml from 'comark-toml'
 
-import {
-  github_heading_ids,
-  is_breadcrumb_paragraph,
-} from '#src/docs/markdown'
+import { localize, path_of } from '../i18n'
+import { find_entry } from '../resolve'
+import type { Collection, Entry, Site } from '../resolve'
+import { github_heading_ids, is_breadcrumb_paragraph } from './markdown'
 import {
   build_docs_page_meta,
   docs_collection_options,
   humanize_slug,
   is_docs_entry,
-} from '#src/docs/nav'
-import { create_search_index } from '#src/docs/search-client'
+} from './nav'
+import { create_search_index } from './search-client'
 import type {
   SearchIndex,
   SearchRecord,
   SearchSection,
-} from '#src/docs/search-client'
-import { localize, path_of } from '#src/i18n'
-import { find_entry } from '#src/resolve'
-import type { Collection, Entry, Site } from '#src/resolve'
+} from './search-client'
 
 type _Node = MarkdownDocument['nodes'][number]
 type _Element = [string, Record<string, unknown>, ..._Node[]]

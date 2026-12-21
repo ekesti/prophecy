@@ -12,25 +12,25 @@ import {
 } from 'lineform'
 import type { Diagnostic as LineformDiagnostic } from 'lineform'
 
-import type { ProphecyConfig } from '#src/config'
-import { resolve_relative_asset_url } from '#src/content/assets'
-import { slug_of } from '#src/content/entry'
-import { error, warn } from '#src/diagnostics'
-import type { Diagnostic } from '#src/diagnostics'
+import type { ProphecyConfig } from '../config'
+import { resolve_relative_asset_url } from '../content/assets'
+import { slug_of } from '../content/entry'
+import { error, warn } from '../diagnostics'
+import type { Diagnostic } from '../diagnostics'
 import {
   github_heading_ids,
   is_raw_lineform_fence,
   is_raw_mermaid_fence,
   validate_mermaid,
-} from '#src/docs/markdown'
-import { find_folder_redirect } from '#src/docs/nav'
-import { delocalize_path, locale_of } from '#src/i18n'
-import { discovery_paths } from '#src/paths'
-import { resolve_plugin_meta } from '#src/plugin'
-import type { ProphecyPlugin } from '#src/plugin'
-import { find_entry } from '#src/resolve'
-import type { Entry, Site } from '#src/resolve'
-import type { Icon } from '#src/spec/schema'
+} from '../docs/markdown'
+import { find_folder_redirect } from '../docs/nav'
+import { delocalize_path, locale_of } from '../i18n'
+import { discovery_paths } from '../paths'
+import { resolve_plugin_meta } from '../plugin'
+import type { ProphecyPlugin } from '../plugin'
+import { find_entry } from '../resolve'
+import type { Entry, Site } from '../resolve'
+import type { Icon } from '../spec/schema'
 
 type _Node = MarkdownDocument['nodes'][number]
 type _Element = [string, Record<string, unknown>, ..._Node[]]

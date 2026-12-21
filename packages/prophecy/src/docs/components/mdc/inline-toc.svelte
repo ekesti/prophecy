@@ -5,9 +5,8 @@
   `items` override, and renders `<DocsToc variant="inline" />`.
 -->
 <script lang="ts">
-  import type { TocItem } from '#src/docs/markdown'
-  import DocsToc from '#src/docs/shell/docs-toc.svelte'
-
+  import type { TocItem } from '../../markdown'
+  import DocsToc from '../../shell/docs-toc.svelte'
   import { getTocContext } from '../toc-context'
 
   export interface Props {

@@ -3,10 +3,10 @@ import { readFile } from 'node:fs/promises'
 import { parse_toml_frontmatter } from 'comark-toml'
 import { TomlError } from 'smol-toml'
 
-import { error, warn } from '#src/diagnostics'
-import type { Diagnostic } from '#src/diagnostics'
-import { frontmatter_schema } from '#src/spec/schema'
-import type { Frontmatter } from '#src/spec/schema'
+import { error, warn } from '../diagnostics'
+import type { Diagnostic } from '../diagnostics'
+import { frontmatter_schema } from '../spec/schema'
+import type { Frontmatter } from '../spec/schema'
 
 export interface ReadFrontmatter {
   readonly frontmatter: Frontmatter

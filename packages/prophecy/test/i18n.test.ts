@@ -1,9 +1,8 @@
 import { describe, expect, it } from 'bun:test'
 
-import { locale_chain, localize, path_of } from '#src/i18n'
-import { coverage, find_entry, resolve_site } from '#src/resolve'
-import type { Site } from '#src/resolve'
-
+import { locale_chain, localize, path_of } from '../src/i18n'
+import { coverage, find_entry, resolve_site } from '../src/resolve'
+import type { Site } from '../src/resolve'
 import { make_site, MINIMAL, MULTI } from './site'
 
 async function multi_site(): Promise<Site> {

@@ -1,6 +1,6 @@
-import type { DataFile, DataRecord } from '#src/data/read'
-import { locale_chain } from '#src/i18n'
-import type { Site } from '#src/resolve'
+import { locale_chain } from '../i18n'
+import type { Site } from '../resolve'
+import type { DataFile, DataRecord } from './read'
 
 /**
  * Minimal validation contract matching Zod schemas (`z.ZodType<T>`) without

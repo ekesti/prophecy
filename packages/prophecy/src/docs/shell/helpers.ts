@@ -1,10 +1,10 @@
 import type { Component } from 'svelte'
 
-import { forgeLabel } from '#src/docs/forge'
-import type { DocsNavNode } from '#src/docs/nav'
-import type { SearchRange } from '#src/docs/search-client'
-import type { ProphecySlotName, ProphecySlots } from '#src/plugin'
-import type { HeadTag, Icon } from '#src/spec/schema'
+import type { ProphecySlotName, ProphecySlots } from '../../plugin'
+import type { HeadTag, Icon } from '../../spec/schema'
+import { forgeLabel } from '../forge'
+import type { DocsNavNode } from '../nav'
+import type { SearchRange } from '../search-client'
 
 export type ThemeScheme = 'auto' | 'light' | 'dark'
 export type ResolvedTheme = 'light' | 'dark'

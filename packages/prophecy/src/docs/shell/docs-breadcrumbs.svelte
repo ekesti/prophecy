@@ -5,8 +5,8 @@
 <script lang="ts">
   import ChevronRight from '@lucide/svelte/icons/chevron-right'
 
-  import type { DocsBreadcrumb } from '#src/docs/nav'
-  import { docsStrings } from '#src/docs/strings'
+  import type { DocsBreadcrumb } from '../nav'
+  import { docsStrings } from '../strings'
 
   export interface Props {
     readonly items: readonly DocsBreadcrumb[]

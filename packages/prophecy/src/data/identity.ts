@@ -1,7 +1,7 @@
-import { DATA_DIR } from '#src/data/scan'
-import type { FoundDataFile } from '#src/data/scan'
-import { error } from '#src/diagnostics'
-import type { Diagnostic } from '#src/diagnostics'
+import { error } from '../diagnostics'
+import type { Diagnostic } from '../diagnostics'
+import { DATA_DIR } from './scan'
+import type { FoundDataFile } from './scan'
 
 /**
  * Enforces that every translated data file

@@ -2,7 +2,7 @@
   import { Lineform, type LineformProps } from '@lineform/svelte'
   import type { Snippet } from 'svelte'
 
-  import { docsStrings } from '#src/docs/strings'
+  import { docsStrings } from '../../strings'
 
   export interface Props extends LineformProps {
     readonly children?: Snippet

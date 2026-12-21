@@ -9,9 +9,8 @@
   import { SvelteMap } from 'svelte/reactivity'
   import { slide } from 'svelte/transition'
 
-  import type { DocsNavNode } from '#src/docs/nav'
-  import { docsStrings } from '#src/docs/strings'
-
+  import type { DocsNavNode } from '../nav'
+  import { docsStrings } from '../strings'
   import { treeContainsSlug } from './helpers'
   import SidebarTree from './sidebar-tree.svelte'
 

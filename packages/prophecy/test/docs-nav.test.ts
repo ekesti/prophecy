@@ -8,15 +8,14 @@ import {
   is_docs_site,
   is_landing_entry,
   is_page_entry,
-} from '#src/docs/nav'
+} from '../src/docs/nav'
 import {
   buildHeaderNavLayout,
   resolveHeaderNavMoreActive,
-} from '#src/docs/shell/helpers'
-import { build_site_banner, build_site_social } from '#src/docs/site'
-import { find_entry, load_site } from '#src/resolve'
-import type { Entry, Site } from '#src/resolve'
-
+} from '../src/docs/shell/helpers'
+import { build_site_banner, build_site_social } from '../src/docs/site'
+import { find_entry, load_site } from '../src/resolve'
+import type { Entry, Site } from '../src/resolve'
 import { make_site, MINIMAL } from './site'
 
 function require_entry(site: Site, locale: string, slug: string): Entry {
