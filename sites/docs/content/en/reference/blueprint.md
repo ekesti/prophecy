@@ -2,7 +2,7 @@
 cover = "/relay.webp"
 title = "Blueprint Diagrams"
 nav_title = "Blueprint"
-description = "Live interactive showcase of Blueprint technical schematics: composable layouts, isometric stacks, timelines, layers, walkthroughs, and style variants."
+description = "Live interactive showcase of Blueprint technical schematics: composable layouts, isometric stacks, timelines, sequence diagrams, state machines, schemas, layers, walkthroughs, and style variants."
 badge = "Interactive"
 +++
 
@@ -19,19 +19,19 @@ title "Request Lifecycle"
 variant draft
 
 row gap=2 align=center {
-  client: box "Client" href="/reference/components" detail="Browser or CLI issuing TLS 1.3 requests"
+  client: box "Client" tone=info href="/reference/components" detail="Browser or CLI issuing TLS 1.3 requests"
   group edge "Edge Layer" badge="TLS" {
     auto dir=tb gap=1 {
       waf: box "WAF" detail="Rate limits and signature filtering"
       cdn: box "CDN" detail="Edge cache for static & ISR responses"
-      auth: box "Auth" detail="Verifies JWT bearer tokens"
+      auth: box "Auth" tone=ok detail="Verifies JWT bearer tokens"
       waf -> cdn
       cdn -> auth
     }
   }
   col gap=1.5 align=center {
     api: box "API" ports=[in, db, err] accent detail="REST gateway routing authenticated traffic"
-    db: store "Postgres" fill=hatch detail="Primary transactional ledger"
+    db: store "Postgres" fill=hatch badge="PG16" detail="Primary transactional ledger"
   }
 }
 
@@ -206,4 +206,119 @@ row gap=2 align=center {
 
 edit -> sync "ops"
 sync -> disk "snapshot"
+```
+
+## 7. Sequence Diagram (Lifelines, Self-Calls & `alt`/`else` Frames)
+
+First-class `sequence` containers lay out horizontal `participant` lifelines, chronological messages, self-calls, dashed replies, and combined `alt` / `else` / `loop` / `opt` fragment frames — with full hover, click-to-pin tracing, and inspector support.
+
+```blueprint
+title "Frame Render Pipeline"
+
+sequence {
+  os: participant "OS / VSync" tone=info detail="Delivers input events and display refresh ticks"
+  l1: participant "L1 Surface" tone=accent detail="Compositor runtime driving springs and damage rects"
+  l2: participant "L2 ui.Root" tone=ok detail="Retained UI arena and fine-grained reactive scopes"
+  rdg: participant "RDG Compiler" tone=warn detail="Render dependency graph pass compiler"
+  gpu: participant "GPU Backend" detail="Metal / Vulkan / D3D12 / Software command encoder"
+
+  os -> l1 "SurfaceEvent"
+  alt "L1-only interaction" {
+    l1 -> l1 "Step channels"
+    l1 -> l1 "Patch scene"
+  } else "State change" {
+    l1 -> l2 "Deliver event"
+    l2 -> l2 "Rebuild & layout"
+    l2 -> l1 "CommitScene"
+  }
+  alt "Idle" {
+    l1 -> os "IdleSkip" style=dashed
+  } else "Dirty" {
+    l1 -> rdg "Damage & cull"
+    rdg -> rdg "Compile plan"
+    rdg -> gpu "Render"
+    gpu -> os "Present" style=dashed
+  }
+}
+```
+
+## 8. State Machine (Smooth Curves, Self-Loop & Semantic Tones)
+
+Combine `start` / `end` state markers, `curve=smooth` cubic Bézier edges, automatic self-loops, and semantic `tone` tokens (`info`, `ok`, `warn`, `danger`) to model lifecycle and failover state machines.
+
+```blueprint
+title "GPU Backend Fallback"
+
+auto dir=lr gap=3 {
+  init: start
+  startup: box "StartupGPU" tone=info detail="Initializes hardware graphics adapter"
+  active: box "ActiveGPU" tone=ok badge="HW" detail="Steady-state hardware frame presentation"
+  retry: box "SingleGPURetry" tone=warn detail="One-shot device recreation after ErrDeviceLost"
+  sw: box "Software" tone=danger badge="SW" detail="Permanent deterministic CPU fallback renderer"
+  done: end
+
+  init -> startup curve=smooth
+  startup -> active "Init OK" curve=smooth tone=ok
+  startup -> sw "Init failed" curve=smooth tone=danger
+  active -> active "Present" curve=smooth tone=ok
+  active -> retry "ErrDeviceLost" curve=smooth tone=warn
+  retry -> active "Recreate OK" curve=smooth tone=ok
+  active -> sw "Early error" curve=smooth tone=danger
+  retry -> sw "Retry failed" curve=smooth tone=danger
+  sw -> done curve=smooth
+}
+```
+
+## 9. Data Schemas (`record`) & Protocol Frames (`packet`)
+
+Model binary wire headers with proportional bitfield cells (`packet`) and relational or struct schemas (`record`) with automatic row-aligned per-field ports (`scene.draws -> stats.encode_ns`).
+
+```blueprint
+title "Wire Frame & GPUScene Schema"
+
+col gap=2.5 align=center {
+  hdr: packet "ETCHFRM2 Frame Header" fields=["magic:16", "ver:8", "flags:8", "len:32", "crc:32"] tone=accent detail="12-byte framed binary transport header"
+  row gap=4 align=start {
+    scene: record "GPUScene" tone=info badge="SoA" fields=["draws: u32", "instances: u32", "damage: rect[]", "blur_passes: u16"] detail="Flat Structure-of-Arrays GPU draw table"
+    stats: record "FrameStats" tone=ok badge="120Hz" fields=["compile_ns: u64", "encode_ns: u64", "present_ns: u64", "uploaded: u64"] detail="Per-frame compositor telemetry counters"
+  }
+}
+
+hdr.s -> scene.n "payload"
+scene.draws -> stats.compile_ns "draw count"
+scene.blur_passes -> stats.uploaded "staged bytes"
+```
+
+## 10. Etch-Style 6-Tier Isometric Stack
+
+Six elevated isometric slabs (`z=0..16`) with distinct architectural fills, z-ordered vertical `signal` risers, an auto-aligned right callout note rail anchored directly to diamond corners, and a verbatim `offset=0` vertical dimension bar.
+
+```blueprint
+title "Six-Tier Architecture Stack"
+projection iso
+origin [11, 17]
+
+stack dz=3.2 {
+  os: plate "OS · sys/* · native/*" size=[9, 7] fill=solid detail="OS bindings, menus, dialogs, and native hooks"
+  l0: plate "L0 · gfx/* · gpu/*" size=[9, 7] fill=hatch detail="GPUScene, RDGCompiler, and hardware/SW backends"
+  l1: plate "L1 · motion · internal/rt" size=[9, 7] accent detail="ChannelBank, HitIndex, DirtyGrid, and 120Hz pacer"
+  l2: plate "L2 · ui · ui/uitest" size=[9, 7] fill=grid detail="Retained arena, scopes, layout, and segments"
+  l3: plate "L3 · kit/*" size=[9, 7] fill=dots detail="Public widget kit with zero internal/* imports"
+  app: plate "Application" size=[9, 7] detail="User application composing any public layer"
+}
+
+app -> l3 at=[1.2, 5.4] style=signal
+l3 -> l1 at=[8.2, 2.2] style=signal
+l3 -> l0 at=[8.2, 4.0] style=signal
+l3 -> os at=[8.2, 5.8] style=signal
+l2 -> l1 at=[1.2, 2.4] style=signal
+
+note app "Composes any public layer" side=e
+note l3 "Public imports only — zero internal/*" side=e
+note l2 "Retained arena, scopes, layout, segments" side=e
+note l1 "ChannelBank, HitIndex, DirtyGrid, Pacer" side=e
+note l0 "GPUScene, RDGCompiler, Metal/VK/D3D12/SW" side=e
+note os "etch, sys/*, native/*, i18n" side=e
+
+dim [1.5, 7] .. [1.5, 22] "imports only point down" offset=0
 ```
