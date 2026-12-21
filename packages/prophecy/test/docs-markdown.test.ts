@@ -1220,4 +1220,29 @@ describe('forge helpers', () => {
       { raw: undefined, hasSvg: true },
     ])
   })
+
+  it('runs user comarkPlugins before syntax_highlight so generated pre blocks are highlighted', async () => {
+    const emit_code = defineComarkPlugin(() => ({
+      name: 'test-emit-code',
+      post(state) {
+        state.tree.nodes.push([
+          'pre',
+          { language: 'ts' },
+          ['code', { class: 'language-ts' }, 'export const n = 1'],
+        ])
+      },
+    }))
+
+    const parsed = await parse_doc_markdown('# Intro\n', {
+      key: 'docs/plugin-pre',
+      locale: 'en',
+      i18n: EN_ONLY,
+      comarkPlugins: [emit_code()],
+    })
+    const [pre] = find_elements(parsed.document.nodes, 'pre')
+
+    expect(pre?.[1].class).toBe('p-highlight')
+    expect(pre?.[1].raw).toBe('export const n = 1')
+    expect(pre_lines(pre)).toHaveLength(1)
+  })
 })

@@ -1835,10 +1835,10 @@ export async function parse_doc_markdown(
     externalLinks({ target: '_blank', rel: 'noopener noreferrer' }),
     rewrite_md_links(options),
     lineform_blocks(),
+    ...(options.comarkPlugins ?? []),
     ...(options.highlight === false
       ? []
       : [syntax_highlight({ onMermaidError: options.onMermaidError })]),
-    ...(options.comarkPlugins ?? []),
   ]
   const document = await parseMarkdown(preprocessed, {
     autoClose: false,
