@@ -6,10 +6,6 @@ id = "prophecy-docs"
 title = "Prophecy"
 description = "Zero-code Comark documentation framework powered by TOML and SvelteKit."
 
-[[site.social]]
-label = "Ekesti"
-href = "https://ekesti.com"
-
 [[nav]]
 to = "guides"
 
@@ -58,5 +54,4 @@ links = [
   { label = "GitHub Repository", to = "https://github.com/ekesti/prophecy" },
   { label = "Releases", to = "https://github.com/ekesti/prophecy/releases" },
   { label = "Issue Tracker", to = "https://github.com/ekesti/prophecy/issues" },
-  { label = "Ekesti", to = "https://ekesti.com" },
 ]
