@@ -881,10 +881,16 @@ Wide standalone page without docs sidebar.
       expect(html).not.toContain('href="/zh-Hans')
       expect(html).not.toContain('hreflang="zh-Hans"')
       expect(html).not.toContain('lf-diag')
+      expect(html).toContain('class="p-mobile-rail')
+      expect(html).toContain('data-rail-control="home"')
+      expect(html).toContain('data-rail-control="navigation"')
+      expect(html).toContain('data-rail-control="return"')
     }
 
     expect(pages[0]).toContain('Prophecy Workspace')
     expect(pages[0]).not.toContain('Prophecy Stack')
+    expect(pages[0]).not.toContain('data-rail-control="toc"')
+    expect(pages[2]).toContain('data-rail-control="toc"')
   }, 45_000)
 })
 
