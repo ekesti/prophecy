@@ -96,4 +96,4 @@ See the [Prophecy documentation site](https://github.com/ekesti/prophecy/tree/ma
 
 Copyright © 2026 Yu (Ekesti Labs)
 
-`@ekesti/prophecy` is licensed under [AGPL-3.0-only](https://github.com/ekesti/prophecy/blob/main/LICENSE). The bundled `comark-toml` plugin retains its [MIT license](https://github.com/ekesti/prophecy/blob/main/packages/comark-toml/LICENSE).
+`@ekesti/prophecy` is licensed under [Apache-2.0](https://github.com/ekesti/prophecy/blob/main/LICENSE). The bundled `comark-toml` plugin retains its [MIT license](https://github.com/ekesti/prophecy/blob/main/packages/comark-toml/LICENSE).

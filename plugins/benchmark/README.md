@@ -50,4 +50,4 @@ source = "benchmarks/gui-bench.json"
 
 Copyright © 2026 Yu (Ekesti Labs)
 
-Licensed under the [AGPL-3.0-only](./LICENSE) license.
+Licensed under the [Apache-2.0](./LICENSE) license.

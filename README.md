@@ -59,4 +59,4 @@ Configure npm trusted publishing for each public package (`@ekesti/prophecy`, `@
 
 Copyright © 2026 Yu (Ekesti Labs)
 
-Prophecy is licensed under [AGPL-3.0-only](LICENSE), except `packages/comark-toml`, which keeps its [MIT license](packages/comark-toml/LICENSE).
+Prophecy is licensed under [Apache-2.0](LICENSE), except `packages/comark-toml`, which keeps its [MIT license](packages/comark-toml/LICENSE).

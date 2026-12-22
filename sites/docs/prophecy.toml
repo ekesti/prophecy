@@ -31,7 +31,7 @@ accent_dark = "#A0A77B"
 version = "0.3.0"
 
 [footer]
-note = "© 2026 Ekesti · Published under AGPL-3.0-only."
+note = "© 2026 Ekesti · Published under Apache-2.0."
 
 [[footer.groups]]
 title = "Guides"

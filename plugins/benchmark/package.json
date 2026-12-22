@@ -10,7 +10,7 @@
     "svelte"
   ],
   "homepage": "https://github.com/ekesti/prophecy/tree/main/plugins/benchmark#readme",
-  "license": "AGPL-3.0-only",
+  "license": "Apache-2.0",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/ekesti/prophecy.git",
