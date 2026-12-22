@@ -17,6 +17,7 @@
     lockBodyScroll,
     trapFocus,
   } from '../../ui/focus-trap'
+  import type { TocItem } from '../markdown'
   import type {
     DocsNavNode,
     DocsPageMeta,
@@ -40,8 +41,10 @@
     DocsThemeConfig,
   } from './helpers'
   import LocaleSwitcher from './locale-switcher.svelte'
+  import MobileControls from './mobile-controls.svelte'
   import { reveal } from './motion'
   import NavRail from './nav-rail.svelte'
+  import { MOBILE_RAIL_QUERY } from './scroll-activity'
   import SheetEdge from './sheet-edge.svelte'
   import { setDocsShellState } from './shell-state'
   import SidebarTree from './sidebar-tree.svelte'
@@ -83,6 +86,7 @@
 
   let menuOpen = $state(false)
   let searchOpen = $state(false)
+  let registeredToc = $state<readonly TocItem[] | undefined>(undefined)
   let lastPathname = ''
   let bannerEl = $state<HTMLDivElement | undefined>(undefined)
   let menuEl = $state<HTMLDivElement | undefined>(undefined)
@@ -99,12 +103,23 @@
     !BannerSlot && banner?.dismissible ? banner.id : undefined,
   )
 
+  const pageDataToc = $derived.by((): readonly TocItem[] => {
+    if (page.data.showToc === false) return []
+    return Array.isArray(page.data.toc)
+      ? (page.data.toc as readonly TocItem[])
+      : []
+  })
+  const activeToc = $derived(registeredToc ?? pageDataToc)
+
   setDocsShellState({
     get menuOpen() {
       return menuOpen
     },
     get searchOpen() {
       return searchOpen
+    },
+    get toc() {
+      return activeToc
     },
     setMenuOpen(open: boolean) {
       menuOpen = open
@@ -121,6 +136,9 @@
     openSearch() {
       menuOpen = false
       searchOpen = true
+    },
+    setToc(items: readonly TocItem[] | undefined) {
+      registeredToc = items
     },
   })
 
@@ -245,6 +263,18 @@
   })
 
   $effect(() => {
+    if (typeof window === 'undefined' || !window.matchMedia) return
+    const mobile = window.matchMedia(MOBILE_RAIL_QUERY)
+    const sync = (): void => {
+      if (mobile.matches) menuOpen = false
+    }
+
+    sync()
+    mobile.addEventListener('change', sync)
+    return () => mobile.removeEventListener('change', sync)
+  })
+
+  $effect(() => {
     const next = page.url.pathname
 
     if (lastPathname && next !== lastPathname) menuOpen = false
@@ -317,6 +347,31 @@
       <FooterAfterSlot />
     </div>
   {/if}
+
+  <MobileControls
+    homeHref={chrome.homeHref}
+    locale={chrome.locale}
+    siteTitle={chrome.siteTitle}
+    siteLogo={chrome.siteLogo}
+    theme={chrome.theme}
+    repo={chrome.repo}
+    social={chrome.social}
+    nav={chrome.nav}
+    versions={chrome.versions}
+    {languages}
+    {searchEnabled}
+    {docsMeta}
+    {docsRoots}
+    {docsCollections}
+    {docsTree}
+    {docsGrouped}
+    {currentSlug}
+    toc={activeToc}
+    onOpenSearch={() => {
+      menuOpen = false
+      searchOpen = true
+    }}
+  />
 
   {#if menuOpen}
     <div class="p-shell-menu-root">
@@ -907,7 +962,7 @@
     white-space: nowrap;
   }
 
-  @media (width < 1024px) {
+  @media (40rem <= width < 64rem) {
     .p-shell-menu-root {
       display: block;
     }

@@ -781,44 +781,12 @@
     }
   }
 
-  @media (width < 640px) {
-    .p-brand-title {
-      font-size: 1rem;
-    }
-
-    :global(.p-nav-rail .p-bar-slab) {
-      gap: 0.5rem;
-    }
-
-    :global(.p-nav-rail .p-topbar-brand) {
-      gap: 0.5rem;
-    }
-
-    :global(.p-nav-rail .p-topbar-actions) {
-      gap: 6px;
-    }
-
-    :global(header.p-nav-rail .p-topbar-actions .p-header-version),
-    :global(header.p-nav-rail .p-topbar-actions .p-social-link),
-    :global(header.p-nav-rail .p-topbar-actions .p-repo-link) {
+  /* On mobile widths (< 40rem), the top header is replaced by the floating
+     mobile rail owned by `SiteShell`; `<DocsSearch>` remains mounted so the
+     rail's search trigger opens it seamlessly. */
+  @media (width < 40rem) {
+    :global(.p-nav-rail) {
       display: none;
-    }
-  }
-
-  @media (width < 400px) {
-    .p-brand {
-      gap: 0.375rem;
-    }
-
-    .p-brand-sep,
-    .p-brand-sep + .p-brand-secondary {
-      display: none;
-    }
-  }
-
-  @media (width < 370px) {
-    .p-brand-title {
-      font-size: 0.9375rem;
     }
   }
 </style>

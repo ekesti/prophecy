@@ -28,6 +28,8 @@
   import { isExternalHref, resolveSlotComponent } from './helpers'
   import { reveal } from './motion'
   import PageScrollbar from './page-scrollbar.svelte'
+  import { MOBILE_RAIL_QUERY } from './scroll-activity'
+  import { getDocsShellState } from './shell-state'
 
   const IMAGE_ZOOM_KEY = Symbol.for('prophecy:image-zoom')
   const DATE_SENTINEL = '\u0000'
@@ -78,12 +80,14 @@
   setTocContext(() => toc)
   setContext(IMAGE_ZOOM_KEY, () => imageZoom)
 
+  const shell = getDocsShellState()
   const uid = $props.id()
   const printWindowId = `${uid}-print-window`
   let copiedMarkdown = $state(false)
   let copyFailedMarkdown = $state(false)
   let copyingMarkdown = $state(false)
   let isWideToc = $state(true)
+  let isMobileRail = $state(false)
   let failTimer: ReturnType<typeof setTimeout> | undefined
 
   const DocBeforeSlot = $derived(resolveSlotComponent(slots, 'docBefore'))
@@ -112,14 +116,28 @@
 
   $effect(() => {
     if (typeof window === 'undefined' || !window.matchMedia) return
-    const media = window.matchMedia(WIDE_TOC_QUERY)
+    const wide = window.matchMedia(WIDE_TOC_QUERY)
+    const mobile = window.matchMedia(MOBILE_RAIL_QUERY)
     const sync = (): void => {
-      isWideToc = media.matches
+      isWideToc = wide.matches
+      isMobileRail = mobile.matches
     }
 
     sync()
-    media.addEventListener('change', sync)
-    return () => media.removeEventListener('change', sync)
+    wide.addEventListener('change', sync)
+    mobile.addEventListener('change', sync)
+    return () => {
+      wide.removeEventListener('change', sync)
+      mobile.removeEventListener('change', sync)
+    }
+  })
+
+  $effect(() => {
+    if (!shell?.setToc) return
+    shell.setToc(hasToc ? toc : [])
+    return () => {
+      shell.setToc?.(undefined)
+    }
   })
 
   const resolvePath = resolve as (pathname: string) => string
@@ -345,7 +363,11 @@
       >
         {#if hasToc}
           <div class="p-toc-inline-wrap">
-            <DocsToc items={toc} variant="inline" observe={!isWideToc} />
+            <DocsToc
+              items={toc}
+              variant="inline"
+              observe={!isWideToc && !isMobileRail}
+            />
           </div>
         {/if}
 
@@ -839,6 +861,14 @@
   @media (width < 1024px) {
     .p-main {
       padding: var(--p-inset) var(--p-gutter) 3rem;
+    }
+  }
+
+  /* On phones the floating mobile rail owns TOC and navigation, so the
+     top inline disclosure is retired. */
+  @media (width < 40rem) {
+    .p-toc-inline-wrap {
+      display: none;
     }
   }
 </style>

@@ -299,4 +299,12 @@
       margin-left: auto;
     }
   }
+
+  /* Leave room for the floating mobile control rail at the bottom of the
+     viewport so footer links remain reachable. */
+  @media (width < 40rem) {
+    .p-sf-base {
+      padding-bottom: calc(5.25rem + env(safe-area-inset-bottom));
+    }
+  }
 </style>

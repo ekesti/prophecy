@@ -217,11 +217,12 @@
     --p-grain-sheet: 0;
   }
 
-  @media (width < 640px) {
+  @media (width < 40rem) {
     :root {
-      --p-header-h: 3.5rem;
+      --p-header-h: 0px;
       --p-banner-offset: 0px;
-      --p-top-offset: calc(var(--p-header-h) + var(--p-banner-offset, 0px));
+      --p-top-offset: var(--p-banner-offset, 0px);
+      --p-mobile-rail-bottom: max(1rem, env(safe-area-inset-bottom));
       --p-gutter: clamp(1rem, 5vw, 1.375rem);
       --p-inset: 1.25rem;
     }
@@ -383,6 +384,7 @@
   .p-shell-rails,
   .p-shell-seam,
   .p-shell-menu-root,
+  .p-mobile-rail,
   .p-search-backdrop,
   .p-skip,
   .p-edit-link {
