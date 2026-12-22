@@ -1,4 +1,3 @@
-import type { Attachment } from 'svelte/attachments'
 import { prefersReducedMotion } from 'svelte/motion'
 
 import type { TocItem } from '../markdown'
@@ -19,31 +18,25 @@ export interface FlatTocEntry {
 }
 
 /**
- * Minimal window-like host surface for scroll tracking, satisfied by
- * browser `window` and unit-test mocks alike.
+ * Minimal window-like host surface for scrolling, satisfied by browser
+ * `window` and unit-test mocks alike.
  */
 export interface ScrollActivityHost {
-  readonly scrollY: number
   scrollTo(options: {
     readonly top: number
     readonly behavior: 'auto' | 'instant' | 'smooth'
   }): void
-  addEventListener(
-    type: string,
-    listener: () => void,
-    options?: { readonly passive?: boolean },
-  ): void
-  removeEventListener(type: string, listener: () => void): void
 }
 
 /**
- * Options for {@link observeScrollActivity}.
+ * Minimal mouse-click event surface checked by {@link isModifiedClick}.
  */
-export interface ScrollActivityOptions {
-  readonly idleDelay?: number
-  readonly host?: ScrollActivityHost
-  readonly onActivity?: (scrolling: boolean) => void
-  readonly onScroll?: (scrollY: number) => void
+export interface ClickEventLike {
+  readonly button?: number
+  readonly metaKey?: boolean
+  readonly ctrlKey?: boolean
+  readonly shiftKey?: boolean
+  readonly altKey?: boolean
 }
 
 interface _RectLike {
@@ -90,6 +83,12 @@ interface _HeadingHost {
   ) => _ObserverLike
 }
 
+interface _ResolvedHeadingEnv {
+  readonly win: NonNullable<_HeadingHost['window']>
+  readonly doc: NonNullable<_HeadingHost['document']>
+  readonly Observer: NonNullable<_HeadingHost['IntersectionObserver']>
+}
+
 function is_scroll_host(value: unknown): value is ScrollActivityHost {
   return (
     typeof value === 'object' &&
@@ -111,6 +110,17 @@ function default_heading_host(): _HeadingHost {
   return globalThis as unknown as _HeadingHost
 }
 
+function scroll_behavior(): 'instant' | 'smooth' {
+  return prefersReducedMotion.current ? 'instant' : 'smooth'
+}
+
+function push_heading_hash(host: _HeadingHost, id: string): void {
+  const history = host.window?.history
+
+  if (!history) return
+  history.pushState(null, '', `#${encodeURIComponent(id)}`)
+}
+
 /**
  * Flattens a nested TOC tree into reading order.
  */
@@ -126,30 +136,6 @@ export function flattenToc(items: readonly TocItem[]): FlatTocEntry[] {
 }
 
 /**
- * Scrolls the document smoothly to the top while respecting reduced motion.
- */
-export function scrollToTop(host?: ScrollActivityHost): void {
-  const target = is_scroll_host(host) ? host : default_scroll_host()
-
-  if (!target) return
-  target.scrollTo({
-    top: 0,
-    behavior: prefersReducedMotion.current ? 'instant' : 'smooth',
-  })
-}
-
-/**
- * Minimal mouse-click event surface checked by {@link isModifiedClick}.
- */
-export interface ClickEventLike {
-  readonly button?: number
-  readonly metaKey?: boolean
-  readonly ctrlKey?: boolean
-  readonly shiftKey?: boolean
-  readonly altKey?: boolean
-}
-
-/**
  * Returns `true` when a click uses a non-primary button or modifier key
  * (Cmd/Ctrl/Shift/Alt), preserving native browser link behavior.
  */
@@ -160,15 +146,17 @@ export function isModifiedClick(event: ClickEventLike): boolean {
   )
 }
 
-function scroll_behavior(): 'instant' | 'smooth' {
-  return prefersReducedMotion.current ? 'instant' : 'smooth'
-}
+/**
+ * Scrolls the document smoothly to the top while respecting reduced motion.
+ */
+export function scrollToTop(host?: ScrollActivityHost): void {
+  const target = is_scroll_host(host) ? host : default_scroll_host()
 
-function push_heading_hash(host: _HeadingHost, id: string): void {
-  const history = host.window?.history
-
-  if (!history) return
-  history.pushState(null, '', `#${encodeURIComponent(id)}`)
+  if (!target) return
+  target.scrollTo({
+    top: 0,
+    behavior: scroll_behavior(),
+  })
 }
 
 /**
@@ -189,64 +177,6 @@ export function scrollToHeading(
   })
   push_heading_hash(host, id)
   return true
-}
-
-/**
- * Attaches a scroll-activity tracker to a host window and returns its
- * teardown callback.
- */
-export function trackScrollActivity(
-  options: ScrollActivityOptions,
-): () => void {
-  const host = options.host ?? default_scroll_host()
-
-  if (!host) return () => {}
-  let scrolling = false
-  let idleTimer: ReturnType<typeof setTimeout> | undefined
-  const idleDelay = options.idleDelay ?? 1050
-
-  const settle = (): void => {
-    idleTimer = undefined
-    if (!scrolling) return
-    scrolling = false
-    options.onActivity?.(false)
-  }
-
-  const on_scroll = (): void => {
-    options.onScroll?.(host.scrollY)
-    if (!scrolling) {
-      scrolling = true
-      options.onActivity?.(true)
-    }
-    clearTimeout(idleTimer)
-    idleTimer = setTimeout(settle, idleDelay)
-  }
-
-  const on_resize = (): void => {
-    options.onScroll?.(host.scrollY)
-  }
-
-  host.addEventListener('scroll', on_scroll, { passive: true })
-  host.addEventListener('resize', on_resize, { passive: true })
-  on_resize()
-
-  return () => {
-    clearTimeout(idleTimer)
-    host.removeEventListener('scroll', on_scroll)
-    host.removeEventListener('resize', on_resize)
-    if (scrolling) options.onActivity?.(false)
-  }
-}
-
-/**
- * Svelte 5 attachment observing window scroll activity without hijacking
- * native scrolling. Fires `onActivity(true)` on scroll and settles back to
- * `false` after `idleDelay` ms of inactivity.
- */
-export function observeScrollActivity(
-  options: ScrollActivityOptions,
-): Attachment {
-  return () => trackScrollActivity(options)
 }
 
 function resolve_scroll_boundary(
@@ -281,12 +211,6 @@ function collect_heading_targets(
   return entries
     .map((entry) => doc.getElementById(entry.id))
     .filter((el): el is _HeadingElementLike => el !== null)
-}
-
-interface _ResolvedHeadingEnv {
-  readonly win: NonNullable<_HeadingHost['window']>
-  readonly doc: NonNullable<_HeadingHost['document']>
-  readonly Observer: NonNullable<_HeadingHost['IntersectionObserver']>
 }
 
 function resolve_heading_env(): _ResolvedHeadingEnv | undefined {

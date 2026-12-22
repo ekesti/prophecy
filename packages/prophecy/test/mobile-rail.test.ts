@@ -6,43 +6,20 @@ import {
   MOBILE_RAIL_QUERY,
   scrollToHeading,
   scrollToTop,
-  trackScrollActivity,
 } from '../src/docs/shell/scroll-activity'
 import type { ScrollActivityHost } from '../src/docs/shell/scroll-activity'
 
 interface _MockScrollHost extends ScrollActivityHost {
-  scrollY: number
   readonly calls: { readonly top: number; readonly behavior: string }[]
-  emit(type: 'scroll' | 'resize'): void
-  listenerCount(type: 'scroll' | 'resize'): number
 }
 
-function make_scroll_host(initialY = 0): _MockScrollHost {
-  const listeners = new Map<string, Set<() => void>>()
+function make_scroll_host(): _MockScrollHost {
   const calls: { readonly top: number; readonly behavior: string }[] = []
 
   return {
-    scrollY: initialY,
     calls,
     scrollTo(options) {
       calls.push(options)
-    },
-    addEventListener(type, listener) {
-      let set = listeners.get(type)
-      if (!set) {
-        set = new Set()
-        listeners.set(type, set)
-      }
-      set.add(listener)
-    },
-    removeEventListener(type, listener) {
-      listeners.get(type)?.delete(listener)
-    },
-    emit(type) {
-      for (const listener of listeners.get(type) ?? []) listener()
-    },
-    listenerCount(type) {
-      return listeners.get(type)?.size ?? 0
     },
   }
 }
@@ -80,43 +57,8 @@ describe('mobile floating rail helpers', () => {
     ])
   })
 
-  it('tracks scroll activity, settles after idle delay, and cleans up listeners', async () => {
-    const host = make_scroll_host(0)
-    const activity: boolean[] = []
-    const positions: number[] = []
-    const teardown = trackScrollActivity({
-      host,
-      idleDelay: 25,
-      onActivity: (active) => activity.push(active),
-      onScroll: (y) => positions.push(y),
-    })
-
-    expect(positions).toEqual([0])
-    expect(activity).toEqual([])
-
-    host.scrollY = 140
-    host.emit('scroll')
-    host.scrollY = 260
-    host.emit('scroll')
-
-    expect(activity).toEqual([true])
-    expect(positions).toEqual([0, 140, 260])
-
-    await new Promise((resolve) => setTimeout(resolve, 45))
-    expect(activity).toEqual([true, false])
-
-    host.scrollY = 320
-    host.emit('scroll')
-    expect(activity).toEqual([true, false, true])
-
-    teardown()
-    expect(activity).toEqual([true, false, true, false])
-    expect(host.listenerCount('scroll')).toBe(0)
-    expect(host.listenerCount('resize')).toBe(0)
-  })
-
   it('scrolls to top via the host scrollTo API and ignores non-host args', () => {
-    const host = make_scroll_host(400)
+    const host = make_scroll_host()
 
     scrollToTop(host)
     expect(host.calls).toHaveLength(1)

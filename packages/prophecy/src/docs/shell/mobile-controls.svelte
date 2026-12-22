@@ -1,9 +1,8 @@
 <!--
   @component
-  Mobile floating control bar (`< 40rem`) that replaces the top header and
-  inline TOC on phones. Houses brand/home, expandable site & docs navigation,
-  expandable live TOC, search, theme toggle, and scroll-to-top — collapsing
-  smoothly to a right-edge floating action button while scrolling.
+  Always-on floating mobile control bar (`< 40rem`) that replaces the top
+  header and inline TOC on phones. Houses brand/home, expandable site & docs
+  navigation, expandable live TOC, search, theme toggle, and scroll-to-top.
 -->
 <script lang="ts">
   import { page } from '$app/state'
@@ -49,7 +48,7 @@
   import LocaleSwitcher from './locale-switcher.svelte'
   import MobileRail from './mobile-rail.svelte'
   import MobileTocPanel from './mobile-toc-panel.svelte'
-  import { observeScrollActivity, scrollToTop } from './scroll-activity'
+  import { scrollToTop } from './scroll-activity'
   import SidebarTree from './sidebar-tree.svelte'
   import VersionSwitcher from './version-switcher.svelte'
 
@@ -97,12 +96,6 @@
     onOpenSearch,
   }: Props = $props()
 
-  const SCROLL_SETTLE_MS = 1050
-  const RETURN_THRESHOLD_PX = 80
-
-  let ready = $state(false)
-  let scrolling = $state(false)
-  let currentScrollY = $state(0)
   let expanded = $state(false)
   let activePanel = $state<'navigation' | 'toc'>('navigation')
   let currentTheme = $state<ResolvedTheme>('light')
@@ -110,10 +103,6 @@
 
   const hasToc = $derived(toc.length > 0)
   const hasThemeToggle = $derived(theme.scheme === 'auto')
-  const compactControl = $derived(
-    currentScrollY > RETURN_THRESHOLD_PX ? 'return' : 'navigation',
-  )
-  const railCollapsed = $derived(scrolling)
   const navOpen = $derived(expanded && activePanel === 'navigation')
   const tocOpen = $derived(expanded && activePanel === 'toc' && hasToc)
 
@@ -164,16 +153,6 @@
       social.length > 0,
   )
 
-  const scrollObserver = observeScrollActivity({
-    idleDelay: SCROLL_SETTLE_MS,
-    onActivity(active) {
-      scrolling = active
-    },
-    onScroll(y) {
-      currentScrollY = y
-    },
-  })
-
   function normalize_path(path: string): string {
     return path.replace(/\/+$/, '') || '/'
   }
@@ -201,7 +180,6 @@
     kind: 'navigation' | 'toc',
     toggle: () => void,
   ): void {
-    scrolling = false
     if (activePanel !== kind) {
       activePanel = kind
       if (!expanded) toggle()
@@ -257,12 +235,7 @@
     }
 
     media.addEventListener('change', on_media_change)
-    const frame = requestAnimationFrame(() => {
-      ready = true
-    })
-
     return () => {
-      cancelAnimationFrame(frame)
       media.removeEventListener('change', on_media_change)
     }
   })
@@ -406,23 +379,15 @@
   {/if}
 {/snippet}
 
-<div {@attach scrollObserver} class="p-mobile-controls">
+<div class="p-mobile-controls">
   <MobileRail
-    visible={ready}
-    collapsed={railCollapsed}
     cells={cellCount}
-    {compactControl}
     label={docsStrings.nav.mobile()}
     bind:expanded
     panel={rail_panel}
   >
     {#snippet children(toggle_panel, panel_id)}
-      <div
-        class="p-mrail-cell"
-        data-rail-cell
-        data-rail-control="home"
-        data-rail-priority="secondary"
-      >
+      <div class="p-mrail-cell" data-rail-cell data-rail-control="home">
         <a
           href={homeHref}
           class="p-mrail-brand"
@@ -464,11 +429,7 @@
       <div
         class="p-mrail-cell"
         data-rail-cell
-        data-rail-compact-control=""
         data-rail-control="navigation"
-        data-rail-priority={compactControl === 'navigation'
-          ? 'primary'
-          : 'secondary'}
       >
         <button
           type="button"
@@ -490,12 +451,7 @@
       </div>
 
       {#if hasToc}
-        <div
-          class="p-mrail-cell"
-          data-rail-cell
-          data-rail-control="toc"
-          data-rail-priority="secondary"
-        >
+        <div class="p-mrail-cell" data-rail-cell data-rail-control="toc">
           <button
             type="button"
             class="p-mrail-action"
@@ -517,12 +473,7 @@
       {/if}
 
       {#if searchEnabled}
-        <div
-          class="p-mrail-cell"
-          data-rail-cell
-          data-rail-control="search"
-          data-rail-priority="secondary"
-        >
+        <div class="p-mrail-cell" data-rail-cell data-rail-control="search">
           <button
             type="button"
             class="p-mrail-action"
@@ -538,12 +489,7 @@
       {/if}
 
       {#if hasThemeToggle}
-        <div
-          class="p-mrail-cell"
-          data-rail-cell
-          data-rail-control="theme"
-          data-rail-priority="secondary"
-        >
+        <div class="p-mrail-cell" data-rail-cell data-rail-control="theme">
           <button
             type="button"
             class="p-mrail-action p-mrail-theme"
@@ -562,15 +508,7 @@
         </div>
       {/if}
 
-      <div
-        class="p-mrail-cell"
-        data-rail-cell
-        data-rail-compact-control=""
-        data-rail-control="return"
-        data-rail-priority={compactControl === 'return'
-          ? 'primary'
-          : 'secondary'}
-      >
+      <div class="p-mrail-cell" data-rail-cell data-rail-control="return">
         <button
           type="button"
           class="p-mrail-action"

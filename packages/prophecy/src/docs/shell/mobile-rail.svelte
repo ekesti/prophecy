@@ -1,18 +1,14 @@
 <!--
   @component
-  Floating mobile control rail (`< 40rem`) with smooth layout animation:
-  rests centered at the bottom as a compact action dock, collapses into a
-  single right-edge floating button while scrolling, and morphs smoothly in
-  width and ResizeObserver-measured height when a panel opens or switches.
+  Always-on floating mobile control rail (`< 40rem`) centered at the bottom
+  of the viewport. Morphs smoothly in width and ResizeObserver-measured height
+  when an expandable panel opens or switches.
 -->
 <script lang="ts">
   import type { Snippet } from 'svelte'
 
   export interface Props {
-    readonly visible: boolean
-    readonly collapsed: boolean
     readonly cells: number
-    readonly compactControl: string
     readonly label: string
     expanded?: boolean
     readonly children?: Snippet<[() => void, string]>
@@ -20,10 +16,7 @@
   }
 
   let {
-    visible,
-    collapsed,
     cells,
-    compactControl,
     label,
     expanded = $bindable(false),
     children,
@@ -34,7 +27,6 @@
   const panelId = `${uid}-mobile-rail-panel`
   let panelHeight = $state(0)
   let railEl = $state<HTMLDivElement | undefined>(undefined)
-  let cellsEl = $state<HTMLDivElement | undefined>(undefined)
 
   const hasPanel = $derived(panel !== undefined)
 
@@ -60,10 +52,6 @@
   }
 
   $effect(() => {
-    if (!visible || collapsed) close_panel()
-  })
-
-  $effect(() => {
     if (!expanded) return
 
     const on_pointer_down = (event: PointerEvent): void => {
@@ -84,18 +72,6 @@
       window.removeEventListener('keydown', on_key_down)
     }
   })
-
-  $effect(() => {
-    void cells
-    const entries =
-      cellsEl?.querySelectorAll<HTMLElement>('[data-rail-cell]')
-
-    entries?.forEach((entry) => {
-      entry.inert =
-        !visible ||
-        (collapsed && entry.dataset.railControl !== compactControl)
-    })
-  })
 </script>
 
 <div
@@ -103,9 +79,6 @@
   class="p-mobile-rail"
   role="region"
   aria-label={label}
-  aria-hidden={!visible}
-  data-visible={visible}
-  data-collapsed={collapsed}
   data-expanded={expanded}
   style:--p-rail-cells={cells}
   style:--p-rail-panel-height={`${panelHeight}px`}
@@ -124,7 +97,7 @@
       </section>
     {/if}
 
-    <div bind:this={cellsEl} class="p-mrail-cells">
+    <div class="p-mrail-cells">
       {@render children?.(toggle_panel, panelId)}
     </div>
   </div>
@@ -138,7 +111,6 @@
   @media (width < 40rem) {
     .p-mobile-rail {
       --p-rail-size: 2.75rem;
-      --p-rail-edge: max(0.75rem, env(safe-area-inset-right));
       --p-rail-expanded-width: min(
         calc(
           100vw - max(var(--p-gutter), env(safe-area-inset-left)) -
@@ -150,13 +122,10 @@
         calc(var(--p-rail-size) * var(--p-rail-cells)),
         var(--p-rail-expanded-width)
       );
-      --p-rail-collapse-dur: 384ms;
       --p-rail-expand-dur: 520ms;
-      --p-rail-switch-dur: 240ms;
       --p-rail-micro: 128ms;
       --p-rail-short: 224ms;
       --p-rail-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-      --p-rail-collapse-ease: cubic-bezier(0.65, 0, 0.35, 1);
       --p-rail-expand-ease: cubic-bezier(0.22, 1.28, 0.36, 1);
       position: fixed;
       left: 50%;
@@ -167,14 +136,10 @@
       z-index: 60;
       display: block;
       width: var(--p-rail-compact-width);
-      opacity: 0;
-      pointer-events: none;
-      transform: translateX(calc(50vw + var(--p-rail-size)));
+      transform: translateX(-50%);
       transition:
         bottom 320ms var(--p-rail-ease-out),
-        width var(--p-rail-expand-dur) var(--p-rail-expand-ease),
-        transform var(--p-rail-expand-dur) var(--p-rail-expand-ease),
-        opacity var(--p-rail-short) var(--p-rail-ease-out);
+        width var(--p-rail-expand-dur) var(--p-rail-expand-ease);
     }
 
     .p-mrail-shell {
@@ -218,14 +183,6 @@
       height: 100%;
       flex: 1 1 0;
       place-items: center;
-      transition: opacity var(--p-rail-switch-dur)
-        var(--p-rail-collapse-ease);
-    }
-
-    .p-mrail-cells > :global([data-rail-priority='secondary']) {
-      transition:
-        flex-grow var(--p-rail-expand-dur) var(--p-rail-expand-ease),
-        opacity var(--p-rail-switch-dur) var(--p-rail-collapse-ease);
     }
 
     .p-mrail-cells > :global([data-rail-cell] + [data-rail-cell])::before {
@@ -239,7 +196,6 @@
       pointer-events: none;
       background-color: var(--p-border-strong);
       transform: translateY(-50%);
-      transition: opacity var(--p-rail-micro) var(--p-rail-ease-out);
     }
 
     .p-mrail-panel {
@@ -262,85 +218,6 @@
       transform: translateY(0.5rem);
       transition: transform var(--p-rail-expand-dur)
         var(--p-rail-expand-ease);
-    }
-
-    .p-mobile-rail[data-visible='true'][data-collapsed='false'] {
-      opacity: 1;
-      pointer-events: auto;
-      transform: translateX(-50%);
-    }
-
-    .p-mobile-rail[data-visible='true'][data-collapsed='true'] {
-      width: var(--p-rail-size);
-      opacity: 1;
-      pointer-events: auto;
-      transform: translateX(calc(50vw - var(--p-rail-edge) - 100%));
-      transition:
-        bottom 320ms var(--p-rail-ease-out),
-        width var(--p-rail-collapse-dur) var(--p-rail-collapse-ease),
-        transform var(--p-rail-collapse-dur) var(--p-rail-collapse-ease),
-        opacity var(--p-rail-short) var(--p-rail-ease-out);
-    }
-
-    .p-mobile-rail[data-collapsed='true']
-      .p-mrail-cells
-      > :global([data-rail-priority='secondary']) {
-      flex-grow: 0;
-      flex-shrink: 0;
-      overflow: clip;
-      opacity: 0;
-      pointer-events: none;
-      transition:
-        flex-grow var(--p-rail-collapse-dur) var(--p-rail-collapse-ease),
-        opacity var(--p-rail-switch-dur) var(--p-rail-collapse-ease);
-    }
-
-    @keyframes p-pin-compact-control {
-      to {
-        position: absolute;
-        inset: 0;
-      }
-    }
-
-    /* Pin the compact control only after the full rail has collapsed so
-       secondary cells shrink out smoothly without jumping. */
-    .p-mobile-rail[data-collapsed='true']
-      .p-mrail-cells
-      > :global([data-rail-compact-control]) {
-      animation: p-pin-compact-control 1ms step-end
-        var(--p-rail-collapse-dur) forwards;
-    }
-
-    .p-mobile-rail[data-collapsed='true'][data-expanded='false']
-      .p-mrail-shell {
-      transition: height var(--p-rail-collapse-dur)
-        var(--p-rail-collapse-ease);
-    }
-
-    .p-mobile-rail[data-collapsed='true'][data-expanded='false']
-      .p-mrail-panel {
-      transition:
-        height var(--p-rail-collapse-dur) var(--p-rail-collapse-ease),
-        border-color var(--p-rail-micro) var(--p-rail-ease-out),
-        opacity var(--p-rail-collapse-dur) var(--p-rail-collapse-ease);
-    }
-
-    .p-mobile-rail[data-collapsed='true'][data-expanded='false']
-      .p-mrail-panel-content {
-      transition: transform var(--p-rail-collapse-dur)
-        var(--p-rail-collapse-ease);
-    }
-
-    .p-mobile-rail[data-collapsed='true']
-      .p-mrail-cells
-      > :global([data-rail-priority='primary']) {
-      flex-grow: 1;
-    }
-
-    .p-mobile-rail[data-collapsed='true']
-      .p-mrail-cells
-      > :global([data-rail-cell])::before {
-      opacity: 0;
     }
 
     .p-mobile-rail[data-expanded='true'] {
@@ -366,15 +243,8 @@
     .p-mobile-rail,
     .p-mrail-shell,
     .p-mrail-panel,
-    .p-mrail-panel-content,
-    .p-mrail-cells > :global([data-rail-cell]),
-    .p-mrail-cells > :global([data-rail-cell])::before {
+    .p-mrail-panel-content {
       transition-duration: 1ms;
-    }
-
-    .p-mrail-cells > :global([data-rail-compact-control]) {
-      animation-duration: 1ms;
-      animation-delay: 0ms;
     }
   }
 </style>
