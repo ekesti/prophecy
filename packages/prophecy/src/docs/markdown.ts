@@ -196,6 +196,8 @@ const EXT_TO_LANG: Readonly<Record<string, string>> = {
   hpp: 'cpp',
   java: 'java',
   zig: 'zig',
+  lf: 'lineform',
+  lineform: 'lineform',
 }
 
 interface _FenceState {

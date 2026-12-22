@@ -1296,4 +1296,52 @@ describe('forge helpers', () => {
       { label: 'app.ts', badge: 'ts' },
     ])
   })
+
+  it('syntax-highlights lineform, lf, and <<< .lf snippets via limn-hl', async () => {
+    const sample = [
+      '@title "Pipeline"',
+      '// edge flow',
+      'row gap=2 {',
+      '  api: box "API" tone=blue',
+      '  db: store "DB"',
+      '  api#e -> db#w "SQL" curve=smooth',
+      '}',
+    ].join('\n')
+    const md = [
+      '```lineform',
+      sample,
+      '```',
+      '',
+      '```lf raw',
+      sample,
+      '```',
+      '',
+      '<<< ./demo.lf',
+    ].join('\n')
+
+    const parsed = await parse_doc_markdown(md, {
+      key: 'docs/lf-hl',
+      locale: 'en',
+      i18n: EN_ONLY,
+      readInclude: async (src) => (src === 'demo.lf' ? sample : undefined),
+    })
+    const [live] = find_elements(parsed.document.nodes, 'lineform')
+    const pres = find_elements(parsed.document.nodes, 'pre')
+
+    expect(live).toBeDefined()
+    expect(pres).toHaveLength(3)
+    expect(pres[2]?.[1].language).toBe('lineform')
+    for (const pre of pres) {
+      const spans = find_elements([pre], 'span')
+      const classes = new Set(spans.map(([, attrs]) => attrs.class))
+
+      expect(classes.has('p-syn-kwd')).toBe(true)
+      expect(classes.has('p-syn-type')).toBe(true)
+      expect(classes.has('p-syn-str')).toBe(true)
+      expect(classes.has('p-syn-prop')).toBe(true)
+      expect(classes.has('p-syn-const')).toBe(true)
+      expect(classes.has('p-syn-oper')).toBe(true)
+      expect(classes.has('p-syn-cmnt')).toBe(true)
+    }
+  })
 })
