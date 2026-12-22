@@ -782,11 +782,6 @@
   }
 
   @media (width < 640px) {
-    .p-brand-mark,
-    .p-brand-logo {
-      height: 17px;
-    }
-
     .p-brand-title {
       font-size: 1rem;
     }
@@ -824,14 +819,6 @@
   @media (width < 370px) {
     .p-brand-title {
       font-size: 0.9375rem;
-    }
-  }
-
-  @media (width < 350px) {
-    .p-brand-mark,
-    .p-brand-logo {
-      height: 1.0625rem;
-      max-width: 1.75rem;
     }
   }
 </style>
