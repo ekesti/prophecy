@@ -425,7 +425,7 @@
       >
         <a
           href={homeHref}
-          class="p-mrail-action p-mrail-brand"
+          class="p-mrail-brand"
           aria-label={`${siteTitle} — ${docsStrings.nav.home()}`}
           title={siteTitle}
           onclick={handle_home_click}
@@ -454,7 +454,9 @@
               />
             {/if}
           {:else}
-            <House size={17} strokeWidth={1.9} aria-hidden="true" />
+            <span class="p-mrail-icon" aria-hidden="true">
+              <House size={16} strokeWidth={1.9} />
+            </span>
           {/if}
         </a>
       </div>
@@ -471,18 +473,19 @@
         <button
           type="button"
           class="p-mrail-action"
-          class:is-active={navOpen}
           aria-controls={panel_id}
           aria-expanded={navOpen}
           aria-label={navLabel}
           title={navLabel}
           onclick={() => toggle_panel_kind('navigation', toggle_panel)}
         >
-          {#if navOpen}
-            <X size={17} strokeWidth={2} aria-hidden="true" />
-          {:else}
-            <Compass size={17} strokeWidth={1.9} aria-hidden="true" />
-          {/if}
+          <span class="p-mrail-icon" aria-hidden="true">
+            {#if navOpen}
+              <X size={16} strokeWidth={2} />
+            {:else}
+              <Compass size={16} strokeWidth={1.9} />
+            {/if}
+          </span>
         </button>
       </div>
 
@@ -496,18 +499,19 @@
           <button
             type="button"
             class="p-mrail-action"
-            class:is-active={tocOpen}
             aria-controls={panel_id}
             aria-expanded={tocOpen}
             aria-label={tocLabel}
             title={tocLabel}
             onclick={() => toggle_panel_kind('toc', toggle_panel)}
           >
-            {#if tocOpen}
-              <X size={17} strokeWidth={2} aria-hidden="true" />
-            {:else}
-              <List size={17} strokeWidth={1.9} aria-hidden="true" />
-            {/if}
+            <span class="p-mrail-icon" aria-hidden="true">
+              {#if tocOpen}
+                <X size={16} strokeWidth={2} />
+              {:else}
+                <List size={16} strokeWidth={1.9} />
+              {/if}
+            </span>
           </button>
         </div>
       {/if}
@@ -526,7 +530,9 @@
             title={docsStrings.search.button()}
             onclick={handle_search_click}
           >
-            <Search size={16} strokeWidth={1.9} aria-hidden="true" />
+            <span class="p-mrail-icon" aria-hidden="true">
+              <Search size={16} strokeWidth={1.9} />
+            </span>
           </button>
         </div>
       {/if}
@@ -572,7 +578,9 @@
           title={docsStrings.nav.backToTop()}
           onclick={scrollToTop}
         >
-          <ArrowUp size={17} strokeWidth={1.9} aria-hidden="true" />
+          <span class="p-mrail-icon" aria-hidden="true">
+            <ArrowUp size={16} strokeWidth={1.9} />
+          </span>
         </button>
       </div>
     {/snippet}
@@ -584,6 +592,7 @@
     display: contents;
   }
 
+  .p-mrail-brand,
   .p-mrail-action {
     box-sizing: border-box;
     display: grid;
@@ -592,41 +601,53 @@
     min-width: 0;
     padding: 0;
     border: 0;
-    background: transparent;
-    color: var(--p-fg-muted);
+    background-color: transparent;
+    color: inherit;
     text-decoration: none;
     cursor: pointer;
     place-items: center;
     -webkit-tap-highlight-color: transparent;
     transition:
-      background-color var(--p-dur) var(--p-ease),
-      color var(--p-dur) var(--p-ease);
+      background-color 128ms cubic-bezier(0.16, 1, 0.3, 1),
+      color 128ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  .p-mrail-action.is-active {
-    color: var(--p-accent);
-    background: var(--p-accent-soft);
+  .p-mrail-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0.72;
+    transition: opacity 128ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  .p-mrail-action:active {
-    color: var(--p-key-active-fg);
-    background: var(--p-key-active-bg);
+  .p-mrail-action[aria-expanded='true'] .p-mrail-icon {
+    opacity: 1;
   }
 
   @media (hover: hover) {
-    .p-mrail-action:hover {
-      color: var(--p-key-active-fg);
-      background: var(--p-key-active-bg);
+    .p-mrail-action:hover,
+    .p-mrail-action:active {
+      color: var(--p-surface);
+      background-color: var(--p-fg);
+    }
+
+    .p-mrail-action:hover .p-mrail-icon,
+    .p-mrail-action:active .p-mrail-icon {
+      opacity: 1;
+    }
+
+    .p-mrail-action:hover .p-mrail-theme-icon.is-sun,
+    .p-mrail-action:hover .p-mrail-theme-icon.is-moon,
+    .p-mrail-action:active .p-mrail-theme-icon.is-sun,
+    .p-mrail-action:active .p-mrail-theme-icon.is-moon {
+      --p-theme-visible-opacity: 1;
     }
   }
 
+  .p-mrail-brand:focus-visible,
   .p-mrail-action:focus-visible {
     outline: 2px solid var(--p-focus-ring);
     outline-offset: -2px;
-  }
-
-  .p-mrail-brand {
-    color: var(--p-fg);
   }
 
   .p-mrail-logo-mark,
@@ -655,13 +676,15 @@
   }
 
   .p-mrail-theme-icon {
+    --p-theme-visible-opacity: 0.72;
     grid-area: 1 / 1;
     display: inline-flex;
     align-items: center;
     justify-content: center;
+    opacity: var(--p-theme-visible-opacity);
     transition:
       rotate var(--p-dur-slow) var(--p-ease),
-      opacity var(--p-dur) var(--p-ease);
+      opacity 128ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   .p-mrail-theme-icon.is-sun,
@@ -671,13 +694,13 @@
   }
 
   :global(:root[data-theme='dark']) .p-mrail-theme-icon.is-sun {
-    opacity: 1;
+    opacity: var(--p-theme-visible-opacity);
     rotate: 0deg;
   }
 
   @media (prefers-color-scheme: dark) {
     :global(:root:not([data-theme='light'])) .p-mrail-theme-icon.is-sun {
-      opacity: 1;
+      opacity: var(--p-theme-visible-opacity);
       rotate: 0deg;
     }
 
@@ -688,7 +711,7 @@
 
   /* Expandable navigation panel inside the floating rail */
   .p-mrail-nav {
-    --p-key-bg: var(--p-surface);
+    --p-key-bg: var(--p-bg);
     --p-key-fg: var(--p-fg-muted);
     --p-key-ring: var(--p-border-strong);
     display: grid;
@@ -711,7 +734,7 @@
     white-space: nowrap;
     color: var(--p-fg);
     font-family: var(--p-font-display);
-    font-size: 0.9375rem;
+    font-size: 0.875rem;
     font-weight: 650;
     letter-spacing: -0.02em;
     text-decoration: none;
@@ -721,14 +744,14 @@
     flex: none;
     color: var(--p-fg-subtle);
     font-size: 0.625rem;
-    font-weight: 650;
+    font-weight: 600;
     letter-spacing: 0.08em;
     line-height: 1;
     text-transform: uppercase;
   }
 
   .p-mrail-nav-scroll {
-    max-height: min(52dvh, 22rem);
+    max-height: min(48svh, 20rem);
     overflow-y: auto;
     overscroll-behavior: contain;
     margin-inline: -0.25rem;
@@ -753,25 +776,22 @@
     padding-inline: 0.25rem;
     align-items: center;
     gap: 0.625rem;
-    border-radius: var(--p-radius-xs);
     color: var(--p-fg-muted);
-    font-size: 0.875rem;
-    font-weight: 520;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    line-height: 1.3;
     text-decoration: none;
     transition:
-      color var(--p-dur) var(--p-ease),
-      background-color var(--p-dur) var(--p-ease);
+      color 128ms cubic-bezier(0.16, 1, 0.3, 1),
+      background-color 128ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   .p-mrail-nav-marker {
     flex: none;
-    width: 0.45rem;
+    width: 0.375rem;
     height: 2px;
-    border-radius: 999px;
     background: var(--p-border-strong);
-    transition:
-      width var(--p-dur) var(--p-ease),
-      background-color var(--p-dur) var(--p-ease);
+    transition: background-color 128ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   .p-mrail-nav-title {
@@ -784,26 +804,29 @@
 
   .p-mrail-nav-link :global(.p-mrail-nav-ext) {
     flex: none;
-    opacity: 0.65;
+    opacity: 0.6;
   }
 
   .p-mrail-nav-link.is-active {
     color: var(--p-fg);
-    font-weight: 600;
   }
 
   .p-mrail-nav-link.is-active .p-mrail-nav-marker {
-    width: 0.75rem;
-    background: var(--p-accent);
+    background: var(--p-fg);
   }
 
   .p-mrail-nav-link:is(:hover, :focus-visible) {
     color: var(--p-fg);
-    background: var(--p-hover);
+    background-color: color-mix(in oklab, var(--p-fg) 5%, transparent);
   }
 
   .p-mrail-nav-link:is(:hover, :focus-visible) .p-mrail-nav-marker {
-    background: var(--p-accent);
+    background: var(--p-fg);
+  }
+
+  .p-mrail-nav-link:focus-visible {
+    outline: 2px solid var(--p-focus-ring);
+    outline-offset: 0.125rem;
   }
 
   .p-mrail-docs {
@@ -831,11 +854,11 @@
 
   .p-mrail-group {
     display: block;
-    padding: 0.3rem 0.375rem 0.1rem;
+    padding: 0.3rem 0.25rem 0.1rem;
     color: var(--p-fg-subtle);
-    font-size: 0.6875rem;
-    font-weight: 650;
-    letter-spacing: 0.06em;
+    font-size: 0.625rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
     text-transform: uppercase;
     text-decoration: none;
   }
@@ -870,5 +893,16 @@
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .p-mrail-brand,
+    .p-mrail-action,
+    .p-mrail-icon,
+    .p-mrail-theme-icon,
+    .p-mrail-nav-link,
+    .p-mrail-nav-marker {
+      transition-duration: 1ms;
+    }
   }
 </style>

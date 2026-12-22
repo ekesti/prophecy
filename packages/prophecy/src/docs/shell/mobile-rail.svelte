@@ -151,16 +151,18 @@
         var(--p-rail-expanded-width)
       );
       --p-rail-collapse-dur: 384ms;
-      --p-rail-expand-dur: 480ms;
-      --p-rail-switch-dur: 220ms;
+      --p-rail-expand-dur: 520ms;
+      --p-rail-switch-dur: 240ms;
+      --p-rail-micro: 128ms;
+      --p-rail-short: 224ms;
+      --p-rail-ease-out: cubic-bezier(0.16, 1, 0.3, 1);
       --p-rail-collapse-ease: cubic-bezier(0.65, 0, 0.35, 1);
-      --p-rail-expand-ease: cubic-bezier(0.22, 1.18, 0.36, 1);
-      --p-rail-micro: 140ms;
+      --p-rail-expand-ease: cubic-bezier(0.22, 1.28, 0.36, 1);
       position: fixed;
       left: 50%;
       bottom: var(
         --p-mobile-rail-bottom,
-        max(1rem, env(safe-area-inset-bottom))
+        max(1.25rem, env(safe-area-inset-bottom))
       );
       z-index: 60;
       display: block;
@@ -169,10 +171,10 @@
       pointer-events: none;
       transform: translateX(calc(50vw + var(--p-rail-size)));
       transition:
-        bottom 300ms var(--p-settle),
+        bottom 320ms var(--p-rail-ease-out),
         width var(--p-rail-expand-dur) var(--p-rail-expand-ease),
         transform var(--p-rail-expand-dur) var(--p-rail-expand-ease),
-        opacity var(--p-dur) var(--p-ease);
+        opacity var(--p-rail-short) var(--p-rail-ease-out);
     }
 
     .p-mrail-shell {
@@ -183,10 +185,9 @@
       height: var(--p-rail-size);
       overflow: clip;
       border: 1px solid var(--p-border-strong);
-      border-radius: var(--p-radius-sm);
-      background-color: var(--p-bg);
+      border-radius: 0.25rem;
+      background-color: var(--p-surface);
       color: var(--p-fg);
-      box-shadow: var(--p-elevation);
       transition: height var(--p-rail-expand-dur) var(--p-rail-expand-ease);
     }
 
@@ -234,11 +235,11 @@
       left: 0;
       z-index: 1;
       width: 1px;
-      height: 1.125rem;
+      height: 1.25rem;
       pointer-events: none;
       background-color: var(--p-border-strong);
       transform: translateY(-50%);
-      transition: opacity var(--p-rail-micro) var(--p-ease);
+      transition: opacity var(--p-rail-micro) var(--p-rail-ease-out);
     }
 
     .p-mrail-panel {
@@ -247,12 +248,12 @@
       min-height: 0;
       overflow: hidden;
       flex: none;
-      border-bottom: 0 solid var(--p-border);
+      border-bottom: 0 solid var(--p-border-strong);
       opacity: 0;
       transition:
         height var(--p-rail-expand-dur) var(--p-rail-expand-ease),
-        border-color var(--p-rail-micro) var(--p-ease),
-        opacity var(--p-dur) var(--p-ease);
+        border-color var(--p-rail-micro) var(--p-rail-ease-out),
+        opacity var(--p-rail-short) var(--p-rail-ease-out);
     }
 
     .p-mrail-panel-content {
@@ -275,10 +276,10 @@
       pointer-events: auto;
       transform: translateX(calc(50vw - var(--p-rail-edge) - 100%));
       transition:
-        bottom 300ms var(--p-settle),
+        bottom 320ms var(--p-rail-ease-out),
         width var(--p-rail-collapse-dur) var(--p-rail-collapse-ease),
         transform var(--p-rail-collapse-dur) var(--p-rail-collapse-ease),
-        opacity var(--p-dur) var(--p-ease);
+        opacity var(--p-rail-short) var(--p-rail-ease-out);
     }
 
     .p-mobile-rail[data-collapsed='true']
@@ -320,7 +321,7 @@
       .p-mrail-panel {
       transition:
         height var(--p-rail-collapse-dur) var(--p-rail-collapse-ease),
-        border-color var(--p-rail-micro) var(--p-ease),
+        border-color var(--p-rail-micro) var(--p-rail-ease-out),
         opacity var(--p-rail-collapse-dur) var(--p-rail-collapse-ease);
     }
 

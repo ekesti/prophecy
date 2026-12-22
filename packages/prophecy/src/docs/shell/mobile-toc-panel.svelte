@@ -107,7 +107,7 @@
   .p-mrail-toc {
     display: grid;
     min-width: 0;
-    gap: 0.625rem;
+    gap: 0.5rem;
   }
 
   .p-mrail-toc-head {
@@ -118,8 +118,8 @@
   .p-mrail-kicker {
     margin: 0;
     color: var(--p-fg-subtle);
-    font-size: 0.6875rem;
-    font-weight: 650;
+    font-size: 0.625rem;
+    font-weight: 600;
     letter-spacing: 0.08em;
     line-height: 1;
     text-transform: uppercase;
@@ -127,7 +127,6 @@
 
   .p-mrail-toc-progress {
     height: 2px;
-    border-radius: 1px;
     background: var(--p-border);
     overflow: hidden;
   }
@@ -136,7 +135,7 @@
     content: '';
     display: block;
     height: 100%;
-    background: var(--p-accent);
+    background: var(--p-fg);
     transform-origin: left;
     scale: 0 1;
   }
@@ -164,7 +163,7 @@
 
   .p-mrail-toc-list {
     display: grid;
-    max-height: min(46dvh, 20rem);
+    max-height: min(42svh, 18rem);
     margin: 0;
     padding: 0;
     overflow-y: auto;
@@ -185,26 +184,22 @@
     padding-inline: calc(var(--p-toc-indent, 0rem) + 0.25rem) 0.25rem;
     align-items: center;
     gap: 0.625rem;
-    border-radius: var(--p-radius-xs);
     color: var(--p-fg-muted);
-    font-size: 0.84375rem;
-    font-weight: 480;
-    line-height: 1.35;
+    font-size: 0.8125rem;
+    font-weight: 450;
+    line-height: 1.3;
     text-decoration: none;
     transition:
-      color var(--p-dur) var(--p-ease),
-      background-color var(--p-dur) var(--p-ease);
+      color 128ms cubic-bezier(0.16, 1, 0.3, 1),
+      background-color 128ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   .p-mrail-toc-marker {
     flex: none;
-    width: 0.45rem;
+    width: 0.375rem;
     height: 2px;
-    border-radius: 999px;
     background: var(--p-border-strong);
-    transition:
-      width var(--p-dur) var(--p-ease),
-      background-color var(--p-dur) var(--p-ease);
+    transition: background-color 128ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 
   .p-mrail-toc-label {
@@ -227,20 +222,30 @@
 
   li.is-current .p-mrail-toc-link {
     color: var(--p-fg);
-    font-weight: 560;
   }
 
   li.is-current .p-mrail-toc-marker {
-    width: 0.75rem;
-    background: var(--p-accent);
+    background: var(--p-fg);
   }
 
   .p-mrail-toc-link:is(:hover, :focus-visible) {
     color: var(--p-fg);
-    background: var(--p-hover);
+    background-color: color-mix(in oklab, var(--p-fg) 5%, transparent);
   }
 
   .p-mrail-toc-link:is(:hover, :focus-visible) .p-mrail-toc-marker {
-    background: var(--p-accent);
+    background: var(--p-fg);
+  }
+
+  .p-mrail-toc-link:focus-visible {
+    outline: 2px solid var(--p-focus-ring);
+    outline-offset: 0.125rem;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .p-mrail-toc-link,
+    .p-mrail-toc-marker {
+      transition: none;
+    }
   }
 </style>
