@@ -96,7 +96,7 @@ Select style variants and ANSI color palettes either on the opening code fence o
 @step "Telemetry" layers=[telemetry] focus=[traces] caption="Enable OTLP spans"
 ```
 
-- **Build-time validation**: `prophecy check --strict` runs `compileLineform` on every fenced `lineform` / `lf` block and `::lineform` component.
+- **Build-time validation**: `prophecy check --strict` runs `compile` on every fenced `lineform` / `lf` block and `::lineform` component.
 - **Caret diagnostics**: unknown node IDs, undefined layers, invalid color literals, or malformed syntax report exact line/column spans with caret underlines and fix suggestions instead of broken SVGs in production.
 
 ::

@@ -7,8 +7,8 @@ import { parseMarkdown } from 'comark'
 import type { ComarkPlugin, MarkdownDocument } from 'comark'
 import toml from 'comark-toml'
 import {
-  compileLineform,
-  formatDiagnostic as format_lineform_diagnostic,
+  compile as compile_lineform,
+  report as format_lineform_diagnostic,
 } from 'lineform'
 import type { Diagnostic as LineformDiagnostic } from 'lineform'
 
@@ -1012,7 +1012,7 @@ function check_lineform_blocks(
   file: string,
 ): Diagnostic[] {
   return blocks.flatMap((source) => {
-    const { diagnostics } = compileLineform(source)
+    const { diagnostics } = compile_lineform(source)
 
     return diagnostics
       .map((diag) => map_lineform_diagnostic(diag, source, file))

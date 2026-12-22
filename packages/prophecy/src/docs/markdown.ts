@@ -1604,13 +1604,13 @@ function lineform_fence_attrs(
     LINEFORM_ACCENT_KV_RE,
     false,
   )
-  const showInspector = lineform_fence_inspector(attrs)
+  const inspector = lineform_fence_inspector(attrs)
   const next: Record<string, unknown> = { source }
 
   if (variant) next.variant = variant
   if (theme) next.theme = theme
   if (accent) next.accent = accent
-  if (showInspector !== undefined) next.showInspector = showInspector
+  if (inspector !== undefined) next.inspector = inspector
   return next
 }
 
