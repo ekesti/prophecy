@@ -2,7 +2,8 @@
   @component
   Always-on floating mobile control bar (`< 40rem`) that replaces the top
   header and inline TOC on phones. Houses brand/home, expandable site & docs
-  navigation, expandable live TOC, search, theme toggle, and scroll-to-top.
+  navigation (with theme switcher and site controls), expandable live TOC,
+  search, and scroll-to-top.
 -->
 <script lang="ts">
   import { page } from '$app/state'
@@ -11,12 +12,8 @@
   import ExternalLink from '@lucide/svelte/icons/external-link'
   import House from '@lucide/svelte/icons/house'
   import List from '@lucide/svelte/icons/list'
-  import Moon from '@lucide/svelte/icons/moon'
   import Search from '@lucide/svelte/icons/search'
-  import Sun from '@lucide/svelte/icons/sun'
   import X from '@lucide/svelte/icons/x'
-  import { onMount } from 'svelte'
-  import { prefersReducedMotion } from 'svelte/motion'
 
   import type { SiteLogo } from '../../spec/schema'
   import type { TocItem } from '../markdown'
@@ -30,26 +27,23 @@
   import { docsStrings } from '../strings'
   import ForgeIcon from './forge-icon.svelte'
   import {
-    applyThemeChoice,
     escapeCssUrl,
     isExternalHref,
-    readCurrentTheme,
     repoLabel,
     resolveLogoSources,
-    THEME_STORAGE_KEY,
   } from './helpers'
   import type {
     DocsLocaleLink,
     DocsRepoConfig,
     DocsSocialLink,
     DocsThemeConfig,
-    ResolvedTheme,
   } from './helpers'
   import LocaleSwitcher from './locale-switcher.svelte'
   import MobileRail from './mobile-rail.svelte'
   import MobileTocPanel from './mobile-toc-panel.svelte'
   import { scrollToTop } from './scroll-activity'
   import SidebarTree from './sidebar-tree.svelte'
+  import ThemeToggle from './theme-toggle.svelte'
   import VersionSwitcher from './version-switcher.svelte'
 
   export interface Props {
@@ -98,7 +92,6 @@
 
   let expanded = $state(false)
   let activePanel = $state<'navigation' | 'toc'>('navigation')
-  let currentTheme = $state<ResolvedTheme>('light')
   let lastPath = ''
 
   const hasToc = $derived(toc.length > 0)
@@ -106,12 +99,7 @@
   const navOpen = $derived(expanded && activePanel === 'navigation')
   const tocOpen = $derived(expanded && activePanel === 'toc' && hasToc)
 
-  const cellCount = $derived(
-    3 +
-      (hasToc ? 1 : 0) +
-      (searchEnabled ? 1 : 0) +
-      (hasThemeToggle ? 1 : 0),
-  )
+  const cellCount = $derived(3 + (hasToc ? 1 : 0) + (searchEnabled ? 1 : 0))
 
   const customLogo = $derived(siteLogo === false ? undefined : siteLogo)
   const logoSources = $derived(resolveLogoSources(customLogo))
@@ -121,16 +109,6 @@
   )
   const tocLabel = $derived(
     tocOpen ? docsStrings.toc.close() : docsStrings.toc.open(),
-  )
-  const nextTheme = $derived<ResolvedTheme>(
-    currentTheme === 'dark' ? 'light' : 'dark',
-  )
-  const themeLabel = $derived(
-    `${docsStrings.theme.toggle()} (${
-      nextTheme === 'dark'
-        ? docsStrings.theme.dark()
-        : docsStrings.theme.light()
-    })`,
   )
   const repoAriaLabel = $derived(
     repo ? repoLabel(repo.url, docsStrings.footer.repository()) : '',
@@ -147,7 +125,8 @@
     }
   })
   const hasMetaRow = $derived(
-    versions.length > 0 ||
+    hasThemeToggle ||
+      versions.length > 0 ||
       languages.length > 1 ||
       Boolean(repo) ||
       social.length > 0,
@@ -193,23 +172,6 @@
     onOpenSearch?.()
   }
 
-  function apply_next_theme(): void {
-    currentTheme = nextTheme
-    applyThemeChoice(currentTheme)
-  }
-
-  function handle_theme_click(): void {
-    const doc = document as Document & {
-      startViewTransition?: (cb: () => void) => unknown
-    }
-
-    if (!doc.startViewTransition || prefersReducedMotion.current) {
-      apply_next_theme()
-      return
-    }
-    doc.startViewTransition(apply_next_theme)
-  }
-
   $effect(() => {
     const next = page.url.pathname
 
@@ -219,25 +181,6 @@
 
   $effect(() => {
     if (!hasToc && activePanel === 'toc') activePanel = 'navigation'
-  })
-
-  onMount(() => {
-    currentTheme = readCurrentTheme()
-    const media = window.matchMedia('(prefers-color-scheme: dark)')
-    const on_media_change = (event: MediaQueryListEvent): void => {
-      try {
-        if (window.localStorage.getItem(THEME_STORAGE_KEY)) return
-      } catch {
-        // Proceed with media preference if storage is unavailable.
-      }
-      currentTheme = event.matches ? 'dark' : 'light'
-      document.documentElement.dataset.theme = currentTheme
-    }
-
-    media.addEventListener('change', on_media_change)
-    return () => {
-      media.removeEventListener('change', on_media_change)
-    }
   })
 </script>
 
@@ -337,6 +280,9 @@
 
       {#if hasMetaRow}
         <div class="p-mrail-meta">
+          {#if hasThemeToggle}
+            <ThemeToggle />
+          {/if}
           {#if versions.length > 0}
             <VersionSwitcher {versions} placement="top" align="start" />
           {/if}
@@ -491,26 +437,6 @@
         </div>
       {/if}
 
-      {#if hasThemeToggle}
-        <div class="p-mrail-cell" data-rail-cell data-rail-control="theme">
-          <button
-            type="button"
-            class="p-mrail-action p-mrail-theme"
-            aria-label={themeLabel}
-            title={themeLabel}
-            aria-pressed={currentTheme === 'dark'}
-            onclick={handle_theme_click}
-          >
-            <span class="p-mrail-theme-icon is-sun" aria-hidden="true">
-              <Sun size={16} strokeWidth={1.9} />
-            </span>
-            <span class="p-mrail-theme-icon is-moon" aria-hidden="true">
-              <Moon size={16} strokeWidth={1.9} />
-            </span>
-          </button>
-        </div>
-      {/if}
-
       <div class="p-mrail-cell" data-rail-cell data-rail-control="return">
         <button
           type="button"
@@ -599,13 +525,6 @@
     .p-mrail-action:active .p-mrail-icon {
       --p-icon-opacity: 1;
     }
-
-    .p-mrail-action:hover .p-mrail-theme-icon.is-sun,
-    .p-mrail-action:hover .p-mrail-theme-icon.is-moon,
-    .p-mrail-action:active .p-mrail-theme-icon.is-sun,
-    .p-mrail-action:active .p-mrail-theme-icon.is-moon {
-      --p-theme-visible-opacity: 1;
-    }
   }
 
   .p-mrail-brand:focus-visible,
@@ -637,40 +556,6 @@
 
   :global(:root[data-theme='dark']) .p-mrail-logo.dark {
     display: block;
-  }
-
-  .p-mrail-theme-icon {
-    --p-theme-visible-opacity: 0.72;
-    grid-area: 1 / 1;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    opacity: var(--p-theme-visible-opacity);
-    transition:
-      rotate var(--p-dur-slow) var(--p-ease),
-      opacity 128ms cubic-bezier(0.16, 1, 0.3, 1);
-  }
-
-  .p-mrail-theme-icon.is-sun,
-  :global(:root[data-theme='dark']) .p-mrail-theme-icon.is-moon {
-    opacity: 0;
-    rotate: -70deg;
-  }
-
-  :global(:root[data-theme='dark']) .p-mrail-theme-icon.is-sun {
-    opacity: var(--p-theme-visible-opacity);
-    rotate: 0deg;
-  }
-
-  @media (prefers-color-scheme: dark) {
-    :global(:root:not([data-theme='light'])) .p-mrail-theme-icon.is-sun {
-      opacity: var(--p-theme-visible-opacity);
-      rotate: 0deg;
-    }
-
-    :global(:root:not([data-theme='light'])) .p-mrail-theme-icon.is-moon {
-      opacity: 0;
-    }
   }
 
   /* Expandable navigation panel inside the floating rail */
@@ -863,7 +748,6 @@
     .p-mrail-brand,
     .p-mrail-action,
     .p-mrail-icon,
-    .p-mrail-theme-icon,
     .p-mrail-nav-link,
     .p-mrail-nav-marker {
       transition-duration: 1ms;

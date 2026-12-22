@@ -885,6 +885,7 @@ Wide standalone page without docs sidebar.
       expect(html).toContain('data-rail-control="home"')
       expect(html).toContain('data-rail-control="navigation"')
       expect(html).toContain('data-rail-control="return"')
+      expect(html).not.toContain('data-rail-control="theme"')
     }
 
     expect(pages[0]).toContain('Prophecy Workspace')
