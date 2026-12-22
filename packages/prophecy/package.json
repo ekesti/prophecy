@@ -1,6 +1,6 @@
 {
   "name": "@ekesti/prophecy",
-  "version": "0.3.2",
+  "version": "0.3.3",
   "description": "Build multilingual SvelteKit sites and documentation from TOML and Markdown.",
   "keywords": [
     "comark",
