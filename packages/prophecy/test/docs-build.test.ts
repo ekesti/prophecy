@@ -889,8 +889,12 @@ Wide standalone page without docs sidebar.
 
     expect(pages[0]).toContain('Prophecy Workspace')
     expect(pages[0]).not.toContain('Prophecy Stack')
-    expect(pages[0]).not.toContain('data-rail-control="toc"')
-    expect(pages[2]).toContain('data-rail-control="toc"')
+    expect(pages[0]).toContain(
+      'data-rail-control="toc" data-rail-hidden="true"',
+    )
+    expect(pages[2]).toContain(
+      'data-rail-control="toc" data-rail-hidden="false"',
+    )
   }, 45_000)
 })
 

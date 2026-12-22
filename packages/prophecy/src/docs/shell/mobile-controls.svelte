@@ -440,37 +440,40 @@
           title={navLabel}
           onclick={() => toggle_panel_kind('navigation', toggle_panel)}
         >
-          <span class="p-mrail-icon" aria-hidden="true">
-            {#if navOpen}
-              <X size={16} strokeWidth={2} />
-            {:else}
-              <Compass size={16} strokeWidth={1.9} />
-            {/if}
+          <span class="p-mrail-icon is-idle" aria-hidden="true">
+            <Compass size={16} strokeWidth={1.9} />
+          </span>
+          <span class="p-mrail-icon is-close" aria-hidden="true">
+            <X size={16} strokeWidth={2} />
           </span>
         </button>
       </div>
 
-      {#if hasToc}
-        <div class="p-mrail-cell" data-rail-cell data-rail-control="toc">
-          <button
-            type="button"
-            class="p-mrail-action"
-            aria-controls={panel_id}
-            aria-expanded={tocOpen}
-            aria-label={tocLabel}
-            title={tocLabel}
-            onclick={() => toggle_panel_kind('toc', toggle_panel)}
-          >
-            <span class="p-mrail-icon" aria-hidden="true">
-              {#if tocOpen}
-                <X size={16} strokeWidth={2} />
-              {:else}
-                <List size={16} strokeWidth={1.9} />
-              {/if}
-            </span>
-          </button>
-        </div>
-      {/if}
+      <div
+        class="p-mrail-cell"
+        data-rail-cell
+        data-rail-control="toc"
+        data-rail-hidden={hasToc ? 'false' : 'true'}
+        aria-hidden={!hasToc}
+        inert={!hasToc}
+      >
+        <button
+          type="button"
+          class="p-mrail-action"
+          aria-controls={panel_id}
+          aria-expanded={tocOpen}
+          aria-label={tocLabel}
+          title={tocLabel}
+          onclick={() => toggle_panel_kind('toc', toggle_panel)}
+        >
+          <span class="p-mrail-icon is-idle" aria-hidden="true">
+            <List size={16} strokeWidth={1.9} />
+          </span>
+          <span class="p-mrail-icon is-close" aria-hidden="true">
+            <X size={16} strokeWidth={2} />
+          </span>
+        </button>
+      </div>
 
       {#if searchEnabled}
         <div class="p-mrail-cell" data-rail-cell data-rail-control="search">
@@ -551,15 +554,38 @@
   }
 
   .p-mrail-icon {
+    --p-icon-opacity: 0.72;
+    grid-area: 1 / 1;
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    opacity: 0.72;
-    transition: opacity 128ms cubic-bezier(0.16, 1, 0.3, 1);
+    opacity: var(--p-icon-opacity);
+    transition:
+      opacity 180ms cubic-bezier(0.16, 1, 0.3, 1),
+      rotate 240ms cubic-bezier(0.16, 1, 0.3, 1),
+      scale 240ms cubic-bezier(0.16, 1, 0.3, 1);
   }
 
-  .p-mrail-action[aria-expanded='true'] .p-mrail-icon {
+  .p-mrail-icon.is-close {
+    opacity: 0;
+    scale: 0.65;
+    rotate: -90deg;
+  }
+
+  .p-mrail-action[aria-expanded='true'] .p-mrail-icon.is-idle {
+    opacity: 0;
+    scale: 0.65;
+    rotate: 90deg;
+  }
+
+  .p-mrail-action[aria-expanded='true'] .p-mrail-icon.is-close {
     opacity: 1;
+    scale: 1;
+    rotate: 0deg;
+  }
+
+  .p-mrail-cell[data-rail-hidden='true'] .p-mrail-icon {
+    scale: 0.65;
   }
 
   @media (hover: hover) {
@@ -571,7 +597,7 @@
 
     .p-mrail-action:hover .p-mrail-icon,
     .p-mrail-action:active .p-mrail-icon {
-      opacity: 1;
+      --p-icon-opacity: 1;
     }
 
     .p-mrail-action:hover .p-mrail-theme-icon.is-sun,

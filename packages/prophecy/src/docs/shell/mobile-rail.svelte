@@ -182,7 +182,11 @@
       min-width: 0;
       height: 100%;
       flex: 1 1 0;
+      overflow: clip;
       place-items: center;
+      transition:
+        flex-grow var(--p-rail-expand-dur) var(--p-rail-expand-ease),
+        opacity var(--p-rail-short) var(--p-rail-ease-out);
     }
 
     .p-mrail-cells > :global([data-rail-cell] + [data-rail-cell])::before {
@@ -196,6 +200,19 @@
       pointer-events: none;
       background-color: var(--p-border-strong);
       transform: translateY(-50%);
+      transition: opacity var(--p-rail-micro) var(--p-rail-ease-out);
+    }
+
+    .p-mrail-cells > :global([data-rail-cell][data-rail-hidden='true']) {
+      flex-grow: 0;
+      flex-shrink: 0;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .p-mrail-cells
+      > :global([data-rail-cell][data-rail-hidden='true'])::before {
+      opacity: 0;
     }
 
     .p-mrail-panel {
@@ -243,7 +260,9 @@
     .p-mobile-rail,
     .p-mrail-shell,
     .p-mrail-panel,
-    .p-mrail-panel-content {
+    .p-mrail-panel-content,
+    .p-mrail-cells > :global([data-rail-cell]),
+    .p-mrail-cells > :global([data-rail-cell])::before {
       transition-duration: 1ms;
     }
   }
