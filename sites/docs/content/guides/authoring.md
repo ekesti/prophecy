@@ -11,7 +11,7 @@ badge = "Comark"
 Every Markdown page is parsed by [Comark](https://comark.dev/) with `comark-toml` and `autoClose: false`. You get typed **TOML frontmatter** (`+++`), structured component block props, build-time **Limn** highlighting, partials, snippets, variables, and **Lineform** diagrams — all checked by `prophecy check`.
 
 ```lineform
-title "Comark Authoring & Compilation Pipeline"
+@title "Comark Authoring & Compilation Pipeline"
 
 row gap=2 align=center {
   raw: box "Markdown Source" color=blue detail="TOML +++ frontmatter, ::include, <<< snippets, and {{vars}}"

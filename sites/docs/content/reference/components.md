@@ -338,7 +338,7 @@ Maximum heading level to display (`depth`, clamped `1`–`6`) and optional expli
 Bundled directly from `lineform` and `@lineform/svelte`. Author live, SSR-complete technical schematics inside fenced ` ```lineform ` (or ` ```lf `) code blocks — complete with style variants, 8 ANSI color themes, click-to-pin path tracing, walkthrough steppers, toggleable layers, part inspector, and fullscreen pan/zoom.
 
 ```lineform
-title "Prophecy Compilation Flow"
+@title "Prophecy Compilation Flow"
 
 row gap=2 align=center {
   md: box "Comark MD" color=blue detail="Markdown + TOML frontmatter + block props"

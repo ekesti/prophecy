@@ -26,6 +26,8 @@
     "typescript": "npm:typescript-native-bridge@6.0.3-bridge.23.tsgo.7.0.2"
   },
   "overrides": {
+    "@lineform/svelte": "file:../lineform/packages/svelte",
+    "lineform": "file:../lineform/packages/lineform",
     "typescript": "$typescript"
   },
   "packageManager": "bun@1.4.5"

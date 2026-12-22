@@ -114,51 +114,57 @@ For single-site customizations, export `components` from `src/components.ts` (me
 Prophecy exposes **11 named layout slots** across `SiteShell`, `NavRail`, `DocsSidebar`, `DocsLayout`, `LandingLayout`, `PageLayout`, and `DocsToc`. Any brand layer, plugin, or `src/slots.ts` file can inject Svelte components into these slots without overriding routes:
 
 ```lineform
-title "Prophecy Page Shell — All 11 Named Layout Slots"
+@title "Prophecy Page Shell — All 11 Named Layout Slots"
+
+@style nav_slot { color=cyan }
+@style sidebar_slot { color=green }
+@style content_slot { accent }
+@style aside_slot { color=magenta }
+@style footer_slot { color=blue }
 
 col gap=1.2 align=stretch {
-  group top "Top Chrome (SiteShell + NavRail)" badge="SHELL" {
+  top: group "Top Chrome (SiteShell + NavRail)" badge="SHELL" {
     col gap=0.9 align=stretch {
       banner: box "banner" color=yellow detail="Replaces [banner] bar above the sticky header"
       row gap=1.2 align=center {
-        nav_start: box "navStart" color=cyan detail="Inside header brand group, right after logo & title"
+        nav_start: box "navStart" use=nav_slot detail="Inside header brand group, right after logo & title"
         nav_mid: box "Primary Nav + Search" fill=dots detail="Built-in nav links, search trigger, versions, theme & repo"
-        nav_end: box "navEnd" color=cyan detail="End of header actions bar, after repo link"
+        nav_end: box "navEnd" use=nav_slot detail="End of header actions bar, after repo link"
       }
     }
   }
 
   row gap=1.4 align=stretch {
-    group left "DocsSidebar" badge="LEFT PANE" {
+    left: group "DocsSidebar" badge="LEFT PANE" {
       col gap=0.9 align=stretch {
-        sb_top: box "sidebarTop" color=green detail="Above root & collection navigation trees"
+        sb_top: box "sidebarTop" use=sidebar_slot detail="Above root & collection navigation trees"
         sb_tree: box "Sidebar Tree" fill=dots detail="Collections, dividers, and collapsible folder groups"
-        sb_bot: box "sidebarBottom" color=green detail="Pinned below sidebar navigation trees"
+        sb_bot: box "sidebarBottom" use=sidebar_slot detail="Pinned below sidebar navigation trees"
       }
     }
 
-    group main "Main Article Sheet" badge="CONTENT" {
+    main: group "Main Article Sheet" badge="CONTENT" {
       col gap=0.9 align=stretch {
-        doc_pre: box "docBefore" accent detail="Above page prose (supported in docs, landing, and page layouts)"
+        doc_pre: box "docBefore" use=content_slot detail="Above page prose (supported in docs, landing, and page layouts)"
         prose: box "Comark Prose Body" fill=hatch detail="Rendered MarkdownDocument + MDC components"
-        doc_post: box "docAfter" accent detail="Below page prose, before edit link & pagination"
+        doc_post: box "docAfter" use=content_slot detail="Below page prose, before edit link & pagination"
       }
     }
 
-    group right "DocsToc Rail" badge="RIGHT PANE" {
+    right: group "DocsToc Rail" badge="RIGHT PANE" {
       col gap=0.9 align=stretch {
-        as_top: box "asideTop" color=magenta detail="Top of desktop ToC rail above heading links"
+        as_top: box "asideTop" use=aside_slot detail="Top of desktop ToC rail above heading links"
         toc_list: box "On This Page" fill=dots detail="Scroll-spy ToC links + scroll progress bar"
-        as_bot: box "asideBottom" color=magenta detail="Bottom of desktop ToC rail (e.g. feedback or CTA widget)"
+        as_bot: box "asideBottom" use=aside_slot detail="Bottom of desktop ToC rail (e.g. feedback or CTA widget)"
       }
     }
   }
 
-  group foot "Footer Chrome (SiteShell)" badge="FOOTER" {
+  foot: group "Footer Chrome (SiteShell)" badge="FOOTER" {
     col gap=0.9 align=stretch {
-      ft_pre: box "footerBefore" color=blue detail="Full sheet width immediately above SiteFooter"
+      ft_pre: box "footerBefore" use=footer_slot detail="Full sheet width immediately above SiteFooter"
       ft_main: box "SiteFooter" fill=solid detail="Torn-edge dark sheet with description, link groups, note & tools"
-      ft_post: box "footerAfter" color=blue detail="Full sheet width immediately below SiteFooter"
+      ft_post: box "footerAfter" use=footer_slot detail="Full sheet width immediately below SiteFooter"
     }
   }
 }

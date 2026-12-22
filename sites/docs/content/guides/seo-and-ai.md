@@ -73,27 +73,27 @@ All generated Markdown mirrors and `llms-full.txt` automatically strip TOML fron
 Every public page advertises its Markdown twin via `<link rel="alternate" type="text/markdown" href="...">`. On server-rendered adapters (`node`, `vercel`, or custom SSR adapters), Prophecy's built-in server handle inspects incoming HTTP `Accept` headers on **every page URL**:
 
 ```lineform
-title "Dual-Audience Serving: Browsers vs AI Agents"
+@title "Dual-Audience Serving: Browsers vs AI Agents"
 
 sequence {
-  browser: participant "Browser" color=blue detail="Standard user agent requesting text/html"
-  agent: participant "AI Agent / CLI" color=magenta detail="Coding agent sending Accept: text/markdown"
-  handle: participant "Prophecy Handle" color=accent detail="negotiate_markdown_response + Vary: Accept"
-  kit: participant "SvelteKit HTML" color=green detail="Prerendered or SSR HTML page with hydrated shell"
-  md: participant "Markdown Store" color=cyan detail="Preprocessed in-memory markdownPages map (zero disk I/O)"
+  browser: box "Browser" color=blue detail="Standard user agent requesting text/html"
+  agent: box "AI Agent / CLI" color=magenta detail="Coding agent sending Accept: text/markdown"
+  handle: box "Prophecy Handle" color=accent detail="negotiate_markdown_response + Vary: Accept"
+  kit: box "SvelteKit HTML" color=green detail="Prerendered or SSR HTML page with hydrated shell"
+  md: box "Markdown Store" color=cyan detail="Preprocessed in-memory markdownPages map (zero disk I/O)"
 
   browser -> handle "GET /guides/authoring (Accept: text/html)"
   handle -> kit "render HTML page"
-  kit -> browser "200 text/html + Vary: Accept" style=dashed
+  kit --> browser "200 text/html + Vary: Accept"
 
   agent -> handle "GET /guides/authoring (Accept: text/markdown)"
   alt "seo.markdown = true" {
     handle -> md "lookup en:guides/authoring"
-    md -> handle "preprocessed Markdown" style=dashed
-    handle -> agent "200 text/markdown; charset=utf-8 + Vary: Accept" style=dashed
+    md --> handle "preprocessed Markdown"
+    handle --> agent "200 text/markdown; charset=utf-8 + Vary: Accept"
   } else "Static host fallback" {
     agent -> md "GET /guides/authoring.md"
-    md -> agent "200 text/markdown (static file)" style=dashed
+    md --> agent "200 text/markdown (static file)"
   }
 }
 ```

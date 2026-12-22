@@ -11,27 +11,27 @@ badge = "Structure"
 Prophecy discovers typed **collections** from `content/` and builds a deterministic navigation tree. Single-locale sites stay flat; multilingual sites layer BCP 47 locales, fallback chains, and checked UI strings without changing URL slugs.
 
 ```lineform
-title "Content Scan, Route Tree & Locale Fallback Pipeline"
+@title "Content Scan, Route Tree & Locale Fallback Pipeline"
 
 row gap=2 align=center {
-  group scan "1. Scan Content" badge="FS" {
+  scan: group "1. Scan Content" badge="FS" {
     col gap=1 align=stretch {
       toml: box "content/*.toml" color=blue detail="Auto-discovered collection specs & [order] rules"
       pages: box "content/**/*.md" color=cyan detail="Flat single-locale or content/<locale>/ trees"
       infra: box "_data / _strings" color=magenta detail="Ignored as routes; loaded as typed site data"
     }
   }
-  group tree "2. Build Tree" badge="NAV" {
+  tree: group "2. Build Tree" badge="NAV" {
     col gap=1 align=stretch {
       order: box "Order & Groups" accent detail="[order] lists, ---Dividers---, numeric prefixes, and [groups]"
       redir: box "Folder Redirects" color=yellow detail="Indexless folders redirect to first clickable descendant"
     }
   }
-  group i18n "3. Resolve Locale" badge="BCP 47" {
+  i18n: group "3. Resolve Locale" badge="BCP 47" {
     auto dir=tb gap=1 {
       exact: box "Exact Locale" color=green detail="Serves native translation at /<locale>/<slug>"
       chain: box "Fallback Chain" color=yellow detail="Walks [locale, ...fallback hops, default] + banner"
-      exact -> chain "if missing" style=dashed
+      exact --> chain "if missing"
     }
   }
 }

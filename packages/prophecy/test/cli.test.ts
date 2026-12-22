@@ -162,7 +162,7 @@ not-a-valid-diagram ???
         '# Broken Diagram',
         '',
         '```lineform',
-        'variant technicl',
+        '@variant technicl',
         'row {',
         '  api: box "API"',
         '}',
@@ -177,7 +177,7 @@ not-a-valid-diagram ???
     expect(bad.stderr).toContain('LF1012')
     expect(bad.stderr).toContain("did you mean 'technical'?")
     expect(bad.stderr).toContain('fix:')
-    expect(bad.stderr).toContain('--> 1:9')
+    expect(bad.stderr).toContain('--> 1:10')
 
     const raw_root = await make_site({
       'prophecy.toml': `${MINIMAL}preset = "docs"\n`,
@@ -191,7 +191,7 @@ not-a-valid-diagram ???
         ':::code-group',
         '',
         '```lineform [broken.lf]',
-        'variant technicl',
+        '@variant technicl',
         '```',
         '',
         '```mermaid [broken.mmd]',
@@ -201,7 +201,7 @@ not-a-valid-diagram ???
         ':::',
         '',
         '```lineform raw',
-        'variant technicl',
+        '@variant technicl',
         '```',
         '',
         '```mermaid raw',

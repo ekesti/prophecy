@@ -16,14 +16,24 @@ actions = [
 +++
 
 ```lineform
-title "Prophecy Workspace"
+@title "Prophecy Workspace"
 
 col gap=2.4 align=center {
   row gap=1.8 align=stretch {
-    spec: record "prophecy.toml" color=blue badge="SPEC v1" fields=["site: title, nav", "theme: accent, brand", "vars: version", "seo: llms, markdown"] detail="Single declarative spec for metadata, navigation, theming, and discovery"
-    docs: record "content/" color=cyan badge="COMARK" fields=["index: landing", "guides: docs", "_partials: includes", "_theme: user CSS"] detail="Flat single-locale Markdown with typed +++ props and underscore infrastructure"
+    spec: record "prophecy.toml" color=blue badge="SPEC v1" detail="Single declarative spec for metadata, navigation, theming, and discovery" {
+      site: "title, nav"
+      theme: "accent, brand"
+      vars: "version"
+      seo: "llms, markdown"
+    }
+    docs: record "content/" color=cyan badge="COMARK" detail="Flat single-locale Markdown with typed +++ props and underscore infrastructure" {
+      index: "landing"
+      guides: "docs"
+      _partials: "includes"
+      _theme: "user CSS"
+    }
   }
-  group out "Compiled Site" badge="ZERO TS" {
+  out: group "Compiled Site" badge="ZERO TS" {
     row gap=1.2 align=center {
       html: box "Static HTML" accent detail="Prerendered SvelteKit sheets, sidebar, ToC, Limn & Lineform SVG"
       search: box "Search Chunks" color=yellow detail="Lazy per-locale inverted index with typo tolerance"
@@ -32,9 +42,9 @@ col gap=2.4 align=center {
   }
 }
 
-spec.s -> out.html.n "shell"
-docs.s -> out.search.n "index"
-docs.s -> out.ai.n "mirrors"
+spec::s -> out.html::n "shell"
+docs::s -> out.search::n "index"
+docs::s -> out.ai::n "mirrors"
 ```
 
 ::
@@ -46,18 +56,18 @@ lead = "Write TOML and Comark once. Prophecy compiles static HTML and clean Mark
 +++
 
 ```lineform
-title "Prophecy Architecture"
-variant draft
+@title "Prophecy Architecture"
+@variant draft
 
 row gap=2 align=center {
-  group inputs "Authoring Inputs" badge="DATA" {
+  inputs: group "Authoring Inputs" badge="DATA" {
     col gap=1 align=stretch {
       spec: box "prophecy.toml" color=blue detail="Site metadata, nav, theme, vars, SEO, and footer spec"
       docs: box "content/*.md" color=cyan detail="Comark Markdown with TOML frontmatter and block props"
       ext: box "Plugins & Brands" color=magenta detail="Optional split client/server plugins and brand layers"
     }
   }
-  group compiler "Build Pipeline" badge="CHECK" {
+  compiler: group "Build Pipeline" badge="CHECK" {
     auto dir=tb gap=1 {
       parse: box "Comark + Limn" accent detail="TOML props, link rewriting, code highlighting, and partials"
       lf: box "Lineform + Mermaid" color=yellow detail="Build-time SSR SVG compilation and caret diagnostics"
@@ -66,7 +76,7 @@ row gap=2 align=center {
       lf -> idx
     }
   }
-  group outputs "Generated Artifacts" badge="STATIC" {
+  outputs: group "Generated Artifacts" badge="STATIC" {
     col gap=1 align=stretch {
       html: store "Static HTML" fill=hatch color=green detail="Prerendered SvelteKit pages, CSS layers, and lazy search chunks"
       md: store "Per-Page .md" color=blue detail="Clean Markdown twins plus Accept: text/markdown negotiation"
@@ -83,9 +93,9 @@ compiler.idx -> outputs.html "chunk"
 compiler.parse -> outputs.md "mirror"
 compiler.parse -> outputs.disco "index"
 
-step "1. Author" focus=[inputs.spec, inputs.docs, inputs.ext] wires=[inputs.spec->compiler.parse, inputs.docs->compiler.parse, inputs.ext->compiler.parse] caption="Start with prophecy.toml and Markdown — zero src/, vite.config.ts, or tsconfig.json required"
-step "2. Compile & Check" focus=[compiler.parse, compiler.lf, compiler.idx] wires=[compiler.parse->compiler.lf, compiler.lf->compiler.idx] caption="Comark parses TOML props, Limn tokenizes code, Lineform compiles interactive SVG, and search builds an inverted index"
-step "3. Emit Static & AI" focus=[outputs.html, outputs.md, outputs.disco] wires=[compiler.lf->outputs.html, compiler.idx->outputs.html, compiler.parse->outputs.md, compiler.parse->outputs.disco] caption="Serve fast prerendered HTML to browsers and clean Markdown endpoints to AI agents"
+@step "1. Author" focus=[inputs.spec, inputs.docs, inputs.ext] wires=[inputs.spec->compiler.parse, inputs.docs->compiler.parse, inputs.ext->compiler.parse] caption="Start with prophecy.toml and Markdown — zero src/, vite.config.ts, or tsconfig.json required"
+@step "2. Compile & Check" focus=[compiler.parse, compiler.lf, compiler.idx] wires=[compiler.parse->compiler.lf, compiler.lf->compiler.idx] caption="Comark parses TOML props, Limn tokenizes code, Lineform compiles interactive SVG, and search builds an inverted index"
+@step "3. Emit Static & AI" focus=[outputs.html, outputs.md, outputs.disco] wires=[compiler.lf->outputs.html, compiler.idx->outputs.html, compiler.parse->outputs.md, compiler.parse->outputs.disco] caption="Serve fast prerendered HTML to browsers and clean Markdown endpoints to AI agents"
 ```
 
 ::

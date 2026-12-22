@@ -86,10 +86,10 @@ Prophecy declares a single canonical `@layer` order at the top of `tokens.css` s
 ```
 
 ```lineform
-title "Prophecy 8-Layer CSS Cascade (Lowest -> Highest Precedence)"
+@title "Prophecy 8-Layer CSS Cascade (Lowest -> Highest Precedence)"
 
 col gap=1.4 align=center {
-  group core "Core Framework Layers" badge="BUILT-IN" {
+  core: group "Core Framework Layers" badge="BUILT-IN" {
     row gap=1.2 align=center {
       ui: box "1. prophecy.ui" color=black detail="Low-level UI chrome primitives (topbar, dropdown, focus trap)"
       tokens: box "2. prophecy.tokens" color=blue detail="Root --p-* semantic surface, ink, accent, syntax & motion tokens"
@@ -102,7 +102,7 @@ col gap=1.4 align=center {
       prose -> comp
     }
   }
-  group ext "Extension & Override Layers" badge="CUSTOMIZABLE" {
+  ext: group "Extension & Override Layers" badge="CUSTOMIZABLE" {
     row gap=1.8 align=center {
       plugins: box "6. prophecy.plugins" color=magenta detail="Plugin stylesheets registered via plugin.styles"
       brand: box "7. prophecy.brand" color=accent detail="Shared organization brand package via [theme].brand"
