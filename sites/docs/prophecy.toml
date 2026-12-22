@@ -3,7 +3,6 @@ prophecy = 1
 
 [site]
 id = "prophecy-docs"
-logo = { svg = "/ekesti.svg", tint = "currentColor" }
 title = "Prophecy"
 description = "Zero-code Comark documentation framework powered by TOML and SvelteKit."
 
@@ -23,6 +22,7 @@ branch = "main"
 dir = "sites/docs"
 
 [theme]
+brand = "@ekesti/brand/prophecy"
 scheme = "auto"
 accent = "#6A7038"
 accent_dark = "#A0A77B"
