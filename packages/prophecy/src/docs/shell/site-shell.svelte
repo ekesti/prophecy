@@ -508,10 +508,17 @@
     background: var(--p-field);
     color: var(--p-fg);
     font-family: var(--p-font-sans);
+    scroll-behavior: smooth;
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
     -webkit-font-smoothing: antialiased;
     text-rendering: optimizeLegibility;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    :global(html:has(.p-shell)) {
+      scroll-behavior: auto;
+    }
   }
 
   @media (pointer: fine) and (forced-colors: none) {

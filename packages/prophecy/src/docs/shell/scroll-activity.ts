@@ -53,6 +53,10 @@ interface _RectLike {
 interface _HeadingElementLike {
   readonly id: string
   getBoundingClientRect(): _RectLike
+  scrollIntoView?(options?: {
+    readonly behavior?: 'auto' | 'instant' | 'smooth'
+    readonly block?: 'start' | 'center' | 'end' | 'nearest'
+  }): void
 }
 
 interface _ObserverLike {
@@ -64,6 +68,9 @@ interface _HeadingHost {
   readonly window?: {
     readonly innerHeight: number
     readonly scrollY: number
+    readonly history?: {
+      pushState(data: unknown, unused: string, url?: string): void
+    }
     getComputedStyle(target: _HeadingElementLike): {
       readonly scrollMarginTop: string
     }
@@ -81,6 +88,15 @@ interface _HeadingHost {
       readonly threshold?: readonly number[]
     },
   ) => _ObserverLike
+}
+
+function is_scroll_host(value: unknown): value is ScrollActivityHost {
+  return (
+    typeof value === 'object' &&
+    value !== null &&
+    typeof (value as { readonly scrollTo?: unknown }).scrollTo ===
+      'function'
+  )
 }
 
 function default_scroll_host(): ScrollActivityHost | undefined {
@@ -112,12 +128,67 @@ export function flattenToc(items: readonly TocItem[]): FlatTocEntry[] {
 /**
  * Scrolls the document smoothly to the top while respecting reduced motion.
  */
-export function scrollToTop(host = default_scroll_host()): void {
-  if (!host) return
-  host.scrollTo({
+export function scrollToTop(host?: ScrollActivityHost): void {
+  const target = is_scroll_host(host) ? host : default_scroll_host()
+
+  if (!target) return
+  target.scrollTo({
     top: 0,
     behavior: prefersReducedMotion.current ? 'instant' : 'smooth',
   })
+}
+
+/**
+ * Minimal mouse-click event surface checked by {@link isModifiedClick}.
+ */
+export interface ClickEventLike {
+  readonly button?: number
+  readonly metaKey?: boolean
+  readonly ctrlKey?: boolean
+  readonly shiftKey?: boolean
+  readonly altKey?: boolean
+}
+
+/**
+ * Returns `true` when a click uses a non-primary button or modifier key
+ * (Cmd/Ctrl/Shift/Alt), preserving native browser link behavior.
+ */
+export function isModifiedClick(event: ClickEventLike): boolean {
+  if (event.button !== undefined && event.button !== 0) return true
+  return [event.metaKey, event.ctrlKey, event.shiftKey, event.altKey].some(
+    Boolean,
+  )
+}
+
+function scroll_behavior(): 'instant' | 'smooth' {
+  return prefersReducedMotion.current ? 'instant' : 'smooth'
+}
+
+function push_heading_hash(host: _HeadingHost, id: string): void {
+  const history = host.window?.history
+
+  if (!history) return
+  history.pushState(null, '', `#${encodeURIComponent(id)}`)
+}
+
+/**
+ * Smoothly scrolls to a heading by ID (honoring `scroll-margin-top` and
+ * `prefers-reduced-motion`) and updates the URL hash without triggering an
+ * instant jump. Returns `true` when the heading element exists.
+ */
+export function scrollToHeading(
+  id: string,
+  host: _HeadingHost = default_heading_host(),
+): boolean {
+  const target = host.document?.getElementById(id)
+
+  if (!target?.scrollIntoView) return false
+  target.scrollIntoView({
+    behavior: scroll_behavior(),
+    block: 'start',
+  })
+  push_heading_hash(host, id)
+  return true
 }
 
 /**

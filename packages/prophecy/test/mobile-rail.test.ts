@@ -2,7 +2,9 @@ import { describe, expect, it } from 'bun:test'
 
 import {
   flattenToc,
+  isModifiedClick,
   MOBILE_RAIL_QUERY,
+  scrollToHeading,
   scrollToTop,
   trackScrollActivity,
 } from '../src/docs/shell/scroll-activity'
@@ -113,11 +115,57 @@ describe('mobile floating rail helpers', () => {
     expect(host.listenerCount('resize')).toBe(0)
   })
 
-  it('scrolls to top via the host scrollTo API', () => {
+  it('scrolls to top via the host scrollTo API and ignores non-host args', () => {
     const host = make_scroll_host(400)
 
     scrollToTop(host)
     expect(host.calls).toHaveLength(1)
     expect(host.calls[0]?.top).toBe(0)
+    expect(() => {
+      scrollToTop({ type: 'click' } as unknown as ScrollActivityHost)
+    }).not.toThrow()
+  })
+
+  it('smoothly scrolls to headings and updates the URL hash', () => {
+    const scrolled: {
+      readonly behavior?: string
+      readonly block?: string
+    }[] = []
+    const pushed: string[] = []
+    const ok = scrollToHeading('getting-started', {
+      window: {
+        innerHeight: 800,
+        scrollY: 0,
+        history: {
+          pushState(_data, _unused, url) {
+            if (url) pushed.push(url)
+          },
+        },
+        getComputedStyle: () => ({ scrollMarginTop: '24px' }),
+      },
+      document: {
+        documentElement: { scrollHeight: 2000 },
+        getElementById(id) {
+          if (id !== 'getting-started') return null
+          return {
+            id,
+            getBoundingClientRect: () => ({ top: 420 }),
+            scrollIntoView(opts) {
+              scrolled.push(opts ?? {})
+            },
+          }
+        },
+        addEventListener() {},
+        removeEventListener() {},
+      },
+    })
+
+    expect(ok).toBe(true)
+    expect(scrolled).toHaveLength(1)
+    expect(scrolled[0]?.block).toBe('start')
+    expect(pushed).toEqual(['#getting-started'])
+    expect(isModifiedClick({ button: 0 })).toBe(false)
+    expect(isModifiedClick({ button: 1 })).toBe(true)
+    expect(isModifiedClick({ button: 0, metaKey: true })).toBe(true)
   })
 })

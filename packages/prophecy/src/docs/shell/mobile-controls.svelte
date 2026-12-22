@@ -576,7 +576,7 @@
           class="p-mrail-action"
           aria-label={docsStrings.nav.backToTop()}
           title={docsStrings.nav.backToTop()}
-          onclick={scrollToTop}
+          onclick={() => scrollToTop()}
         >
           <span class="p-mrail-icon" aria-hidden="true">
             <ArrowUp size={16} strokeWidth={1.9} />

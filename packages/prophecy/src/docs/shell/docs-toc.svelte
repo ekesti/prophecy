@@ -12,6 +12,7 @@
   import type { TocItem } from '../markdown'
   import { docsStrings } from '../strings'
   import { resolveSlotComponent, scrollReveal } from './helpers'
+  import { isModifiedClick, scrollToHeading } from './scroll-activity'
 
   export interface Props {
     readonly items: readonly TocItem[]
@@ -55,6 +56,7 @@
 
   const flat = $derived(flatten_toc(items))
   let activeId = $state<string>('')
+  let lockedUntil = 0
   let detailsEl = $state<HTMLDetailsElement | undefined>(undefined)
   let railEl = $state<HTMLDivElement>()
   let listEl = $state<HTMLUListElement>()
@@ -105,6 +107,7 @@
     if (!first) return
     const boundary = parseFloat(getComputedStyle(first).scrollMarginTop) + 2
     const sync = () => {
+      if (Date.now() < lockedUntil) return
       const bottom = document.documentElement.scrollHeight - innerHeight
       const heading =
         bottom > 0 && scrollY >= bottom - 1
@@ -114,15 +117,20 @@
             )
       activeId = (heading ?? first).id
     }
+    const on_scroll_end = () => {
+      lockedUntil = 0
+      sync()
+    }
     const observer = new IntersectionObserver(sync, {
       rootMargin: `-${boundary}px 0px 0px`,
       threshold: [0, 1],
     })
     for (const target of targets) observer.observe(target)
-    document.addEventListener('scrollend', sync)
+    sync()
+    document.addEventListener('scrollend', on_scroll_end)
     return () => {
       observer.disconnect()
-      document.removeEventListener('scrollend', sync)
+      document.removeEventListener('scrollend', on_scroll_end)
     }
   })
 
@@ -154,9 +162,13 @@
     return row ? observe_active_marker(listEl, row) : undefined
   })
 
-  function select(id: string): void {
+  function select(event: MouseEvent, id: string): void {
     activeId = id
     if (detailsEl) detailsEl.open = false
+    if (isModifiedClick(event)) return
+    if (!scrollToHeading(id)) return
+    event.preventDefault()
+    lockedUntil = Date.now() + 700
   }
 </script>
 
@@ -173,7 +185,7 @@
           class="p-toc-link"
           class:is-active={isActive}
           aria-current={isActive ? 'location' : undefined}
-          onclick={() => select(item.id)}
+          onclick={(event) => select(event, item.id)}
         >
           {item.text}
         </a>
