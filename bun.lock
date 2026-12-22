@@ -72,7 +72,7 @@
     "sites/docs": {
       "name": "@ekesti/docs",
       "devDependencies": {
-        "@ekesti/brand": "^0.1.0",
+        "@ekesti/brand": "^0.1.1",
         "@ekesti/prophecy": "workspace:*",
       },
     },
@@ -83,7 +83,7 @@
   "packages": {
     "@comark/svelte": ["@comark/svelte@0.10.0", "", { "dependencies": { "comark": "0.10.0" }, "peerDependencies": { "svelte": "^5.57.1" } }, "sha512-JiiHILzahJqbQE0FrZD5bQ6jkAiS8DcGMOOhzQeqcxD2fLJwRLGV1HODRTBhlntv2DaFtLI5VCVyIIFPJbf3ew=="],
 
-    "@ekesti/brand": ["@ekesti/brand@0.1.0", "", {}, "sha512-kllzTCXFQJudNY4hEuOSe3seQ7Q5M+dAXqQ0uHlOGERvICczjpQhDYPTjUdy5FwaVzSo7MMzCL/1R+yu/rm6jA=="],
+    "@ekesti/brand": ["@ekesti/brand@0.1.1", "", {}, "sha512-kW0usl6xCyMNMd6iT00KU4EalcePBtdXYZ7FqY+QFIFOuOYgbrXlMQERfNekYif1FNcQtX0QNaT9GNkyBzmGIA=="],
 
     "@ekesti/docs": ["@ekesti/docs@workspace:sites/docs"],
 
