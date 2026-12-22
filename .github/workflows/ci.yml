@@ -67,8 +67,11 @@ jobs:
           test -n "$prophecy_tgz"
           site=$(mktemp -d)
           cp -R sites/docs/{content,prophecy.toml,static} "$site/"
+          jq --arg tgz "file:$RUNNER_TEMP/tarballs/$prophecy_tgz" \
+            '.devDependencies["@ekesti/prophecy"] = $tgz' \
+            sites/docs/package.json > "$site/package.json"
           cd "$site"
-          bun add --dev "$RUNNER_TEMP/tarballs/$prophecy_tgz"
+          bun install
           bun run prophecy check --strict
           bun run prophecy build
           test -s build/index.html
