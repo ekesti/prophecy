@@ -42,4 +42,28 @@
   :global(:where(.lf-svg[data-lf-theme]:not([data-lf-theme='cosmofi']))) {
     --lf-accent: initial;
   }
+
+  /* Unlayered override: @lineform/svelte sets unlayered margin: 0 on .lf-figure,
+     which otherwise beats @layer prophecy.prose's .p-prose figure.lf-figure. */
+  :global(.p-prose figure.lf-figure) {
+    margin-block: 2rem;
+  }
+
+  :global(
+    .p-prose
+      :is(.comark-content, .p-tab-panel, .p-callout-body)
+      > figure.lf-figure:first-child
+  ),
+  :global(.p-prose > figure.lf-figure:first-child) {
+    margin-top: 0;
+  }
+
+  :global(
+    .p-prose
+      :is(.comark-content, .p-tab-panel, .p-callout-body)
+      > figure.lf-figure:last-child
+  ),
+  :global(.p-prose > figure.lf-figure:last-child) {
+    margin-bottom: 0;
+  }
 </style>

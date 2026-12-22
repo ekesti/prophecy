@@ -23,4 +23,28 @@
     --lf-mono: var(--p-font-mono);
     --lf-text-sm: var(--p-text-sm);
   }
+
+  /* Unlayered override: @lineform/svelte sets unlayered margin: 0 on .lf-shot,
+     which otherwise beats @layer prophecy.prose's .p-prose figure spacing. */
+  :global(.p-prose figure.lf-shot) {
+    margin-block: 1.75rem;
+  }
+
+  :global(
+    .p-prose
+      :is(.comark-content, .p-tab-panel, .p-callout-body)
+      > figure.lf-shot:first-child
+  ),
+  :global(.p-prose > figure.lf-shot:first-child) {
+    margin-top: 0;
+  }
+
+  :global(
+    .p-prose
+      :is(.comark-content, .p-tab-panel, .p-callout-body)
+      > figure.lf-shot:last-child
+  ),
+  :global(.p-prose > figure.lf-shot:last-child) {
+    margin-bottom: 0;
+  }
 </style>
