@@ -42,9 +42,9 @@ col gap=2.4 align=center {
   }
 }
 
-spec::s -> out.html::n "shell"
-docs::s -> out.search::n "index"
-docs::s -> out.ai::n "mirrors"
+spec#s -> out.html#n "shell"
+docs#s -> out.search#n "index"
+docs#s -> out.ai#n "mirrors"
 ```
 
 ::

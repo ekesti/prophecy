@@ -56,15 +56,15 @@ b --> c "async" curve=smooth
 a -> [b, c] "fan-out"
 top.web -> bottom.pg at=[2.0, 3.0] style=signal   # Isometric vertical riser
 
-# Hierarchy & named ports use `.`; geometric sides (n, e, s, w) use `::`
+# Hierarchy & named ports use `.`; geometric sides (n, e, s, w) use `#`
 api: box "API" ports=[in, db, err]
 edge.auth -> api.in "JWT"
-hdr::s -> scene::n "payload"
-scene.draws::e -> stats.compile_ns::w
+hdr#s -> scene#n "payload"
+scene.draws#e -> stats.compile_ns#w
 
 # Callout notes, engineering dimensions, and construction marks (top-level or scoped)
 note api side=n "Primary handler" n=1
-dim client::w .. api::e "request path" offset=1.2
+dim client#w .. api#e "request path" offset=1.2
 mark target api
 ```
 
@@ -131,7 +131,7 @@ client -> edge.waf "HTTPS"
 edge.auth -> api.in "JWT"
 api.db -> db "SQL"
 
-dim client::w .. api::e "request path"
+dim client#w .. api#e "request path"
 note api side=n "Primary handler" n=1
 
 @step "Ingress" focus=[client, edge.waf] wires=[client->edge.waf] caption="Client terminates TLS at the edge WAF"
@@ -396,7 +396,7 @@ auto dir=lr gap=3 {
 
 ## 9. Data Schemas (`record`) & Protocol Frames (`packet`)
 
-Model binary wire headers with structured proportional bitfield blocks (`packet`) and relational or struct schemas (`record`) with per-field colors, badges, and row-aligned field-side attachments (`scene.draws::e -> stats.compile_ns::w`).
+Model binary wire headers with structured proportional bitfield blocks (`packet`) and relational or struct schemas (`record`) with per-field colors, badges, and row-aligned field-side attachments (`scene.draws#e -> stats.compile_ns#w`).
 
 ```lineform
 @title "Wire Frame & GPUScene Schema"
@@ -425,9 +425,9 @@ col gap=2.5 align=center {
   }
 }
 
-hdr::s -> scene::n "payload"
-scene.draws::e -> stats.compile_ns::w "draw count" color=magenta
-scene.blur_passes::e -> stats.uploaded::w "staged bytes" color="#6c8ea4"
+hdr#s -> scene#n "payload"
+scene.draws#e -> stats.compile_ns#w "draw count" color=magenta
+scene.blur_passes#e -> stats.uploaded#w "staged bytes" color="#6c8ea4"
 ```
 
 ## 10. Etch-Style 6-Tier Isometric Stack
