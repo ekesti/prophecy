@@ -612,8 +612,10 @@
       inset: -10px;
     }
 
-    .p-search-filter {
-      min-height: 2.75rem;
+    .p-search-filter::after {
+      content: '';
+      position: absolute;
+      inset: -8px -2px;
     }
   }
 
@@ -649,8 +651,23 @@
     background: var(--p-surface);
   }
 
+  @media (width < 40rem) {
+    .p-search-filters {
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      overscroll-behavior-x: contain;
+      scrollbar-width: none;
+    }
+
+    .p-search-filters::-webkit-scrollbar {
+      display: none;
+    }
+  }
+
   .p-search-filter {
+    position: relative;
     display: inline-flex;
+    flex: none;
     align-items: center;
     height: 1.625rem;
     padding-inline: 0.625rem;

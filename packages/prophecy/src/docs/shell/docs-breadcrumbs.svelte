@@ -52,32 +52,44 @@
 <style>
   .p-breadcrumbs {
     min-width: 0;
+    max-width: 100%;
+    overflow: hidden;
   }
 
   .p-breadcrumbs-list {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
     gap: 0.3rem;
     margin: 0;
     padding: 0;
     list-style: none;
+    overflow: hidden;
   }
 
   .p-breadcrumbs-item {
     display: inline-flex;
+    flex: 0 1 auto;
     align-items: center;
     gap: 0.3rem;
     font-size: 0.8125rem;
     font-weight: 500;
     line-height: 1.4;
     min-width: 0;
-    overflow-wrap: break-word;
+    overflow: hidden;
   }
 
   .p-breadcrumbs :global(.p-breadcrumbs-sep) {
     color: currentColor;
     flex: none;
+  }
+
+  .p-breadcrumbs-link,
+  .p-breadcrumbs-current {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   .p-breadcrumbs-link {

@@ -298,8 +298,13 @@
 
   @media (pointer: coarse) {
     .p-img-dialog-close {
-      width: 2.75rem;
-      height: 2.75rem;
+      position: relative;
+    }
+
+    .p-img-dialog-close::after {
+      content: '';
+      position: absolute;
+      inset: -6px;
     }
   }
 

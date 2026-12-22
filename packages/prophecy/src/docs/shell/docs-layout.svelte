@@ -537,10 +537,10 @@
 
   .p-register {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
     justify-content: space-between;
-    gap: 0.5rem 0.75rem;
+    gap: 0.75rem;
     min-width: 0;
     margin-bottom: 0.875rem;
     color: var(--p-fg-subtle);
@@ -548,10 +548,12 @@
 
   .p-register-start {
     display: flex;
-    flex-wrap: wrap;
+    flex: 1 1 auto;
+    flex-wrap: nowrap;
     align-items: center;
     gap: 0.375rem 0.625rem;
     min-width: 0;
+    overflow: hidden;
   }
 
   .p-ai-actions {
@@ -565,6 +567,7 @@
   }
 
   .p-ai-copy {
+    position: relative;
     display: inline-flex;
     align-items: center;
     gap: 0.375rem;
@@ -601,6 +604,7 @@
   }
 
   .p-ai-actions :global(.p-ai-menu-btn) {
+    position: relative;
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -618,14 +622,16 @@
   }
 
   @media (pointer: coarse) {
-    .p-ai-copy {
-      min-height: 2.75rem;
-      padding-inline: 0.75rem;
+    .p-ai-copy::after {
+      content: '';
+      position: absolute;
+      inset: -8px 0;
     }
 
-    .p-ai-actions :global(.p-ai-menu-btn) {
-      min-width: 2.75rem;
-      min-height: 2.75rem;
+    .p-ai-actions :global(.p-ai-menu-btn)::after {
+      content: '';
+      position: absolute;
+      inset: -8px -4px;
     }
   }
 
@@ -808,13 +814,18 @@
 
   .p-page-actions {
     display: flex;
-    flex-wrap: wrap;
+    flex-wrap: nowrap;
     align-items: center;
     justify-content: space-between;
     gap: 0.5rem 1rem;
+    min-width: 0;
   }
 
   .p-last-updated {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
     color: var(--p-fg-subtle);
     font-size: var(--p-text-xs);
     font-weight: 500;

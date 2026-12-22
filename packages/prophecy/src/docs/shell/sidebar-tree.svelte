@@ -378,11 +378,11 @@
     .p-tree-link,
     .p-tree-group,
     .p-tree-toggle {
-      min-height: 40px;
+      min-height: 2.125rem;
     }
 
     .p-tree-toggle {
-      min-width: 40px;
+      min-width: 2rem;
     }
 
     .p-tree-label {
@@ -393,8 +393,13 @@
 
   @media (pointer: coarse) {
     .p-tree-toggle {
-      min-width: 44px;
-      min-height: 44px;
+      position: relative;
+    }
+
+    .p-tree-toggle::after {
+      content: '';
+      position: absolute;
+      inset: -6px;
     }
   }
 </style>

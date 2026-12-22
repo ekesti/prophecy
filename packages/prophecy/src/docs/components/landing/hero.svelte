@@ -144,8 +144,14 @@
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 1.75rem;
+    gap: 1rem 1.5rem;
     margin-top: 2rem;
+  }
+
+  @media (width < 40rem) {
+    .p-hero-actions {
+      gap: 0.75rem 1.125rem;
+    }
   }
 
   /* The main action: an ink key. The others: a word on a rule, as on

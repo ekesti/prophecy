@@ -366,6 +366,7 @@
   }
 
   .p-code-copy {
+    position: relative;
     display: inline-flex;
     align-items: center;
     flex: none;
@@ -398,6 +399,14 @@
 
   .p-code-copy.is-failed {
     color: var(--p-tone-danger);
+  }
+
+  @media (pointer: coarse) {
+    .p-code-copy::after {
+      content: '';
+      position: absolute;
+      inset: -6px;
+    }
   }
 
   .p-code-copy.is-floating {
