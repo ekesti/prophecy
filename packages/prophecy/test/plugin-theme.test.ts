@@ -392,4 +392,19 @@ title = "Tiny"
     listeners.get('change')?.(join(root, 'content', '_theme.css'))
     expect(reloads).toBe(1)
   })
+
+  it('extracts trailing shorthand component keys without a trailing comma in static plugin inspection', async () => {
+    const root = await make_site({
+      'prophecy.toml': `plugins = ["./vendor/shorthand/client.js"]\n${MINIMAL}`,
+      'vendor/shorthand/client.js': `import Foo from "./foo.svelte";\nimport BarMeta from "./bar-meta.svelte";\nexport default {\n  name: "shorthand",\n  components: {\n    Foo,\n    BarMeta\n  }\n};\n`,
+      'content/index.md': '# Home\n\n::foo\n::\n\n::bar-meta\n::\n',
+    })
+    const site = await load_site(root)
+    const diags = await check_content(site)
+    const unknown = diags.filter((d) =>
+      d.message.includes('Unknown MDC component'),
+    )
+
+    expect(unknown).toEqual([])
+  })
 })

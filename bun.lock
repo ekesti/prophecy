@@ -29,20 +29,20 @@
     },
     "packages/prophecy": {
       "name": "@ekesti/prophecy",
-      "version": "0.2.2",
+      "version": "0.2.3",
       "bin": {
         "prophecy": "./bin/prophecy.js",
       },
       "dependencies": {
         "@comark/svelte": "^0.10.0",
-        "@lineform/svelte": "^0.1.1",
+        "@lineform/svelte": "^0.1.2",
         "@lucide/svelte": "^1.90.0",
         "@sveltejs/kit": "^3.5.2",
         "@sveltejs/vite-plugin-svelte": "^7.3.3",
         "beautiful-mermaid": "^1.1.3",
         "comark": "^0.10.0",
         "limn-hl": "^0.9.0",
-        "lineform": "^0.1.1",
+        "lineform": "^0.1.2",
         "smol-toml": "^1.9.1",
         "svelte": "^5.60.2",
         "vertin": "^0.4.0",
@@ -99,7 +99,7 @@
 
     "@jridgewell/trace-mapping": ["@jridgewell/trace-mapping@0.3.31", "", { "dependencies": { "@jridgewell/resolve-uri": "^3.1.0", "@jridgewell/sourcemap-codec": "^1.4.14" } }, "sha512-zzNR+SdQSDJzc8joaeP8QQoCQr8NuYx2dIIytl1QeBEZHJ9uW6hebsrYgbz8hJwUQao3TWCMtmfV8Nu1twOLAw=="],
 
-    "@lineform/svelte": ["@lineform/svelte@0.1.1", "", { "dependencies": { "lineform": "^0.1.1" }, "peerDependencies": { "svelte": "^5.0.0" } }, "sha512-ef1ymay+Fnnmb4BlKs9JCZow1+mN41xVwbPwQpfsAj5c33fkaDTxMPGUlkKl66uIVMpu+2V3k9S9NuOGx6sCvQ=="],
+    "@lineform/svelte": ["@lineform/svelte@0.1.2", "", { "dependencies": { "lineform": "^0.1.2" }, "peerDependencies": { "svelte": "^5.0.0" } }, "sha512-WFMhGwP3uyt5YV/KzXlKYj2fmGafX6I1pLoFYFdl3AIiuzGQm6ZSPUbPevBPf7APorL8nmvZ8kMfOHZIhTV5zQ=="],
 
     "@lucide/svelte": ["@lucide/svelte@1.90.0", "", { "peerDependencies": { "svelte": "^5" } }, "sha512-4qiHgjcqWSkh5EM3B9X1HvR5VJ/ni1f7T0GzMDoHY7hYA6nTwi+rMmT9QfZQCsqgbpriXPpcOYdT/4yWe+AXbA=="],
 
@@ -357,7 +357,7 @@
 
     "limn-hl": ["limn-hl@0.9.0", "", {}, "sha512-3Uhsp9fb12vZwYnAMIUOR9iXppHoMjsv6mpPiRM6A4Ip3h8ETMkZH8ZKxz1w5+jsC7z3ou93DksScNtaFWKKDw=="],
 
-    "lineform": ["lineform@0.1.1", "", {}, "sha512-cg6X+VihvtyGeU5BUmrV14bYUpuLPVTqfWnlhRWxxyF7PTGz6ZJYGiMz43l8lygaNgRM+eHanR3nOupnPm/V8A=="],
+    "lineform": ["lineform@0.1.2", "", {}, "sha512-Hy8iekulQvlagnRZcR80CMCwdxwzRIuYAgk2qbVQB/1gnrmNe/BV2uMVo9n98kTWXcEebmr5bzOuuIXtzaufWA=="],
 
     "linkify-it": ["linkify-it@6.1.0", "", { "dependencies": { "uc.micro": "^3.0.0" } }, "sha512-wJ/TwpSDTLepCrQoYWYIExIKg5Zchex2Nn5yk2mFnB+6PtdkHtyLx742md9csRjjOnGkKIS/RrbY7l8D6gT9Vw=="],
 

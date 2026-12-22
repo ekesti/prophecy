@@ -499,7 +499,7 @@ const STYLES_BLOCK_RE = /\bstyles\s*:\s*\[([^\]]*)\]/
 const QUOTED_STRING_RE = /['"]([^'"]+)['"]/g
 const COMPONENTS_BLOCK_RE = /\bcomponents\s*:\s*\{([^}]*)\}/
 const OBJECT_KEY_RE =
-  /(?:['"]([^'"]+)['"]|([a-zA-Z_$][a-zA-Z0-9_$-]*))\s*(?=[,:}])/g
+  /(?:['"]([^'"]+)['"]|([a-zA-Z_$][a-zA-Z0-9_$-]*))\s*(?=[,:}]|$)/g
 
 function extract_static_styles(source: string): string[] {
   const match = STYLES_BLOCK_RE.exec(source)
