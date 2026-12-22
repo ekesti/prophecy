@@ -40,10 +40,14 @@ export const docsStrings = strings('docs', {
     languages: 'Language',
     versions: 'Version',
     skipToContent: 'Skip to content',
+    home: 'Home',
+    backToTop: 'Back to top',
   },
   toc: {
     title: 'On this page',
     onThisPage: 'On this page',
+    open: 'Open table of contents',
+    close: 'Close table of contents',
   },
   field: {
     required: 'Required',

@@ -13,10 +13,17 @@
 
   export interface Props {
     readonly versions: readonly DocsVersionLink[]
+    readonly placement?: 'bottom' | 'top'
+    readonly align?: 'start' | 'end'
     readonly class?: string
   }
 
-  let { versions, class: className = '' }: Props = $props()
+  let {
+    versions,
+    placement = 'bottom',
+    align = 'end',
+    class: className = '',
+  }: Props = $props()
 
   const active = $derived(
     versions.find((item) => item.current) ?? versions[0],
@@ -32,7 +39,8 @@
     <Dropdown
       label={`${docsStrings.nav.versions()}: ${active.label}`}
       menuLabel={docsStrings.nav.versions()}
-      align="end"
+      {placement}
+      {align}
       chevronSize={12}
       class={className}
       triggerClass="p-key p-version-pill"
