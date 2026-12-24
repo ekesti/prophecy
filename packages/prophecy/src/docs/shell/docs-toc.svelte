@@ -194,7 +194,10 @@
   </ul>
 {/snippet}
 
-{#if flat.length > 0 || (variant === 'rail' && (AsideTopSlot || AsideBottomSlot))}
+{#if
+  flat.length > 0 ||
+  (variant === 'rail' && (AsideTopSlot || AsideBottomSlot))
+}
   {#if variant === 'inline'}
     {#if flat.length > 0}
       <details bind:this={detailsEl} class="p-toc-inline {className}">

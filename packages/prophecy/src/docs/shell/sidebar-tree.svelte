@@ -89,7 +89,8 @@
               aria-current={active ? 'page' : undefined}
               title={node_title(node)}
               onclick={(event) =>
-                handle_branch_click(event, node, active, expanded)}
+                handle_branch_click(event, node, active, expanded)
+              }
             >
               <span class="p-tree-label">{node.title}</span>
               {#if node.badge}

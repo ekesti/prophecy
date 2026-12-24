@@ -145,8 +145,9 @@
                 {#each groups as group (group)}
                   <th
                     class="p-bt-group-cell"
-                    colspan={item.metrics.filter((m) => m.group === group)
-                      .length}
+                    colspan={
+                      item.metrics.filter((m) => m.group === group).length
+                    }
                   >
                     {group}
                   </th>
@@ -162,9 +163,9 @@
                     class:is-start={isStart}
                     title="{metric.label}: {metric.unit}, {metric.better} is better"
                   >
-                    <span class="p-bt-col-label"
-                      >{metric.short ?? metric.label}</span
-                    >
+                    <span class="p-bt-col-label">
+                      {metric.short ?? metric.label}
+                    </span>
                     <span class="p-bt-unit">
                       {metric.unit}
                       {metric.better === 'lower' ? '↓' : '↑'}

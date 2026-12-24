@@ -298,9 +298,9 @@
 
 <div
   class="p-shell"
-  style:--p-banner-offset={bannerOffset !== undefined
-    ? `${bannerOffset}px`
-    : undefined}
+  style:--p-banner-offset={
+    bannerOffset !== undefined ? `${bannerOffset}px` : undefined
+  }
 >
   <div class="p-shell-field" aria-hidden="true"></div>
   <div class="p-shell-rails" aria-hidden="true"></div>
@@ -457,7 +457,12 @@
             </div>
           {/if}
 
-          {#if chrome.versions.length > 0 || languages.length > 1 || chrome.repo || (chrome.social?.length ?? 0) > 0}
+          {#if
+            chrome.versions.length > 0 ||
+            languages.length > 1 ||
+            chrome.repo ||
+            (chrome.social?.length ?? 0) > 0
+          }
             <div class="p-shell-menu-meta">
               {#if chrome.versions.length > 0}
                 <VersionSwitcher versions={chrome.versions} />
@@ -470,7 +475,9 @@
                   align="start"
                 />
               {/if}
-              {#each chrome.social ?? [] as item (`${item.href}-${item.label}`)}
+              {#each
+                chrome.social ?? [] as item (`${item.href}-${item.label}`)
+              }
                 <a
                   href={item.href}
                   class="p-key p-key-icon"

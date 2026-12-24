@@ -460,15 +460,17 @@
                           class="p-search-heading-icon"
                           aria-hidden="true"
                         />
-                        <span class="p-search-heading-text"
-                          >{hit.heading}</span
-                        >
+                        <span class="p-search-heading-text">
+                          {hit.heading}
+                        </span>
                       </span>
                     {/if}
                   </span>
                   {#if segments.length > 0}
                     <span class="p-search-snippet">
-                      {#each segments as segment, segIndex (`${segIndex}-${segment.mark}`)}
+                      {#each
+                        segments as segment, segIndex (`${segIndex}-${segment.mark}`)
+                      }
                         {#if segment.mark}
                           <mark>{segment.text}</mark>
                         {:else}

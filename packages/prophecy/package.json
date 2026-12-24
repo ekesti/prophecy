@@ -34,36 +34,36 @@
   ],
   "exports": {
     ".": {
-      "types": "./dist/index.d.ts",
+      "types": "./dist/types/index.d.ts",
       "default": "./dist/index.js"
     },
     "./docs": {
-      "types": "./dist/docs/index.d.ts",
+      "types": "./dist/types/docs/index.d.ts",
       "svelte": "./dist/docs/index.js",
       "default": "./dist/docs/index.js"
     },
     "./docs/styles/tokens.css": "./dist/docs/styles/tokens.css",
     "./docs/styles/prose.css": "./dist/docs/styles/prose.css",
     "./internal": {
-      "types": "./dist/internal.d.ts",
+      "types": "./dist/types/internal.d.ts",
       "default": "./dist/internal.js"
     },
     "./internal/runtime": {
-      "types": "./dist/internal-runtime.d.ts",
+      "types": "./dist/types/internal-runtime.d.ts",
       "default": "./dist/internal-runtime.js"
     },
     "./runtime": {
-      "types": "./dist/client.d.ts",
+      "types": "./dist/types/client.d.ts",
       "default": "./dist/client.js"
     },
     "./ui": {
-      "types": "./dist/ui/index.d.ts",
+      "types": "./dist/types/ui/index.d.ts",
       "svelte": "./dist/ui/index.js",
       "default": "./dist/ui/index.js"
     },
     "./ui/chrome.css": "./dist/ui/chrome.css",
     "./vite": {
-      "types": "./dist/vite.d.ts",
+      "types": "./dist/types/vite.d.ts",
       "default": "./dist/vite.js"
     },
     "./virtual": {
@@ -77,7 +77,7 @@
   },
   "scripts": {
     "build": "bun run schema && tsdown",
-    "check": "tsc --noEmit",
+    "check": "tsc -p tsconfig.svelte.json --noEmit --runExternalCode",
     "schema": "bun scripts/schema.ts",
     "test": "bun test"
   },
@@ -85,8 +85,8 @@
     "@comark/svelte": "^0.10.0",
     "@lineform/svelte": "^0.4.0",
     "@lucide/svelte": "^1.90.0",
-    "@sveltejs/kit": "^3.5.2",
-    "@sveltejs/vite-plugin-svelte": "^7.3.3",
+    "@sveltejs/kit": "^3.7.0",
+    "@sveltejs/vite-plugin-svelte": "^7.4.0",
     "beautiful-mermaid": "^1.1.3",
     "comark": "^0.10.0",
     "limn-hl": "^0.10.2",
@@ -98,7 +98,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
-    "comark-toml": "workspace:*",
-    "svelte2tsx": "^0.7.67"
+    "@sveltejs/ts-content-mapper": "^0.2.2",
+    "comark-toml": "workspace:*"
   }
 }

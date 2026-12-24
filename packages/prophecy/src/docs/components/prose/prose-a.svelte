@@ -40,11 +40,9 @@
   class:is-external={isExternal}
   {...rest}
 >
-  {@render children?.()}{#if isExternal}<Icon
-      name="external"
-      size={12}
-      class="p-link-ext"
-    />{/if}
+  {@render children?.()}{#if isExternal}
+    <Icon name="external" size={12} class="p-link-ext" />
+  {/if}
 </a>
 
 <style>

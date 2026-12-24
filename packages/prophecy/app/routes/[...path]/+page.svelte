@@ -79,9 +79,11 @@
     locale={data.locale}
     title={data.title}
     description={data.description}
-    cover={typeof data.frontmatter.cover === 'string'
-      ? data.frontmatter.cover
-      : undefined}
+    cover={
+      typeof data.frontmatter.cover === 'string'
+        ? data.frontmatter.cover
+        : undefined
+    }
     {badge}
     fallback={data.fallback}
     canonical={data.originalHref}

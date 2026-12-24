@@ -239,7 +239,8 @@
             <pre
               bind:this={preEl}
               class="p-code-pre p-mermaid-source"
-              {@attach scrollFade(32)}><code>{raw ?? ''}</code></pre>
+              {@attach scrollFade(32)}
+            ><code>{raw ?? ''}</code></pre>
           {:else}
             <div
               class="p-mermaid-stage"
@@ -256,7 +257,8 @@
           bind:this={preEl}
           class="p-code-pre p-mermaid-source {className}"
           {@attach scrollFade(32)}
-          {...rest}>{@render children?.()}</pre>
+          {...rest}
+          >{@render children?.()}</pre>
       {/if}
     </figure>
   {:else}
@@ -288,7 +290,8 @@
         class="p-code-pre {className}"
         tabindex={hasFocusLines ? 0 : undefined}
         {@attach scrollFade(32)}
-        {...rest}>{@render children?.()}</pre>
+        {...rest}
+        >{@render children?.()}</pre>
     </div>
   {/if}
 {/snippet}

@@ -59,15 +59,15 @@
   {#if type || literal}
     <div class="p-param-signature">
       {#if type}
-        <code class="p-param-type"
-          >{#if typeCode}{@render typeCode()}{:else}{type}{/if}</code
-        >
+        <code class="p-param-type">
+          {#if typeCode}{@render typeCode()}{:else}{type}{/if}
+        </code>
       {/if}
       {#if literal}
         <span class="p-param-default">
-          <span class:p-sr-only={type}
-            >{docsStrings.field.defaultValue()}</span
-          >
+          <span class:p-sr-only={type}>
+            {docsStrings.field.defaultValue()}
+          </span>
           {#if type}<span aria-hidden="true">=</span>{/if}
           <code>{literal}</code>
         </span>

@@ -458,9 +458,9 @@
               <div class="p-page-actions">
                 {#if formattedLastUpdated && lastUpdated}
                   <span class="p-last-updated">
-                    {lastUpdatedParts[0]}<time datetime={lastUpdated}
-                      >{formattedLastUpdated}</time
-                    >{lastUpdatedParts[1] ?? ''}
+                    {lastUpdatedParts[0]}<time datetime={lastUpdated}>
+                      {formattedLastUpdated}
+                    </time>{lastUpdatedParts[1] ?? ''}
                   </span>
                 {/if}
                 {#if meta.editUrl}

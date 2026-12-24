@@ -220,18 +220,29 @@
     {#if verdict && (verdictLines.length > 0 || sizeSpec.note || noteHref)}
       <div class="p-bm-summary">
         <p class="p-bm-verdict">
-          {#each verdictLines as line, lineIdx (lineIdx)}{#if lineIdx > 0}{' '}{/if}{#each line as seg, segIdx (segIdx)}{#if seg.kind === 'fw'}<span
+          {#each verdictLines as line, lineIdx (lineIdx)}
+            {#if lineIdx > 0}{' '}{/if}{#each line as seg, segIdx (segIdx)}
+              {#if seg.kind === 'fw'}
+                <span
                   class="p-bm-v-fw"
                   class:is-colored={Boolean(seg.color)}
-                  style:--bm-color={seg.color}>{seg.text}</span
-                >{:else if seg.kind === 'stat'}<strong class="p-bm-v-stat"
-                  >{seg.text}</strong
-                >{:else if seg.kind === 'size'}<span class="p-bm-v-size"
-                  >{seg.text}</span
-                >{:else}{seg.text}{/if}{/each}{/each}{#if sizeSpec.note}{#if verdictLines.length > 0}{' '}{/if}{sizeSpec.note}{/if}{#if noteHref}{' '}<a
-              class="p-bm-note-link"
-              href={noteHref}>Details ↓</a
-            >{/if}
+                  style:--bm-color={seg.color}
+                >
+                  {seg.text}
+                </span>
+              {:else if seg.kind === 'stat'}
+                <strong class="p-bm-v-stat">{seg.text}</strong>
+              {:else if seg.kind === 'size'}
+                <span class="p-bm-v-size">{seg.text}</span>
+              {:else}
+                {seg.text}
+              {/if}
+            {/each}
+          {/each}{#if sizeSpec.note}
+            {#if verdictLines.length > 0}{' '}{/if}{sizeSpec.note}
+          {/if}{#if noteHref}
+            {' '}<a class="p-bm-note-link" href={noteHref}>Details ↓</a>
+          {/if}
         </p>
       </div>
     {/if}
@@ -260,7 +271,8 @@
                   <header class="p-bm-card-head">
                     <h4 class="p-bm-card-title">{metric.label}</h4>
                     <span class="p-bm-card-meta">
-                      {metric.unit} · {metric.better === 'lower'
+                      {metric.unit} ·
+                      {metric.better === 'lower'
                         ? '↓ lower'
                         : '↑ higher'}{built.log ? ' · log' : ''}
                     </span>
@@ -295,13 +307,14 @@
                         class:is-culled={row.culled}
                         style:--bm-color={row.color}
                       >
-                        <title
-                          >{row.label}: {row.value === null
+                        <title>
+                          {row.label}:
+                          {row.value === null
                             ? 'skipped'
                             : `${row.formatted} ${metric.unit}`}{row.culled
                             ? ' (culled)'
-                            : ''}{row.noisy ? ' (noisy)' : ''}</title
-                        >
+                            : ''}{row.noisy ? ' (noisy)' : ''}
+                        </title>
                         <rect
                           class="p-bm-row-hit"
                           x="0"

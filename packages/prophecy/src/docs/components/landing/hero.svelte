@@ -63,9 +63,9 @@
           >
             <span>{action.label}</span>
             <Icon
-              name={linkAttrs(action.to).target
-                ? 'external'
-                : 'arrow-right'}
+              name={
+                linkAttrs(action.to).target ? 'external' : 'arrow-right'
+              }
               size={15}
             />
           </a>

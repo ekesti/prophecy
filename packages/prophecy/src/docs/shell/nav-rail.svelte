@@ -193,9 +193,9 @@
     <span
       class="p-brand-mark"
       style:mask-image={`url("${escapeCssUrl(spec.svg)}")`}
-      style:background-color={spec.tint === 'accent'
-        ? 'var(--p-bar-accent)'
-        : spec.tint}
+      style:background-color={
+        spec.tint === 'accent' ? 'var(--p-bar-accent)' : spec.tint
+      }
       aria-hidden="true"
     ></span>
   {:else if resolved}
@@ -252,7 +252,9 @@
 
 {#snippet header_nav()}
   <nav class="p-topnav" aria-label={docsStrings.nav.primary()}>
-    {#each navLayout.inline as entry (`${entry.item.href}-${entry.item.label}`)}
+    {#each
+      navLayout.inline as entry (`${entry.item.href}-${entry.item.label}`)
+    }
       {@const external = isExternalHref(entry.item.href)}
       {@const active = !external && entry.item.href === activeHref}
       <a
@@ -284,7 +286,9 @@
         {/snippet}
 
         {#snippet menu({ close })}
-          {#each navLayout.overflow as entry (`${entry.item.href}-${entry.item.label}`)}
+          {#each
+            navLayout.overflow as entry (`${entry.item.href}-${entry.item.label}`)
+          }
             {@const external = isExternalHref(entry.item.href)}
             {@const active = !external && entry.item.href === activeHref}
             <li

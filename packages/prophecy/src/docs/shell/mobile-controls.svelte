@@ -219,7 +219,9 @@
                   aria-current={active ? 'page' : undefined}
                   onclick={close}
                 >
-                  <span class="p-mrail-nav-marker" aria-hidden="true"
+                  <span
+                    class="p-mrail-nav-marker"
+                    aria-hidden="true"
                   ></span>
                   <span class="p-mrail-nav-title">{item.label}</span>
                   {#if external}
@@ -341,13 +343,19 @@
           title={siteTitle}
           onclick={handle_home_click}
         >
-          {#if customLogo && typeof customLogo === 'object' && 'svg' in customLogo}
+          {#if
+            customLogo &&
+            typeof customLogo === 'object' &&
+            'svg' in customLogo
+          }
             <span
               class="p-mrail-logo-mark"
               style:mask-image={`url("${escapeCssUrl(customLogo.svg)}")`}
-              style:background-color={customLogo.tint === 'accent'
-                ? 'var(--p-bar-accent)'
-                : (customLogo.tint ?? 'currentColor')}
+              style:background-color={
+                customLogo.tint === 'accent'
+                  ? 'var(--p-bar-accent)'
+                  : (customLogo.tint ?? 'currentColor')
+              }
               aria-hidden="true"
             ></span>
           {:else if logoSources}
